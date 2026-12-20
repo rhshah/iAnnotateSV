@@ -333,20 +333,3 @@ def makeReadFeatures(chrom, pos, strand, gds_features):
 
     return(gds_features)
 # Work In Progress
-
-
-def get_concat_v_resize(im1, im2, resample=Image.BICUBIC, resize_big_image=True):
-    if im1.width == im2.width:
-        _im1 = im1
-        _im2 = im2
-    elif (((im1.width > im2.width) and resize_big_image) or
-          ((im1.width < im2.width) and not resize_big_image)):
-        _im1 = im1.resize((im2.width, int(im1.height * im2.width / im1.width)), resample=resample)
-        _im2 = im2
-    else:
-        _im1 = im1
-        _im2 = im2.resize((im1.width, int(im2.height * im1.width / im2.width)), resample=resample)
-    dst = Image.new('RGB', (_im1.width, _im1.height + _im2.height))
-    dst.paste(_im1, (0, 0))
-    dst.paste(_im2, (0, _im1.height))
-    return dst

@@ -39,9 +39,9 @@ def _load_cli():
 _CLI = _load_cli()
 
 
-def annotate(ref, chrom, pos, auto=True, **kw):
-    """Annotate one breakpoint; the read strand does not affect it."""
-    return aeb.AnnotateEachBreakpoint(chrom, pos, 0, ref, auto, **kw)
+def annotate(ref, chrom, pos, auto=True, strand=0, **kw):
+    """Annotate one breakpoint; `strand` is the read strand, passed through as `processSV` passes it."""
+    return aeb.AnnotateEachBreakpoint(chrom, pos, strand, ref, auto, **kw)
 
 
 def site(*args, **kw):
@@ -51,8 +51,8 @@ def site(*args, **kw):
 
 def fusion(ref, chrom1, pos1, str1, chrom2, pos2, str2, **kw):
     """Fusion text for one SV, built as `processSV` builds it in auto mode."""
-    gene1, tx1, site1, zone1, strand1, num1, frame1 = annotate(ref, chrom1, pos1, **kw)
-    gene2, tx2, site2, zone2, strand2, num2, frame2 = annotate(ref, chrom2, pos2, **kw)
+    gene1, tx1, site1, zone1, strand1, num1, frame1 = annotate(ref, chrom1, pos1, strand=str1, **kw)
+    gene2, tx2, site2, zone2, strand2, num2, frame2 = annotate(ref, chrom2, pos2, strand=str2, **kw)
     ann1 = pd.Series(
         [gene1, tx1, site1, zone1, strand1, str1, num1, frame1],
         index=["gene1", "transcript1", "site1", "zone1", "txstrand1", "readstrand1", "intronnum1", "intronframe1"])

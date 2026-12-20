@@ -6,8 +6,7 @@ authors = ["Ronak Shah <shahr2@mskcc.org>"]
 readme = "docs/README.md"
 packages = [{include = "iAnnotateSV"}]
 include = [
-    "iAnnotateSV/data/*",
-    "iAnnotateSV/test/*"
+    "iAnnotateSV/data/*"
 ]
 
 [tool.poetry.dependencies]

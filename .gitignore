@@ -94,3 +94,8 @@ ENV/
 .DS_Store
 iAnnotateSV/.DS_Store
 iAnnotateSV/data/.DS_Store
+
+# Local tooling
+.claude/worktrees/
+.claude/settings.local.json
+.venv/

@@ -15,7 +15,10 @@ Goldens are `tests/fixtures/golden/hg19_{cv6,auto}_{functional,annotated}.tsv`. 
 3. Regenerate: `bash scripts/regen_golden.sh`.
 4. For each of the four files: `python scripts/golden_diff.py "$OLD"/<name>.tsv tests/fixtures/golden/<name>.tsv`.
    Output is one TSV line per changed cell (`chr1:pos1>chr2:pos2  column  old  new`), one line per added or removed
-   row, and `added column  NAME` per added column (cells of added columns are not listed).
+   row, `added column  NAME at POS` per added column (plus `NAME is not at the end` when it is not after every
+   existing column; cells of added columns are not listed), `removed column  NAME at POS`, `moved column  NAME OLDPOS
+   NEWPOS` for a column whose order changed, and `row KEY: N fields, header has M` for a short row. A moved column,
+   a mid-table insert or a removed column breaks the output rule: stop unless a listed defect says so.
 5. For **every line**, find its defect ID (D1-D13 in the spec) or the decision it follows. Group the lines by ID.
    **Stop if any changed cell has no defect ID.** Do not commit; the code change is a bug or the ID is missing. Fix
    the code and start over; never edit a golden by hand.

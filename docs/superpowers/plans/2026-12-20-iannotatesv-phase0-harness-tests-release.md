@@ -29,6 +29,7 @@
 - Test budget (`scripts/test_budget.py`, Task 4): fast suite ≤ 60 s; non-blank test code lines ≤ non-blank source lines in `iAnnotateSV/**/*.py`; ≤ 40 test functions; no test file name matching `(?i)(v\d|task|round|review|plan)`. Raising a cap needs a record in `.agents/memory/decisions/`.
 - No patient identifiers anywhere in the repo. Placeholders: `P-0000000`, `C-000000-L000`.
 - Operator-specific HPC values (accounts, folders, hosts) never enter the repo. `.agents/rules/security.md` holds only the general HPC rules.
+- Code hygiene (`.agents/rules/code-hygiene.md`, Task 1; owner, 2026-12-20): no duplicated logic block, no unused code (imports, variables, functions, parameters), no commented-out code, logging through a module logger configured only at the entry point, comments and log messages updated in the same commit as the code they describe. ruff enforces what a tool can see (Task 3b); `REVIEW.md` covers the rest.
 - Python `^3.10`; pandas `2.2.2`; numpy `2.1.0`. New dev dependency `pytest`; no new runtime dependency.
 - Branch `chore/phase0-harness` off `develop`; PR to `develop`. Agents never push to `master` or `develop` and never create tags; the owner tags releases.
 - `feature/index_fix_py3` is not merged (plan 1 used to merge it first). Its new `isinstance(transcriptIdx, int)` check rejects the `numpy.int64` that pandas returns, so every kinase-domain lookup would return nothing; its other changes alter no behaviour.
@@ -40,6 +41,7 @@
 3. After the slim DGV file ships, a user passes a full 22-column UCSC DGV file with `--dgvFile` → the same DGV columns as before. Test in Task 5.
 4. A dist file over 90 MB, or one containing an LFS pointer → the release stops before anything is uploaded. Test in Task 6.
 5. A clone where `core.hooksPath` was never set → the pre-commit hook never runs; CI's secrets scan catches the same patterns. Checked in Task 4.
+6. A user imports `iAnnotateSV` as a library → its logging setup is untouched (no handler added, no level changed). Test in Task 3b.
 
 ---
 
@@ -183,6 +185,39 @@ def test_lfs_pointer_is_refused(tmp_path, monkeypatch):
 
 ---
 
+### Task 3b: Code hygiene baseline
+
+(Added 2026-12-20 at the owner's request. It comes after Task 3 so the goldens prove the output did not change, and before Task 4 so CI enforces the full rule set from its first run.)
+
+**Files:**
+- Modify: `pyproject.toml` (`[tool.ruff.lint]`), `.githooks/pre-commit` (ruff reads its rules from `pyproject.toml`), every `.py` file with a finding (`iAnnotateSV/*.py`, `setup.py`), `iAnnotateSV/iAnnotateSV.py` and `iAnnotateSV/AddExternalAnnotations.py` (the two entry points)
+- Create: `tests/test_logging.py`
+
+**Interfaces:**
+- `pyproject.toml`: `[tool.ruff.lint] select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201"]` and `per-file-ignores = {"docs/conf.py" = ["ERA001"]}` (Sphinx's template keeps its options as comments). The hook and CI run `ruff check` with no `--select`, so `pyproject.toml` holds the one list.
+- Every module that logs: `logger = logging.getLogger(__name__)`; `logging.info`, `logging.warn` and `logging.critical` calls become `logger.info`, `logger.warning` and `logger.critical`. Logging is configured (`logging.basicConfig`, `coloredlogs.install`) only inside `iAnnotateSV.main` and `AddExternalAnnotations.main`, never at import. Importing any module adds no handler and changes no level.
+- Measured before this task (ruff 0.6.3): 54 findings outside `docs/conf.py`: 17 ERA001, 16 F841, 11 F401, 9 B007, 1 T201; 8 import-time `coloredlogs.install` calls; 6 `logging.warn`.
+
+- [ ] **Step 1: Write the failing test**:
+
+```python
+def test_import_leaves_logging_alone():
+    code = ('import logging, importlib, pkgutil, iAnnotateSV\n'
+            'for m in pkgutil.iter_modules(iAnnotateSV.__path__):\n'
+            '    importlib.import_module("iAnnotateSV." + m.name)\n'
+            'root = logging.getLogger()\n'
+            'print(len(root.handlers), root.level)')
+    out = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ['0', str(logging.WARNING)]
+```
+
+- [ ] **Step 2: Run** — Run: `python -m pytest tests/test_logging.py -q` — Expected: FAIL (an import-time `coloredlogs.install` adds a handler).
+- [ ] **Step 3: Fix every finding by hand, and move logging setup to the entry points.** An unused variable whose right side has an effect keeps the call; commented-out code is deleted (git keeps it); an unused loop variable becomes `_`; the `print` becomes a logger call. Never `--unsafe-fixes`. A comment or log message that the code no longer matches is fixed; a doubtful one is listed in the report, not guessed at.
+- [ ] **Step 4: Verify** — Run: `ruff check . && python -m pytest tests -q && IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q && bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` — Expected: ruff clean; 4 passed; 2 passed; no golden changes.
+- [ ] **Step 5: Commit** — `git add pyproject.toml .githooks/pre-commit setup.py iAnnotateSV tests/test_logging.py && git commit -m "refactor: code hygiene baseline; logging configured only at entry points"`
+
+---
+
 ### Task 4: Test budget and CI tiers
 
 **Files:**
@@ -193,12 +228,12 @@ def test_lfs_pointer_is_refused(tmp_path, monkeypatch):
 - Produces `scripts/test_budget.py [--junit FILE] [--report-only]`. It prints each measure next to its cap and exits 1 when one is exceeded (always 0 with `--report-only`). Measures: test functions = module-level and class-level `def test_*` in `tests/**/*.py`, found with `ast`; test lines and source lines = non-blank lines of `tests/**/*.py` and `iAnnotateSV/**/*.py`; fast-suite seconds = the `time` attribute of the junit file; file names checked against the banned pattern.
 - Produces `scripts/check_data.py tree`: for each `oid  path` in `git lfs ls-files -l`, the working file's sha256 must equal the oid. Exits 1 listing each mismatch or pointer.
 - `ci.yml`: on push to `develop`/`master` and on pull requests to them.
-  - Job `test`: matrix Python 3.10, 3.11, 3.12; `actions/checkout` with `lfs: false`; `pip install poetry && poetry install`; `poetry run ruff check --select E9,F63,F7,F82 .`; `poetry run python -m pytest tests -q -m "not full" --junitxml=report.xml`; `poetry run python scripts/test_budget.py --junit report.xml`.
+  - Job `test`: matrix Python 3.10, 3.11, 3.12; `actions/checkout` with `lfs: false`; `pip install poetry && poetry install`; `poetry run ruff check .` (rules from `pyproject.toml`, Task 3b); `poetry run python -m pytest tests -q -m "not full" --junitxml=report.xml`; `poetry run python scripts/test_budget.py --junit report.xml`.
   - Job `secrets-scan`: gitleaks over the commits of the push or PR, with `.gitleaks.toml`. Read gitleaks' current docs before choosing between its action and its binary.
 - `full-assets.yml`: on `workflow_dispatch`, and on push and pull request with `paths` `iAnnotateSV/data/**`, `tests/fixtures/slices/**`, `tests/fixtures/golden/**`, `scripts/make_test_slices.py`, `scripts/regen_golden.sh`. One job: `actions/checkout` with `lfs: true`; `python scripts/check_data.py tree`; `make_test_slices.py --build hg19 --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt --out tests/fixtures/slices/hg19 --check`; `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q`. It is not a required check; each run downloads about 220 MB of LFS after Task 5 (GitHub Free includes 10 GiB a month).
 
 - [ ] **Step 1: Write the scripts and both workflows.**
-- [ ] **Step 2: Run the budget locally** — Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: 2 test functions, test lines well under source lines, time under 60 s, exit 0.
+- [ ] **Step 2: Run the budget locally** — Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: 3 test functions, test lines well under source lines, time under 60 s, exit 0.
 - [ ] **Step 3: Check the secrets scan** — run the CI's gitleaks command locally on a scratch commit containing `P-1234567` (Review Focus 5). Expected: a finding. Drop the scratch commit.
 - [ ] **Step 4: Commit, push the branch, open a draft PR to `develop`.** Expected: `test` and `secrets-scan` pass; `full-assets` runs (Task 3 added slices and goldens) and passes. The owner makes `test` and `secrets-scan` required checks.
 - [ ] Commit message: `ci: test, secrets scan and full-assets tiers; LFS only when data changes`
@@ -285,8 +320,8 @@ def test_check_data_dist(member, content, max_bytes, ok, tmp_path):
 - [ ] **Step 4: Dry run locally, with the full LFS data present.**
   Run: `poetry build && python scripts/check_data.py dist dist/* && ls -l dist && docker build -t iannotatesv:dryrun . && docker run --rm -v "$PWD":/repo -w /repo iannotatesv:dryrun sh -c 'python "$(python -c "import os,iAnnotateSV;print(os.path.dirname(iAnnotateSV.__file__))")/iAnnotateSV.py" -r hg19 -i iAnnotateSV/data/test/testData.txt -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o /repo/out && cmp out/cv6_Annotated.txt tests/fixtures/golden/hg19_cv6_annotated.tsv'`
   Expected: check passes; the wheel is about 77 MB (estimate: 92 MB measured before Task 5, less 15.5 MB from DGV); `cmp` prints nothing. Delete `out/`.
-- [ ] **Step 5: Bump to 1.3.1.** The `CHANGES.rst` entry says: the wheel and image now contain the reference data (1.3.0 shipped LFS pointer files); the DGV file holds only the five columns read; annotation output is unchanged.
-- [ ] **Step 6: Run** — Run: `python -m pytest tests -q && python scripts/test_budget.py` — Expected: 7 passed (4 functions), exit 0.
-- [ ] **Step 7: Commit and mark the PR ready** — `git commit -am "release: 1.3.1 ships its data; one release workflow; image built from the wheel"`.
+- [ ] **Step 5: Bump to 1.3.1.** The `CHANGES.rst` entry says: the wheel and image now contain the reference data (1.3.0 shipped LFS pointer files); the DGV file holds only the five columns read; importing the package no longer configures logging; annotation output is unchanged.
+- [ ] **Step 6: Run** — Run: `python -m pytest tests -q && python scripts/test_budget.py` — Expected: 8 passed (5 functions), exit 0.
+- [ ] **Step 7: Commit and mark the PR ready** — stage each changed and deleted path by name (AGENTS.md: never `commit -a`), then `git commit -m "release: 1.3.1 ships its data; one release workflow; image built from the wheel"`.
 
 After merge: `release/1.3.1` → `master`, then the owner pushes the tag `1.3.1`. With the owner's approval to download it, run `pip download iAnnotateSV==1.3.1 --no-deps` and check that the first line of `iAnnotateSV/data/references/hg19.sv.table.txt` inside the wheel is the `#name` header.

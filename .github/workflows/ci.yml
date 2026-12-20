@@ -25,11 +25,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      # reportlab 3.6.13 has no cp312 wheel, and its renderPM extension needs the FreeType headers.
+      # reportlab 3.6.13 has no cp312 wheel, so it builds from source: its renderPM extension needs the FreeType
+      # headers, and its C code predates C23 (where `bool` is a keyword), so the install below compiles with gnu17.
       - name: FreeType headers for the reportlab build
         if: matrix.python-version == '3.12'
         run: sudo apt-get update && sudo apt-get install -y libfreetype6-dev
       - name: Install dependencies
+        env:
+          CFLAGS: ${{ matrix.python-version == '3.12' && '-std=gnu17' || '' }}
         run: pip install poetry && poetry install
       - name: Lint (ruff rules from pyproject.toml)
         run: poetry run ruff check .

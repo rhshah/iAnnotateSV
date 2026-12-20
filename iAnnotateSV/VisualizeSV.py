@@ -335,52 +335,6 @@ def makeReadFeatures(chrom, pos, strand, gds_features):
 # Work In Progress
 
 
-def makePlainImage(
-        refDF,
-        eventtype,
-        transcript1,
-        transcript2,
-        chr1,
-        chr2,
-        pos1,
-        pos2,
-        str1,
-        str2,
-        site1,
-        site2,
-        fusion,
-        gds_features):
-    transcript1Idx, = (refDF[refDF['#name'] == transcript1].index)
-    ExonCounts1 = int(refDF.iloc[transcript1Idx]['exonCount'])
-    transcript2Idx, = (refDF[refDF['#name'] == transcript2].index)
-    ExonCounts2 = int(refDF.iloc[transcript2Idx]['exonCount'])
-    if("before" in site1):
-        before_exonNum1 = site1[-1:]
-    if("after" in site1):
-        after_exonNum1 = site1[-1:]
-    if("before" in site2):
-        before_exonNum2 = site2[-1:]
-    if("after" in site2):
-        after_exonNum2 = site2[-1:]
-    beforeExons1 = []
-    afterExons1 = []
-    beforeExons2 = []
-    afterExons2 = []
-    for i in range(1, ExonCounts1):
-        if(before_exonNum1):
-            if(i <= int(before_exonNum1)):
-                beforeExons1.append("exon" + i)
-        if(after_exonNum1):
-            if(i >= int(after_exonNum1)):
-                afterExons1.append("exon" + i)
-    for i in range(1, ExonCounts2):
-        if(before_exonNum2):
-            if(i <= int(before_exonNum2)):
-                beforeExons2.append("exon" + i)
-        if(after_exonNum2):
-            if(i >= int(after_exonNum2)):
-                afterExons2.append("exon" + i)
-
 def get_concat_v_resize(im1, im2, resample=Image.BICUBIC, resize_big_image=True):
     if im1.width == im2.width:
         _im1 = im1

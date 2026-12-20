@@ -27,7 +27,7 @@ def ReadDGvFile(filename, verbose):
 def AnnotateDGv (verbose, count, sv, dgvDict):
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Checking Entry %d in DGv data", count)
-    # Initialize List to store repeat annotation
+    # Initialize List to store DGV annotation
     list_svloc1 = []
     list_svloc2 = []
     # Read SV Data

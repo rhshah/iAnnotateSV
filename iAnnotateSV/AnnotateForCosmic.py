@@ -11,7 +11,7 @@ getVar = lambda searchList, ind: [searchList[i] for i in ind]
 def AnnotateFromCosmicCensusFile (filename, verbose, count, sv):
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic", count)
-    # Initialize List to store comic annotations
+    # Initialize List to store COSMIC annotations
     list_ccData = []
     sv_gene1 = str(sv.loc['gene1'])
     sv_gene2 = str(sv.loc['gene2'])
@@ -47,7 +47,7 @@ def AnnotateFromCosmicCensusFile (filename, verbose, count, sv):
 def AnnotateFromCosmicFusionCountsFile (filename, verbose, count, sv):
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic Counts data", count)
-    # Initialize List to store comic annotations
+    # Initialize List to store COSMIC annotations
     sv_gene1 = str(sv.loc['gene1'])
     sv_gene2 = str(sv.loc['gene2'])
     sv_combo1 = sv_gene1 + "-" + sv_gene2

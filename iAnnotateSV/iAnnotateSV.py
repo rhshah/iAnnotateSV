@@ -345,4 +345,4 @@ if __name__ == "__main__":
     main()
     end_time = time.time()
     logger.info("iAnnotateSV: Elapsed time was %g seconds",
-                 (end_time - start_time))
+                (end_time - start_time))

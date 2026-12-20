@@ -1,0 +1,43 @@
+# Architecture: run flow and what each step writes
+
+Source of truth: `iAnnotateSV/iAnnotateSV.py`. Modules import each other by flat name (`import helper as hp`)
+until the library refactor (spec D11, roadmap L1); do not add package-relative imports before then.
+
+## Run flow
+
+1. `main` (`iAnnotateSV.py`) parses the CLI, opens `<outDir>/<prefix>_iAnnotateSV.log`, fills every unset data path
+   with its default (phase 0: through `helper.DataPath`, see `data-and-lfs.md`), reads the reference table with
+   `helper.ReadFile`, and calls `helper.ExtendPromoterRegion`. That function only copies `txStart`/`txEnd` into
+   `geneStart`/`geneEnd`; the promoter extension is commented out, so `-d` has no effect and zone 5 never occurs
+   (spec section 2, "Not defects").
+2. `main` reads the SV file and calls `processSV(svDF, refDF, args)`. For every SV row it annotates both
+   breakpoints, then predicts the pair's effect.
+3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript
+   whose `geneStart`-`geneEnd` holds the position and assigns each a zone (`coordinates-and-sites.md`). A chromosome
+   outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch and may raise
+   `IntergenicError` (`models.py`).
+4. Transcript choice:
+   - without `-c` (auto): `FindTranscript.FindATranscript` returns one transcript, the one with the smallest
+     distance column `d`, and writes the site text;
+   - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
+     `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
+5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
+6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
+   table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`).
+7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
+   adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) and writes
+   `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
+8. With `-p`, `plotSV` calls `VisualizeSV` (needs the UniProt file).
+
+## Files written per run (`-ofp PREFIX -o DIR`)
+
+| Step | File |
+|---|---|
+| `main` | `PREFIX_iAnnotateSV.log` |
+| `main` | `PREFIX_functional.txt` (13 columns, 15 with `-c`) |
+| `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
+| `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
+
+Column lists: `output-contract.md`. Known defects in this flow, to be fixed by plan 1 and never treated as intended
+behaviour: D1, D2, D3, D4, D5, D6 (`processSV`), D8, D9, D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
+Phase 0 changes none of them (Global Constraint: no output changes).

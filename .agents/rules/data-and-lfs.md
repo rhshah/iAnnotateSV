@@ -1,0 +1,59 @@
+# Data and Git LFS
+
+Sources: spec section 1 "Bundled data" and section 4 "Data"; phase 0 plan Global Constraints and Tasks 2, 3, 5, 6;
+decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-split-per-build.md`.
+
+## Rules
+
+1. **Data stays in the repo, in Git LFS** (decided 2026-12-19). The PyPI wheel and the GHCR image are both built from
+   the repo and both carry the data; nothing is downloaded at run time. Release assets and Zenodo were rejected.
+2. **Only data files of 1 MB or more are in LFS**, listed by path in `.gitattributes`. After Task 2 the list is
+   exactly four paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
+   `iAnnotateSV/data/database_of_genomic_variants/**`, `iAnnotateSV/data/UcscUniprotdomainInfo/**`. A new data file of
+   1 MB or more needs its own path line; the pre-commit hook blocks a large staged file that is not LFS.
+3. **Never run a full `git lfs pull`** (agents and ordinary CI). Use `git lfs pull --include <path>`. The free LFS
+   bandwidth (10 GiB a month) is kept for the full-assets check and the release.
+4. **Every file in `dist/` is at most 90,000,000 bytes** (PyPI's default limit is 100 MB per file).
+5. **Split per build only when the size check fails** (decided 2026-12-20). Then the large per-build files move into
+   `iannotatesv-data-hg19` and `iannotatesv-data-hg38` PyPI packages, built from the same repo and required by the
+   code package. Adding the hg38 data (roadmap L4) is expected to trip the check. It does not happen in phase 0.
+6. hg38 gets the same repeat, DGV and UniProt annotations as hg19 (roadmap L4, decided 2026-12-20). Until then an
+   hg38 run lacks those files (D10).
+7. COSMIC files stay; their versions are recorded in `iAnnotateSV/data/README.md`. MSK-internal data is never
+   shipped. A new data source needs its licence checked and recorded in that README first.
+
+## Data files (paths under `iAnnotateSV/data/`)
+
+| File | Size today | LFS after Task 2 | Content and how it is built |
+|---|---|---|---|
+| `references/hg19.sv.table.txt` | 14 MB | yes | genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`), unversioned ids (`NM_032291`); source and build recipe not recorded |
+| `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | not in the four-path list | same format; source and build recipe not recorded |
+| `repeat_region/hg19_repeatRegion.tsv` | 178 MB | yes | no header; `chrom start end repName score strand`; roadmap L3 ships it in compact form (59.1 to 36.0 MB) |
+| `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 74 MB | yes | UCSC's 22-column DGV format; only 5 columns are used. Task 5 slims it to `chrom chromStart chromEnd name varType` with `scripts/slim_dgv.py`; `--dgvFile` still accepts the full format |
+| `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | 27 MB | yes | UCSC UniProt annotation track (`annotationType` includes `domain`) |
+| `cosmic/CosmicConsensus_transFeb2014.tsv`, `cancer_gene_census.tsv`, `cosmic_fusion_counts.tsv` | under 1 MB | no (plain git) | 2014-era COSMIC releases |
+| `canonicalInfo/canonical_transcripts.txt`, `_cv5.txt`, `_cv6.txt` | under 1 MB | no (plain git) | `Gene` and `Transcripts` columns, tab-separated; cv6 wins over sv_annotator's list where they disagree (AGENTS.md invariant 4) |
+| `test/testData.txt`, `bigTestData.txt` | 30 and 133 lines | no | SV input files for the goldens |
+
+`iAnnotateSV/data/README.md` (Task 5) is the place for each file's source, version and build; where unknown it
+says "unknown". Do not guess a source in a rule.
+
+## Slices and `helper.DataPath`
+
+- Ordinary tests run on small plain-git slices of the four LFS files in `tests/fixtures/slices/hg19/`, at their
+  package-relative paths, built by `scripts/make_test_slices.py --build hg19 --svs FILE... --out DIR`. `--check`
+  rebuilds from the full data and names every file that differs. Run it whenever a test SV or data file changes.
+- `helper.DataPath(rel)` is the one lookup for default data. If `IANNOTATESV_DATA_DIR` is set and `<dir>/<rel>`
+  exists it is used, else `<package>/data/<rel>`. A file that begins with `version https://git-lfs.github.com/spec/v1`
+  raises `RuntimeError` naming the path and the `git lfs pull --include "iAnnotateSV/data/<rel>"` command. A run never
+  annotates with pointer text (the 1.3.0 failure, D12). Paths given on the command line are used as given.
+- Tests set the data folder to the slices (`use_test_data`); `IANNOTATESV_TEST_DATA=full` uses the package data.
+
+## Release checks (`.github/workflows/release.yml`, `scripts/check_data.py`)
+
+On a tag `*.*.*` (the owner creates it) or a manual dispatch: check out with `lfs: true`; `check_data.py tree`
+(every LFS file equals its pointer oid); fail unless the tag equals `poetry version -s`; `poetry build`;
+`check_data.py dist dist/*` (each file at most 90,000,000 bytes, no LFS pointer under `iAnnotateSV/data/`, LFS members
+hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden; publish to PyPI and GHCR
+only when the dispatch asks for it. The `Dockerfile` installs the wheel, so `.git` and `.git/lfs` never enter the
+image. Agents do not tag, push or publish.

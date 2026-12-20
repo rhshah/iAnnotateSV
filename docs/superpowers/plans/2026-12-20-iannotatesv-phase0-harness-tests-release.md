@@ -191,11 +191,13 @@ def test_lfs_pointer_is_refused(tmp_path, monkeypatch):
 
 **Files:**
 - Modify: `pyproject.toml` (`[tool.ruff.lint]`), `.githooks/pre-commit` (ruff reads its rules from `pyproject.toml`), every `.py` file with a finding (`iAnnotateSV/*.py`, `setup.py`), `iAnnotateSV/iAnnotateSV.py` and `iAnnotateSV/AddExternalAnnotations.py` (the two entry points)
+- Modify: `.claude/settings.json` (a PostToolUse hook that lints each edited `.py` file)
 - Create: `tests/test_logging.py`
 
 **Interfaces:**
 - `pyproject.toml`: `[tool.ruff.lint] select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201"]` and `per-file-ignores = {"docs/conf.py" = ["ERA001"]}` (Sphinx's template keeps its options as comments). The hook and CI run `ruff check` with no `--select`, so `pyproject.toml` holds the one list.
 - Every module that logs: `logger = logging.getLogger(__name__)`; `logging.info`, `logging.warn` and `logging.critical` calls become `logger.info`, `logger.warning` and `logger.critical`. Logging is configured (`logging.basicConfig`, `coloredlogs.install`) only inside `iAnnotateSV.main` and `AddExternalAnnotations.main`, never at import. Importing any module adds no handler and changes no level.
+- `.claude/settings.json` gains a `PostToolUse` hook for `Edit|Write` that runs `ruff check` on the edited file when it ends in `.py` and hands any finding back to Claude (exit code 2, findings on stderr), so lint drift is fixed in the edit that caused it (SDLC playbook, "hooks as build-time guardrails"). Read Claude Code's hooks documentation before writing it.
 - Measured before this task (ruff 0.6.3): 54 findings outside `docs/conf.py`: 17 ERA001, 16 F841, 11 F401, 9 B007, 1 T201; 8 import-time `coloredlogs.install` calls; 6 `logging.warn`.
 
 - [ ] **Step 1: Write the failing test**:
@@ -213,8 +215,8 @@ def test_import_leaves_logging_alone():
 
 - [ ] **Step 2: Run** — Run: `python -m pytest tests/test_logging.py -q` — Expected: FAIL (an import-time `coloredlogs.install` adds a handler).
 - [ ] **Step 3: Fix every finding by hand, and move logging setup to the entry points.** An unused variable whose right side has an effect keeps the call; commented-out code is deleted (git keeps it); an unused loop variable becomes `_`; the `print` becomes a logger call. Never `--unsafe-fixes`. A comment or log message that the code no longer matches is fixed; a doubtful one is listed in the report, not guessed at.
-- [ ] **Step 4: Verify** — Run: `ruff check . && python -m pytest tests -q && IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q && bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` — Expected: ruff clean; 4 passed; 2 passed; no golden changes.
-- [ ] **Step 5: Commit** — `git add pyproject.toml .githooks/pre-commit setup.py iAnnotateSV tests/test_logging.py && git commit -m "refactor: code hygiene baseline; logging configured only at entry points"`
+- [ ] **Step 4: Verify** — Run: `ruff check . && python -m pytest tests -q && IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q && bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` — Expected: ruff clean; 4 passed; 2 passed; no golden changes. Then pipe a sample `PostToolUse` JSON for a scratch `.py` file with an unused import into the hook command: expected exit 2 naming F401; for a clean file, exit 0. Delete the scratch file.
+- [ ] **Step 5: Commit** — `git add pyproject.toml .githooks/pre-commit .claude/settings.json setup.py iAnnotateSV tests/test_logging.py && git commit -m "refactor: code hygiene baseline; logging configured only at entry points"`
 
 ---
 

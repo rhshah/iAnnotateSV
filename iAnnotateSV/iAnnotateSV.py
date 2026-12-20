@@ -164,9 +164,6 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
-    # Get current location
-    this_dir, this_filename = os.path.split(__file__)
-    
     # Check if file for canonical transcript is given or not
     if(args.canonicalTranscripts):
         args.autoSelect = False
@@ -175,49 +172,39 @@ def main(command=None):
         if(args.refFile):
             pass
         else:
-            refFile = args.refVersion + ".sv.table.txt"
-            refFile = os.path.join(this_dir, "data/references", refFile)
-            args.refFile = refFile
+            args.refFile = hp.DataPath("references/" + args.refVersion + ".sv.table.txt")
         if(args.rrFilename):
             rrPath = args.rrFilename
         else:
-            rrFilename = args.refVersion + "_repeatRegion.tsv"
-            rrPath = os.path.join(this_dir, "data/repeat_region", rrFilename)
+            rrPath = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
             args.rrFilename = rrPath
         if(args.dgvFilename):
             dgvPath = args.dgvFilename
         else:
-            dgvFilename = args.refVersion + "_DGv_Annotation.tsv"
-            dgvPath = os.path.join(
-                this_dir, "data/database_of_genomic_variants", dgvFilename)
+            dgvPath = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")
             args.dgvFilename = dgvPath
         if(args.ccFilename):
             ccPath = args.ccFilename
         else:
-            ccFilename = "cancer_gene_census.tsv"
-            ccPath = os.path.join(this_dir, "data/cosmic", ccFilename)
+            ccPath = hp.DataPath("cosmic/cancer_gene_census.tsv")
             args.ccFilename = ccPath
         if(args.cctFilename):
             cctPath = args.cctFilename
         else:
-            cctFilename = "cosmic_fusion_counts.tsv"
-            cctPath = os.path.join(this_dir, "data/cosmic", cctFilename)
+            cctPath = hp.DataPath("cosmic/cosmic_fusion_counts.tsv")
             args.cctFilename = cctPath
         if(args.uniprot):
             uniprotPath = args.uniprot
         else:
-            upFilename = args.refVersion + ".uniprot.spAnnot.table.txt"
-            args.uniprot = str(os.path.join(
-                this_dir, "data/UcscUniprotdomainInfo", upFilename))
+            args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
             uniprotPath = args.uniprot
-        args.allCanonicalTranscriptsPath = str(os.path.join(
-            this_dir, "data/canonicalInfo/canonical_transcripts.txt"))
+        args.allCanonicalTranscriptsPath = hp.DataPath("canonicalInfo/canonical_transcripts.txt")
     else:
         if(args.verbose):
             logging.fatal(
                 "iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
             sys.exit()
-    (refDF) = hp.ReadFile(refFile)
+    (refDF) = hp.ReadFile(args.refFile)
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename)
     annDF = processSV(svDF, NewRefDF, args)

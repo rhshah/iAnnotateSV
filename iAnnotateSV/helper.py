@@ -5,7 +5,31 @@ Created on 25/11/2014.
 
 """
 from __future__ import division
+import os
 import pandas as pd
+
+LFS_POINTER_START = b"version https://git-lfs.github.com/spec/v1"
+DATA_DIR_ENV = "IANNOTATESV_DATA_DIR"
+
+'''
+Find a bundled data file by its path under the package data folder.
+IANNOTATESV_DATA_DIR, when set and holding the file, wins over the package copy.
+A Git LFS pointer is refused: annotating with pointer text gives wrong output (D12).
+'''
+
+
+def DataPath(rel):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", rel)
+    override_dir = os.environ.get(DATA_DIR_ENV)
+    if override_dir and os.path.isfile(os.path.join(override_dir, rel)):
+        path = os.path.join(override_dir, rel)
+    if os.path.isfile(path):
+        with open(path, "rb") as fin:
+            if fin.read(len(LFS_POINTER_START)) == LFS_POINTER_START:
+                raise RuntimeError(
+                    "%s is a Git LFS pointer, not data. Fetch it with: "
+                    "git lfs pull --include \"iAnnotateSV/data/%s\"" % (path, rel))
+    return path
 
 '''
 Read the Human Annotation using pandas

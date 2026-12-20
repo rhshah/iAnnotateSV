@@ -23,6 +23,12 @@ coloredlogs = "15.0.1"
 flake8 = "*"
 ruff = "*"
 sphinx = "*"
+pytest = "*"
+
+[tool.pytest.ini_options]
+markers = [
+    "full: needs the full LFS data files (full-assets tier)",
+]
 
 [build-system]
 requires = ["poetry-core"]

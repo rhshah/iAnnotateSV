@@ -15,7 +15,6 @@ def PredictFunctionForSV(ann1S, ann2S):
     txactive2 = (ann2S.zone2 > 0 and ann2S.zone2 != 3)
 
     txt = '-'
-    #typeclass = None
     if(txactive1 and strandmatch1) and (txactive2 and strandmatch2):
         txt = 'Antisense Fusion'
     elif(txactive1 and strandmatch1) or (txactive2 and strandmatch2):

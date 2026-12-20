@@ -5,20 +5,19 @@ Created on 12/23/2015
 '''
 import pandas as pd
 import logging
-import coloredlogs
+logger = logging.getLogger(__name__)
 # Gives elements at particular index in list
 getVar = lambda searchList, ind: [searchList[i] for i in ind]
-coloredlogs.install(level='DEBUG')
 def AnnotateFromCosmicCensusFile (filename, verbose, count, sv):
     if(verbose):
-        logging.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic", count)
+        logger.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic", count)
     # Initialize List to store comic annotations
     list_ccData = []
     sv_gene1 = str(sv.loc['gene1'])
     sv_gene2 = str(sv.loc['gene2'])
  
     with open(filename, 'r') as filecontent:
-        header = filecontent.readline()
+        filecontent.readline()
         for line in filecontent:
             data = line.rstrip('\n').split('\t')
             if(str(data[0]) == sv_gene1): 
@@ -47,7 +46,7 @@ def AnnotateFromCosmicCensusFile (filename, verbose, count, sv):
 
 def AnnotateFromCosmicFusionCountsFile (filename, verbose, count, sv):
     if(verbose):
-        logging.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic Counts data", count)
+        logger.info("iAnnotateSV::AnnotateForCosmic: Checking Entry %d in Cosmic Counts data", count)
     # Initialize List to store comic annotations
     sv_gene1 = str(sv.loc['gene1'])
     sv_gene2 = str(sv.loc['gene2'])
@@ -55,7 +54,7 @@ def AnnotateFromCosmicFusionCountsFile (filename, verbose, count, sv):
     sv_combo2 = sv_gene2 + "-" + sv_gene1
  
     countDF = pd.read_csv(filename, sep='\t', header=0, keep_default_na='True')
-    for index,row in countDF.iterrows():
+    for _,row in countDF.iterrows():
         gene1 = str(row.loc["Gene1"])
         gene2 = str(row.loc["Gene2"])
         combo1 = gene1 + "-" + gene2

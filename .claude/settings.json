@@ -21,5 +21,18 @@
       "Bash(git push *+master*)",
       "Bash(git push *+develop*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/*.py) command -v ruff >/dev/null && { ruff check -- \"$f\" >&2 || exit 2; };; esac; exit 0"
+          }
+        ]
+      }
+    ]
   }
 }

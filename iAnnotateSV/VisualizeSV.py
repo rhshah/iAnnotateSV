@@ -5,14 +5,12 @@ Description: This will help to plot SV using Genome Diagram from bio python
 '''
 from Bio.SeqFeature import SeqFeature, FeatureLocation
 from Bio.Graphics import GenomeDiagram
-from reportlab.lib.colors import red, grey, orange, green, brown, blue, lightblue, purple
-import sys
+from reportlab.lib.colors import red, orange, green, brown, blue, purple
 import os
 import logging
 from PIL import Image
-import coloredlogs
+logger = logging.getLogger(__name__)
 
-coloredlogs.install(level='DEBUG')
 
 def VisualizeSV(svDF, refDF, upDF, args):
     staticDir = args.outFilePrefix + "_iAnnotateSVplots"
@@ -21,8 +19,8 @@ def VisualizeSV(svDF, refDF, upDF, args):
         os.mkdir(AnalysisDir)
     except OSError:
         if(args.verbose):
-            logging.warn("iAnnotateSV::VisualizeSV: Dir: %s exists thus we wont be making it. Thus Results would be over-written", AnalysisDir)
-    for count, row in svDF.iterrows():
+            logger.warning("iAnnotateSV::VisualizeSV: Dir: %s exists thus we wont be making it. Thus Results would be over-written", AnalysisDir)
+    for _, row in svDF.iterrows():
         # print row
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
@@ -60,7 +58,6 @@ def VisualizeSV(svDF, refDF, upDF, args):
                 eventtype = "Deletion"
             else:
                 eventtype = "Translocation"
-            #imageMSG = eventtype + " causing " + fusion
             if(gene1 != gene2):
                 outFile1Name = AnalysisDir + "/" + gene1 + "-" + str(chr1) + "_" + str(
                     pos1) + "_" + gene2 + "-" + str(chr2) + "_" + str(pos2) + "_" + str(eventtype) + "-part1.jpg"
@@ -103,7 +100,6 @@ def VisualizeSV(svDF, refDF, upDF, args):
                     (gds_features) = makeUniProtFeatures(domain1Idx, upDF, gds_features)
                 gdd1.draw(
                     format='linear',
-                    #pagesize='A4',
                     fragments=1,
                     start=minLen1 -
                     1000,
@@ -126,7 +122,6 @@ def VisualizeSV(svDF, refDF, upDF, args):
                 # draw the object and store in memory
                 gdd2.draw(
                     format='linear',
-                    #pagesize='A4',
                     fragments=1,
                     start=minLen2 -
                     1000,
@@ -135,8 +130,6 @@ def VisualizeSV(svDF, refDF, upDF, args):
                 # Write the object to a file
                 gdd2.write(outFile2Name, "JPG", dpi=300)
                 # merge Images
-                img1 = Image.open(outFile1Name)
-                img2 = Image.open(outFile2Name)
                 images = map(Image.open, [outFile1Name, outFile2Name])
                 w = max(i.size[0] for i in images)
                 mh = sum(i.size[1] for i in images)
@@ -203,11 +196,6 @@ def VisualizeSV(svDF, refDF, upDF, args):
                     end=max_len +
                     1000)
                 gdd.write(outFileName, "JPG", dpi=300)
-            #gdd = GenomeDiagram.Diagram("Fusion Image")
-            #featureName = gene1 + ":" + gene2 + ":" + eventtype
-            #gdt_features = gdd.new_track(1, greytrack=True, name=featureName)
-            #gds_features = gdt_features.new_set()
-            # makePlainImage(refDF,eventtype,transcript1,transcript2,chr1,chr2,pos1,pos2,str1,str2,site1,site2,fusion,gds_features)
 
 
 def processData(chrom, transcript, refDF, upDF):
@@ -232,7 +220,7 @@ def processData(chrom, transcript, refDF, upDF):
                 up_recordIndex.append(index)
     allMaxVal = []
     allMinVal = []
-    for index, val in enumerate(up_recordIndex):
+    for _, val in enumerate(up_recordIndex):
         chromStart = upDF.iloc[val]['chromStart']
         chromEnd = upDF.iloc[val]['chromEnd']
         maxVal = max(refTxEn, chromEnd)
@@ -256,12 +244,8 @@ def makeReferenceFeatures(transcript, site, chrom, pos, refDF, gds_features):
         transcriptIdx, = (transcripts[transcripts['chrom'] == chrom].index)
     else:
         transcriptIdx, = (refDF[refDF['#name'] == transcript].index)
-    refTxSt = int(refDF.iloc[transcriptIdx]['txStart'])
-    refTxEn = int(refDF.iloc[transcriptIdx]['txEnd'])
-    # print "2:",transcriptIdx,"\n",refTxSt,"\n", refTxEn, "\n"
     ExonSts = filter(None, refDF.iloc[transcriptIdx]['exonStarts'].split(","))
     ExonEnds = filter(None, refDF.iloc[transcriptIdx]['exonEnds'].split(","))
-    #ExonCounts = int(refDF.iloc[transcriptIdx]['exonCount'])
     transcriptStrand = str(refDF.iloc[transcriptIdx]['strand'])
     if(transcriptStrand == "+"):
         transcriptStrand = +1
@@ -303,8 +287,7 @@ def makeReferenceFeatures(transcript, site, chrom, pos, refDF, gds_features):
 
 
 def makeUniProtFeatures(domainIdx, upDF, gds_features):
-    #colors = ["green", "purple", "blue", "brown", "teal", "red", "yellow"]
-    for index, val in enumerate(domainIdx):
+    for _, val in enumerate(domainIdx):
         chromStart = upDF.iloc[val]['chromStart']
         chromEnd = upDF.iloc[val]['chromEnd']
         fname = upDF.iloc[val]['name']
@@ -368,15 +351,9 @@ def makePlainImage(
         fusion,
         gds_features):
     transcript1Idx, = (refDF[refDF['#name'] == transcript1].index)
-    ExonSts1 = filter(None, refDF.iloc[transcript1Idx]['exonStarts'].split(","))
-    ExonEnds1 = filter(None, refDF.iloc[transcript1Idx]['exonEnds'].split(","))
     ExonCounts1 = int(refDF.iloc[transcript1Idx]['exonCount'])
-    transcript1Strand = str(refDF.iloc[transcript1Idx]['strand'])
     transcript2Idx, = (refDF[refDF['#name'] == transcript2].index)
-    Exon1Sts2 = filter(None, refDF.iloc[transcript2Idx]['exonStarts'].split(","))
-    Exon1Ends2 = filter(None, refDF.iloc[transcript2Idx]['exonEnds'].split(","))
     ExonCounts2 = int(refDF.iloc[transcript2Idx]['exonCount'])
-    transcript2Strand = str(refDF.iloc[transcript2Idx]['strand'])
     if("before" in site1):
         before_exonNum1 = site1[-1:]
     if("after" in site1):

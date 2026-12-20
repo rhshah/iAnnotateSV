@@ -5,19 +5,17 @@ Created on 12/23/2015
 '''
 
 from collections import defaultdict
-import pandas as pd
 import logging
-import coloredlogs
+logger = logging.getLogger(__name__)
 # Gives elements at particular index in list
 getVar = lambda searchList, ind: [searchList[i] for i in ind]
-coloredlogs.install(level='DEBUG')
 def ReadDGvFile(filename, verbose):
     if(verbose):
-        logging.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
+        logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
     # Initialize dictionary of lists 
     dataDict = defaultdict(list)
     with open(filename, 'r') as filecontent:
-        header = filecontent.readline()
+        filecontent.readline()
         for line in filecontent:
             data = line.rstrip('\n').split('\t')
             processedData = (data[0].replace('chr', ''))
@@ -28,7 +26,7 @@ def ReadDGvFile(filename, verbose):
          
 def AnnotateDGv (verbose, count, sv, dgvDict):
     if(verbose):
-        logging.info("iAnnotateSV::AnnotateForDGv: Checking Entry %d in DGv data", count)
+        logger.info("iAnnotateSV::AnnotateForDGv: Checking Entry %d in DGv data", count)
     # Initialize List to store repeat annotation
     list_svloc1 = []
     list_svloc2 = []
@@ -50,7 +48,7 @@ def AnnotateDGv (verbose, count, sv, dgvDict):
                 list_svloc1.append(joinedData)
     else:
         if(verbose):
-            logging.warn("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr1)        
+            logger.warning("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr1)        
     list_loc2 = dgvDict.get(sv_chr2, "None")
     if(list_loc2 != "None"):
         for loc in list_loc2:
@@ -63,5 +61,5 @@ def AnnotateDGv (verbose, count, sv, dgvDict):
                 list_svloc2.append(joinedData)
     else:
         if(verbose):
-            logging.warn("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr2)    
+            logger.warning("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr2)    
     return (list_svloc1, list_svloc2)

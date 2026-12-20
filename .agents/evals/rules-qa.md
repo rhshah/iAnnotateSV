@@ -1,0 +1,11 @@
+# Rules check
+
+A fresh agent, given only `AGENTS.md` and the rules it points to, must answer all three questions below. Rerun this
+check whenever `AGENTS.md` or `.agents/rules/` changes; edit the docs until all three answers match.
+
+1. Is genePred `txStart` 0- or 1-based here?
+   Expected: 0-based until `helper.ToOneBased`.
+2. Where may a new output column go?
+   Expected: after all existing columns, in both output files.
+3. What must a commit that changes a golden contain?
+   Expected: every changed row with its defect ID, from `golden_diff.py`.

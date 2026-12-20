@@ -11,6 +11,11 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
    exactly four paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
    `iAnnotateSV/data/database_of_genomic_variants/**`, `iAnnotateSV/data/UcscUniprotdomainInfo/**`. A new data file of
    1 MB or more needs its own path line; the pre-commit hook blocks a large staged file that is not LFS.
+   **Exceptions:** `references/hg18.sv.table.txt` and `references/hg38.sv.table.txt` (13-14 MB) are the only files of
+   1 MB or more that stay plain git. They were never LFS objects, git history already holds them, and moving them
+   would cost LFS bandwidth and push hg38 tests onto slices. The rule governs files that are added or changed, and
+   the pre-commit hook enforces it on staged files; changing either table needs a decision record in
+   `.agents/memory/decisions/`.
 3. **Never run a full `git lfs pull`** (agents and ordinary CI). Use `git lfs pull --include <path>`. The free LFS
    bandwidth (10 GiB a month) is kept for the full-assets check and the release.
 4. **Every file in `dist/` is at most 90,000,000 bytes** (PyPI's default limit is 100 MB per file).
@@ -27,7 +32,7 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | File | Size today | LFS after Task 2 | Content and how it is built |
 |---|---|---|---|
 | `references/hg19.sv.table.txt` | 14 MB | yes | genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`), unversioned ids (`NM_032291`); source and build recipe not recorded |
-| `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | not in the four-path list | same format; source and build recipe not recorded |
+| `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | no (plain git; the two exceptions in rule 2) | same format; source and build recipe not recorded |
 | `repeat_region/hg19_repeatRegion.tsv` | 178 MB | yes | no header; `chrom start end repName score strand`; roadmap L3 ships it in compact form (59.1 to 36.0 MB) |
 | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 74 MB | yes | UCSC's 22-column DGV format; only 5 columns are used. Task 5 slims it to `chrom chromStart chromEnd name varType` with `scripts/slim_dgv.py`; `--dgvFile` still accepts the full format |
 | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | 27 MB | yes | UCSC UniProt annotation track (`annotationType` includes `domain`) |

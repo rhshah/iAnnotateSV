@@ -29,3 +29,4 @@ Rules around the gates:
 - Phase 0 itself must leave all four goldens byte-identical (Global Constraint: no output changes).
 - Reproduce the failing gate locally before you fix it; do not skip a gate because CI is green on another one.
 - The gates do not replace reading the diff. Every gate above can pass on a wrong change.
+- After any change to `AGENTS.md` or `.agents/rules/`, rerun the rules check in `.agents/evals/rules-qa.md`.

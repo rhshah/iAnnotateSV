@@ -16,7 +16,8 @@
       "Bash(git push *refs/tags/*)",
       "Bash(git tag -a *)",
       "Bash(git tag -s *)",
-      "Bash(git tag -d *)"
+      "Bash(git tag -d *)",
+      "Edit(/tests/fixtures/golden/**)"
     ]
   }
 }

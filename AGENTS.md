@@ -58,6 +58,26 @@ python scripts/check_data.py tree                         # LFS files match thei
 `core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit hook and git-lfs's four shims
 (post-checkout, post-commit, post-merge, pre-push). CI's secrets scan catches what the hook would if it is not set.
 
+## Verifying your work (run before reporting any task done; paste the output)
+
+- `python -m pytest tests -q`: prints "N passed", nothing failed.
+- `python scripts/test_budget.py --junit report.xml`: exits 0.
+- `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
+  fixes a listed defect.
+- `ruff check --select E9,F63,F7,F82 .`: clean.
+
+If a test or golden fails, fix the code, never the test or the golden.
+
+## Things agents get wrong (a mistake seen twice gets added here)
+
+- genePred starts are 0-based (D3, D9).
+- `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
+  (spec section 3, decision 7).
+- The repeat reader skips the file's first row (D13).
+- The repeat columns are named `repName-repClass-repFamily` but hold `repName-score-strand` (spec section 2, "kept as is").
+- An LFS pointer file gets annotated as if it were data (D12); `DataPath` refuses it.
+- Never run a full `git lfs pull`.
+
 ## Rule files (read the one for your change)
 
 - `.agents/rules/architecture.md`: run flow and what each step writes

@@ -29,3 +29,5 @@ If you cannot pull LFS (no network, no approval), run gates 1-3, say that gates 
 report a pass for a gate you did not run. Remove `report.xml` afterwards; do not commit it.
 
 A pass means the gates found nothing; read the diff too (what each gate cannot see is in `validation-gates.md`).
+
+If `AGENTS.md` or `.agents/rules/` changed, also run the rules check in `.agents/evals/rules-qa.md`.

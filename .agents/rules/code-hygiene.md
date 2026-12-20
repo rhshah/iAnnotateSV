@@ -36,6 +36,6 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 
 - `docs/conf.py` is exempt from `ERA001` (Sphinx's template keeps its options as comments).
 - Baseline: 54 findings before Task 3b (ruff 0.6.3, outside `docs/conf.py`); `ruff check .` is clean after it.
-- Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap is the
+- Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap (`MAX_DUPLICATE_LINES`) is the
   count Task 4 measures after Task 3b's cleanup, recorded in the decision record. Lowering it is free (plan 1 rewrites
   the breakpoint code and lowers it); raising it needs a decision record.

@@ -37,5 +37,6 @@ LABEL org.opencontainers.image.description="This container uses python 3.10 as t
 
 ################## INSTALL ##########################
 
-COPY --from=build /wheels /wheels
-RUN pip install --no-index --find-links /wheels iAnnotateSV && rm -rf /wheels
+# Bind-mount the wheels: they never become a layer, so the data is in the image once.
+RUN --mount=type=bind,from=build,source=/wheels,target=/wheels \
+    pip install --no-index --find-links /wheels iAnnotateSV

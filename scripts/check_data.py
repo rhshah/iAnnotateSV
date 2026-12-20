@@ -28,6 +28,16 @@ def sha256(fin, head=b""):
     return digest.hexdigest()
 
 
+def check_content(fin, where, oid, hint=""):
+    """Return a problem for a pointer or a sha256 differing from oid (oid may be None: pointer check only)."""
+    head = fin.read(len(POINTER_START))
+    if head == POINTER_START:
+        return f"{where}: still an LFS pointer{hint}"
+    if oid and sha256(fin, head) != oid:
+        return f"{where}: sha256 differs from its LFS oid"
+    return None
+
+
 def lfs_files(listing_file=None):
     """Return {path: oid} from `git lfs ls-files -l`, or from a file with the same lines."""
     if listing_file:
@@ -56,11 +66,9 @@ def check_tree():
             problems.append(f"{path}: missing")
             continue
         with open(full, "rb") as fin:
-            head = fin.read(len(POINTER_START))
-            if head == POINTER_START:
-                problems.append(f"{path}: still an LFS pointer; run `git lfs pull --include {path}`")
-            elif sha256(fin, head) != oid:
-                problems.append(f"{path}: sha256 differs from its LFS pointer")
+            problem = check_content(fin, path, oid, f"; run `git lfs pull --include {path}`")
+        if problem:
+            problems.append(problem)
     return report(problems, f"{len(files)} LFS files checked")
 
 
@@ -89,13 +97,10 @@ def check_dist(archives, max_bytes, listing_file):
         for name, fin in archive_members(archive):
             if "iAnnotateSV/data/" not in name:
                 continue
-            head = fin.read(len(POINTER_START))
-            if head == POINTER_START:
-                problems.append(f"{archive}: {name} is an LFS pointer, not data")
-                continue
             oid = next((o for path, o in lfs.items() if name == path or name.endswith("/" + path)), None)
-            if oid and sha256(fin, head) != oid:
-                problems.append(f"{archive}: {name} differs from its LFS oid")
+            problem = check_content(fin, f"{archive}: {name}", oid)
+            if problem:
+                problems.append(problem)
     return report(problems, f"{len(archives)} files checked")
 
 
@@ -108,4 +113,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.mode == "tree":
         sys.exit(check_tree())
+    if not args.files:
+        sys.exit("dist: no files given; pass the wheel and sdist, for example dist/*")
     sys.exit(check_dist(args.files, args.max_bytes, args.lfs_list))

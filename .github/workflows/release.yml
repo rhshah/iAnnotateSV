@@ -1,5 +1,6 @@
 # One release workflow: check the data, build the wheel, check the dist files, build the image from
-# the wheel and smoke-test it, and publish only on a tag push or when `publish` is true.
+# the wheel and smoke-test it. It publishes only on a tag push, or on a manual run on a tag with
+# `publish` true; a manual run on a branch never publishes. The image pushed is the one smoke-tested.
 # 1.3.0 shipped Git LFS pointer files because the old publish workflows checked out without LFS.
 name: Release
 
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish to PyPI and GHCR (otherwise build and test only)"
+        description: "Publish to PyPI and GHCR (only on a tag ref; otherwise build and test only)"
         type: boolean
         default: false
 
@@ -75,44 +76,49 @@ jobs:
              python "$pkg/iAnnotateSV.py" -r hg19 -i "$pkg/data/test/testData.txt" \
                -c "$pkg/data/canonicalInfo/canonical_transcripts_cv6.txt" -ofp cv6 -o /out'
           cmp "$out/cv6_Annotated.txt" tests/fixtures/golden/hg19_cv6_annotated.tsv
+      # Hand the tested image to the publish job; the data is already compressed, so no zip level.
+      - name: Save the tested image
+        env:
+          IMAGE: ghcr.io/rhshah/iannotatesv:${{ steps.version.outputs.version }}
+        run: |
+          docker image inspect --format 'tested image {{.Id}}' "$IMAGE"
+          docker save "$IMAGE" | gzip > image.tar.gz
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/*
+          name: release
+          path: |
+            dist/*
+            image.tar.gz
+          compression-level: 0
 
-  # 5. Publish only on a tag push, or when asked on a manual run.
+  # 5. Publish on a tag push, or on a manual run on a tag with `publish` true.
   publish:
     needs: build
-    if: github.ref_type == 'tag' || inputs.publish
+    if: github.event_name == 'push' || (inputs.publish && github.ref_type == 'tag')
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
       - uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist
+          name: release
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
-      - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.RS_PAT }}
-      - name: Push the image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: |
-            ghcr.io/rhshah/iannotatesv:${{ needs.build.outputs.version }}
-            ghcr.io/rhshah/iannotatesv:latest
-          build-args: |
-            iAnnotateSV_VERSION=${{ needs.build.outputs.version }}
+      - name: Push the tested image
+        env:
+          IMAGE: ghcr.io/rhshah/iannotatesv
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          docker load < image.tar.gz
+          docker image inspect --format 'pushing image {{.Id}}' "$IMAGE:$VERSION"
+          docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"

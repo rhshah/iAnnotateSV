@@ -7,20 +7,25 @@
 # are not part of the commit. Heavy checks stay in CI.
 set -euo pipefail
 
-staged="$(git diff --cached --name-only --diff-filter=ACM)"
-[ -z "$staged" ] && exit 0
+# Added, copied, modified and renamed paths, NUL-separated so names with spaces
+# stay intact. Read into an array (no mapfile: macOS ships bash 3.2).
+files=()
+while IFS= read -r -d '' f; do
+    files+=("$f")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+[ "${#files[@]}" -eq 0 ] && exit 0
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
 # 1) A file of 1 MB or more must be stored through Git LFS.
 big=""
-while IFS= read -r f; do
+for f in "${files[@]}"; do
     size="$(git cat-file -s ":$f")"
     if [ "$size" -ge 1048576 ]; then
         filter="$(git check-attr filter -- "$f" | sed 's/.*: //')"
         [ "$filter" = "lfs" ] || big="$big$f ($size bytes)"$'\n'
     fi
-done <<< "$staged"
+done
 if [ -n "$big" ]; then
     echo "pre-commit BLOCKED: file of 1 MB or more outside Git LFS." >&2
     printf '  %s\n' "${big%$'\n'}" >&2
@@ -32,10 +37,15 @@ fi
 # 2) Data and sample files only live in the data folder and the test folders.
 DATA_RE='\.(tsv|tsv\.gz|txt\.gz|csv|bam|bai|cram|vcf|vcf\.gz|xlsx|maf|bed|bed\.gz)$'
 ALLOWED_RE='^(iAnnotateSV/data/|tests/fixtures/|tests/cases/)'
-offenders="$(printf '%s\n' "$staged" | grep -E "$DATA_RE" | grep -vE "$ALLOWED_RE" || true)"
+offenders=""
+for f in "${files[@]}"; do
+    if [[ "$f" =~ $DATA_RE ]] && ! [[ "$f" =~ $ALLOWED_RE ]]; then
+        offenders="$offenders$f"$'\n'
+    fi
+done
 if [ -n "$offenders" ]; then
     echo "pre-commit BLOCKED: data or sample file staged outside an allowed folder." >&2
-    printf '  %s\n' $offenders >&2
+    printf '  %s\n' "${offenders%$'\n'}" >&2
     echo "Unstage it. Allowed: iAnnotateSV/data/, tests/fixtures/, tests/cases/." >&2
     exit 1
 fi
@@ -57,14 +67,17 @@ if ! report="$(gitleaks git --staged --config "$REPO_ROOT/.gitleaks.toml" \
 fi
 
 # 4) Fatal Python errors on staged .py files.
-py="$(printf '%s\n' "$staged" | grep -E '\.py$' || true)"
-if [ -n "$py" ]; then
+py=()
+for f in "${files[@]}"; do
+    case "$f" in *.py) py+=("$f") ;; esac
+done
+if [ "${#py[@]}" -gt 0 ]; then
     if ! command -v ruff >/dev/null 2>&1; then
         echo "pre-commit BLOCKED: ruff is not installed, so staged .py files" >&2
         echo "cannot be checked. Install it (pip install ruff), then commit again." >&2
         exit 1
     fi
-    if ! printf '%s\n' "$py" | xargs ruff check --select E9,F63,F7,F82; then
+    if ! ruff check --select E9,F63,F7,F82 -- "${py[@]}"; then
         echo "pre-commit BLOCKED: ruff found errors in staged .py files. Fix, then re-stage." >&2
         exit 1
     fi

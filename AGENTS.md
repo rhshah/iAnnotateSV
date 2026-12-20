@@ -24,8 +24,7 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
    D3, D9). Never compare a position with a 0-based start. Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/iAnnotateSV.rst`). A transcript strand is `+` or `-`; do not mix the two.
-4. **Canonical lists.** Where `canonical_transcripts_cv6.txt` and sv_annotator's list disagree, cv6 wins until
-   spec section 6 is decided.
+4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
 5. **MSK wording** (plan 2) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
 6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
    lists every changed row with its defect ID. A changed row with no defect ID is a bug, not a regeneration.

@@ -15,6 +15,7 @@ MINI_TABLE = FIXTURES / "ensembl_hg38_mini.sv.table.txt"
 CV6 = PACKAGE / "data" / "canonicalInfo" / "canonical_transcripts_cv6.txt"
 TEST_DATA = PACKAGE / "data" / "test" / "testData.txt"
 BIG_TEST_DATA = PACKAGE / "data" / "test" / "bigTestData.txt"
+DGV_UCSC = FIXTURES / "dgv_ucsc_format.tsv"
 # Files that the breakpoint-fix plan creates.
 RNA_V1 = FIXTURES / "rna_v1.sv.txt"
 RNA_IDS = FIXTURES / "rna_ids.sv.txt"

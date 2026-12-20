@@ -150,7 +150,7 @@ def main(command=None):
     else:
         data = ReadSVFile(args)
         repeatRegionDict = afr.ReadRepeatFile(args.rrFilename, args.verbose)
-        dgvDict = afr.ReadRepeatFile(args.dgvFilename, args.verbose)
+        dgvDict = afd.ReadDGvFile(args.dgvFilename, args.verbose)
         for count, row in data.iterrows():
             (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(
                 args.verbose, count, row.copy(), repeatRegionDict)

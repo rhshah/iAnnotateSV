@@ -7,23 +7,31 @@ Created on 12/23/2015
 from collections import defaultdict
 import logging
 logger = logging.getLogger(__name__)
-# Gives elements at particular index in list
-getVar = lambda searchList, ind: [searchList[i] for i in ind]
+# Names of the DGV columns that are read; the chromosome is always column 0.
+DGV_COLUMNS = ("chromStart", "chromEnd", "name", "varType")
+# Where those columns sit in the UCSC format, used when the header does not name them.
+UCSC_POSITIONS = (1, 2, 3, 9)
+def DgvColumnPositions(header):
+    """Positions of DGV_COLUMNS in the header line, or the UCSC positions (with a warning) if one is missing."""
+    names = header.rstrip('\n').split('\t')
+    if all(column in names for column in DGV_COLUMNS):
+        return tuple(names.index(column) for column in DGV_COLUMNS)
+    logger.warning("iAnnotateSV::AnnotateForDGv: DGV header does not name %s; using columns %s",
+                   ", ".join(DGV_COLUMNS), ", ".join(str(p) for p in UCSC_POSITIONS))
+    return UCSC_POSITIONS
 def ReadDGvFile(filename, verbose):
+    """Return {chromosome without 'chr': [(chromStart, chromEnd, name, varType), ...]} in file order."""
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
-    # Initialize dictionary of lists 
+    # Initialize dictionary of lists
     dataDict = defaultdict(list)
     with open(filename, 'r') as filecontent:
-        filecontent.readline()
+        start, end, name, varType = DgvColumnPositions(filecontent.readline())
         for line in filecontent:
             data = line.rstrip('\n').split('\t')
-            processedData = (data[0].replace('chr', ''))
-            slicedData = data[1:]
-            joinedData = '\t'.join(slicedData)
-            dataDict[processedData].append(joinedData)    
-    return dataDict        
-         
+            dataDict[data[0].replace('chr', '')].append((int(data[start]), int(data[end]), data[name], data[varType]))
+    return dataDict
+
 def AnnotateDGv (verbose, count, sv, dgvDict):
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Checking Entry %d in DGv data", count)
@@ -38,27 +46,17 @@ def AnnotateDGv (verbose, count, sv, dgvDict):
     # Traverse through DGv Data Dict
     list_loc1 = dgvDict.get(sv_chr1, "None")  # Get the values for the chromosome
     if(list_loc1 != "None"):  # Check if there are no keys with a particular chromosome
-        for loc in list_loc1:  # For each location in all values check the overlap
-            data = loc.split('\t') 
-            dgv_pos1 = int(data[0])
-            dgv_pos2 = int(data[1])
+        for dgv_pos1, dgv_pos2, dgv_name, dgv_type in list_loc1:  # For each location in all values check the overlap
             if (dgv_pos1 <= sv_pos1 <= dgv_pos2):
-                slicedData = getVar(data, [2, 8])
-                joinedData = '-'.join(slicedData)
-                list_svloc1.append(joinedData)
+                list_svloc1.append(dgv_name + '-' + dgv_type)
     else:
         if(verbose):
             logger.warning("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr1)        
     list_loc2 = dgvDict.get(sv_chr2, "None")
     if(list_loc2 != "None"):
-        for loc in list_loc2:
-            data = loc.split('\t') 
-            dgv_pos1 = int(data[0])
-            dgv_pos2 = int(data[1])
+        for dgv_pos1, dgv_pos2, dgv_name, dgv_type in list_loc2:
             if (dgv_pos1 <= sv_pos2 <= dgv_pos2):
-                slicedData = getVar(data, [2, 8])
-                joinedData = '-'.join(slicedData)
-                list_svloc2.append(joinedData)
+                list_svloc2.append(dgv_name + '-' + dgv_type)
     else:
         if(verbose):
             logger.warning("iAnnotateSV::AnnotateForDGv: Chromosome %s is not there in the DGv dictionary", sv_chr2)    

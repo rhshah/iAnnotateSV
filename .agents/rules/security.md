@@ -11,8 +11,9 @@ Sources: phase 0 plan Global Constraints; spec section 4 "OncoKB"; roadmap Globa
 - **The OncoKB token is never logged**, never put in a URL that is logged, never committed, never echoed in an error.
   It comes from the host's environment (`ONCOKB_TOKEN`) or an explicit option. OncoKB receives only gene names and
   the SV type. With no token or no network the columns stay empty with one warning (spec section 4).
-- Agents never push to `master` or `develop` and never create or delete tags. `.claude/settings.json` denies these.
-  The owner tags releases.
+- Agents never push to `master` or `develop`, never create or delete tags, and never push a tag: a tag push publishes
+  to PyPI and GHCR. `.claude/settings.json` denies these, though a bare `git push origin <tag>` is not matched. The
+  owner tags releases; a GitHub tag ruleset limiting `*.*.*` tags to the owner is the control that cannot be bypassed.
 
 ## HPC (general rules only)
 

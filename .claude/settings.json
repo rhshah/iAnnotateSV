@@ -14,9 +14,10 @@
       "Bash(git push *--follow-tags*)",
       "Bash(git push *--mirror*)",
       "Bash(git push *refs/tags/*)",
-      "Bash(git tag -a *)",
-      "Bash(git tag -s *)",
-      "Bash(git tag -d *)",
+      "Bash(git push * tag *)",
+      "Bash(git -C * push*)",
+      "Bash(git tag *)",
+      "Bash(gh release create*)",
       "Edit(/tests/fixtures/golden/**)",
       "Bash(git push *+master*)",
       "Bash(git push *+develop*)"

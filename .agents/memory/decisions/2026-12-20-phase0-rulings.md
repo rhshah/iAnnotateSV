@@ -1,4 +1,4 @@
-# Phase 0 rulings (R1-R48)
+# Phase 0 rulings (R1-R49)
 
 - **Date:** 2026-12-20 (rulings made while the phase 0 plan ran, in order; R15 asked for this record at the end)
 - **Form:** each ruling gives what was decided, why, and its cost if wrong. The first thirteen come from the plan's
@@ -156,6 +156,13 @@
 - **R48:** Fold the cheap fixes the final review listed into one fix wave: the blank-line skip in `ReadDGvFile` (a
   change from 1.3.0 for user files), the end-of-file newline, the doc and command mismatches, the stale 1.3.0 download
   URL, this record, and a dated note under the spec's section 1 row. Cost if wrong: a slightly larger fix diff.
+
+- **R49 (owner decision on R45):** The owner said yes to the four new deny entries in `.claude/settings.json`:
+  `git tag *` (which replaces the `-a`, `-s` and `-d` entries), `git push * tag *`, `gh release create*` and
+  `git -C * push*`. `git push *.*.*` was left out because it would also block branches such as `release/1.3.1`.
+  `CLAUDE.md` and `.agents/rules/security.md` now say exactly what is denied. A bare `git push origin <tag>` is still
+  not matched; the GitHub tag ruleset, which the owner sets up, is the control that cannot be bypassed. Cost if wrong:
+  an agent cannot list tags with `git tag -l` and uses `git show-ref --tags` instead.
 
 ## Deferred to later plans
 

@@ -26,11 +26,11 @@
 - Every file in `dist/` is at most 90,000,000 bytes (PyPI's default limit is 100 MB per file).
 - Only data files of 1 MB or more go in LFS, listed by path in `.gitattributes`. Ordinary CI jobs and agents never run a full `git lfs pull`; they use `git lfs pull --include <path>`.
 - Testing rules (`.agents/rules/testing.md`, Task 1): a new case is a row in a table; only four kinds of test (goldens, case tables, the sv_annotator oracle with its known-differences list, at most 5 failure-mode tests per plan), plus network-boundary tests; a new test function states the bug only it catches; test files are named by module or behaviour; mocks only at the network boundary; fixtures hold only what the cases use; deleting covered tests is part of the work.
-- Test budget (`scripts/test_budget.py`, Task 4): fast suite ≤ 60 s; non-blank test code lines ≤ non-blank source lines in `iAnnotateSV/**/*.py`; ≤ 40 test functions; no test file name matching `(?i)(v\d|task|round|review|plan)`. Raising a cap needs a record in `.agents/memory/decisions/`.
+- Test budget (`scripts/test_budget.py`, Task 4): fast suite ≤ 60 s; non-blank test code lines ≤ non-blank source lines in `iAnnotateSV/**/*.py`; ≤ 40 test functions; no test file name matching `(?i)(v\d|task|round|review|plan)`. Duplicated lines in `iAnnotateSV/**/*.py` (pylint's `symilar`, blocks of 4 or more lines, comments, docstrings, imports and signatures ignored) ≤ the baseline Task 4 measures after Task 3b (owner, 2026-12-20: cap at baseline; later plans lower it as they rewrite duplicated code). Raising a cap needs a record in `.agents/memory/decisions/`.
 - No patient identifiers anywhere in the repo. Placeholders: `P-0000000`, `C-000000-L000`.
 - Operator-specific HPC values (accounts, folders, hosts) never enter the repo. `.agents/rules/security.md` holds only the general HPC rules.
 - Code hygiene (`.agents/rules/code-hygiene.md`, Task 1; owner, 2026-12-20): no duplicated logic block, no unused code (imports, variables, functions, parameters), no commented-out code, logging through a module logger configured only at the entry point, comments and log messages updated in the same commit as the code they describe. ruff enforces what a tool can see (Task 3b); `REVIEW.md` covers the rest.
-- Python `^3.10`; pandas `2.2.2`; numpy `2.1.0`. New dev dependency `pytest`; no new runtime dependency.
+- Python `^3.10`; pandas `2.2.2`; numpy `2.1.0`. New dev dependencies `pytest` and `pylint` (for `symilar` only; owner, 2026-12-20); no new runtime dependency.
 - Branch `chore/phase0-harness` off `develop`; PR to `develop`. Agents never push to `master` or `develop` and never create tags; the owner tags releases.
 - `feature/index_fix_py3` is not merged (plan 1 used to merge it first). Its new `isinstance(transcriptIdx, int)` check rejects the `numpy.int64` that pandas returns, so every kinase-domain lookup would return nothing; its other changes alter no behaviour.
 
@@ -222,10 +222,11 @@ def test_import_leaves_logging_alone():
 
 **Files:**
 - Create: `scripts/test_budget.py`, `scripts/check_data.py` (mode `tree`), `.github/workflows/ci.yml`, `.github/workflows/full-assets.yml`
+- Modify: `pyproject.toml` and `poetry.lock` (`pylint = "*"` in dev dependencies), `.agents/memory/decisions/2026-12-20-code-hygiene.md` (the measured duplicate baseline)
 - Delete: `.github/workflows/python-package.yml` (it pulls all LFS data on every push and PR to `master`, and runs no tests)
 
 **Interfaces:**
-- Produces `scripts/test_budget.py [--junit FILE] [--report-only]`. It prints each measure next to its cap and exits 1 when one is exceeded (always 0 with `--report-only`). Measures: test functions = module-level and class-level `def test_*` in `tests/**/*.py`, found with `ast`; test lines and source lines = non-blank lines of `tests/**/*.py` and `iAnnotateSV/**/*.py`; fast-suite seconds = the `time` attribute of the junit file; file names checked against the banned pattern.
+- Produces `scripts/test_budget.py [--junit FILE] [--report-only]`. It prints each measure next to its cap and exits 1 when one is exceeded (always 0 with `--report-only`). Measures: test functions = module-level and class-level `def test_*` in `tests/**/*.py`, found with `ast`; test lines and source lines = non-blank lines of `tests/**/*.py` and `iAnnotateSV/**/*.py`; fast-suite seconds = the `time` attribute of the junit file; file names checked against the banned pattern; duplicated lines = the `duplicates=` value of `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures` over `iAnnotateSV/**/*.py`, capped by `MAX_DUPLICATE_LINES`, set to the count measured in Step 2 and recorded in the code-hygiene decision record.
 - Produces `scripts/check_data.py tree`: for each `oid  path` in `git lfs ls-files -l`, the working file's sha256 must equal the oid. Exits 1 listing each mismatch or pointer.
 - `ci.yml`: on push to `develop`/`master` and on pull requests to them.
   - Job `test`: matrix Python 3.10, 3.11, 3.12; `actions/checkout` with `lfs: false`; `pip install poetry && poetry install`; `poetry run ruff check .` (rules from `pyproject.toml`, Task 3b); `poetry run python -m pytest tests -q -m "not full" --junitxml=report.xml`; `poetry run python scripts/test_budget.py --junit report.xml`.
@@ -233,7 +234,7 @@ def test_import_leaves_logging_alone():
 - `full-assets.yml`: on `workflow_dispatch`, and on push and pull request with `paths` `iAnnotateSV/data/**`, `tests/fixtures/slices/**`, `tests/fixtures/golden/**`, `scripts/make_test_slices.py`, `scripts/regen_golden.sh`. One job: `actions/checkout` with `lfs: true`; `python scripts/check_data.py tree`; `make_test_slices.py --build hg19 --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt --out tests/fixtures/slices/hg19 --check`; `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q`. It is not a required check; each run downloads about 220 MB of LFS after Task 5 (GitHub Free includes 10 GiB a month).
 
 - [ ] **Step 1: Write the scripts and both workflows.**
-- [ ] **Step 2: Run the budget locally** — Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: 3 test functions, test lines well under source lines, time under 60 s, exit 0.
+- [ ] **Step 2: Run the budget locally** — Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: 3 test functions, test lines well under source lines, time under 60 s, duplicated lines equal to the recorded cap, exit 0.
 - [ ] **Step 3: Check the secrets scan** — run the CI's gitleaks command locally on a scratch commit containing `P-1234567` (Review Focus 5). Expected: a finding. Drop the scratch commit.
 - [ ] **Step 4: Commit, push the branch, open a draft PR to `develop`.** Expected: `test` and `secrets-scan` pass; `full-assets` runs (Task 3 added slices and goldens) and passes. The owner makes `test` and `secrets-scan` required checks.
 - [ ] Commit message: `ci: test, secrets scan and full-assets tiers; LFS only when data changes`

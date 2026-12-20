@@ -10,8 +10,8 @@ git-lfs's four shims (post-checkout, post-commit, post-merge, pre-push), because
 
 | # | Gate | Command | Pass condition | What it cannot see |
 |---|---|---|---|---|
-| 0 | pre-commit hook (staged diff only) | runs on `git commit` | no staged file of 1 MB or more outside LFS; no data-type file (`tsv`, `bam`, `vcf`, ...) outside `iAnnotateSV/data/`, `tests/fixtures/`, `tests/cases/`; no gitleaks finding (a missing gitleaks binary is a finding); no ruff `E9,F63,F7,F82` error | files that are already committed; anything when `core.hooksPath` is unset |
-| 1 | ruff | `ruff check --select E9,F63,F7,F82 .` | no output | style and logic: it finds only syntax errors and undefined names |
+| 0 | pre-commit hook (staged diff only) | runs on `git commit` | no staged file of 1 MB or more outside LFS; no data-type file (`tsv`, `bam`, `vcf`, ...) outside `iAnnotateSV/data/`, `tests/fixtures/`, `tests/cases/`; no gitleaks finding (a missing gitleaks binary is a finding); no ruff error | files that are already committed; anything when `core.hooksPath` is unset |
+| 1 | ruff | `ruff check .` (rules in `pyproject.toml`; list in `code-hygiene.md`) | no output | logic and duplication; comment and message accuracy |
 | 2 | fast tests | `python -m pytest tests -q -m "not full"` | all pass, no LFS download | a row the slices lack; wrong values that no golden or case row covers |
 | 3 | test budget | `python scripts/test_budget.py --junit report.xml` | exit 0: fast suite <= 60 s, test lines <= source lines, <= 40 test functions, no banned file name | whether the tests are any good |
 | 4 | goldens | `bash scripts/regen_golden.sh`, then `python scripts/golden_diff.py OLD NEW` | no change, or every changed cell has a defect ID in the commit | whether a change is right: it only shows that output moved; SVs not in `testData.txt` (30 lines) and `bigTestData.txt` (133 lines) |

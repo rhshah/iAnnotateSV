@@ -1,0 +1,38 @@
+# Code hygiene
+
+Source: owner, 2026-12-20 (phase 0 plan, Global Constraints "Code hygiene" and Task 3b); the logging rule also
+serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.md`.
+
+## Rules (each with its reason)
+
+1. **No duplicated logic.** Before writing a block, look for a helper that already does it. A second copy of a logic
+   block becomes one function in the module that owns the concept (`helper.py` if it is shared). Reason (owner,
+   2026-12-20): two copies drift apart, and a fix lands in only one.
+2. **No unused code**: imports, variables, functions, parameters, files. Delete code rather than commenting it out;
+   git keeps it. Reason (owner, 2026-12-20): dead code misleads readers and hides what is live.
+3. **Logging.** Reason for the whole group: importing the package must leave the caller's logging alone (D11,
+   importable package; owner, 2026-12-20).
+   - Each module uses `logger = logging.getLogger(__name__)`.
+   - `logging.basicConfig` and `coloredlogs.install` run only in the entry points `iAnnotateSV.main` and
+     `AddExternalAnnotations.main`, never at import.
+   - Use `logger.warning`, never `warn`; no `print` in package code.
+   - A message names what it acted on (file, SV as `chr1:pos1>chr2:pos2`, gene) and what happened.
+   - A message changes in the same commit as the behaviour it describes.
+   - Never log identifiers or the OncoKB token (`security.md`).
+4. **Comments and docstrings say why, or state the contract**; they do not restate the next line. They change in the
+   same commit as the code they describe. A comment that contradicts the code is a bug. A TODO carries a defect ID
+   or a plan task. Reason (owner, 2026-12-20): a stale comment is worse than none.
+5. **Scope.** New and changed code meets these rules, and a function you change is brought up to them. Do not
+   reformat untouched code in an unrelated commit; Task 3b is the one baseline sweep. Reason (owner, 2026-12-20):
+   unrelated reformatting buries the real change in review and in the golden evidence.
+
+## Enforcement
+
+| Check | By | Code and meaning |
+|---|---|---|
+| ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print` |
+| duplicated logic, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
+
+- `docs/conf.py` is exempt from `ERA001` (Sphinx's template keeps its options as comments).
+- Baseline: 54 findings before Task 3b (ruff 0.6.3, outside `docs/conf.py`); `ruff check .` is clean after it.
+- Duplication stays review-only until the owner decides on a tool (it would be a new dev dependency).

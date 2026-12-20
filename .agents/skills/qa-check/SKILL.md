@@ -11,7 +11,7 @@ fail, and the key number.
 
 | # | Command | Pass condition |
 |---|---|---|
-| 1 | `ruff check --select E9,F63,F7,F82 .` | no output, exit 0 |
+| 1 | `ruff check .` | no output, exit 0 |
 | 2 | `python -m pytest tests -q -m "not full" --junitxml=report.xml` | all pass; no LFS needed |
 | 3 | `python scripts/test_budget.py --junit report.xml` | exit 0; prints each measure next to its cap (60 s, test lines <= source lines, 40 functions, no banned file name) |
 | 4 | `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` | no output: goldens unchanged. If rows changed, use the `golden-diff` skill |

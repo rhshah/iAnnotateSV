@@ -39,13 +39,15 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
    Details: `testing.md`.
 10. **Git.** Work on a branch off `develop`; PR to `develop`. Never push to `master` or `develop`, never create
     tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`.
+11. **Code hygiene.** No duplicated or unused code; logging configured only at entry points; comments and messages
+    kept current. Details: `code-hygiene.md`.
 
 ## Commands (phase 0 end state; run from the repo root)
 
 ```
 pip install poetry && poetry install                      # install (Python 3.10-3.12)
 git config core.hooksPath .githooks                       # once per clone: pre-commit guard + git-lfs hook shims
-ruff check --select E9,F63,F7,F82 .                       # lint gate
+ruff check .                                              # lint gate (rules in pyproject.toml)
 python -m pytest tests -q -m "not full"                   # fast suite, data slices, no LFS
 python -m pytest tests -q --junitxml=report.xml && python scripts/test_budget.py --junit report.xml
 git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"
@@ -64,7 +66,7 @@ python scripts/check_data.py tree                         # LFS files match thei
 - `python scripts/test_budget.py --junit report.xml`: exits 0.
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
   fixes a listed defect.
-- `ruff check --select E9,F63,F7,F82 .`: clean.
+- `ruff check .`: clean.
 
 If a test or golden fails, fix the code, never the test or the golden.
 
@@ -85,5 +87,5 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/output-contract.md`: every output column by name, where new columns go
 - `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
-- `.agents/rules/testing.md`: testing rules and budget; `.agents/rules/security.md`: identifiers, secrets, HPC
+- `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

@@ -29,6 +29,7 @@ never ran (spec section 1), so the rules below keep a small suite that runs on e
 | fast suite (`-m "not full"`, junit `time`) | 60 s |
 | non-blank lines in `tests/**/*.py` | no more than non-blank lines in `iAnnotateSV/**/*.py` |
 | test functions (`def test_*` at module or class level) | 40 |
+| duplicated lines in `iAnnotateSV/**/*.py` (`symilar`, see `code-hygiene.md`) | the baseline count recorded in `2026-12-20-code-hygiene.md`; lowering is free |
 | test file name matching the banned pattern | none |
 
 - Raising a cap needs a dated record in `.agents/memory/decisions/` in the same change. When a cap is exceeded CI

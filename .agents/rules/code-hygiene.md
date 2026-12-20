@@ -31,8 +31,11 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 | Check | By | Code and meaning |
 |---|---|---|
 | ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print` |
-| duplicated logic, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
+| duplicated lines in `iAnnotateSV/**/*.py` | `scripts/test_budget.py` (symilar), capped at baseline | count of `duplicates=` on the TOTAL line of `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures <files>`; CI fails if it rises above the cap |
+| new copies under the cap, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
 
 - `docs/conf.py` is exempt from `ERA001` (Sphinx's template keeps its options as comments).
 - Baseline: 54 findings before Task 3b (ruff 0.6.3, outside `docs/conf.py`); `ruff check .` is clean after it.
-- Duplication stays review-only until the owner decides on a tool (it would be a new dev dependency).
+- Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap is the
+  count Task 4 measures after Task 3b's cleanup, recorded in the decision record. Lowering it is free (plan 1 rewrites
+  the breakpoint code and lowers it); raising it needs a decision record.

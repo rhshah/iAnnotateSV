@@ -13,7 +13,7 @@ fail, and the key number.
 |---|---|---|
 | 1 | `ruff check .` | no output, exit 0 |
 | 2 | `python -m pytest tests -q -m "not full" --junitxml=report.xml` | all pass; no LFS needed |
-| 3 | `python scripts/test_budget.py --junit report.xml` | exit 0; prints each measure next to its cap (60 s, test lines <= source lines, 40 functions, no banned file name) |
+| 3 | `python scripts/test_budget.py --junit report.xml` | exit 0; prints each measure next to its cap (60 s, test lines <= source lines, 40 functions, duplicated lines <= baseline, no banned file name) |
 | 4 | `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` | no output: goldens unchanged. If rows changed, use the `golden-diff` skill |
 | 5 | `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q` | all pass |
 | 6 | `python scripts/make_test_slices.py --build hg19 --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt --out tests/fixtures/slices/hg19 --check` | exit 0, no path printed |

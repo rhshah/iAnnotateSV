@@ -332,4 +332,3 @@ def makeReadFeatures(chrom, pos, strand, gds_features):
             label_color=purple)
 
     return(gds_features)
-# Work In Progress

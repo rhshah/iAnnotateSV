@@ -34,7 +34,7 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | `references/hg19.sv.table.txt` | 14 MB | yes | genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`), unversioned ids (`NM_032291`); source and build recipe not recorded |
 | `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | no (plain git; the two exceptions in rule 2) | same format; source and build recipe not recorded |
 | `repeat_region/hg19_repeatRegion.tsv` | 178 MB | yes | no header; `chrom start end repName score strand`; roadmap L3 ships it in compact form (59.1 to 36.0 MB) |
-| `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 74 MB | yes | UCSC's 22-column DGV format; only 5 columns are used. Task 5 slims it to `chrom chromStart chromEnd name varType` with `scripts/slim_dgv.py`; `--dgvFile` still accepts the full format |
+| `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 7.7 MB | yes | five columns, `chrom chromStart chromEnd name varType`, built from UCSC's 22-column file with `scripts/slim_dgv.py` and read by `AnnotateForDGv.ReadDGvFile` by header name; `--dgvFile` still accepts a full UCSC file |
 | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | 27 MB | yes | UCSC UniProt annotation track (`annotationType` includes `domain`) |
 | `cosmic/CosmicConsensus_transFeb2014.tsv`, `cancer_gene_census.tsv`, `cosmic_fusion_counts.tsv` | under 1 MB | no (plain git) | 2014-era COSMIC releases |
 | `canonicalInfo/canonical_transcripts.txt`, `_cv5.txt`, `_cv6.txt` | under 1 MB | no (plain git) | `Gene` and `Transcripts` columns, tab-separated; cv6 wins over sv_annotator's list where they disagree (AGENTS.md invariant 4) |
@@ -59,6 +59,7 @@ says "unknown". Do not guess a source in a rule.
 On a tag `*.*.*` (the owner creates it) or a manual dispatch: check out with `lfs: true`; `check_data.py tree`
 (every LFS file equals its pointer oid); fail unless the tag equals `poetry version -s`; `poetry build`;
 `check_data.py dist dist/*` (each file at most 90,000,000 bytes, no LFS pointer under `iAnnotateSV/data/`, LFS members
-hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden; publish to PyPI and GHCR
-only when the dispatch asks for it. The `Dockerfile` installs the wheel, so `.git` and `.git/lfs` never enter the
+hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden. The publish job runs on every
+tag push `*.*.*`, or on a manual run with `publish: true` on a tag ref, and never from a branch. It logs in to GHCR and
+pushes the tested image first, then uploads to PyPI last, because PyPI refuses a second upload of one version. The `Dockerfile` installs the wheel, so `.git` and `.git/lfs` never enter the
 image. Agents do not tag, push or publish.

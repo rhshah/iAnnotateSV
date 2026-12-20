@@ -17,13 +17,22 @@ done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
-# 1) A file of 1 MB or more must be stored through Git LFS.
+# 1) A file of 1 MB or more must be stored through Git LFS: its path has filter=lfs in
+#    .gitattributes AND the staged blob is an LFS pointer. Without the git-lfs filter
+#    installed, a raw blob on an LFS path would otherwise go into plain git.
+POINTER='version https://git-lfs.github.com/spec/v1'
 big=""
+raw=""
 for f in "${files[@]}"; do
     size="$(git cat-file -s ":$f")"
     if [ "$size" -ge 1048576 ]; then
         filter="$(git check-attr filter -- "$f" | sed 's/.*: //')"
-        [ "$filter" = "lfs" ] || big="$big$f ($size bytes)"$'\n'
+        if [ "$filter" != "lfs" ]; then
+            big="$big$f ($size bytes)"$'\n'
+        else
+            first="$(git cat-file -p ":$f" | head -c ${#POINTER} | tr -d '\000' || true)"
+            [ "$first" = "$POINTER" ] || raw="$raw$f ($size bytes)"$'\n'
+        fi
     fi
 done
 if [ -n "$big" ]; then
@@ -31,6 +40,13 @@ if [ -n "$big" ]; then
     printf '  %s\n' "${big%$'\n'}" >&2
     echo "Unstage it. A data file this large is listed by path in .gitattributes;" >&2
     echo "add the path there, re-add the file, or keep it out of the repo." >&2
+    exit 1
+fi
+if [ -n "$raw" ]; then
+    echo "pre-commit BLOCKED: file on a Git LFS path is staged as raw data, not as an LFS pointer." >&2
+    printf '  %s\n' "${raw%$'\n'}" >&2
+    echo "git-lfs is probably not installed here. Install it (brew install git-lfs; git lfs install)," >&2
+    echo "then unstage and re-add the file so the pointer is staged." >&2
     exit 1
 fi
 

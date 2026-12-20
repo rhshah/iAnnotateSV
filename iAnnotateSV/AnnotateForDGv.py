@@ -28,6 +28,8 @@ def ReadDGvFile(filename, verbose):
     with open(filename, 'r') as filecontent:
         start, end, name, varType = DgvColumnPositions(filecontent.readline())
         for line in filecontent:
+            if not line.strip():
+                continue
             data = line.rstrip('\n').split('\t')
             dataDict[data[0].replace('chr', '')].append((int(data[start]), int(data[end]), data[name], data[varType]))
     return dataDict

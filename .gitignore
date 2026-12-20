@@ -99,3 +99,4 @@ iAnnotateSV/data/.DS_Store
 .claude/worktrees/
 .claude/settings.local.json
 .venv/
+report.xml

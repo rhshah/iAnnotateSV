@@ -8,8 +8,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 1. `main` (`iAnnotateSV.py`) parses the CLI, opens `<outDir>/<prefix>_iAnnotateSV.log`, fills every unset data path
    with its default (phase 0: through `helper.DataPath`, see `data-and-lfs.md`), reads the reference table with
    `helper.ReadFile`, and calls `helper.ExtendPromoterRegion`. That function only copies `txStart`/`txEnd` into
-   `geneStart`/`geneEnd`; the promoter extension is commented out, so `-d` has no effect and zone 5 never occurs
-   (spec section 2, "Not defects").
+   `geneStart`/`geneEnd` and ignores its `distance`; it has no promoter extension, so `-d` has no effect and zone 5
+   never occurs (spec section 2, "Not defects").
 2. `main` reads the SV file and calls `processSV(svDF, refDF, args)`. For every SV row it annotates both
    breakpoints, then predicts the pair's effect.
 3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript

@@ -14,6 +14,8 @@
   `iAnnotateSV/**/*.py`: `TOTAL lines=2086 duplicates=72 percent=3.45`). CI fails
   if the count rises above the cap. Lowering the cap is free and later plans lower it as they rewrite duplicated code
   (plan 1 rewrites the breakpoint code); raising it needs a decision record, like every other budget cap.
+  **Lowered 2026-12-20 (phase 0, final review) to 61**: Task 5's slim DGV removed 11 duplicated lines, and the owner's
+  rule is "cap at baseline", so the cap follows the baseline down (`TOTAL lines=2086` is now measured as `duplicates=61`).
   Not taken: removing every duplicate now (it would refactor core code that plan 1 rewrites again); review only.
 - **Staging rule:** stage files by name; never `git add -A` or `commit -a`. Reason: it keeps `.venv`, scratch files,
   LFS clean-filter artifacts and data out of commits.

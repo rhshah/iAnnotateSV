@@ -1,7 +1,7 @@
 # Rules check
 
 A fresh agent, given only `AGENTS.md` and the rules it points to, must answer all four questions below. Rerun this
-check whenever `AGENTS.md` or `.agents/rules/` changes; edit the docs until all three answers match.
+check whenever `AGENTS.md` or `.agents/rules/` changes; edit the docs until all four answers match.
 
 1. Is genePred `txStart` 0- or 1-based here?
    Expected: 0-based until `helper.ToOneBased`.

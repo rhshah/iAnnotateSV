@@ -12,9 +12,11 @@ Goal: show why one SV got its `site1`, `site2` and `fusion`. Rules for reading t
 
 Write a one-row SV file with the header `chr1 pos1 str1 chr2 pos2 str2` (tab-separated; positions 1-based, strands
 0 or 1), for example into the scratch directory, then run the CLI with `-v`. Use only public coordinates; never a
-patient identifier.
+patient identifier. Create the output folder first (`mkdir -p OUTDIR`), because the run opens its log file there
+before anything else and fails if the folder is missing.
 
 ```
+mkdir -p OUTDIR
 IANNOTATESV_DATA_DIR=tests/fixtures/slices/hg19 python iAnnotateSV/iAnnotateSV.py -r hg19 -i one.txt -ofp one -o OUTDIR -v
 ```
 
@@ -35,8 +37,8 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
 
 ## 3. Annotate one breakpoint directly
 
-`tests/support.py` provides `annotate(ref, chrom, pos, auto=True, **kw)`, which calls
-`AnnotateEachBreakpoint(chrom, pos, 0, ref, auto, **kw)` and returns
+`tests/support.py` provides `annotate(ref, chrom, pos, auto=True, strand=0, **kw)`, which calls
+`AnnotateEachBreakpoint(chrom, pos, strand, ref, auto, **kw)` and returns
 `(gene, transcript, site, zone, txstrand, intronnum, intronframe)`; `site(...)` returns the site text only, and
 `fusion(ref, chrom1, pos1, str1, chrom2, pos2, str2, **kw)` returns the fusion text for a pair. With the slices:
 

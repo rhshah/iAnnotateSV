@@ -33,7 +33,7 @@ never ran (spec section 1), so the rules below keep a small suite that runs on e
 | test file name matching the banned pattern | none |
 
 - Raising a cap needs a dated record in `.agents/memory/decisions/` in the same change. When a cap is exceeded CI
-  fails; there is no report-only mode (default taken 2026-12-20; `--report-only` was rejected).
+  fails. `test_budget.py --report-only` prints the numbers and exits 0; CI never passes it, and it is for measuring only.
 - The suite never needs LFS: the fast tier reads the slices. Tests that need the full data carry the marker `full`
   and run only in the full-assets tier (`validation-gates.md`).
 - Goldens (`tests/fixtures/golden/`) are regenerated only by `scripts/regen_golden.sh`; never edit one by hand.

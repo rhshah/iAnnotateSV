@@ -24,6 +24,8 @@ Deferred: `docs/superpowers/plans/2026-12-03-genome-nexus-sv-native-port.md` (se
 | Bundled data | Everything under `iAnnotateSV/data/` is in Git LFS, 92.3 MB compressed. The large files are hg19-only: repeat regions 178 MB, DGV 74 MB, UniProt domains 27 MB, transcript table 14 MB (uncompressed); hg38 has only its transcript table. Transcript tables `hg19.sv.table.txt` and `hg38.sv.table.txt` carry unversioned ids (`NM_032291`). DGV annotation (`AnnotateForDGv.py`, hg19 only) reports any DGV entry that contains a breakpoint, with no SV-type match, overlap size or frequency; the DGV file is UCSC's 22-column format, read with the repeat reader, and only 5 of its columns are used. COSMIC files (`CosmicConsensus_transFeb2014.tsv`, `cancer_gene_census.tsv`, `cosmic_fusion_counts.tsv`) are from 2014-era releases, when COSMIC was free for academic research; they stay, with their versions recorded in a data README. |
 | genome-nexus | Java 8, Spring Boot 2.2.1, MongoDB. No SV code. Its transcript data lacks chromosome, transcript/CDS bounds and exon frames. A later consumer of the API (§5). |
 
+Update 2026-12-20 (phase 0): only the four hg19 files listed in `.gitattributes` are in LFS; DGV is 7.7 MB with five columns; see `.agents/rules/data-and-lfs.md`.
+
 ## 2. Confirmed defects
 
 D1–D6 confirmed on 2026-12-03 by running the `msk-target` code (same breakpoint logic as `develop`) against `ensembl_hg38.sv.table.txt` with EML4 `ENST00000318522` (+) and ALK `ENST00000389048` (−).

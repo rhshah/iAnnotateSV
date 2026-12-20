@@ -61,7 +61,7 @@ python scripts/check_data.py tree                         # LFS files match thei
 
 ## Verifying your work (run before reporting any task done; paste the output)
 
-- `python -m pytest tests -q`: prints "N passed", nothing failed.
+- `python -m pytest tests -q --junitxml=report.xml`: prints "N passed", nothing failed.
 - `python scripts/test_budget.py --junit report.xml`: exits 0.
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
   fixes a listed defect.

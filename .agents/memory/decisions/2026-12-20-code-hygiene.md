@@ -10,7 +10,8 @@
 - **Duplication cap (owner, 2026-12-20: "cap at baseline", rather than removing all duplicates now or review only):**
   `pylint` becomes a dev dependency; its `symilar` script runs only the duplicate-code check. `scripts/test_budget.py`
   (Task 4) measures duplicated lines in `iAnnotateSV/**/*.py` with `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures <files>`; the count is the `duplicates=` value on the
-  TOTAL line. The cap is the count Task 4 measures after Task 3b's cleanup: **`MAX_DUPLICATE_LINES` = (set by Task 4)**. CI fails
+  TOTAL line. The cap is the count Task 4 measures after Task 3b's cleanup: **`MAX_DUPLICATE_LINES` = 72** (measured 2026-12-20 with pylint 4.1.5 with the flags above over
+  `iAnnotateSV/**/*.py`: `TOTAL lines=2086 duplicates=72 percent=3.45`). CI fails
   if the count rises above the cap. Lowering the cap is free and later plans lower it as they rewrite duplicated code
   (plan 1 rewrites the breakpoint code); raising it needs a decision record, like every other budget cap.
   Not taken: removing every duplicate now (it would refactor core code that plan 1 rewrites again); review only.

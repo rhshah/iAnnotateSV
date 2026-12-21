@@ -229,7 +229,7 @@ def main(command=None):
             logger.info("iAnnotateSV: Adding External Annotations...")
         makeCommandLineForAEA = "-r " + rrPath + " -d " + dgvPath + " -c " + ccPath + " -cct " + cctPath + " -s " + \
             outFilePrefixPath + " -ofp " + args.outFilePrefix + \
-            "_Annotated" + " -o " + args.outDir
+            "_Annotated" + " -o " + args.outDir + " --missing-ok"
         aea.main(makeCommandLineForAEA)
     # Plot if required
     if(args.plotSV):

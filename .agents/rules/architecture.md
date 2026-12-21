@@ -52,3 +52,5 @@ empty). Every data path given on the command line (`-rf -rr -dgv -cc -cct -u -c`
 annotating: a missing file exits with `iAnnotateSV: <option> file not found: <path>`, a Git LFS pointer is
 refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV or UniProt file) logs one warning
 from `main` and its columns are written empty; the readers stay silent.
+`AddExternalAnnotations.main` run on its own checks its given `-r -d -c -cct -s` paths the same way;
+`iAnnotateSV.main` calls it with `--missing-ok`, which lets a missing `-r` or `-d` read as empty.

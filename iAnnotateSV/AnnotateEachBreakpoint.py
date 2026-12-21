@@ -10,7 +10,25 @@ import re
 import FindTranscript as ft
 from models import *
 
-def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
+def _nearest_transcript(chromRows,position):
+    """Nearest transcript of an intergenic breakpoint: (row label, 'before' or 'after', distance in bp).
+    'before' is a transcript that starts after the position, 'after' one that ends before it; a tie goes to 'before'."""
+    distBefore = (chromRows['txStart'] - position)[chromRows['txStart'] > position]
+    distAfter = (position - chromRows['txEnd'])[chromRows['txEnd'] < position]
+    if(distAfter.empty or (not distBefore.empty and distBefore.min() <= distAfter.min())):
+        return(distBefore.idxmin(),'before',int(distBefore.min()))
+    return(distAfter.idxmin(),'after',int(distAfter.min()))
+
+def _edge_intron(position,k,exonStarts,exonEnds):
+    """RNA junction rule: the intron next to exon `k` (0-based, genomic order) when `position` is on the exon edge
+    facing it, as (intron index, d1, d2), else None. The outer edges of the first and last exon face no intron."""
+    if(position == int(exonEnds[k]) and k < len(exonEnds) - 1):
+        return(k,0,int(exonStarts[k+1]) - position)
+    if(position == int(exonStarts[k]) and k > 0):
+        return(k-1,position - int(exonEnds[k-1]),0)
+    return None
+
+def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=False):
     #print "Annotating a coordinate:",position
     if(chromosome.startswith('chr')):
         chromosome = chromosome
@@ -31,7 +49,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
     geneName, transcript, desc, zone, strandDirection, intronnum, intronframe = (None,)*7
     if(transcriptIndex):
         coordData = pd.DataFrame(index=np.asarray(transcriptIndex),columns=['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f'])
-        
+        coordData['j'] = False # True for an RNA exon-junction (zone 2 at an exon edge)
         #print coordData.head()
         #print transcriptIndex,coordData.index
         for tindex in (transcriptIndex):
@@ -79,7 +97,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
                     d = None
                 if position > df.iloc[tindex]['cdsEnd']:
                     c = 3 
-                    d = position - df.iloc[tindex]['cdsStart']
+                    d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
                     #print "In 3'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
@@ -100,7 +118,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
                     d = None
                 if position > df.iloc[tindex]['cdsEnd']:
                     c = 4
-                    d = position - df.iloc[tindex]['cdsStart']
+                    d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
                     #print "In 5'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
@@ -112,12 +130,15 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
             exonStarts = list(filter(None,df.iloc[tindex]['exonStarts'].split(",")))
             exonEnds = list(filter(None,df.iloc[tindex]['exonEnds'].split(",")))
             in_exon = None
+            junction = None
             for k in range(len(exonStarts)):
                 if(int(exonStarts[k])<= int(position) and int(exonEnds[k]) >= int(position)):
                     in_exon = k+1
+                    if(rnaJunction):
+                        junction = _edge_intron(position,k,exonStarts,exonEnds)
                     #print in_exon
                     break
-            if(in_exon):
+            if(in_exon and junction is None):
                 c = 1
                 e = in_exon 
                 apList = [c,d,e,d1,d2,e1,e2,f]
@@ -127,24 +148,24 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
             else:
                 c = None
                 e = None
-            #In Intronic Region
+            #In Intronic Region (or at an exon edge with an intron on that side, RNA junction)
             c = 2
             exonCount = df.iloc[tindex]['exonCount']
             exonFrames = list(filter(None,df.iloc[tindex]['exonFrames'].split(",")))
-            for k in range(exonCount):
-                if(int(exonEnds[k]) < int(position) and int(exonStarts[k+1]) > position ):
-                    if(df.iloc[tindex]['strand'] == '+'):
-                        f = exonFrames[k+1]
-                    else:
-                        f = exonFrames[k]
-                    e1 = k+1
-                    e2 = k+2
-                    d1 = int(position) - int(exonEnds[k])
-                    d2  = int(exonStarts[k+1]) - int(position)
-                    d = (min(d1,d2))
-                    apList = [c,d,e,d1,d2,e1,e2,f]
-                    coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                    break
+            intron = junction
+            if(intron is None):
+                for k in range(exonCount - 1):
+                    if(int(exonEnds[k]) < int(position) and int(exonStarts[k+1]) > position ):
+                        intron = (k,int(position) - int(exonEnds[k]),int(exonStarts[k+1]) - int(position))
+                        break
+            if(intron is not None):
+                (k,d1,d2) = intron
+                f = exonFrames[k+1] if df.iloc[tindex]['strand'] == '+' else exonFrames[k]
+                e1 = k+1
+                e2 = k+2
+                d = (min(d1,d2))
+                apList = [c,d,e,d1,d2,e1,e2,f,junction is not None]
+                coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f','j']] = apList
             #print "In Intron","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
         if(autoSelect):
             (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindATranscript(coordData, df)
@@ -152,29 +173,12 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
             (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindAllTranscripts(coordData, df)
     #For Intergenic calls
     else:
-        distBefore = abs(df.iloc[idxList]['txStart'] - position)
-        distAfter = abs(df.iloc[idxList]['txEnd'] + position)
-        for y in 1000.0 ** (np.arange(1,4,0.3)):
-            cmpDB = distBefore[distBefore <= y]
-            if(not cmpDB.empty):
-                beforeIdx = cmpDB.idxmin()
-                geneName = df.iloc[beforeIdx]['name2']
-                strandDirection = df.iloc[beforeIdx]['strand']
-                transcript = df.iloc[beforeIdx]['#name']
-                zone = 0
-                desc = 'IGR: ' + hp.bp2str(distBefore[beforeIdx],2) + ' before ' + geneName + '(' + strandDirection + ')' 
-                #print a
-                break
-            cmpDA = distAfter[distAfter <= y]
-            if(not cmpDA.empty):
-                afterIdx = cmpDA.idxmin(axis=1)
-                geneName = df.iloc[afterIdx]['name2']
-                strandDirection = df.iloc[afterIdx]['strand']
-                transcript = df.iloc[afterIdx]['#name']
-                zone = 0
-                desc = 'IGR: ' + hp.bp2str(distBefore[afterIdx],2) + ' after ' + geneName + '(' + strandDirection + ')' 
-                #print a
-                break
-        if not all([geneName, transcript, desc]):
+        if not idxList:
             raise IntergenicError(":".join([str(chromosome), str(position)]))
+        (nearestIdx,side,dist) = _nearest_transcript(df.loc[idxList], position)
+        geneName = df.loc[nearestIdx,'name2']
+        strandDirection = df.loc[nearestIdx,'strand']
+        transcript = df.loc[nearestIdx,'#name']
+        zone = 0
+        desc = 'IGR: ' + hp.bp2str(dist,2) + ' ' + side + ' ' + str(geneName) + '(' + str(strandDirection) + ')'
     return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe)   

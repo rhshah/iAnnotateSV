@@ -1,20 +1,19 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
-Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `FindTranscript.py`,
-`PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). Today's code has the defects named below. Describe them as
-defects, never as intended behaviour, and do not fix one inside a phase-0 change (no output changes in phase 0).
+Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
+`PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). The defects still open are named below and in the spec; D1,
+D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defect, never as intended behaviour.
 
 ## Coordinates
 
 - Input `pos1`/`pos2` are **1-based**.
-- Reference tables are genePred: `txStart`, `cdsStart` and each value of `exonStarts` are **0-based**; `txEnd`,
-  `cdsEnd` and `exonEnds` are 1-based. Today the code compares a 1-based position directly with the 0-based starts:
-  an off-by-one at every start (D3). The intron loop also runs one step too far (D9).
-- Plan 1 adds `helper.ToOneBased(df)`: `txStart`, `cdsStart` and every `exonStarts` value get +1, so every comparison
-  is between 1-based closed intervals (spec section 3, decision 3). Until it is applied, a start is 0-based.
-  After it, never add or subtract 1 again by hand.
+- Reference tables are genePred: in the file `txStart`, `cdsStart` and each value of `exonStarts` are **0-based**;
+  `txEnd`, `cdsEnd` and `exonEnds` are 1-based.
+- `main` converts the file at load with `helper.ToOneBased(df)`: `txStart`, `cdsStart` and every `exonStarts` value
+  get +1 (idempotent), so in code every interval is 1-based closed (spec section 3, decision 3; D3 and D9, fixed in
+  1.4.0). Never add or subtract 1 again by hand. `AnnotationForKinaseDomain` reads its own copy of the file.
 - A chromosome is accepted with or without `chr`; only `chr1-22`, `chrX`, `chrY` are annotated, anything else is a
-  `ChrError` (a `-` row, never a crash, once D6 is fixed).
+  `ChrError` (a `-` row, never a crash, with or without `-c`; D6 fixed in 1.4.0).
 
 ## Zones (`zone` column of the internal series)
 
@@ -32,16 +31,18 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 | 4 | `5'-UTR of GENE(s):X before coding start` |
 | 5 | `Promoter of GENE(s):X from tx start` |
 | 0 | `IGR: X before GENE(s)` or `IGR: X after GENE(s)` |
-| `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` (plan 1; spec decision 4) |
+| `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` (spec decision 4) |
 
 `s` is the transcript strand `+` or `-`. `X` comes from `helper.bp2str(distance, 2)`, which prints 0 decimals:
 `500bp`, `78Kb`. Do not change that; the `locals()` variant on `feature/try_polars` would print `500.00bp`.
 
-- UTR distance: 3'-UTR on `+` and 5'-UTR on `-` must be measured from `cdsEnd`; today they use `cdsStart` (D4).
-- `--rna` junctions (spec decision 4): an exon-edge breakpoint with an intron on that side is a junction, keeps zone
-  2 and takes the frame of the adjacent intron, so `PredictFunction` calls the frame unchanged. Outer edges of the
-  first and last exon are not junctions. DNA mode is unchanged. Without `--rna`, an exon-edge breakpoint is exonic
-  (D2 is the RNA case).
+- UTR distance: 3'-UTR on `+` and 5'-UTR on `-` are measured from `cdsEnd` (fixed in 1.4.0, D4); 5'-UTR on `+` and
+  3'-UTR on `-` are measured from `cdsStart`.
+- `--rna` junctions (the command-line flag `--rna` sets `rnaJunction`; spec decision 4; rule in
+  `AnnotateEachBreakpoint(..., rnaJunction=True)`, text from `SiteDescription.describe_site`): an exon-edge
+  breakpoint with an intron on that side is a junction, keeps zone 2 and takes the frame of the adjacent intron, so
+  `PredictFunction` calls the frame unchanged. Outer edges of the first and last exon are not junctions. DNA mode is
+  unchanged. Without `--rna`, an exon-edge breakpoint is exonic (D2 is the RNA case, fixed in 1.4.0 by `--rna`).
 
 ## Strand and frame
 
@@ -50,13 +51,13 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
   order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side.
 - The frame belongs to the intron (zone 2) and comes from `exonFrames`: index `k+1` on `+`, `k` on `-`. A pair
-  of intron breakpoints is `in frame` when the two frames are equal. In auto mode the code reads the frame from the
-  zone column instead of the frame column (D1), so every intron-to-intron fusion and every intragenic exon
-  deletion or duplication comes out `in frame`. That is a defect, not a rule.
+  of intron breakpoints is `in frame` when the two frames are equal. Both modes read it from the frame column
+  `f` through `SiteDescription.describe_site` (D1, fixed in 1.4.0: auto mode used to read the zone column, so
+  every intron-to-intron fusion and intragenic exon deletion or duplication came out `in frame`).
 
 ## Intergenic (spec section 3, decision 5)
 
 The breakpoint is "before" the nearest transcript that starts after it, or "after" the nearest transcript that
 ends before it, whichever is closer; ties go to "before". "Before/after" is genomic orientation, not transcript
-orientation (spec section 2, "Not defects"). Today's code uses `txEnd + position`, `abs(txStart - position)` for
-genes upstream, prints the "before" distance in the "after" text, and `idxmin(axis=1)` raises on pandas 2 (D5).
+orientation (spec section 2, "Not defects"). D5 (wrong distances, a "before" distance printed in the "after" text,
+and `idxmin(axis=1)` raising on pandas 2) is fixed in 1.4.0 by `AnnotateEachBreakpoint._nearest_transcript`.

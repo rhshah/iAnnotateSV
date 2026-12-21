@@ -21,6 +21,9 @@ New inputs get their own outputs (VCF in gives annotated VCF out; the API return
 
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 kinase_domain1 gene2 transcript2 site2 kinase_domain2 fusion`
 
+`--no-external` writes only this file: no `_Annotated.txt`, `.xlsx` or `.json`. With `-c` the two kinase columns
+are still present and empty.
+
 ## `PREFIX_Annotated.txt` (also written as `.xlsx` and `.json`)
 
 The functional columns, then these 10 external columns in this order: 23 columns without `-c`, 25 with `-c`.
@@ -39,6 +42,9 @@ The functional columns, then these 10 external columns in this order: 23 columns
 The repeat columns are named `repName-repClass-repFamily` but hold the file's `repName-score-strand`
 (for example `AluSp-2147-+`); that is kept, not a defect (spec section 2, "Not defects").
 Several hits in one cell are joined with `<=>`.
+
+A default data file that does not exist for the build (the hg38 repeat, DGV and UniProt files) leaves its columns
+present and empty (repeat, DGV, `kinase_domain1/2`), with one warning from `main` naming the file.
 
 ## Where new columns go
 

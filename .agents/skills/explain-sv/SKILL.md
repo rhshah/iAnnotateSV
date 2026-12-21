@@ -29,11 +29,10 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
 - `OUTDIR/one_iAnnotateSV.log` (also on the console): `iAnnotateSV: Processing Each Structural Variants...`, then
   `Adding External Annotations...`, then `AddExternalAnnotations: Processing Record: chr1 pos1 chr2 pos2 gene1 gene2`.
   With `-c`, `AnnotateForKinaseDomain: Checking Entry N`. `IntergenicError` or `ChrError` text means a breakpoint
-  could not be resolved (a `-` row; with `-c` this crashes today, D6).
+  could not be resolved (a `-` row, with or without `-c`).
 - `OUTDIR/one_functional.txt`: `site1`, `site2`, `fusion`. `one_Annotated.txt`: plus the 10 external columns.
 - Decode `site1`: zone from the text (`Exon`, `Intron`, `3'-UTR`, `5'-UTR`, `Promoter`, `IGR`), then check it against
-  the defect list before blaming data: off-by-one at a start (D3), UTR distance (D4), intergenic (D5), `in frame`
-  for every intron pair in auto mode (D1), RNA edge breakpoint (D2).
+  the defect list before blaming data.
 
 ## 3. Annotate one breakpoint directly
 

@@ -27,6 +27,12 @@ Driver function to drive the whole process
 '''
 
 
+def WarnIfMissing(path, used):
+    """One warning for a default data file this build does not ship; its columns are written empty."""
+    if used and not os.path.isfile(path):
+        logger.warning("iAnnotateSV: %s does not exist for this build; its columns are written empty", path)
+
+
 def main(command=None):
 
     parser = argparse.ArgumentParser(
@@ -102,7 +108,7 @@ def main(command=None):
         dest="canonicalTranscripts",
         required=False,
         metavar='canonicalExons.txt',
-        help="Location of canonical transcript list for each gene. Use only if you want the output for specific transcripts for each gene.")
+        help="Location of canonical transcript list for each gene. Use only if you want the output for specific transcripts for each gene. A file with an id column lists one transcript per breakpoint instead (the SV file then needs id1 and id2 columns).")
     parser.add_argument(
         "-p",
         "--plotSV",
@@ -149,6 +155,16 @@ def main(command=None):
         required=False,
         metavar='cosmic_fusion_counts.tsv',
         help="Location of the Cosmic Counts TSV file")
+    parser.add_argument(
+        "--rna",
+        action="store_true",
+        dest="rna",
+        help="RNA breakpoints: a breakpoint on an exon boundary is reported as a junction (use with an Ensembl reference)")
+    parser.add_argument(
+        "--no-external",
+        action="store_true",
+        dest="noExternal",
+        help="Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the _functional.txt file")
     args = ""
     if(command is None):
         args = parser.parse_args()
@@ -169,57 +185,52 @@ def main(command=None):
     if(args.canonicalTranscripts):
         args.autoSelect = False
     
+    hp.CheckGivenPaths([
+        ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),
+        ("-cct", args.cctFilename), ("-u", args.uniprot), ("-c", args.canonicalTranscripts)])
     if(args.refVersion == 'hg18' or args.refVersion == 'hg19' or args.refVersion == 'hg38'):
-        if(args.refFile):
-            pass
-        else:
+        if not args.refFile:
             args.refFile = hp.DataPath("references/" + args.refVersion + ".sv.table.txt")
-        if(args.rrFilename):
-            rrPath = args.rrFilename
-        else:
-            rrPath = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
-            args.rrFilename = rrPath
-        if(args.dgvFilename):
-            dgvPath = args.dgvFilename
-        else:
-            dgvPath = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")
-            args.dgvFilename = dgvPath
-        if(args.ccFilename):
-            ccPath = args.ccFilename
-        else:
-            ccPath = hp.DataPath("cosmic/cancer_gene_census.tsv")
-            args.ccFilename = ccPath
-        if(args.cctFilename):
-            cctPath = args.cctFilename
-        else:
-            cctPath = hp.DataPath("cosmic/cosmic_fusion_counts.tsv")
-            args.cctFilename = cctPath
-        if(args.uniprot):
-            uniprotPath = args.uniprot
-        else:
+        if not args.rrFilename:
+            args.rrFilename = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
+            WarnIfMissing(args.rrFilename, not args.noExternal)
+        if not args.dgvFilename:
+            args.dgvFilename = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")
+            WarnIfMissing(args.dgvFilename, not args.noExternal)
+        if not args.ccFilename:
+            args.ccFilename = hp.DataPath("cosmic/cancer_gene_census.tsv")
+        if not args.cctFilename:
+            args.cctFilename = hp.DataPath("cosmic/cosmic_fusion_counts.tsv")
+        if not args.uniprot:
             args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
-            uniprotPath = args.uniprot
+            WarnIfMissing(args.uniprot, args.canonicalTranscripts and not args.noExternal)
+        rrPath = args.rrFilename
+        dgvPath = args.dgvFilename
+        ccPath = args.ccFilename
+        cctPath = args.cctFilename
+        uniprotPath = args.uniprot
         args.allCanonicalTranscriptsPath = hp.DataPath("canonicalInfo/canonical_transcripts.txt")
     else:
         if(args.verbose):
             logger.critical(
                 "iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
             sys.exit()
-    (refDF) = hp.ReadFile(args.refFile)
+    refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
-    svDF = hp.ReadFile(args.svFilename)
+    svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
     annDF = processSV(svDF, NewRefDF, args)
     plotDF = annDF.copy()
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
     # Add External Annotations
-    if args.verbose:
-        logger.info("iAnnotateSV: Adding External Annotations...")
-    makeCommandLineForAEA = "-r " + rrPath + " -d " + dgvPath + " -c " + ccPath + " -cct " + cctPath + " -s " + \
-        outFilePrefixPath + " -ofp " + args.outFilePrefix + \
-        "_Annotated" + " -o " + args.outDir
-    aea.main(makeCommandLineForAEA)
+    if not args.noExternal:
+        if args.verbose:
+            logger.info("iAnnotateSV: Adding External Annotations...")
+        makeCommandLineForAEA = "-r " + rrPath + " -d " + dgvPath + " -c " + ccPath + " -cct " + cctPath + " -s " + \
+            outFilePrefixPath + " -ofp " + args.outFilePrefix + \
+            "_Annotated" + " -o " + args.outDir + " --missing-ok"
+        aea.main(makeCommandLineForAEA)
     # Plot if required
     if(args.plotSV):
         if args.verbose:
@@ -231,6 +242,39 @@ def main(command=None):
 
 
 '''
+Annotate one breakpoint, in both modes: auto picks the transcript; with -c, FindCT picks it from the candidates.
+Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe), or None when the breakpoint cannot be
+annotated (a chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and
+fusion '-' (D6).
+'''
+
+
+def annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx):
+    try:
+        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, args.autoSelect, rnaJunction=args.rna)
+    except (IntergenicError, ChrError) as e:
+        logger.info("iAnnotateSV: " + str(e))
+        return(None)
+    if args.autoSelect:
+        return(found)
+    return(fct.FindCT(*found, ctDict, bkpTx=bkpTx))
+
+
+'''
+The (gene, transcript) that a breakpoint transcript file lists for this SV id; None without such a file. An id the
+file does not list (a typo, or an NA read as 'nan') logs a warning naming it, and the gene rule picks the transcript.
+'''
+
+
+def breakpointTranscript(bkpDict, svId):
+    if bkpDict is None:
+        return(None)
+    if str(svId) not in bkpDict:
+        logger.warning("iAnnotateSV: breakpoint id %s is not in the breakpoint transcript file; the gene rule picks its transcript", svId)
+    return(bkpDict.get(str(svId)))
+
+
+'''
 Process Each Structural Variant
 '''
 
@@ -239,8 +283,15 @@ def processSV(svDF, refDF, args):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
+    ctDict, bkpDict = {}, None
     if(args.canonicalTranscripts):
-        ctDict = hp.ReadTranscriptFile(args.canonicalTranscripts)
+        ctMode, ctDict = hp.ReadCanonicalFile(args.canonicalTranscripts)
+        if ctMode == 'breakpoint':
+            # one transcript per breakpoint id; the gene rule then has no list (ctDict stays empty)
+            bkpDict, ctDict = ctDict, {}
+            if not {'id1', 'id2'} <= set(svDF.columns):
+                logger.critical("iAnnotateSV: breakpoint transcript file given but the SV file has no id1/id2 columns")
+                sys.exit(1)
     annDF = pd.DataFrame(
         columns=[
             'chr1',
@@ -257,58 +308,32 @@ def processSV(svDF, refDF, args):
             'site2',
             'fusion'])
     for count, row in svDF.iterrows():
-        # print row
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
         pos1 = int(row.loc['pos1'])
         pos2 = int(row.loc['pos2'])
         str1 = int(row.loc['str1'])
         str2 = int(row.loc['str2'])
-        b1, b2 = (None,)*2
-        if(args.autoSelect):
-            (gene1, transcript1, site1, zone1, strand1, intronnum1,
-             intronframe1) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect)
-            (gene2, transcript2, site2, zone2, strand2, intronnum2,
-             intronframe2) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect)
-            ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=[
-                              'gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
-            ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=[
-                              'gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
-            annDF.loc[
-                count,
-                ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-                 'gene2', 'transcript2', 'site2', 'fusion']] = [
-                chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-                site2, fusionFunction]
-        else:
-            try:
-                (gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect)
-                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = fct.FindCT(gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List, ctDict)
-            except (IntergenicError, ChrError) as b1:
-                logger.info("iAnnotateSV: " + str(b1))
-                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ("-",)*7
-            try:
-                (gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect)
-                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = fct.FindCT(gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List, ctDict)
-            except (IntergenicError, ChrError) as b2:
-                logger.info("iAnnotateSV: " + str(b2))
-                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ("-",)*7
+        bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
+        bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
+        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
+        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
+        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7
+        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ann2 or ("-",)*7
+        fusionFunction = "-"
+        if ann1 and ann2:
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            if not any([b1, b2]):
-                fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
-            else:
-                fusionFunction = "-"
-            annDF.loc[
-                count,
-                ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-                 'gene2', 'transcript2', 'site2', 'fusion']] = [
-                chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-                site2, fusionFunction]
+            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
+        annDF.loc[
+            count,
+            ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
+             'gene2', 'transcript2', 'site2', 'fusion']] = [
+            chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
+            site2, fusionFunction]
     if(args.canonicalTranscripts):
         (svDF) = kda.run(annDF, args.refFile, args.canonicalTranscripts,
-                        args.allCanonicalTranscriptsPath, args.uniprot, args.verbose)
+                        args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
         return(svDF)
     else:
         return(annDF)

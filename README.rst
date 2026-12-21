@@ -91,7 +91,9 @@ Else To Run:
     -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
                             Use only if you want the output for specific
-                            transcripts for each gene.
+                            transcripts for each gene. A file with an id column
+                            lists one transcript per breakpoint instead (the SV
+                            file then needs id1 and id2 columns).
     -p, --plotSV          Plot the structural variant in question (very primitive)
     -u uniprot.txt, --uniprotFile uniprot.txt
                             Location of UniProt list contain information for
@@ -105,7 +107,23 @@ Else To Run:
                             Location of the Cosmic Consensus TSV file
     -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
                             Location of the Cosmic Counts TSV file
+    --rna                 RNA breakpoints: a breakpoint on an exon boundary is
+                            reported as a junction (use with an Ensembl reference)
+    --no-external         Skip the repeat, DGV, COSMIC and kinase-domain
+                            annotations; write only the _functional.txt file
 
+
+RNA fusions
+-----------
+
+* Run with ``--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz``.
+  With ``--no-external`` only ``_functional.txt`` is written (with ``-c`` its two kinase-domain columns are empty).
+* Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
+* Strands: the 5' partner has ``str = 0`` if its gene is on ``+``, else ``1``; the 3' partner has ``str = 1`` if
+  ``+``, else ``0``.
+* Without ``--no-external``, an hg38 run also writes the ``_Annotated`` files; their repeat and DGV columns (and,
+  with ``-c``, the kinase-domain columns) stay empty, with one warning per missing file, until hg38 data is added
+  (roadmap L4).
 
 Input file format is a tab-delimited file containing:
 
@@ -192,7 +210,19 @@ Gene  Transcripts
 as the headers where:
 
 * **Gene** : Gene symobol should match the gene name from  /data/references file.
-* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection.
+* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
+
+A file with a header line holding an ``id`` column (any case) is read as a breakpoint file instead, one transcript per breakpoint:
+
+gene  transcript  id
+
+where:
+
+* **gene** : Gene symbol, for the reader of the file; the match uses the transcript and the id only.
+* **transcript** : The transcript to use for the breakpoint with this id. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
+* **id** : Free text such as ``fusion_1A``, read as a string, so ``001`` and ``1`` stay different.
+
+The file needs all three columns and lists each id once; otherwise the run stops with an error naming the file (and the repeated ids). The SV file then needs two more columns, ``id1`` and ``id2``, the ids of the first and second breakpoint (a run without them stops with an error). A breakpoint whose id is not in the file, or whose transcript does not overlap the breakpoint, falls back to the lowest-zone rule used when no gene is listed; a warning names the id or the transcript.
 
 The file for hg19 uniprot is created using UCSC table browser (Uniprot spAnnot track). The file for hg19 is in /data/UcscUniprotdomainInfo
 
@@ -279,9 +309,10 @@ Submodules
    * **intronnumList** : Which intron the event occurs if the event is in intron for each transcript,
    * **intronframeList** : What is the frame of the intron where the event is occuring for each transcript. 
    * **ctDict** : a dictionary containing the canonical transcript information for each gene. [Gene=>Transcript]
+   * **bkpTx** : optional (gene, transcript) listed for this breakpoint in a breakpoint transcript file; it wins over ``ctDict``.
    :Example:
    
-        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict)``
+        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None)``
 
 ``PredictFunction`` module
 --------------------------
@@ -466,7 +497,9 @@ Here is the Usage again::
         -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
                             Use only if you want the output for specific
-                            transcripts for each gene.
+                            transcripts for each gene. A file with an id column
+                            lists one transcript per breakpoint instead (the SV
+                            file then needs id1 and id2 columns).
         -p, --plotSV          Plot the structural variant in question[default]
         -u uniprot.txt, --uniprotFile uniprot.txt
                             Location of UniProt list contain information for

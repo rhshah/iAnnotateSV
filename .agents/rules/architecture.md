@@ -11,19 +11,34 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    `geneStart`/`geneEnd` and ignores its `distance`; it has no promoter extension, so `-d` has no effect and zone 5
    never occurs (spec section 2, "Not defects").
 2. `main` reads the SV file and calls `processSV(svDF, refDF, args)`. For every SV row it annotates both
-   breakpoints, then predicts the pair's effect.
+   breakpoints through `annotateBreakpoint` (one path for both modes), then predicts the pair's effect.
 3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript
    whose `geneStart`-`geneEnd` holds the position and assigns each a zone (`coordinates-and-sites.md`). A chromosome
-   outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch and may raise
-   `IntergenicError` (`models.py`).
+   outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch (an `IGR:` row),
+   which raises `IntergenicError` only when the chromosome has no transcripts at all (`models.py`).
+   `annotateBreakpoint` catches both, with or without `-c`: that breakpoint's fields and the row's fusion are `-`.
 4. Transcript choice:
-   - without `-c` (auto): `FindTranscript.FindATranscript` returns one transcript, the one with the smallest
-     distance column `d`, and writes the site text;
-   - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
-     `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
+   - without `-c` (auto): `FindTranscript.FindATranscript` returns the first overlapping transcript: its smallest-`d`
+     rule calls `Series.idxmin(axis=1)`, which raises on pandas 2, and the code falls back to the first candidate.
+     A known defect not yet in the spec's list (found 2026-12-21, owner to decide), never intended behaviour;
+   - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and `FindCanonicalTranscript.FindCT` picks
+     the one listed for the gene in the `-c` file, else the lowest zone. `helper.ReadCanonicalFile` reads the `-c` file:
+     a header with an `id` column (any case) makes it a breakpoint file (`{id: (gene, transcript)}`, ids as strings),
+     which must also have `gene` and `transcript` columns and list each id once (else exit with a message naming the
+     file and the ids); the SV file then needs `id1`/`id2` columns (else exit with a message). `processSV` passes the
+     breakpoint's entry as `bkpTx`; `FindCT` takes the first candidate whose transcript equals it. An id not in the
+     file, or a transcript that does not overlap the breakpoint, falls back to the gene rule with an empty list, so the
+     lowest zone; a warning names the id or the transcript. Both lookups, and the kinase step's (step 6), compare
+     transcript ids after `helper.StripVersion` removes a trailing `.N` version from both sides (D7). D7 (the
+     `msk-target` regex substring match on gene and numeric-only ids) is avoided by this port: exact match apart from
+     the version, string ids.
+   Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
-   table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`).
+   table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`); the listed
+   transcript and the reference names are compared without their `.N` version (D7).
+   In breakpoint mode (`bkpMode=True`, set by `processSV`) it does not read the `-c` file: each row's own
+   `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
 7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) and writes
    `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
@@ -38,6 +53,18 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
-Column lists: `output-contract.md`. Known defects in this flow, to be fixed by plan 1 and never treated as intended
-behaviour: D1, D2, D3, D4, D5, D6 (`processSV`), D8, D9, D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
-Phase 0 changes none of them (Global Constraint: no output changes).
+Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D11, D13
+(`AnnotateForRepeatRegion`). Fixed in 1.4.0: D6 (`annotateBreakpoint`, so a breakpoint on an unsupported chromosome or
+on one with no transcripts is a `-` row in both modes), D1 and D8 (`SiteDescription.describe_site`), D3 and D9
+(`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance measured from `cdsEnd` for `+` 3'-UTR and `-`
+5'-UTR), D5 (`AnnotateEachBreakpoint._nearest_transcript`), D2 (`--rna` makes `annotateBreakpoint` call
+`AnnotateEachBreakpoint(..., rnaJunction=True)`) and D10 (`-rf` is honoured; the missing-file rules below).
+
+`main` options added in 1.4.0: `--rna` (exon-edge breakpoints become junctions) and `--no-external` (skips
+`AddExternalAnnotations`, so no `_Annotated.txt`, `.xlsx` or `.json`; with `-c` the kinase columns stay present and
+empty). Every data path given on the command line (`-rf -rr -dgv -cc -cct -u -c`) is checked once before
+annotating: a missing file exits with `iAnnotateSV: <option> file not found: <path>`, a Git LFS pointer is
+refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV or UniProt file) logs one warning
+from `main` and its columns are written empty; the readers stay silent.
+`AddExternalAnnotations.main` run on its own checks its given `-r -d -c -cct -s` paths the same way;
+`iAnnotateSV.main` calls it with `--missing-ok`, which lets a missing `-r` or `-d` read as empty.

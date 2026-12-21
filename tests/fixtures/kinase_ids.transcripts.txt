@@ -1,0 +1,3 @@
+gene	transcript	id
+BRAF	NM_004333	k_1
+BRAF	NM_004333	k_2

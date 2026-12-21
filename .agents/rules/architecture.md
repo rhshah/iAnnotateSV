@@ -32,6 +32,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
    table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`).
+   In breakpoint mode (`bkpMode=True`, set by `processSV`) it does not read the `-c` file: each row's own
+   `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
 7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) and writes
    `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.

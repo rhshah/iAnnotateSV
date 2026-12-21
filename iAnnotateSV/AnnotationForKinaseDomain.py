@@ -12,7 +12,7 @@ import helper as hp
 logger = logging.getLogger(__name__)
 
 
-def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
+def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     svDF = svDFA.copy()
     svDF.insert(loc=9, column='kinase_domain1', value=None)
     svDF.insert(loc=13, column='kinase_domain2', value=None)
@@ -20,7 +20,9 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
     if not (upPath and os.path.isfile(upPath)):
         return(svDF)
     upDF = hp.ReadFile(upPath)
-    if(os.path.isfile(ctPath)):
+    if bkpMode:
+        ctDF = pd.DataFrame()  # a breakpoint file is not a gene list; each row's own transcript is used
+    elif(os.path.isfile(ctPath)):
         ctDF = hp.ReadFile(ctPath)
     else:
         if(verbose):
@@ -62,24 +64,8 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
         gene1 = str(row.loc['gene1'])
         gene2 = str(row.loc['gene2'])
 
-        try:
-            transcript1 = ctDF.Transcripts[ctDF.Gene[ctDF.Gene == gene1].index.tolist()[
-                0]]
-        except IndexError:
-            try:
-                transcript1 = allctDF.Transcripts[allctDF.Gene[allctDF.Gene == gene1].index.tolist()[
-                    0]]
-            except IndexError:
-                transcript1 = None
-        try:
-            transcript2 = ctDF.Transcripts[ctDF.Gene[ctDF.Gene == gene2].index.tolist()[
-                0]]
-        except IndexError:
-            try:
-                transcript2 = allctDF.Transcripts[allctDF.Gene[allctDF.Gene == gene2].index.tolist()[
-                    0]]
-            except IndexError:
-                transcript2 = None
+        transcript1 = chosenTranscript(gene1, row.loc['transcript1'], ctDF, allctDF, bkpMode)
+        transcript2 = chosenTranscript(gene2, row.loc['transcript2'], ctDF, allctDF, bkpMode)
         fusion = str(row.loc['fusion'])
 
         kanno1 = None
@@ -115,6 +101,18 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
             svDF.loc[count, 'kinase_domain2'] = kanno2
 
     return(svDF)
+
+
+def chosenTranscript(gene, rowTranscript, ctDF, allctDF, bkpMode):
+    '''Gene mode: the -c list, then the all-canonical list. Breakpoint mode: the transcript processSV chose for the row.'''
+    if bkpMode:
+        return(None if pd.isna(rowTranscript) or str(rowTranscript) in ('', '-') else str(rowTranscript))
+    for df in (ctDF, allctDF):
+        try:
+            return(df.Transcripts[df.Gene[df.Gene == gene].index.tolist()[0]])
+        except IndexError:
+            pass
+    return(None)
 
 
 def processData(chrom, transcript, refDF, upDF):

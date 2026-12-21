@@ -330,7 +330,7 @@ def processSV(svDF, refDF, args):
                 site2, fusionFunction]
     if(args.canonicalTranscripts):
         (svDF) = kda.run(annDF, args.refFile, args.canonicalTranscripts,
-                        args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose)
+                        args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
         return(svDF)
     else:
         return(annDF)

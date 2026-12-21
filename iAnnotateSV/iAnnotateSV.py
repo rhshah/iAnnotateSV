@@ -14,7 +14,6 @@ import PredictFunction as pf
 import FindCanonicalTranscript as fct
 import AddExternalAnnotations as aea
 import AnnotationForKinaseDomain as kda
-import VisualizeSV as vsv
 from models import *
 import os
 import sys
@@ -114,7 +113,7 @@ def main(command=None):
         "--plotSV",
         action="store_true",
         dest="plotSV",
-        help="Plot the structural variant in question")
+        help=argparse.SUPPRESS)  # plotting was removed in 1.5.0; main stops a run that still passes -p
     parser.add_argument(
         "-u",
         "--uniprotFile",
@@ -122,7 +121,7 @@ def main(command=None):
         dest="uniprot",
         required=False,
         metavar='uniprot.txt',
-        help="Location of UniProt list contain information for protein domains. Use only if you want to plot the structural variant")
+        help="Location of the UniProt protein-domain table, read for the kinase-domain columns (with -c)")
     parser.add_argument(
         "-rr",
         "--repeatFile",
@@ -170,6 +169,8 @@ def main(command=None):
         args = parser.parse_args()
     else:
         args = parser.parse_args(command.split())
+    if args.plotSV:
+        sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.rst")
 
     # Log to a file and to the console; this is the only place the package configures logging
     loggeroutput = args.outDir + "/" + args.outFilePrefix + "_iAnnotateSV.log"
@@ -208,7 +209,6 @@ def main(command=None):
         dgvPath = args.dgvFilename
         ccPath = args.ccFilename
         cctPath = args.cctFilename
-        uniprotPath = args.uniprot
         args.allCanonicalTranscriptsPath = hp.DataPath("canonicalInfo/canonical_transcripts.txt")
     else:
         if(args.verbose):
@@ -219,7 +219,6 @@ def main(command=None):
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
     annDF = processSV(svDF, NewRefDF, args)
-    plotDF = annDF.copy()
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -231,11 +230,6 @@ def main(command=None):
             outFilePrefixPath + " -ofp " + args.outFilePrefix + \
             "_Annotated" + " -o " + args.outDir + " --missing-ok"
         aea.main(makeCommandLineForAEA)
-    # Plot if required
-    if(args.plotSV):
-        if args.verbose:
-            logger.info("iAnnotateSV: Plotting Each Structural Variants")
-        plotSV(plotDF, NewRefDF, uniprotPath, args)
 
     if(args.verbose):
         logger.info("iAnnotateSV: Finished Running the Annotation Process!!!")
@@ -337,28 +331,6 @@ def processSV(svDF, refDF, args):
         return(svDF)
     else:
         return(annDF)
-
-
-'''
-Plot Annotated Structural Variants
-'''
-
-
-def plotSV(svDF, refDF, uniprotPath, args):
-    if args.verbose:
-        logger.info(
-            "iAnnotateSV: Will now try to plot Each Structural Variants")
-    upDF = None
-    if(os.path.isfile(uniprotPath)):
-        upDF = hp.ReadFile(uniprotPath)
-    else:
-        if args.verbose:
-            logger.critical(
-                "iAnnotateSV: %s file does not exist!!, Please use it to plot structural variants",
-                uniprotPath)
-            sys.exit()
-
-    vsv.VisualizeSV(svDF, refDF, upDF, args)
 
 
 '''

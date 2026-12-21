@@ -17,8 +17,9 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch and may raise
    `IntergenicError` (`models.py`).
 4. Transcript choice:
-   - without `-c` (auto): `FindTranscript.FindATranscript` returns one transcript, the one with the smallest
-     distance column `d`;
+   - without `-c` (auto): `FindTranscript.FindATranscript` returns the first overlapping transcript: its smallest-`d`
+     rule calls `Series.idxmin(axis=1)`, which raises on pandas 2, and the code falls back to the first candidate.
+     A known defect not yet in the spec's list (found 2026-12-21, owner to decide), never intended behaviour;
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
      `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
    Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).

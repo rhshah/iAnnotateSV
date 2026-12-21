@@ -8,7 +8,8 @@ def test_rna_cli(tmp_path, monkeypatch):
     without `-c` (D6). Its second run catches the same crash in a `-c` run (D6), and a versioned transcript id
     in a breakpoint file not matching (Review Focus 1). Its third run (hg19 slices, with the kinase step) catches
     a breakpoint-mode `-c` file crashing the kinase step, which read it as a gene list (D6), and a
-    breakpoint-mode kinase cell not taken from the row's own transcript."""
+    breakpoint-mode kinase cell not taken from the row's own transcript. Its fourth run catches a versioned id in a
+    gene-mode `-c` list leaving the kinase cell empty (D7)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -23,6 +24,9 @@ def test_rna_cli(tmp_path, monkeypatch):
     run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {FIXTURES / 'kinase_ids.transcripts.txt'} -ofp k -o {tmp_path}")
     out = read_tsv(tmp_path / 'k_functional.txt')
     assert out.loc[0, 'kinase_domain2'] == 'Kinase Domain Included' and out.loc[0, 'kinase_domain1'] == ''
+    (tmp_path / 'genes.txt').write_text('Gene\tTranscripts\nBRAF\tNM_004333.4\n')
+    run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {tmp_path / 'genes.txt'} -ofp g -o {tmp_path}")
+    assert read_tsv(tmp_path / 'g_functional.txt').loc[0, 'kinase_domain2'] == 'Kinase Domain Included'
 
 
 def test_hg38_without_hg19_only_data(tmp_path, caplog):

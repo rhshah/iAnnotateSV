@@ -39,6 +39,8 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     if(os.path.isfile(refPath)):
         refDF = hp.ReadFile(refPath)
         refDF.columns = refDF.columns.str.replace('#', '')
+        # getKinaseInfo strips the chosen transcript too, so a listed NM_004333.4 finds NM_004333 (D7)
+        refDF['name'] = refDF['name'].map(hp.StripVersion)
     else:
         if(verbose):
             logger.critical(
@@ -161,6 +163,7 @@ def processData(chrom, transcript, refDF, upDF):
 
 
 def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
+    transcript = hp.StripVersion(transcript)  # run stripped refDF's names the same way (D7)
     (domainIdx, maxLen, minLen) = processData(chrom, transcript, refDF, upDF)
     if(domainIdx is None):
         return None

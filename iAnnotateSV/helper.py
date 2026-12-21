@@ -6,6 +6,7 @@ Created on 25/11/2014.
 """
 from __future__ import division
 import os
+import re
 import pandas as pd
 
 LFS_POINTER_START = b"version https://git-lfs.github.com/spec/v1"
@@ -70,6 +71,15 @@ def ReadTranscriptFile(infile):
         rows = (line.strip("\n").split('\t') for line in fin)
         dataDict = {row[0]: row[1:] for row in rows}
     return(dataDict)
+
+'''
+A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed
+in a -c file is matched this way on both sides, by FindCT and by the kinase step (D7).
+'''
+
+
+def StripVersion(transcript):
+    return re.sub(r'\.\d+$', '', str(transcript))
 
 '''
 Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:

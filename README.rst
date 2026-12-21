@@ -208,7 +208,7 @@ Gene  Transcripts
 as the headers where:
 
 * **Gene** : Gene symobol should match the gene name from  /data/references file.
-* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection.
+* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
 
 A file with a header line holding an ``id`` column (any case) is read as a breakpoint file instead, one transcript per breakpoint:
 

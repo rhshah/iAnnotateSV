@@ -21,18 +21,20 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    - without `-c` (auto): `FindTranscript.FindATranscript` returns the first overlapping transcript: its smallest-`d`
      rule calls `Series.idxmin(axis=1)`, which raises on pandas 2, and the code falls back to the first candidate.
      A known defect not yet in the spec's list (found 2026-12-21, owner to decide), never intended behaviour;
-   - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
-     `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
-     `helper.ReadCanonicalFile` reads the `-c` file: a header with an `id` column (any case) makes it a breakpoint file
-     (`{id: (gene, transcript)}`, ids as strings) and the SV file then needs `id1`/`id2` columns (else exit with a message).
-     `processSV` passes the breakpoint's entry as `bkpTx`; `FindCT` takes the first candidate whose transcript equals it
-     after stripping a trailing `.N` version from both sides. An id not in the file, or a transcript that does not overlap
-     the breakpoint (a warning names it), falls back to the gene rule with an empty list, so the lowest zone. D7 (the
-     `msk-target` regex substring match on gene and numeric-only ids) is avoided by this port: exact match, string ids.
+   - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and `FindCanonicalTranscript.FindCT` picks
+     the one listed for the gene in the `-c` file, else the lowest zone. `helper.ReadCanonicalFile` reads the `-c` file:
+     a header with an `id` column (any case) makes it a breakpoint file (`{id: (gene, transcript)}`, ids as strings) and
+     the SV file then needs `id1`/`id2` columns (else exit with a message). `processSV` passes the breakpoint's entry as
+     `bkpTx`; `FindCT` takes the first candidate whose transcript equals it. An id not in the file, or a transcript that
+     does not overlap the breakpoint (a warning names it), falls back to the gene rule with an empty list, so the lowest
+     zone. Both lookups, and the kinase step's (step 6), compare transcript ids after `helper.StripVersion` removes a
+     trailing `.N` version from both sides (D7). D7 (the `msk-target` regex substring match on gene and numeric-only
+     ids) is avoided by this port: exact match apart from the version, string ids.
    Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
-   table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`).
+   table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`); the listed
+   transcript and the reference names are compared without their `.N` version (D7).
    In breakpoint mode (`bkpMode=True`, set by `processSV`) it does not read the `-c` file: each row's own
    `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
 7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,

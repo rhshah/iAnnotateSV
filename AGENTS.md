@@ -8,11 +8,11 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
 
 ## Layout (`iAnnotateSV/`, flat imports such as `import helper as hp`)
 
-`iAnnotateSV.py` (CLI, `main`, `processSV`, `plotSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
+`iAnnotateSV.py` (CLI, `main`, `processSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
 `FindTranscript.py` (pick transcript) | `SiteDescription.py` (site text, intron number and frame) |
 `FindCanonicalTranscript.py` (`-c` list) |
 `PredictFunction.py` (fusion text) | `AnnotationForKinaseDomain.py` (`-c` only) | `AddExternalAnnotations.py` with
-`AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py` | `VisualizeSV.py` | `helper.py` | `models.py`
+`AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py` | `helper.py` | `models.py`
 | `data/` (reference tables, see `.agents/rules/data-and-lfs.md`). Tests, scripts and goldens: `tests/`, `scripts/`.
 
 ## Invariants (each one has a rule file below)
@@ -38,8 +38,10 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
    `dist/` is at most 90,000,000 bytes. Details: `data-and-lfs.md`.
 9. **Tests are lean.** Rows in tables, four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`.
    Details: `testing.md`.
-10. **Git.** Branch off `develop`; PR to `develop`. Never push to `master`/`develop`; never create tags (the owner
-    tags releases). Stage files by name; never `git add -A` or `commit -a`.
+10. **Git (git flow).** Branch off `develop`; PR to `develop`. Releases go `release/X.Y.Z` → `master`, hotfixes
+    `hotfix/X.Y.Z` → `master`; then `master` merges back into `develop`. Never push to `master`/`develop`; never
+    create tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`.
+    Details: `git-flow.md`.
 11. **Code hygiene.** No duplicated or unused code; logging configured only at entry points; comments and messages
     kept current. Details: `code-hygiene.md`.
 
@@ -89,5 +91,6 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/output-contract.md`: every output column by name, where new columns go
 - `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
+- `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

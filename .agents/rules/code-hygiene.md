@@ -37,5 +37,6 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 - `docs/conf.py` is exempt from `ERA001` (Sphinx's template keeps its options as comments).
 - Baseline: 54 findings before Task 3b (ruff 0.6.3, outside `docs/conf.py`); `ruff check .` is clean after it.
 - Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap (`MAX_DUPLICATE_LINES`) is the
-  measured count: 72 after Task 3b's cleanup, then 61 (phase 0 ruling R47); plan 1 (1.4.0) left it at 61. Lowering
+  measured count: 72 after Task 3b's cleanup, then 61 (phase 0 ruling R47); plan 1 (1.4.0) left it at 61; removing
+  plotting in 1.5.0 lowered it to 32. Lowering
   it is free whenever a change removes duplicates; raising it needs a decision record.

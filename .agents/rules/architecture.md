@@ -42,7 +42,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) and writes
    `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
-8. With `-p`, `plotSV` calls `VisualizeSV` (needs the UniProt file).
+8. Plotting (`-p`) was removed in 1.5.0: `main` stops a run that passes `-p` right after parsing, before it writes
+   anything (decision `2026-12-21-plotting-removed-in-1-5-0.md`).
 
 ## Files written per run (`-ofp PREFIX -o DIR`)
 
@@ -51,7 +52,6 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `main` | `PREFIX_iAnnotateSV.log` |
 | `main` | `PREFIX_functional.txt` (13 columns, 15 with `-c`) |
 | `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
-| `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
 Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D11, D13
 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D6 (`annotateBreakpoint`, so a breakpoint on an unsupported chromosome or

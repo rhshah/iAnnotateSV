@@ -8,3 +8,5 @@
   against complete golden outputs. New annotations come after the speed work so they are written once, on the final
   engine, and population overlap gets the interval index it needs.
 - **Source:** spec section 4 "Order" and section 5.
+- **Update 2026-12-21:** 1.5.0 removed plotting, so plan 2 ships as 1.6.0 (decision
+  `2026-12-21-plotting-removed-in-1-5-0.md`). The order is unchanged.

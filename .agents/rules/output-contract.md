@@ -48,7 +48,7 @@ present and empty (repeat, DGV, `kinase_domain1/2`), with one warning from `main
 
 ## Where new columns go
 
-After the last existing column of each file, in both files. Planned order of the next releases (plan 2, 1.5.0): the
+After the last existing column of each file, in both files. Planned order of the next releases (plan 2, 1.6.0): the
 fact columns `svtype cdna1 cdna2 cytoband1 cytoband2 oncokb_known_fusion oncokb_oncogenic oncokb_highest_level
 oncokb_source`, then with the MSK profile `Note Annotation Position oncokb_sv_type` (sv_annotator's names).
 When a later change adds columns, add them to this file in the same commit and regenerate the goldens

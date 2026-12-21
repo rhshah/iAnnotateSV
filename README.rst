@@ -13,8 +13,8 @@ iAnnotateSV: Annotation of structural variants detected from NGS
 .. image:: https://zenodo.org/badge/18929/rhshah/iAnnotateSV.svg
    :target: https://zenodo.org/badge/latestdoi/18929/rhshah/iAnnotateSV
 
-iAnnotateSV is a Python library and command-line software toolkit to annotate and
-visualize structural variants detected from Next Generation DNA sequencing data. This works for majority is just re-writing of a tool called dRanger_annotate written in matlab by Mike Lawrence at Broad Institue. 
+iAnnotateSV is a Python library and command-line software toolkit to annotate
+structural variants detected from Next Generation DNA sequencing data. This works for majority is just re-writing of a tool called dRanger_annotate written in matlab by Mike Lawrence at Broad Institue. 
 But it also has some additional functionality and control over the annotation w.r.t the what transcripts to be used for annotation.
 It is designed for use with hybrid capture, including both whole-exome and custom target panels, and
 short-read sequencing platforms such as Illumina.
@@ -36,10 +36,7 @@ We require that you install:
 
 :python: `v3.10 <https://www.python.org/downloads/release/>`_
 :pandas: `v2.2.2 <http://pandas.pydata.org/>`_
-:biopython: `v1.84 <http://biopython.org/wiki/Main_Page>`_
-:Pillow: `v10.4.0 <https://pypi.python.org/pypi/Pillow/>`_
 :openpyxl: `v3.1.5 <https://pypi.python.org/pypi/openpyxl/>`_
-:reportlab: `v3.6.13 <https://pypi.python.org/pypi/reportlab/>`_
 :coloredlogs: `v15.0.1 <https://pypi.python.org/pypi/coloredlogs>`_
 
 Utilities
@@ -60,10 +57,6 @@ Else To Run:
             * If you want to run with your own transcripts:
             
             ``python /path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt``
-            
-            * If you want to run with your own transcripts & make plots (making plots is a test module only):
-            
-            ``python path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt -u uniprot.txt -p``
 
 ::
     
@@ -94,11 +87,9 @@ Else To Run:
                             transcripts for each gene. A file with an id column
                             lists one transcript per breakpoint instead (the SV
                             file then needs id1 and id2 columns).
-      -p, --plotSV          Plot the structural variant in question
       -u uniprot.txt, --uniprotFile uniprot.txt
-                            Location of UniProt list contain information for
-                            protein domains. Use only if you want to plot the
-                            structural variant
+                            Location of the UniProt protein-domain table, read for
+                            the kinase-domain columns (with -c)
       -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
                             Location of the Repeat Region Bed File
       -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
@@ -179,33 +170,6 @@ as the header and where:
 * ``IGR: X before GENE(s)`` or ``IGR: X after GENE(s)``: an intergenic breakpoint, named by the nearest transcript; ``before`` means the breakpoint lies X before that transcript's start, ``after`` X past its end, in genome coordinates whatever the strand
 
 A breakpoint on a chromosome outside chr1-22, X and Y (such as ``MT``), or on one with no transcripts in the reference, gets ``-`` as its gene, transcript and site, and the row's **fusion** is ``-``.
-
-:Example Plot:
-   
-          .. image:: images/EWSR1-chr22_29688289_ERG-chr21_39775034_Translocation.jpg
-                 :height: 300px
-                 :width: 300px
-                 :scale: 100 %
-                 :alt: Image of EWSR1-ERG Fusion
-                 :align: center
-          
-The above plot shows the following:
-
-* There are three tracks for each break point. The first three tracks belong to breakpoint 1 and second three tracks belong to breakpoint 2.
-
-* Thre three tracks are:
-   * Gene Model Track:
-      * Displays **Exons** as **brown** and there direction with exons in arrow formation. 
-      * In **orange** it displays the **breakpoint description**.
-   * Alignment Track:
-      * Displays the direction of the reads for the breakpoint. Also displays the **co-ordinate** in **Purple.**
-      * Read in **Positive** direction are **Blue** and **Negative** direction are **Red**
-   * Protein Domain Track:
-      * Displays the **Protein Domain** as **green boxes** with there names in green.
-               
-Output file name for plot is Gene1-Chromosome1_Position1_Gene2-Chromosome2_Position2_EventType.jpg
-All the Outputs are written into a folder called **iAnnotateSVplots** in the given output directory
-
 
 Please look at examples of input  and output files in /data/test directory where:
 /data/test/testData.txt is the input file
@@ -475,31 +439,6 @@ Submodules
    
       * This will convert base pair information to string information
 
-      
-``VisualizeSV`` module
-----------------------
-
-.. automodule:: iAnnotateSV.VisualizeSV
-    :members: 
-    :undoc-members:
-    :show-inheritance:
-- This module will annotate each breakpoint taking in:
-   * **svDataFrame** : Annotated structural variants dataframe obtained from the PredictFunction module,
-   * **referenceDataFrame** : a pandas data-frame that will store reference information,
-   * **uniprotDataFrame** : making a dataframe from the uniprot data.
-   * **args** : This has all the arguments that are generated from iAnnotateSV module
-   :Example:
-   
-        ``VisualizeSV(svDataFrame,referenceDataFrame,uniprotDataFrame,args)``
-   
-   :Example Plot:
-   
-          .. image:: images/EWSR1-chr22_29688289_ERG-chr21_39775034_Translocation.jpg
-                 :height: 300px
-                 :width: 300px
-                 :scale: 100 %
-                 :alt: Image of EWSR1-ERG Fusion
-                 :align: center
       
 ``iAnnotateSV`` main function
 -----------------------------

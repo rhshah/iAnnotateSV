@@ -32,8 +32,7 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
   could not be resolved (a `-` row; with `-c` this crashes today, D6).
 - `OUTDIR/one_functional.txt`: `site1`, `site2`, `fusion`. `one_Annotated.txt`: plus the 10 external columns.
 - Decode `site1`: zone from the text (`Exon`, `Intron`, `3'-UTR`, `5'-UTR`, `Promoter`, `IGR`), then check it against
-  the defect list before blaming data: intergenic (D5), RNA edge
-  breakpoint (D2).
+  the defect list before blaming data: RNA edge breakpoint (D2).
 
 ## 3. Annotate one breakpoint directly
 

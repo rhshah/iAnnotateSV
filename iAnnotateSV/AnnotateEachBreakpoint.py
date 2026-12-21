@@ -10,6 +10,15 @@ import re
 import FindTranscript as ft
 from models import *
 
+def _nearest_transcript(chromRows,position):
+    """Nearest transcript of an intergenic breakpoint: (row label, 'before' or 'after', distance in bp).
+    'before' is a transcript that starts after the position, 'after' one that ends before it; a tie goes to 'before'."""
+    distBefore = (chromRows['txStart'] - position)[chromRows['txStart'] > position]
+    distAfter = (position - chromRows['txEnd'])[chromRows['txEnd'] < position]
+    if(distAfter.empty or (not distBefore.empty and distBefore.min() <= distAfter.min())):
+        return(distBefore.idxmin(),'before',int(distBefore.min()))
+    return(distAfter.idxmin(),'after',int(distAfter.min()))
+
 def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
     #print "Annotating a coordinate:",position
     if(chromosome.startswith('chr')):
@@ -152,29 +161,12 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
             (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindAllTranscripts(coordData, df)
     #For Intergenic calls
     else:
-        distBefore = abs(df.iloc[idxList]['txStart'] - position)
-        distAfter = abs(df.iloc[idxList]['txEnd'] + position)
-        for y in 1000.0 ** (np.arange(1,4,0.3)):
-            cmpDB = distBefore[distBefore <= y]
-            if(not cmpDB.empty):
-                beforeIdx = cmpDB.idxmin()
-                geneName = df.iloc[beforeIdx]['name2']
-                strandDirection = df.iloc[beforeIdx]['strand']
-                transcript = df.iloc[beforeIdx]['#name']
-                zone = 0
-                desc = 'IGR: ' + hp.bp2str(distBefore[beforeIdx],2) + ' before ' + geneName + '(' + strandDirection + ')' 
-                #print a
-                break
-            cmpDA = distAfter[distAfter <= y]
-            if(not cmpDA.empty):
-                afterIdx = cmpDA.idxmin(axis=1)
-                geneName = df.iloc[afterIdx]['name2']
-                strandDirection = df.iloc[afterIdx]['strand']
-                transcript = df.iloc[afterIdx]['#name']
-                zone = 0
-                desc = 'IGR: ' + hp.bp2str(distBefore[afterIdx],2) + ' after ' + geneName + '(' + strandDirection + ')' 
-                #print a
-                break
-        if not all([geneName, transcript, desc]):
+        if not idxList:
             raise IntergenicError(":".join([str(chromosome), str(position)]))
+        (nearestIdx,side,dist) = _nearest_transcript(df.loc[idxList], position)
+        geneName = df.loc[nearestIdx,'name2']
+        strandDirection = df.loc[nearestIdx,'strand']
+        transcript = df.loc[nearestIdx,'#name']
+        zone = 0
+        desc = 'IGR: ' + hp.bp2str(dist,2) + ' ' + side + ' ' + str(geneName) + '(' + str(strandDirection) + ')'
     return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe)   

@@ -2,7 +2,7 @@
 
 Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
 `PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). The defects still open are named below and in the spec; D1,
-D3, D4, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defect, never as intended behaviour.
+D3, D4, D5, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defect, never as intended behaviour.
 
 ## Coordinates
 
@@ -58,5 +58,5 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 
 The breakpoint is "before" the nearest transcript that starts after it, or "after" the nearest transcript that
 ends before it, whichever is closer; ties go to "before". "Before/after" is genomic orientation, not transcript
-orientation (spec section 2, "Not defects"). Today's code uses `txEnd + position`, `abs(txStart - position)` for
-genes upstream, prints the "before" distance in the "after" text, and `idxmin(axis=1)` raises on pandas 2 (D5).
+orientation (spec section 2, "Not defects"). D5 (wrong distances, a "before" distance printed in the "after" text,
+and `idxmin(axis=1)` raising on pandas 2) is fixed in 1.4.0 by `AnnotateEachBreakpoint._nearest_transcript`.

@@ -13,3 +13,7 @@ chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
 2	29920759	0	exact	5'-UTR of ALK(-):100bp before coding start	D4
 2	42169512	0	exact	5'-UTR of EML4(+):100bp before coding start	guard
 2	29193124	0	exact	3'-UTR of ALK(-):100bp after coding stop	guard
+2	42333048	0	exact	IGR: 500bp after EML4(+)	D5
+2	42169253	0	exact	IGR: 100bp before EML4(+)	guard
+2	30000000	0	exact	IGR: 78Kb after ALK(-)	D5
+3	1000	0	exact	!IntergenicError	guard

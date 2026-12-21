@@ -40,8 +40,7 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
-Column lists: `output-contract.md`. Known defects in this flow, to be fixed by plan 1 and never treated as intended
-behaviour: D2, D5, D6 (`processSV`), D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
-Phase 0 changes none of them (Global Constraint: no output changes). D1 and D8 are fixed in 1.4.0
-(`SiteDescription.describe_site`), D3 and D9 too (`helper.ToOneBased` at load, intron loop bound), and D4 (UTR
-distance measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR).
+Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D2,
+D6 (`processSV`), D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D1 and D8
+(`SiteDescription.describe_site`), D3 and D9 (`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance
+measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR) and D5 (`AnnotateEachBreakpoint._nearest_transcript`).

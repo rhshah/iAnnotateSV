@@ -64,5 +64,8 @@ On a tag `*.*.*` (the owner creates it) or a manual dispatch: check out with `lf
 `check_data.py dist dist/*` (each file at most 90,000,000 bytes, no LFS pointer under `iAnnotateSV/data/`, LFS members
 hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden. The publish job runs on every
 tag push `*.*.*`, or on a manual run with `publish: true` on a tag ref, and never from a branch. It logs in to GHCR and
-pushes the tested image first, then uploads to PyPI last, because PyPI refuses a second upload of one version. The `Dockerfile` installs the wheel, so `.git` and `.git/lfs` never enter the
-image. Agents do not tag, push or publish.
+pushes the tested image first, then uploads to PyPI last, because PyPI refuses a second upload of one version. After
+it, the `github-release` job creates the GitHub Release with the version's `## vX.Y.Z` section of `CHANGES.rst` as its
+notes, and fails when that section is missing; it is a job of its own, so it can be rerun alone without touching GHCR
+or PyPI. The `Dockerfile` installs the wheel, so `.git` and `.git/lfs` never enter the image. Agents do not tag, push
+or publish; the release steps are in `git-flow.md`.

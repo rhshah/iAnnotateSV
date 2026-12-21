@@ -7,9 +7,10 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 
 1. **Data stays in the repo, in Git LFS** (decided 2026-12-19). The PyPI wheel and the GHCR image are both built from
    the repo and both carry the data; nothing is downloaded at run time. Release assets and Zenodo were rejected.
-2. **Only data files of 1 MB or more are in LFS**, listed by path in `.gitattributes`. After Task 2 the list is
-   exactly four paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
-   `iAnnotateSV/data/database_of_genomic_variants/**`, `iAnnotateSV/data/UcscUniprotdomainInfo/**`. A new data file of
+2. **Only data files of 1 MB or more are in LFS**, listed by path in `.gitattributes`. The list is
+   exactly five paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
+   `iAnnotateSV/data/database_of_genomic_variants/**`, `iAnnotateSV/data/UcscUniprotdomainInfo/**`,
+   `iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz` (added in 1.4.0). A new data file of
    1 MB or more needs its own path line; the pre-commit hook blocks a large staged file that is not LFS.
    **Exceptions:** `references/hg18.sv.table.txt` and `references/hg38.sv.table.txt` (13-14 MB) are the only files of
    1 MB or more that stay plain git. They were never LFS objects, git history already holds them, and moving them
@@ -23,7 +24,8 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
    `iannotatesv-data-hg19` and `iannotatesv-data-hg38` PyPI packages, built from the same repo and required by the
    code package. Adding the hg38 data (roadmap L4) is expected to trip the check. It does not happen in phase 0.
 6. hg38 gets the same repeat, DGV and UniProt annotations as hg19 (roadmap L4, decided 2026-12-20). Until then an
-   hg38 run lacks those files (D10).
+   hg38 run lacks those files: `main` warns once per missing default file and writes its columns empty
+   (D10, fixed in 1.4.0).
 7. COSMIC files stay; their versions are recorded in `iAnnotateSV/data/README.md`. MSK-internal data is never
    shipped. A new data source needs its licence checked and recorded in that README first.
 
@@ -32,6 +34,7 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | File | Size today | LFS after Task 2 | Content and how it is built |
 |---|---|---|---|
 | `references/hg19.sv.table.txt` | 14 MB | yes | genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`), unversioned ids (`NM_032291`); source and build recipe not recorded |
+| `references/ensembl_hg38.sv.table.txt.gz` | 9,454,044 bytes | yes | Ensembl hg38 transcript table in the genePred-style columns (versioned `ENST` ids), gzip; copied from the `msk-target` branch; use with `-rf` and `--rna` |
 | `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | no (plain git; the two exceptions in rule 2) | same format; source and build recipe not recorded |
 | `repeat_region/hg19_repeatRegion.tsv` | 178 MB | yes | no header; `chrom start end repName score strand`; roadmap L3 ships it in compact form (59.1 to 36.0 MB) |
 | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 7.7 MB | yes | five columns, `chrom chromStart chromEnd name varType`, built from UCSC's 22-column file with `scripts/slim_dgv.py` and read by `AnnotateForDGv.ReadDGvFile` by header name; `--dgvFile` still accepts a full UCSC file |

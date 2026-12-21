@@ -40,7 +40,15 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
-Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D2,
-D6 (`processSV`), D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D1 and D8
+Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour:
+D6 (`processSV`), D11, D13 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D1 and D8
 (`SiteDescription.describe_site`), D3 and D9 (`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance
-measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR) and D5 (`AnnotateEachBreakpoint._nearest_transcript`).
+measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR) D5 (`AnnotateEachBreakpoint._nearest_transcript`), D2 (`--rna` makes `processSV` call
+`AnnotateEachBreakpoint(..., rnaJunction=True)`) and D10 (`-rf` is honoured; the missing-file rules below).
+
+`main` options added in 1.4.0: `--rna` (exon-edge breakpoints become junctions) and `--no-external` (skips
+`AddExternalAnnotations`, so no `_Annotated.txt`, `.xlsx` or `.json`; with `-c` the kinase columns stay present and
+empty). Every data path given on the command line (`-rf -rr -dgv -cc -cct -u -c`) is checked once before
+annotating: a missing file exits with `iAnnotateSV: <option> file not found: <path>`, a Git LFS pointer is
+refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV or UniProt file) logs one warning
+from `main` and its columns are written empty; the readers stay silent.

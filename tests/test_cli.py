@@ -1,0 +1,26 @@
+"""Command-line behaviour: the RNA flags and a build that lacks the hg19-only data files."""
+from support import CV6, GOLDEN, MINI_TABLE, RNA_V1, read_tsv, run_cli
+
+
+def test_rna_cli(tmp_path):
+    """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
+    and `--no-external` still writing the Annotated file."""
+    run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
+    out = read_tsv(tmp_path / 't_functional.txt')
+    assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
+    assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
+    assert not (tmp_path / 't_Annotated.txt').exists()
+
+
+def test_hg38_without_hg19_only_data(tmp_path, caplog):
+    """Catches an hg38 run that stops on the missing repeat, DGV or UniProt file (D10), drops or reorders a column
+    instead of writing it empty, or warns twice (or not at all) for a missing file."""
+    run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -c {CV6} -ofp t -o {tmp_path}")
+    out = read_tsv(tmp_path / 't_Annotated.txt')
+    assert list(out.columns) == list(read_tsv(GOLDEN / 'hg19_cv6_annotated.tsv').columns)
+    empty = ['kinase_domain1', 'kinase_domain2', 'repName-repClass-repFamily:-site1', 'repName-repClass-repFamily:-site2',
+             'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']
+    assert (out[empty] == '').all().all()
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == 'WARNING']
+    for f in ['hg38_repeatRegion.tsv', 'hg38_DGv_Annotation.tsv', 'hg38.uniprot.spAnnot.table.txt']:
+        assert sum(f in w for w in warnings) == 1

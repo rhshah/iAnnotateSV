@@ -6,6 +6,7 @@ record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths belo
 | Path | Source | Version or date | LFS | How it was built |
 |---|---|---|---|---|
 | `references/hg19.sv.table.txt` | unknown | unknown | yes | unknown; genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`) |
+| `references/ensembl_hg38.sv.table.txt.gz` | Ensembl hg38 transcripts (versioned `ENST` ids); exact release not recorded | unknown (copied from the `msk-target` branch, 9,454,044 bytes) | yes | unknown; genePred-style columns as hg19, gzip; for `--rna` runs (`-rf`) |
 | `references/hg18.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
 | `references/hg38.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
 | `repeat_region/hg19_repeatRegion.tsv` | unknown | unknown (added to git 2016-05-01) | yes | unknown; no header, columns `chrom start end repName score strand` |

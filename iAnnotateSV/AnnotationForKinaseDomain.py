@@ -13,13 +13,13 @@ logger = logging.getLogger(__name__)
 
 
 def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
-    if(os.path.isfile(upPath)):
-        upDF = hp.ReadFile(upPath)
-    else:
-        if(verbose):
-            logger.critical(
-                "iAnnotateSV::AnnotationForKinaseDomain: Location of Uniprot Annoation file is incorrect!!!")
-        sys.exit(1)
+    svDF = svDFA.copy()
+    svDF.insert(loc=9, column='kinase_domain1', value=None)
+    svDF.insert(loc=13, column='kinase_domain2', value=None)
+    # No UniProt file (none for this build, or --no-external): both columns stay empty
+    if not (upPath and os.path.isfile(upPath)):
+        return(svDF)
+    upDF = hp.ReadFile(upPath)
     if(os.path.isfile(ctPath)):
         ctDF = hp.ReadFile(ctPath)
     else:
@@ -42,9 +42,6 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
             logger.critical(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of reference based annotation file is incorrect!!!")
         sys.exit(1)
-    svDF = svDFA.copy()
-    svDF.insert(loc=9, column='kinase_domain1', value=None)
-    svDF.insert(loc=13, column='kinase_domain2', value=None)
     for count, row in svDFA.iterrows():
         # print row
         if(verbose):

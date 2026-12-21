@@ -4,6 +4,7 @@ Created on 12/23/2015
 
 '''
 
+import os
 from collections import defaultdict
 import logging
 logger = logging.getLogger(__name__)
@@ -14,6 +15,8 @@ def ReadRepeatFile(filename, verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
     # Initialize dictionary of lists 
     dataDict = defaultdict(list)
+    if not os.path.isfile(filename):
+        return dataDict
     with open(filename, 'r') as filecontent:
         filecontent.readline()
         for line in filecontent:

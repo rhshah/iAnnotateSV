@@ -1,0 +1,2 @@
+chr1	pos1	str1	chr2	pos2	str2
+2	42295516	0	2	29223528	0

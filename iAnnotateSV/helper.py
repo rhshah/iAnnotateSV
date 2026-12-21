@@ -18,17 +18,36 @@ A Git LFS pointer is refused: annotating with pointer text gives wrong output (D
 '''
 
 
+def RefuseLfsPointer(path, include):
+    with open(path, "rb") as fin:
+        if fin.read(len(LFS_POINTER_START)) == LFS_POINTER_START:
+            raise RuntimeError(
+                "%s is a Git LFS pointer, not data. Fetch it with: "
+                "git lfs pull --include \"%s\"" % (path, include))
+
+
+'''
+Check the data paths given on the command line, as (option, path) pairs; a path of None is skipped.
+Exit when one is missing, and refuse one that is a Git LFS pointer (D12).
+'''
+
+
+def CheckGivenPaths(options):
+    for option, path in options:
+        if not path:
+            continue
+        if not os.path.isfile(path):
+            raise SystemExit("iAnnotateSV: %s file not found: %s" % (option, path))
+        RefuseLfsPointer(path, path)
+
+
 def DataPath(rel):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", rel)
     override_dir = os.environ.get(DATA_DIR_ENV)
     if override_dir and os.path.isfile(os.path.join(override_dir, rel)):
         path = os.path.join(override_dir, rel)
     if os.path.isfile(path):
-        with open(path, "rb") as fin:
-            if fin.read(len(LFS_POINTER_START)) == LFS_POINTER_START:
-                raise RuntimeError(
-                    "%s is a Git LFS pointer, not data. Fetch it with: "
-                    "git lfs pull --include \"iAnnotateSV/data/%s\"" % (path, rel))
+        RefuseLfsPointer(path, "iAnnotateSV/data/" + rel)
     return path
 
 '''

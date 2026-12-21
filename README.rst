@@ -105,7 +105,21 @@ Else To Run:
                             Location of the Cosmic Consensus TSV file
     -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
                             Location of the Cosmic Counts TSV file
+    --rna                 RNA breakpoints: a breakpoint on an exon boundary is
+                            reported as a junction (use with an Ensembl reference)
+    --no-external         Skip the repeat, DGV, COSMIC and kinase-domain
+                            annotations; write only the _functional.txt file
 
+
+RNA fusions
+-----------
+
+* Run with ``--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz``.
+* Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
+* Strands: the 5' partner has ``str = 0`` if its gene is on ``+``, else ``1``; the 3' partner has ``str = 1`` if
+  ``+``, else ``0``.
+* hg38 runs leave the repeat, DGV and kinase-domain columns empty, with a warning, until hg38 data is added
+  (roadmap L4).
 
 Input file format is a tab-delimited file containing:
 

@@ -80,3 +80,10 @@ Else To Run:
     ```bash
     python path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt -u uniprot.txt -p
     ```
+
+## RNA fusions
+
+- Run with `--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz`.
+- Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
+- Strands: the 5′ partner has `str = 0` if its gene is on `+`, else `1`; the 3′ partner has `str = 1` if `+`, else `0`.
+- hg38 runs leave the repeat, DGV and kinase-domain columns empty, with a warning, until hg38 data is added (roadmap L4).

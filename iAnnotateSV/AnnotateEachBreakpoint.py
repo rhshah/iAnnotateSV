@@ -58,7 +58,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
                 c = 5 
                 d = position - df.iloc[tindex]['txEnd']
                 apList = [c,d,e,d1,d2,e1,e2,f]
-                #coordData.add(apList)
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
                 #print "In Promoter 2","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                 continue

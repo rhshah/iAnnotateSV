@@ -1,0 +1,5 @@
+#!/bin/sh
+# git-lfs shim: core.hooksPath replaces .git/hooks, so the LFS hook lives here.
+# stdin (the ref list) goes to git-lfs untouched; nothing else reads it.
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\ngit-lfs was not found on your path, but this repository uses Git LFS. Install it (brew install git-lfs). A push without it would not upload LFS objects.\n\n"; exit 2; }
+git lfs pre-push "$@"

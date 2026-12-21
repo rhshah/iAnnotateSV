@@ -59,7 +59,7 @@ Xie
 
 ## Quick Usage
 
-If you know python I have created a small test script in /iAnnotateSV/test directory it runs a test on existing code and compares the result with the output file.
+To run the tests (from a clone of the repository, after `poetry install`): `python -m pytest tests -q`.
 
 Else To Run:
 

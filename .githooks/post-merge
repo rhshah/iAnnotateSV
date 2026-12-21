@@ -1,0 +1,4 @@
+#!/bin/sh
+# git-lfs shim: core.hooksPath replaces .git/hooks, so the LFS hook lives here.
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\ngit-lfs was not found on your path, but this repository uses Git LFS. Install it (brew install git-lfs).\n\n"; exit 2; }
+git lfs post-merge "$@"

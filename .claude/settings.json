@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(git push * master)",
+      "Bash(git push * master *)",
+      "Bash(git push *:master*)",
+      "Bash(git push *refs/heads/master*)",
+      "Bash(git push * develop)",
+      "Bash(git push * develop *)",
+      "Bash(git push *:develop*)",
+      "Bash(git push *refs/heads/develop*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *--follow-tags*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *refs/tags/*)",
+      "Bash(git push * tag *)",
+      "Bash(git -C * push*)",
+      "Bash(git tag *)",
+      "Bash(gh release create*)",
+      "Edit(/tests/fixtures/golden/**)",
+      "Bash(git push *+master*)",
+      "Bash(git push *+develop*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/*.py) command -v ruff >/dev/null && { ruff check -- \"$f\" >&2 || exit 2; };; esac; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,27 +1,9 @@
 from __future__ import print_function 
 try:
-    from setuptools import setup, find_packages, Extension
+    from setuptools import setup
 except ImportError:
-    from distutils.core import setup, find_packages 
-import io
-import codecs
-import os
-import sys
-
+    from distutils.core import setup
 import iAnnotateSV
-
-here = os.path.abspath(os.path.dirname(__file__))
-
-def read(*filenames, **kwargs):
-    encoding = kwargs.get('encoding', 'utf-8')
-    sep = kwargs.get('sep', '\n')
-    buf = []
-    for filename in filenames:
-        with io.open(filename, encoding=encoding) as f:
-            buf.append(f.read())
-    return sep.join(buf)
-
-#long_description = read('README.rst', 'CHANGES.rst')
 
 setup(
       name='iAnnotateSV',
@@ -30,7 +12,7 @@ setup(
       long_description='See Readme',
       include_package_data=True,
       url='https://github.com/rhshah/iAnnotateSV',
-       download_url = 'https://github.com/rhshah/iAnnotateSV/tarball/1.3.0', 
+       download_url = 'https://github.com/rhshah/iAnnotateSV/tarball/1.3.1', 
       author=iAnnotateSV.__author__,
       author_email='rons.shah@gmail.com',
       license=iAnnotateSV.__license__,

@@ -1,0 +1,4 @@
+chrom	pos	rna	match	expected	why
+2	42295517	0	exact	Intron of EML4(+):1bp after exon 13	guard
+2	29223529	0	exact	Intron of ALK(-):1bp before exon 20	guard
+2	42301393	0	exact	Intron of EML4(+):1bp after exon 14	guard

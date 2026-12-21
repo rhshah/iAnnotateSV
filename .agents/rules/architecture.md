@@ -18,9 +18,10 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    `IntergenicError` (`models.py`).
 4. Transcript choice:
    - without `-c` (auto): `FindTranscript.FindATranscript` returns one transcript, the one with the smallest
-     distance column `d`, and writes the site text;
+     distance column `d`;
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
      `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
+   Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
    table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`).
@@ -39,5 +40,6 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
 Column lists: `output-contract.md`. Known defects in this flow, to be fixed by plan 1 and never treated as intended
-behaviour: D1, D2, D3, D4, D5, D6 (`processSV`), D8, D9, D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
-Phase 0 changes none of them (Global Constraint: no output changes).
+behaviour: D2, D3, D4, D5, D6 (`processSV`), D9, D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
+Phase 0 changes none of them (Global Constraint: no output changes). D1 and D8 are fixed in 1.4.0
+(`SiteDescription.describe_site`).

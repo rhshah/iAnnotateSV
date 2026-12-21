@@ -1,6 +1,6 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
-Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `FindTranscript.py`,
+Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
 `PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). Today's code has the defects named below. Describe them as
 defects, never as intended behaviour, and do not fix one inside a phase-0 change (no output changes in phase 0).
 
@@ -50,9 +50,9 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
   order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side.
 - The frame belongs to the intron (zone 2) and comes from `exonFrames`: index `k+1` on `+`, `k` on `-`. A pair
-  of intron breakpoints is `in frame` when the two frames are equal. In auto mode the code reads the frame from the
-  zone column instead of the frame column (D1), so every intron-to-intron fusion and every intragenic exon
-  deletion or duplication comes out `in frame`. That is a defect, not a rule.
+  of intron breakpoints is `in frame` when the two frames are equal. Both modes read it from the frame column
+  `f` through `SiteDescription.describe_site` (D1, fixed in 1.4.0: auto mode used to read the zone column, so
+  every intron-to-intron fusion and intragenic exon deletion or duplication came out `in frame`).
 
 ## Intergenic (spec section 3, decision 5)
 

@@ -9,7 +9,8 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
 ## Layout (`iAnnotateSV/`, flat imports such as `import helper as hp`)
 
 `iAnnotateSV.py` (CLI, `main`, `processSV`, `plotSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
-`FindTranscript.py` (pick transcript, write the site text) | `FindCanonicalTranscript.py` (`-c` list) |
+`FindTranscript.py` (pick transcript) | `SiteDescription.py` (site text, intron number and frame) |
+`FindCanonicalTranscript.py` (`-c` list) |
 `PredictFunction.py` (fusion text) | `AnnotationForKinaseDomain.py` (`-c` only) | `AddExternalAnnotations.py` with
 `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py` | `VisualizeSV.py` | `helper.py` | `models.py`
 | `data/` (reference tables, see `.agents/rules/data-and-lfs.md`). Tests, scripts and goldens: `tests/`, `scripts/`.

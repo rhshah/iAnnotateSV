@@ -59,7 +59,7 @@ Else To Run:
             
             * If you want to run with your own transcripts:
             
-            ``python path/to/path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt``
+            ``python /path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt``
             
             * If you want to run with your own transcripts & make plots (making plots is a test module only):
             
@@ -71,41 +71,59 @@ Else To Run:
 
     Annotate SV based on a specific human reference
 
-    optional arguments:
-    -h, --help            show this help message and exit
-    -v, --verbose         make lots of noise [default]
-    -r hg19, --refFileVersion hg19
+    options:
+      -h, --help            show this help message and exit
+      -v, --verbose         make lots of noise [default]
+      -r hg19, --refFileVersion hg19
                             Which human reference file to be used, hg18,hg19 or
                             hg38
-    -rf hg19.sv.table.txt, --refFile hg19.sv.table.txt
+      -rf hg19.sv.table.txt, --refFile hg19.sv.table.txt
                             Human reference file location to be used
-    -ofp test, --outputFilePrefix test
+      -ofp test, --outputFilePrefix test
                             Prefix for the output file
-    -o /somedir, --outputDir /somedir
+      -o /somedir, --outputDir /somedir
                             Full Path to the output dir
-    -i svfile.txt, --svFile svfile.txt
+      -i svfile.txt, --svFile svfile.txt
                             Location of the structural variants file to annotate
-    -d 3000, --distance 3000
+      -d 3000, --distance 3000
                             Distance used to extend the promoter region
-    -a, --autoSelect      Auto Select which transcript to be used[default]
-    -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
+      -a, --autoSelect      Auto Select which transcript to be used[default]
+      -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
                             Use only if you want the output for specific
-                            transcripts for each gene.
-    -p, --plotSV          Plot the structural variant in question (very primitive)
-    -u uniprot.txt, --uniprotFile uniprot.txt
+                            transcripts for each gene. A file with an id column
+                            lists one transcript per breakpoint instead (the SV
+                            file then needs id1 and id2 columns).
+      -p, --plotSV          Plot the structural variant in question
+      -u uniprot.txt, --uniprotFile uniprot.txt
                             Location of UniProt list contain information for
                             protein domains. Use only if you want to plot the
                             structural variant
-    -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
+      -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
                             Location of the Repeat Region Bed File
-    -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
+      -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
                             Location of the Database of Genomic Variants Bed File
-    -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
+      -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                             Location of the Cosmic Consensus TSV file
-    -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
+      -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
                             Location of the Cosmic Counts TSV file
+      --rna                 RNA breakpoints: a breakpoint on an exon boundary is
+                            reported as a junction (use with an Ensembl reference)
+      --no-external         Skip the repeat, DGV, COSMIC and kinase-domain
+                            annotations; write only the _functional.txt file
 
+
+RNA fusions
+-----------
+
+* Run with ``--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz``.
+  With ``--no-external`` only ``_functional.txt`` is written (with ``-c`` its two kinase-domain columns are empty).
+* Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
+* Strands: the 5' partner has ``str = 0`` if its gene is on ``+``, else ``1``; the 3' partner has ``str = 1`` if
+  ``+``, else ``0``.
+* Without ``--no-external``, an hg38 run also writes the ``_Annotated`` files; their repeat and DGV columns (and,
+  with ``-c``, the kinase-domain columns) stay empty, with one warning per missing file, until hg38 data is added
+  (roadmap L4).
 
 Input file format is a tab-delimited file containing:
 
@@ -135,11 +153,11 @@ as the header and where:
 * **gene1** : Gene for the first break point,
 * **transcript1** : Transcript used for the first breakpoint,
 * **site1** : Explanation of the site where the first breakpoint occurs [Example=>Intron of EWSR1(+):126bp after exon 10],
-* **kinasedomain1** : Explanation of the site where the first breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
+* **kinase_domain1** (with ``-c`` only, after **site1**) : Explanation of the site where the first breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
 * **gene2** : Gene for the second break point,
 * **transcript2** : Transcript used for the second breakpoint,
 * **site2** : Explanation of the site where the second breakpoint occurs [Example=>Intron of ERG(-):393bp after exon 4],
-* **kinasedomain2** : Explanation of the site where the second breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
+* **kinase_domain2** (with ``-c`` only, after **site2**) : Explanation of the site where the second breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
 * **fusion** : Explanation if the evnet leads to fusion or not. [Example=>Protein Fusion: in frame  {EWSR1:ERG}]
 * **Cosmic_Fusion_Counts** : Number of Counts for the Events from Cosmic Fusion Results
 * **repName-repClass-repFamily:-site1** : Repeat Region Annotation for site 1
@@ -151,6 +169,16 @@ as the header and where:
 * **CC_Translocation_Partner** : Cosmic Cancer Census Translocation Partners for the gene.
 * **DGv_Name-DGv_VarType-site1** : Database of Genomic Variants annotation for site 1
 * **DGv_Name-DGv_VarType-site** : Database of Genomic Variants annotation for site 2
+
+**site1** and **site2** take one of these forms, where ``GENE(s)`` is the gene with its strand and ``X`` a distance such as ``126bp``:
+
+* ``Exon N of GENE(s)``
+* ``Intron of GENE(s):X before exon N`` or ``Intron of GENE(s):X after exon N``
+* ``Junction of GENE(s): before exon N`` or ``Junction of GENE(s): after exon N``: with ``--rna``, a breakpoint on the edge of an exon that faces an intron, inside the coding region (``cdsStart`` to ``cdsEnd``); the edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon stay ``Exon N``
+* ``3'-UTR of GENE(s):X after coding stop`` and ``5'-UTR of GENE(s):X before coding start``
+* ``IGR: X before GENE(s)`` or ``IGR: X after GENE(s)``: an intergenic breakpoint, named by the nearest transcript; ``before`` means the breakpoint lies X before that transcript's start, ``after`` X past its end, in genome coordinates whatever the strand
+
+A breakpoint on a chromosome outside chr1-22, X and Y (such as ``MT``), or on one with no transcripts in the reference, gets ``-`` as its gene, transcript and site, and the row's **fusion** is ``-``.
 
 :Example Plot:
    
@@ -192,7 +220,19 @@ Gene  Transcripts
 as the headers where:
 
 * **Gene** : Gene symobol should match the gene name from  /data/references file.
-* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection.
+* **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
+
+A file with a header line holding an ``id`` column (any case) is read as a breakpoint file instead, one transcript per breakpoint:
+
+gene  transcript  id
+
+where:
+
+* **gene** : Gene symbol, for the reader of the file; the match uses the transcript and the id only.
+* **transcript** : The transcript to use for the breakpoint with this id. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
+* **id** : Free text such as ``fusion_1A``, read as a string, so ``001`` and ``1`` stay different.
+
+The file needs all three columns and lists each id once; otherwise the run stops with an error naming the file (and the repeated ids). The SV file then needs two more columns, ``id1`` and ``id2``, the ids of the first and second breakpoint (a run without them stops with an error). A breakpoint whose id is not in the file, or whose transcript does not overlap the breakpoint, falls back to the lowest-zone rule used when no gene is listed; a warning names the id or the transcript.
 
 The file for hg19 uniprot is created using UCSC table browser (Uniprot spAnnot track). The file for hg19 is in /data/UcscUniprotdomainInfo
 
@@ -215,7 +255,7 @@ Submodules
 ---------------------------------
 
 .. automodule:: iAnnotateSV.AnnotateEachBreakpoint
-    :members: FindATranscript, FindAllTranscript
+    :members: AnnotateEachBreakpoint
     :undoc-members:
     :show-inheritance:
 - This module will annotate each breakpoint taking in:
@@ -223,17 +263,17 @@ Submodules
    * **pos** : position in the chromosome for the event,
    * **str** : direction of the reads for the event[either 0 or 1],
    * **referenceDataframe** : a pandas data-frame that will store reference information
+   * **autoSelect** : true without ``-c``: pick one transcript (``FindATranscript``); false: describe every overlapping transcript (``FindAllTranscripts``)
+   * **rnaJunction** : true with ``--rna``: a breakpoint on an exon edge facing an intron is a junction
    :Example:
-   
-        ``AnnotateEachBreakpoint(chr1,pos1,str1,refDF)``
+
+        ``AnnotateEachBreakpoint(chr1,pos1,str1,refDF,autoSelect,rnaJunction=False)``
 
 ``FindATranscript`` function
 ----------------------------
 
-.. automodule:: iAnnotateSV.FindTranscrpit.FindATranscript
-    :members: 
-    :undoc-members:
-    :show-inheritance:
+.. autofunction:: iAnnotateSV.FindTranscript.FindATranscript
+
 - This module will automatically find the highest preference transcript based on input:
    * **queryDF** : Its a dataframe with 
             * **c** = zone: 1=exon, 2=intron, 3=3'-UTR, 4=5'-UTR, 5=promoter
@@ -245,13 +285,11 @@ Submodules
    
         ``FindATranscript(queryDF,refDF)``
 
-``FindAllTranscripts`` funtion
-------------------------------
+``FindAllTranscripts`` function
+-------------------------------
 
-.. automodule:: iAnnotateSV.FindTranscrpit.FindAllTranscripts
-    :members: 
-    :undoc-members:
-    :show-inheritance:
+.. autofunction:: iAnnotateSV.FindTranscript.FindAllTranscripts
+
 - This module will find all transcripts based on input:
    * **queryDF** : Its a dataframe with 
             * **c** = zone: 1=exon, 2=intron, 3=3'-UTR, 4=5'-UTR, 5=promoter
@@ -262,6 +300,20 @@ Submodules
    :Example:
    
         ``FindAllTranscripts(queryDF,refDF)``
+
+``SiteDescription`` module
+--------------------------
+
+.. automodule:: iAnnotateSV.SiteDescription
+    :members: describe_site, SiteAnnotation
+    :undoc-members:
+    :show-inheritance:
+- This module writes the site text, intron number and intron frame of one breakpoint in one transcript. ``FindATranscript`` and ``FindAllTranscripts`` both call it, so the two modes describe a site the same way:
+   * **coord** : the transcript's row of the table ``AnnotateEachBreakpoint`` builds (zone, distances, exon numbers, intron frame, junction flag),
+   * **tx** : the transcript's row of the reference table
+   :Example:
+
+        ``describe_site(coord,tx)`` returns ``SiteAnnotation(gene,transcript,desc,zone,strand,intronnum,intronframe)``
 
 ``FindCanonicalTranscript`` module
 ----------------------------------
@@ -279,9 +331,10 @@ Submodules
    * **intronnumList** : Which intron the event occurs if the event is in intron for each transcript,
    * **intronframeList** : What is the frame of the intron where the event is occuring for each transcript. 
    * **ctDict** : a dictionary containing the canonical transcript information for each gene. [Gene=>Transcript]
+   * **bkpTx** : optional (gene, transcript) listed for this breakpoint in a breakpoint transcript file; it wins over ``ctDict``.
    :Example:
    
-        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict)``
+        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None)``
 
 ``PredictFunction`` module
 --------------------------
@@ -306,9 +359,24 @@ Submodules
         
         ``ann2S = pandas.Series([gene2,transcript2,site2,zone2,strand2,str2,intronnum2,intronframe2],index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2','intronframe2'])``
         
-        So **ann1S** & **ann2S** are series that will go to PredictFuntionForSV()
+        So **ann1S** & **ann2S** are series that will go to PredictFunctionForSV()
         
         ``PredictFunctionForSV(ann1S,ann2S)``
+
+``AnnotationForKinaseDomain`` module
+------------------------------------
+
+.. automodule:: iAnnotateSV.AnnotationForKinaseDomain
+    :members: run
+    :undoc-members:
+    :show-inheritance:
+- This module runs only with ``-c``. It adds **kinase_domain1** and **kinase_domain2**, which say whether each partner keeps its kinase domain, from the UniProt domain file of the build:
+   * **svDFA** : the annotated structural variants,
+   * **refPath**, **ctPath**, **allctPath**, **upPath** : the reference table, the ``-c`` file, the file of all canonical transcripts and the UniProt file; with no UniProt file both columns stay empty,
+   * **bkpMode** : true for a breakpoint transcript file; each row then uses its own **transcript1** and **transcript2**
+   :Example:
+
+        ``run(svDFA,refPath,ctPath,allctPath,upPath,verbose,bkpMode=False)``
 
 ``AddExternalAnnotations`` module
 ---------------------------------
@@ -325,6 +393,7 @@ Submodules
    * **structural variants file** : File containing the breakpoint information,
    * **output prefix** : Output Prefix for the output files (.xlsx,.json,.txt),
    * **output directory** : Directory where the output needs to be written
+   * Every file given must exist; ``--missing-ok`` reads a missing repeat (``-r``) or DGv (``-d``) file as empty instead. ``iAnnotateSV.py`` passes it, for builds such as hg38 that lack those files.
    :Example:
    
 		``makeCommandLineForAEA = "-r " + repeatregionFilePath + " -d " + dgvFilePath + " -c " + ccFilePath + " -cct " + cctFilePath + " -s " + svFilePath + " -ofp AnnotatedSV" + " -o " + outputDir``
@@ -374,7 +443,7 @@ Submodules
 ----------------------------
 
 .. automodule:: iAnnotateSV.AnnotateForCosmic
-    :members: AnnotateFromCosmicCensusFile
+    :members: AnnotateFromCosmicCensusFile,AnnotateFromCosmicFusionCountsFile
     :undoc-members:
     :show-inheritance:
 - This module will annotate each breakpoint for Cosmic Census
@@ -385,7 +454,7 @@ Submodules
 		
 		:Example:
 			
-			``AnnotateFromComicFusionCountsFile(comic_fusion_counts_filename, verbose, count, svObject)``
+			``AnnotateFromCosmicFusionCountsFile(cosmic_fusion_counts_filename, verbose, count, svObject)``
 		
 
 ``helper`` module
@@ -395,7 +464,7 @@ Submodules
     :members: ReadFile,ExtendPromoterRegion,bp2str
     :undoc-members:
     :show-inheritance:
-- This module has multiple funtions
+- This module has multiple functions
    1. **ReadFile()**
    
       * This will read a tab-delimited file into a panadas dataframe
@@ -415,7 +484,7 @@ Submodules
     :undoc-members:
     :show-inheritance:
 - This module will annotate each breakpoint taking in:
-   * **svDataFrame** : Annotated structurla varaints dataframe obtained from PredictFuntion Module,
+   * **svDataFrame** : Annotated structural variants dataframe obtained from the PredictFunction module,
    * **referenceDataFrame** : a pandas data-frame that will store reference information,
    * **uniprotDataFrame** : making a dataframe from the uniprot data.
    * **args** : This has all the arguments that are generated from iAnnotateSV module
@@ -432,8 +501,8 @@ Submodules
                  :alt: Image of EWSR1-ERG Fusion
                  :align: center
       
-``iAnnotateSV`` main funtion
-----------------------------
+``iAnnotateSV`` main function
+-----------------------------
 
 .. automodule:: iAnnotateSV.iAnnotateSV
     :members: processSV
@@ -441,43 +510,4 @@ Submodules
     :show-inheritance:
 - This module is the driver module, it takes user information and runs all other module to produce proper structural variant annotation 
 
-Here is the Usage again::
-
-    usage: iAnnotateSV.py [options]
-
-    Annotate SV based on a specific human reference
-
-    optional arguments:
-
-        -h, --help            show this help message and exit
-        -v, --verbose         make lots of noise [default]
-        -r hg19, --refFileVersion hg19
-                            Which human reference file to be used, hg18,hg19 or
-                            hg38
-        -ofp test, --outputFilePrefix test
-                            Prefix for the output file
-        -o /somedir, --outputDir /somedir
-                            Full Path to the output dir
-        -i svfile.txt, --svFile svfile.txt
-                            Location of the structural variants file to annotate
-        -d 3000, --distance 3000
-                            Distance used to extend the promoter region
-        -a, --autoSelect      Auto Select which transcript to be used[default]
-        -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
-                            Location of canonical transcript list for each gene.
-                            Use only if you want the output for specific
-                            transcripts for each gene.
-        -p, --plotSV          Plot the structural variant in question[default]
-        -u uniprot.txt, --uniprotFile uniprot.txt
-                            Location of UniProt list contain information for
-                            protein domains. Use only if you want to plot the
-                            structural variant
-        -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
-                            Location of the Repeat Region Bed File
-        -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
-                            Location of the Database of Genomic Variants Bed File
-        -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
-                            Location of the Cosmic Consensus TSV file
-        -cct CosmicFusionCounts.tsv, --cosmicCountsFile CosmicConsensus.tsv
-                            Location of the Cosmic Fusion Counts TSV file
-  
+Its options are listed in the usage under Quick Usage above (``iAnnotateSV.py -h`` prints them).

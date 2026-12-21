@@ -1,0 +1,2 @@
+chr1	pos1	str1	chr2	pos2	str2	id1	id2
+11	66553870	0	7	140499099	0	k_1	k_2

@@ -6,6 +6,7 @@ Created on 25/11/2014.
 """
 from __future__ import division
 import os
+import re
 import pandas as pd
 
 LFS_POINTER_START = b"version https://git-lfs.github.com/spec/v1"
@@ -18,17 +19,36 @@ A Git LFS pointer is refused: annotating with pointer text gives wrong output (D
 '''
 
 
+def RefuseLfsPointer(path, include):
+    with open(path, "rb") as fin:
+        if fin.read(len(LFS_POINTER_START)) == LFS_POINTER_START:
+            raise RuntimeError(
+                "%s is a Git LFS pointer, not data. Fetch it with: "
+                "git lfs pull --include \"%s\"" % (path, include))
+
+
+'''
+Check the data paths given on the command line, as (option, path) pairs; a path of None is skipped.
+Exit when one is missing, and refuse one that is a Git LFS pointer (D12).
+'''
+
+
+def CheckGivenPaths(options):
+    for option, path in options:
+        if not path:
+            continue
+        if not os.path.isfile(path):
+            raise SystemExit("iAnnotateSV: %s file not found: %s" % (option, path))
+        RefuseLfsPointer(path, path)
+
+
 def DataPath(rel):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", rel)
     override_dir = os.environ.get(DATA_DIR_ENV)
     if override_dir and os.path.isfile(os.path.join(override_dir, rel)):
         path = os.path.join(override_dir, rel)
     if os.path.isfile(path):
-        with open(path, "rb") as fin:
-            if fin.read(len(LFS_POINTER_START)) == LFS_POINTER_START:
-                raise RuntimeError(
-                    "%s is a Git LFS pointer, not data. Fetch it with: "
-                    "git lfs pull --include \"iAnnotateSV/data/%s\"" % (path, rel))
+        RefuseLfsPointer(path, "iAnnotateSV/data/" + rel)
     return path
 
 '''
@@ -36,8 +56,8 @@ Read the Human Annotation using pandas
 '''
 
 
-def ReadFile(infile):
-    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True')
+def ReadFile(infile, dtype=None):
+    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True', dtype=dtype)
     return(dataDF)
 
 '''
@@ -51,6 +71,55 @@ def ReadTranscriptFile(infile):
         rows = (line.strip("\n").split('\t') for line in fin)
         dataDict = {row[0]: row[1:] for row in rows}
     return(dataDict)
+
+'''
+A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed
+in a -c file is matched this way on both sides, by FindCT and by the kinase step (D7).
+'''
+
+
+def StripVersion(transcript):
+    return re.sub(r'\.\d+$', '', str(transcript))
+
+'''
+Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
+('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
+A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message
+naming the file (and the ids), rather than failing on a missing column or keeping one of the transcripts silently.
+'''
+
+
+def ReadCanonicalFile(path):
+    with open(path) as fin:
+        header = [name.strip().lower() for name in fin.readline().rstrip("\n").split('\t')]
+    if 'id' not in header:
+        return('gene', ReadTranscriptFile(path))
+    if not {'gene', 'transcript'} <= set(header):
+        raise SystemExit("iAnnotateSV: breakpoint transcript file needs gene, transcript and id columns: %s" % path)
+    df = pd.read_csv(path, sep='\t', header=0, dtype=str, keep_default_na=False)
+    df.columns = header
+    repeated = sorted(set(df['id'][df['id'].duplicated()]))
+    if repeated:
+        raise SystemExit("iAnnotateSV: breakpoint transcript file lists ids more than once: %s: %s"
+                         % (", ".join(repeated), path))
+    return('breakpoint', {row['id']: (row['gene'], row['transcript']) for _, row in df.iterrows()})
+
+'''
+Convert the genePred starts (txStart, cdsStart, every exonStarts value) from 0-based to 1-based,
+so every interval is 1-based closed. Applying it twice changes nothing.
+'''
+
+
+def ToOneBased(df):
+    if df.attrs.get('one_based'):
+        return(df)
+    df = df.copy()
+    df['txStart'] = df['txStart'] + 1
+    df['cdsStart'] = df['cdsStart'] + 1
+    df['exonStarts'] = df['exonStarts'].map(
+        lambda starts: ''.join(str(int(s) + 1) + ',' for s in starts.split(',') if s))
+    df.attrs['one_based'] = True
+    return(df)
 
 '''
 Using the txStart and txEnd extend the Promoter region

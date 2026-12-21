@@ -10,6 +10,7 @@ import argparse
 import pandas as pd
 import time
 import logging
+import helper as hp
 import AnnotateForRepeatRegion as afr
 import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
@@ -54,6 +55,11 @@ def main(command=None):
         metavar='cosmic_fusion_counts.tsv',
         help="Location of the Cosmic Counts TSV file")
     parser.add_argument(
+        "--missing-ok",
+        action="store_true",
+        dest="missingOk",
+        help="Read a missing -r or -d file as empty (iAnnotateSV passes this for a build without those files)")
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -90,6 +96,10 @@ def main(command=None):
     else:
         args = parser.parse_args(command.split())
     coloredlogs.install(level='DEBUG')
+    # The readers return nothing for a missing file, so a mistyped path must stop the run here
+    hp.CheckGivenPaths([("-r", None if args.missingOk else args.rrFilename),
+                        ("-d", None if args.missingOk else args.dgvFilename), ("-c", args.ccFilename),
+                        ("-cct", args.cctFilename), ("-s", args.svFilename)])
     outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
     outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
     outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"

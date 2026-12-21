@@ -80,3 +80,12 @@ Else To Run:
     ```bash
     python path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt -u uniprot.txt -p
     ```
+
+## RNA fusions
+
+- Run with `--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz`.
+  With `--no-external` only `_functional.txt` is written (with `-c` its two kinase-domain columns are empty).
+- Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
+- Strands: the 5′ partner has `str = 0` if its gene is on `+`, else `1`; the 3′ partner has `str = 1` if `+`, else `0`.
+- Without `--no-external`, an hg38 run also writes the `_Annotated` files; their repeat and DGV columns (and, with
+  `-c`, the kinase-domain columns) stay empty, with one warning per missing file, until hg38 data is added (roadmap L4).

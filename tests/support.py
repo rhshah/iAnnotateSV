@@ -11,6 +11,7 @@ PACKAGE = REPO / "iAnnotateSV"
 FIXTURES = REPO / "tests" / "fixtures"
 SLICES = FIXTURES / "slices" / "hg19"
 GOLDEN = FIXTURES / "golden"
+CASES = REPO / "tests" / "cases"
 MINI_TABLE = FIXTURES / "ensembl_hg38_mini.sv.table.txt"
 CV6 = PACKAGE / "data" / "canonicalInfo" / "canonical_transcripts_cv6.txt"
 TEST_DATA = PACKAGE / "data" / "test" / "testData.txt"
@@ -71,6 +72,11 @@ def run_cli(args):
 def read_tsv(path):
     """Read a table as strings, so a comparison sees exactly what was written."""
     return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+
+
+def case_kw(row):
+    """Keyword arguments a case-table row asks for: `rna` 1 passes rnaJunction=True."""
+    return {"rnaJunction": True} if row["rna"] == "1" else {}
 
 
 def use_test_data(monkeypatch):

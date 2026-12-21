@@ -23,6 +23,7 @@ ARG VCS_REF
 ################## METADATA ########################
 LABEL org.opencontainers.image.vendor="MSKCC"
 LABEL org.opencontainers.image.authors="Ronak Shah (shahr2@mskcc.org)"
+LABEL org.opencontainers.image.source="https://github.com/rhshah/iAnnotateSV"
 
 LABEL org.opencontainers.image.created=${BUILD_DATE} \
     org.opencontainers.image.version=${BUILD_VERSION} \

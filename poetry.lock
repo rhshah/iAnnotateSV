@@ -911,7 +911,7 @@ files = [
 astroid = ">=4.4.1,<=4.5"
 colorama = {version = ">=0.4.5", markers = "sys_platform == \"win32\""}
 dill = [
-    {version = ">=0.3.6"},
+    {version = ">=0.3.6", markers = "python_version < \"3.12\""},
     {version = ">=0.3.7", markers = "python_version >= \"3.12\""},
 ]
 isort = ">=5,!=5.13,<10"
@@ -1330,4 +1330,4 @@ zstd = ["zstandard (>=0.18.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "c88885d89e1fab0e6f478a65b0ef6ed038f194baa9038d651d81a2f4684415bf"
+content-hash = "6f1b0a916aded7a12f618dd140e2635a808ae555a8c6d80c9d83017e2ef112a7"

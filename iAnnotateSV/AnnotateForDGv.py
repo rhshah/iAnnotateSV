@@ -4,6 +4,7 @@ Created on 12/23/2015
 
 '''
 
+import os
 from collections import defaultdict
 import logging
 logger = logging.getLogger(__name__)
@@ -25,6 +26,8 @@ def ReadDGvFile(filename, verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
     # Initialize dictionary of lists
     dataDict = defaultdict(list)
+    if not os.path.isfile(filename):
+        return dataDict
     with open(filename, 'r') as filecontent:
         start, end, name, varType = DgvColumnPositions(filecontent.readline())
         for line in filecontent:

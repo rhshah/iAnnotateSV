@@ -47,3 +47,5 @@ RS:With -c, the file may be a breakpoint transcript file with the columns gene, 
 RS:A listed transcript id matches without its trailing version (.14) on both sides, in a breakpoint transcript file, in a gene-mode -c list and in the kinase step (D7).
 RS:The Ensembl hg38 transcript table (references/ensembl_hg38.sv.table.txt.gz, unversioned ENST ids) is shipped, for -rf with --rna.
 RS:Users of the msk-target branch should switch to --rna plus a breakpoint transcript file.
+## Unreleased
+RS:Each release gets a GitHub Release, with its CHANGES.rst section as the notes.

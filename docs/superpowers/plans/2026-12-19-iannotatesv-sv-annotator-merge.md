@@ -344,7 +344,7 @@ def test_oracle_differences_are_all_listed(tmp_path):
 
 **Files:**
 - Create: `iAnnotateSV/data/cytoband/cytoband_hg38.tsv` (from UCSC hg38 `cytoBand.txt`, converted to 1-based `chrom start end arm band`), `tests/fixtures/hg38_refseq_eml4_alk.sv.table.txt` (NM_019063 and NM_004304 rows of `hg38.sv.table.txt`), `tests/test_hg38_facts.py`
-- Modify: `tests/cases/cytoband.tsv`, `pyproject.toml` (version `1.5.0`; `include` covers `iAnnotateSV/data/profiles/**` and `iAnnotateSV/data/cytoband/*`), `iAnnotateSV/__init__.py`, `iAnnotateSV/data/README.md`, `docs/README.md` (profiles, fact columns, OncoKB token, sv_annotator credit and licence), `CHANGES.rst`
+- Modify: `tests/cases/cytoband.tsv`, `pyproject.toml` (`include` covers `iAnnotateSV/data/profiles/**` and `iAnnotateSV/data/cytoband/*`), `iAnnotateSV/data/README.md`, `docs/README.md` (profiles, fact columns, OncoKB token, sv_annotator credit and licence), `CHANGES.rst`
 
 - [ ] **Step 1: Write the row and the failing test.** `cytoband.tsv`: `hg38	2	29223528	prefix	p23	hg38 ALK`. `tests/test_hg38_facts.py`:
 
@@ -361,9 +361,9 @@ def test_hg38_msk(tmp_path):
 (`HG38_EML4_ALK`, `hg38_tx` and `in_coding_exon` go in `tests/support.py`.)
 
 - [ ] **Step 2: Run** — Expected: FAIL, no hg38 cytoband file.
-- [ ] **Step 3: Add the hg38 cytoband file and the version bump; update the READMEs and CHANGES** (list S1–S6 and the new columns; hg38 repeat, DGV and kinase-domain columns stay empty until roadmap Task L4).
+- [ ] **Step 3: Add the hg38 cytoband file; update the READMEs and add the CHANGES lines under `## Unreleased`** (list S1–S6 and the new columns; hg38 repeat, DGV and kinase-domain columns stay empty until roadmap Task L4).
 - [ ] **Step 4: Prune** — delete any test that a case row, the oracle or a golden now covers. Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: all pass; at most 31 test functions; exit 0.
 - [ ] **Step 5: Check the package** — Run: `poetry build && python scripts/check_data.py dist dist/* && unzip -l dist/*.whl | grep -cE 'data/(profiles/msk|cytoband)/'` — Expected: check passes (every file under 90 MB); the count equals the number of files under `iAnnotateSV/data/profiles/msk/` and `iAnnotateSV/data/cytoband/`.
-- [ ] **Step 6: Commit and open the PR to `develop`** — `release: 1.5.0`.
+- [ ] **Step 6: Commit and open the PR to `develop`.**
 
-After merge: `release/1.5.0` → `master`; the owner pushes the tag `1.5.0`, and the release workflow publishes the wheel and the image.
+After merge, release 1.5.0 by `.agents/rules/git-flow.md`: cut `release/1.5.0` from `develop` (version `1.5.0` in the five places, `## Unreleased` → `## v1.5.0`), PR to `master`; the owner pushes the tag `1.5.0`, the release workflow publishes the wheel, the image and the GitHub Release, and `master` merges back into `develop`.

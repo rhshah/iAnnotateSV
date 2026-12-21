@@ -38,7 +38,7 @@
 
 ### Task L1: Importable package and one entry point (spec D11)
 
-**Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`; extras `plot = ["biopython", "reportlab", "pillow"]`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
+**Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
 
 - [ ] **Tests:** `test_install_in_clean_env` (build a wheel, install it into a fresh venv, run `iannotatesv --help` and `python -c "import iAnnotateSV; print(iAnnotateSV.__version__)"`); `test_annotate_matches_cli` (`annotate()` on `testData.txt` equals the CLI output frame for hg19 with `-c` cv6, MSK profile); `test_no_plot_extra` (with the extra absent, annotation works and `-p` gives a clear error). All goldens unchanged.
 

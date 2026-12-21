@@ -176,3 +176,26 @@ References and indexes load once at start for the builds in settings; requests s
 ### Task V3: Switch pipelines
 
 - [ ] Pipelines that call iAnnotateSV and then sv_annotator call iAnnotateSV ≥ 1.5 once. Genome Nexus may then call the hosted API (spec §5).
+
+---
+
+## Phase X — Low priority (owner, 2026-12-20)
+
+Neither task blocks any phase above. Each starts only when the owner asks for it.
+
+### Task X1: Fusion peptides
+
+Today `generate_fusion_peptides/` holds an R script (Helen Xie, added for 1.3.0). It reads IMPACT and ARCHER fusion calls, an hg19 RefSeq exon BED file kept next to it (`data/Ucsc_mRNA/hg19/ucsc_refseq_hg19_mrna.txt`) and an hg19 FASTA. It uses `bedtools getfasta` and Biostrings, and writes each fusion's DNA and peptide sequence around the breakpoint to an RDS file. It is not in the wheel or the image, no test or CI job runs it, and it covers hg19 and RefSeq only.
+
+- [ ] Decide between two options and record the choice in `.agents/memory/decisions/`:
+  - port it to Python on the library (Task L1), reusing the transcripts, exons and frame iAnnotateSV already computes, for hg19 and hg38, as an optional extra so the core keeps its dependencies;
+  - move it, with its data, to its own repository.
+- [ ] **Done when:** the choice is recorded. If ported, a golden of peptide sequences for the cv6 test input exists, and the output rule holds (any new columns go after all existing ones).
+
+### Task X2: Hand-off to vFlank
+
+vFlank (`github.com/rhshah/vFlank`, `vflank` on PyPI and GHCR) designs ddPCR assay sequences. `vflank fusion` reads an iCallSV/iAnnotateSV breakpoint table by column name: `chr1 pos1 str1 chr2 pos2 str2`, with `str` 0 = plus/reference and 1 = minus, plus optional name and sample columns. vFlank lists VCF input, including BND records, as planned. vFlank-webapp is out of scope.
+
+- [ ] Keep those six columns and the strand convention as they are; the output rule already covers them. Add a case that runs `vflank fusion` on iAnnotateSV's output for the cv6 test input, outside the fast suite, since it needs vFlank and a reference.
+- [ ] When Task A1 writes VCF, check that vFlank's planned BND input reads it, and note any gap in both repositories.
+- [ ] **Done when:** the hand-off case passes and both repositories' docs name the columns and strand convention they share.

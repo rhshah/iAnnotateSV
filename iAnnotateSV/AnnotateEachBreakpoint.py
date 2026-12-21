@@ -131,7 +131,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
             c = 2
             exonCount = df.iloc[tindex]['exonCount']
             exonFrames = list(filter(None,df.iloc[tindex]['exonFrames'].split(",")))
-            for k in range(exonCount):
+            for k in range(exonCount - 1):
                 if(int(exonEnds[k]) < int(position) and int(exonStarts[k+1]) > position ):
                     if(df.iloc[tindex]['strand'] == '+'):
                         f = exonFrames[k+1]

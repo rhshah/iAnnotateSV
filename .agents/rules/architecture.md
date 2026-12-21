@@ -41,6 +41,6 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
 Column lists: `output-contract.md`. Known defects in this flow, to be fixed by plan 1 and never treated as intended
-behaviour: D2, D3, D4, D5, D6 (`processSV`), D9, D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
+behaviour: D2, D4, D5, D6 (`processSV`), D10 (`-rf`), D11, D13 (`AnnotateForRepeatRegion`).
 Phase 0 changes none of them (Global Constraint: no output changes). D1 and D8 are fixed in 1.4.0
-(`SiteDescription.describe_site`).
+(`SiteDescription.describe_site`), D3 and D9 too (`helper.ToOneBased` at load, intron loop bound).

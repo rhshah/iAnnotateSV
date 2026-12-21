@@ -53,6 +53,23 @@ def ReadTranscriptFile(infile):
     return(dataDict)
 
 '''
+Convert the genePred starts (txStart, cdsStart, every exonStarts value) from 0-based to 1-based,
+so every interval is 1-based closed. Applying it twice changes nothing.
+'''
+
+
+def ToOneBased(df):
+    if df.attrs.get('one_based'):
+        return(df)
+    df = df.copy()
+    df['txStart'] = df['txStart'] + 1
+    df['cdsStart'] = df['cdsStart'] + 1
+    df['exonStarts'] = df['exonStarts'].map(
+        lambda starts: ''.join(str(int(s) + 1) + ',' for s in starts.split(',') if s))
+    df.attrs['one_based'] = True
+    return(df)
+
+'''
 Using the txStart and txEnd extend the Promoter region
 and assign its value to geneStart and geneEnd
 '''

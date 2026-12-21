@@ -2,3 +2,10 @@ chrom	pos	rna	match	expected	why
 2	42295517	0	exact	Intron of EML4(+):1bp after exon 13	guard
 2	29223529	0	exact	Intron of ALK(-):1bp before exon 20	guard
 2	42301393	0	exact	Intron of EML4(+):1bp after exon 14	guard
+2	42301241	0	exact	Exon 14 of EML4(+)	guard
+2	42301240	0	exact	Intron of EML4(+):1bp before exon 14	D3
+2	29223342	0	exact	Exon 20 of ALK(-)	guard
+2	29223341	0	exact	Intron of ALK(-):1bp after exon 20	D3
+2	42169353	0	exact	5'-UTR of EML4(+):259bp before coding start	D3
+chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
+1	183000	0	prefix	5'-UTR of DDX11L17(+)	guard: non-coding

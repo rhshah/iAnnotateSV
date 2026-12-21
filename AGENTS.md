@@ -21,8 +21,9 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
    applies. New columns go after all existing ones, in both `_functional.txt` and `_Annotated.txt`.
    Details: `output-contract.md`.
 2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
-   **0-based** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based) until `helper.ToOneBased` exists and is applied (plan 1;
-   D3, D9). Never compare a position with a 0-based start. Details: `coordinates-and-sites.md`.
+   **0-based in the file** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based); `main` converts the starts with
+   `helper.ToOneBased` at load (D3, D9, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
+   again by hand. Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/iAnnotateSV.rst`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
@@ -72,7 +73,8 @@ If a test or golden fails, fix the code, never the test or the golden.
 
 ## Things agents get wrong (a mistake seen twice gets added here)
 
-- genePred starts are 0-based (D3, D9).
+- genePred starts are 0-based in the file; `helper.ToOneBased` converts them once at load (a second conversion
+  shifts every start again).
 - `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
   (spec section 3, decision 7).
 - The repeat reader skips the file's first row (D13).

@@ -205,7 +205,7 @@ def main(command=None):
             logger.critical(
                 "iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
             sys.exit()
-    (refDF) = hp.ReadFile(args.refFile)
+    refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename)
     annDF = processSV(svDF, NewRefDF, args)

@@ -1,0 +1,38 @@
+# Patient-identifier and secret scan for the staged diff (.githooks/pre-commit)
+# and CI. Extends the default gitleaks rules.
+title = "iAnnotateSV"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "msk-patient-id"
+description = "Patient identifier (P-0000000 form)"
+regex = '''P-[0-9]{7}'''
+
+[[rules]]
+id = "msk-sample-id"
+description = "Sample identifier (C-000000-L000 form)"
+regex = '''\bC-[A-Z0-9]{6}-[LNT][0-9]{3}'''
+
+[[rules]]
+id = "mrn"
+description = "Medical record number"
+regex = '''(?i)\bMRN\b\s*[:#=]?\s*[0-9]{6,}'''
+
+[[rules]]
+id = "date-of-birth"
+description = "Date of birth"
+regex = '''(?i)\b(dob|date[ _]of[ _]birth|birth[ _]?date)\b\s*[:=]?\s*[0-9]{1,4}[-/.][0-9]{1,2}[-/.][0-9]{1,4}'''
+
+[[rules]]
+id = "ssn"
+description = "US social security number"
+regex = '''\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b'''
+
+[allowlist]
+description = "The two documented placeholders"
+regexes = [
+  '''P-0000000''',
+  '''C-000000-L000''',
+]

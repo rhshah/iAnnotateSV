@@ -20,6 +20,7 @@ import os
 import sys
 import logging
 import coloredlogs
+logger = logging.getLogger(__name__)
 
 '''
 Driver function to drive the whole process
@@ -154,7 +155,7 @@ def main(command=None):
     else:
         args = parser.parse_args(command.split())
 
-    # Create Logger if verbose
+    # Log to a file and to the console; this is the only place the package configures logging
     loggeroutput = args.outDir + "/" + args.outFilePrefix + "_iAnnotateSV.log"
     logging.basicConfig(
         filename=loggeroutput,
@@ -164,9 +165,6 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
-    # Get current location
-    this_dir, this_filename = os.path.split(__file__)
-    
     # Check if file for canonical transcript is given or not
     if(args.canonicalTranscripts):
         args.autoSelect = False
@@ -175,49 +173,39 @@ def main(command=None):
         if(args.refFile):
             pass
         else:
-            refFile = args.refVersion + ".sv.table.txt"
-            refFile = os.path.join(this_dir, "data/references", refFile)
-            args.refFile = refFile
+            args.refFile = hp.DataPath("references/" + args.refVersion + ".sv.table.txt")
         if(args.rrFilename):
             rrPath = args.rrFilename
         else:
-            rrFilename = args.refVersion + "_repeatRegion.tsv"
-            rrPath = os.path.join(this_dir, "data/repeat_region", rrFilename)
+            rrPath = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
             args.rrFilename = rrPath
         if(args.dgvFilename):
             dgvPath = args.dgvFilename
         else:
-            dgvFilename = args.refVersion + "_DGv_Annotation.tsv"
-            dgvPath = os.path.join(
-                this_dir, "data/database_of_genomic_variants", dgvFilename)
+            dgvPath = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")
             args.dgvFilename = dgvPath
         if(args.ccFilename):
             ccPath = args.ccFilename
         else:
-            ccFilename = "cancer_gene_census.tsv"
-            ccPath = os.path.join(this_dir, "data/cosmic", ccFilename)
+            ccPath = hp.DataPath("cosmic/cancer_gene_census.tsv")
             args.ccFilename = ccPath
         if(args.cctFilename):
             cctPath = args.cctFilename
         else:
-            cctFilename = "cosmic_fusion_counts.tsv"
-            cctPath = os.path.join(this_dir, "data/cosmic", cctFilename)
+            cctPath = hp.DataPath("cosmic/cosmic_fusion_counts.tsv")
             args.cctFilename = cctPath
         if(args.uniprot):
             uniprotPath = args.uniprot
         else:
-            upFilename = args.refVersion + ".uniprot.spAnnot.table.txt"
-            args.uniprot = str(os.path.join(
-                this_dir, "data/UcscUniprotdomainInfo", upFilename))
+            args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
             uniprotPath = args.uniprot
-        args.allCanonicalTranscriptsPath = str(os.path.join(
-            this_dir, "data/canonicalInfo/canonical_transcripts.txt"))
+        args.allCanonicalTranscriptsPath = hp.DataPath("canonicalInfo/canonical_transcripts.txt")
     else:
         if(args.verbose):
-            logging.fatal(
+            logger.critical(
                 "iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
             sys.exit()
-    (refDF) = hp.ReadFile(refFile)
+    (refDF) = hp.ReadFile(args.refFile)
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename)
     annDF = processSV(svDF, NewRefDF, args)
@@ -227,7 +215,7 @@ def main(command=None):
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
     # Add External Annotations
     if args.verbose:
-        logging.info("iAnnotateSV: Adding External Annotations...")
+        logger.info("iAnnotateSV: Adding External Annotations...")
     makeCommandLineForAEA = "-r " + rrPath + " -d " + dgvPath + " -c " + ccPath + " -cct " + cctPath + " -s " + \
         outFilePrefixPath + " -ofp " + args.outFilePrefix + \
         "_Annotated" + " -o " + args.outDir
@@ -235,11 +223,11 @@ def main(command=None):
     # Plot if required
     if(args.plotSV):
         if args.verbose:
-            logging.info("iAnnotateSV: Plotting Each Structural Variants")
+            logger.info("iAnnotateSV: Plotting Each Structural Variants")
         plotSV(plotDF, NewRefDF, uniprotPath, args)
 
     if(args.verbose):
-        logging.info("iAnnotateSV: Finished Running the Annotation Process!!!")
+        logger.info("iAnnotateSV: Finished Running the Annotation Process!!!")
 
 
 '''
@@ -249,7 +237,7 @@ Process Each Structural Variant
 
 def processSV(svDF, refDF, args):
     if args.verbose:
-        logging.info("iAnnotateSV: Processing Each Structural Variants...")
+        logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
     if(args.canonicalTranscripts):
         ctDict = hp.ReadTranscriptFile(args.canonicalTranscripts)
@@ -287,7 +275,6 @@ def processSV(svDF, refDF, args):
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=[
                               'gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
             fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
-            #annS = pd.Series([chr1,pos1,str1,chr2,pos2,str2,gene1,transcript1,site1,gene2,transcript2,site2,fusionFunction],index=['chr1','pos1','str1','chr2','pos2','str2','gene1','transcript1','site1','gene2','transcript2','site2','fusion'])
             annDF.loc[
                 count,
                 ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
@@ -299,13 +286,13 @@ def processSV(svDF, refDF, args):
                 (gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect)
                 (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = fct.FindCT(gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List, ctDict)
             except (IntergenicError, ChrError) as b1:
-                logging.info("iAnnotateSV: " + str(b1))
+                logger.info("iAnnotateSV: " + str(b1))
                 (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ("-",)*7
             try:
                 (gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect)
                 (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = fct.FindCT(gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List, ctDict)
             except (IntergenicError, ChrError) as b2:
-                logging.info("iAnnotateSV: " + str(b2))
+                logger.info("iAnnotateSV: " + str(b2))
                 (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ("-",)*7
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
@@ -334,14 +321,14 @@ Plot Annotated Structural Variants
 
 def plotSV(svDF, refDF, uniprotPath, args):
     if args.verbose:
-        logging.info(
+        logger.info(
             "iAnnotateSV: Will now try to plot Each Structural Variants")
     upDF = None
     if(os.path.isfile(uniprotPath)):
         upDF = hp.ReadFile(uniprotPath)
     else:
         if args.verbose:
-            logging.fatal(
+            logger.critical(
                 "iAnnotateSV: %s file does not exist!!, Please use it to plot structural variants",
                 uniprotPath)
             sys.exit()
@@ -357,5 +344,5 @@ if __name__ == "__main__":
     start_time = time.time()
     main()
     end_time = time.time()
-    logging.info("iAnnotateSV: Elapsed time was %g seconds",
-                 (end_time - start_time))
+    logger.info("iAnnotateSV: Elapsed time was %g seconds",
+                (end_time - start_time))

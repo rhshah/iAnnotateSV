@@ -7,10 +7,9 @@ import os
 import sys
 import pandas as pd
 import logging
-import coloredlogs
 import re
 import helper as hp
-coloredlogs.install(level='DEBUG')
+logger = logging.getLogger(__name__)
 
 
 def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
@@ -18,21 +17,21 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
         upDF = hp.ReadFile(upPath)
     else:
         if(verbose):
-            logging.critical(
+            logger.critical(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of Uniprot Annoation file is incorrect!!!")
         sys.exit(1)
     if(os.path.isfile(ctPath)):
         ctDF = hp.ReadFile(ctPath)
     else:
         if(verbose):
-            logging.warn(
+            logger.warning(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of assay specific canonical transcript file is incorrect!!!")
         ctDF = pd.DataFrame()
     if(os.path.isfile(allctPath)):
         allctDF = hp.ReadFile(allctPath)
     else:
         if(verbose):
-            logging.critical(
+            logger.critical(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of all canonical transcript file is incorrect!!!")
         sys.exit(1)
     if(os.path.isfile(refPath)):
@@ -40,18 +39,16 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
         refDF.columns = refDF.columns.str.replace('#', '')
     else:
         if(verbose):
-            logging.critical(
+            logger.critical(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of reference based annotation file is incorrect!!!")
         sys.exit(1)
     svDF = svDFA.copy()
     svDF.insert(loc=9, column='kinase_domain1', value=None)
     svDF.insert(loc=13, column='kinase_domain2', value=None)
-    #svDF["kinase_domain1"] = None
-    #svDF["kinase_domain2"] = None
     for count, row in svDFA.iterrows():
         # print row
         if(verbose):
-            logging.info(
+            logger.info(
                 "iAnnotateSV::AnnotateForKinaseDomain: Checking Entry %d in Uniprot data", count)
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
@@ -67,8 +64,6 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose):
         pos2 = int(row.loc['pos2'])
         gene1 = str(row.loc['gene1'])
         gene2 = str(row.loc['gene2'])
-        site1 = str(row.loc['site1'])
-        site2 = str(row.loc['site2'])
 
         try:
             transcript1 = ctDF.Transcripts[ctDF.Gene[ctDF.Gene == gene1].index.tolist()[
@@ -152,7 +147,7 @@ def processData(chrom, transcript, refDF, upDF):
                 up_recordIndex.append(index)
     allMaxVal = []
     allMinVal = []
-    for index, val in enumerate(up_recordIndex):
+    for _, val in enumerate(up_recordIndex):
         chromStart = upDF.iloc[val]['chromStart']
         chromEnd = upDF.iloc[val]['chromEnd']
         maxVal = max(refTxEn, chromEnd)
@@ -176,12 +171,11 @@ def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
         return None
     strand = refDF.strand[refDF.name[refDF.name == transcript].index.tolist()[
         0]]
-    #kanno = None
     if(strand == "+"):
         if(egene1 == gene):
             # print "Here1"
             # See if Kinase occurs after the breakpoint or within the breakpoint
-            for index, val in enumerate(domainIdx):
+            for _, val in enumerate(domainIdx):
                 chromStart = upDF.iloc[val]['chromStart']
                 chromEnd = upDF.iloc[val]['chromEnd']
                 fname = upDF.iloc[val]['name']
@@ -208,7 +202,7 @@ def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
         if(egene2 == gene):
             # print "Here2"
             # See if Kinase occurs after the breakpoint or within the breakpoint
-            for index, val in enumerate(domainIdx):
+            for _, val in enumerate(domainIdx):
                 chromStart = upDF.iloc[val]['chromStart']
                 chromEnd = upDF.iloc[val]['chromEnd']
                 fname = upDF.iloc[val]['name']
@@ -235,7 +229,7 @@ def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
         if(egene1 == gene):
             # print "Here3"
             # See if Kinase occurs after the breakpoint or within the breakpoint
-            for index, val in enumerate(domainIdx):
+            for _, val in enumerate(domainIdx):
                 chromStart = upDF.iloc[val]['chromStart']
                 chromEnd = upDF.iloc[val]['chromEnd']
                 fname = upDF.iloc[val]['name']
@@ -262,7 +256,7 @@ def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
         if(egene2 == gene):
             # print "Here4"
             # See if Kinase occurs after the breakpoint or within the breakpoint
-            for index, val in enumerate(domainIdx):
+            for _, val in enumerate(domainIdx):
                 chromStart = upDF.iloc[val]['chromStart']
                 chromEnd = upDF.iloc[val]['chromEnd']
                 fname = upDF.iloc[val]['name']

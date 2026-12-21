@@ -1,0 +1,90 @@
+# iAnnotateSV: rules for agents
+
+iAnnotateSV is a Python CLI that annotates structural variants (SVs) from a table of two breakpoints
+(`chr1 pos1 str1 chr2 pos2 str2`). For each breakpoint it names the gene, transcript and site (exon, intron, UTR,
+promoter, intergenic), predicts the effect of the pair (fusion, deletion, duplication, inversion, frame), and adds
+repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules is
+`docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (the "spec"; defect IDs D1-D13).
+
+## Layout (`iAnnotateSV/`, flat imports such as `import helper as hp`)
+
+`iAnnotateSV.py` (CLI, `main`, `processSV`, `plotSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
+`FindTranscript.py` (pick transcript, write the site text) | `FindCanonicalTranscript.py` (`-c` list) |
+`PredictFunction.py` (fusion text) | `AnnotationForKinaseDomain.py` (`-c` only) | `AddExternalAnnotations.py` with
+`AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py` | `VisualizeSV.py` | `helper.py` | `models.py`
+| `data/` (reference tables, see `.agents/rules/data-and-lfs.md`). Tests, scripts and goldens: `tests/`, `scripts/`.
+
+## Invariants (each one has a rule file below)
+
+1. **Output rule (spec section 4).** Existing columns keep name, order and value, except where a listed defect fix
+   applies. New columns go after all existing ones, in both `_functional.txt` and `_Annotated.txt`.
+   Details: `output-contract.md`.
+2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
+   **0-based** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based) until `helper.ToOneBased` exists and is applied (plan 1;
+   D3, D9). Never compare a position with a 0-based start. Details: `coordinates-and-sites.md`.
+3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
+   (`docs/iAnnotateSV.rst`). A transcript strand is `+` or `-`; do not mix the two.
+4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
+5. **MSK wording** (plan 2) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
+6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
+   lists every changed row with its defect ID. A changed row with no defect ID is a bug, not a regeneration.
+   Details: `validation-gates.md`.
+7. **Security.** No patient identifiers anywhere (placeholders `P-0000000`, `C-000000-L000`). The OncoKB token is
+   never logged. Details: `security.md`.
+8. **Data.** Never run a full `git lfs pull`; use `git lfs pull --include <path>`. Only files of 1 MB or more go in
+   LFS, listed by path in `.gitattributes`. Data never moves out of the repo (decided 2026-12-19). Every file in
+   `dist/` is at most 90,000,000 bytes. Details: `data-and-lfs.md`.
+9. **Tests are lean.** Rows in tables, four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`.
+   Details: `testing.md`.
+10. **Git.** Branch off `develop`; PR to `develop`. Never push to `master`/`develop`; never create tags (the owner
+    tags releases). Stage files by name; never `git add -A` or `commit -a`.
+11. **Code hygiene.** No duplicated or unused code; logging configured only at entry points; comments and messages
+    kept current. Details: `code-hygiene.md`.
+
+## Commands (phase 0 end state; run from the repo root)
+
+```
+pip install poetry && poetry install                      # install (Python 3.10-3.12)
+git config core.hooksPath .githooks                       # once per clone: pre-commit guard + git-lfs hook shims
+ruff check .                                              # lint gate (rules in pyproject.toml)
+python -m pytest tests -q -m "not full"                   # fast suite, data slices, no LFS
+python -m pytest tests -q --junitxml=report.xml && python scripts/test_budget.py --junit report.xml
+git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"
+IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q    # needs the four LFS files
+bash scripts/regen_golden.sh && git diff --stat tests/fixtures/golden  # regenerate goldens
+python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
+python scripts/check_data.py tree                         # LFS files match their pointers
+```
+
+`core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit hook and git-lfs's four shims
+(post-checkout, post-commit, post-merge, pre-push). CI's secrets scan catches what the hook would if it is not set.
+
+## Verifying your work (run before reporting any task done; paste the output)
+
+- `python -m pytest tests -q --junitxml=report.xml`: prints "N passed", nothing failed.
+- `python scripts/test_budget.py --junit report.xml`: exits 0.
+- `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
+  fixes a listed defect.
+- `ruff check .`: clean.
+
+If a test or golden fails, fix the code, never the test or the golden.
+
+## Things agents get wrong (a mistake seen twice gets added here)
+
+- genePred starts are 0-based (D3, D9).
+- `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
+  (spec section 3, decision 7).
+- The repeat reader skips the file's first row (D13).
+- The repeat columns are named `repName-repClass-repFamily` but hold `repName-score-strand` (spec section 2, "kept as is").
+- An LFS pointer file gets annotated as if it were data (D12); `DataPath` refuses it.
+- Never run a full `git lfs pull`.
+
+## Rule files (read the one for your change)
+
+- `.agents/rules/architecture.md`: run flow and what each step writes
+- `.agents/rules/coordinates-and-sites.md`: 0/1-based starts, zones, site text, strand and frame, intergenic
+- `.agents/rules/output-contract.md`: every output column by name, where new columns go
+- `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
+- `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
+- `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
+- `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

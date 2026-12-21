@@ -1,6 +1,17 @@
-################## Base Image ##########
+################## Build stage: compile the dependencies into wheels ##########
 ARG PYTHON_VERSION="3.10"
-FROM --platform=linux/amd64 python:${PYTHON_VERSION}
+FROM --platform=linux/amd64 python:${PYTHON_VERSION} AS build
+
+RUN apt-get update && apt-get install --no-install-recommends -y gcc g++ zlib1g-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# dist/*.whl is the wheel the release workflow built and checked; it carries the data once.
+COPY dist/*.whl /dist/
+RUN pip wheel --wheel-dir /wheels /dist/*.whl
+
+################## Final stage ##########
+FROM --platform=linux/amd64 python:${PYTHON_VERSION}-slim
 
 ################## ARGUMENTS/Environments ##########
 ARG BUILD_DATE
@@ -26,14 +37,6 @@ LABEL org.opencontainers.image.description="This container uses python 3.10 as t
 
 ################## INSTALL ##########################
 
-WORKDIR /app
-ADD . /app
-
-# install iAnnotateSV 
-
-RUN apt-get update && apt-get install --no-install-recommends -y gcc g++ zlib1g-dev \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* \
-    && make deps-install \ 
-    && poetry build \
-    && pip install dist/iAnnotateSV-*-py3-none-any.whl
+# Bind-mount the wheels: they never become a layer, so the data is in the image once.
+RUN --mount=type=bind,from=build,source=/wheels,target=/wheels \
+    pip install --no-index --find-links /wheels iAnnotateSV

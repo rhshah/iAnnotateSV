@@ -14,6 +14,7 @@ import AnnotateForRepeatRegion as afr
 import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
 import coloredlogs
+logger = logging.getLogger(__name__)
 
 def main(command=None):
     parser = argparse.ArgumentParser(
@@ -93,15 +94,15 @@ def main(command=None):
     outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
     outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"
     if args.verbose:
-        logging.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.svFilename)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.svFilename)
         data = ReadSVFile(args)
-        logging.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.svFilename)
-        logging.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.rrFilename)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.svFilename)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.rrFilename)
         repeatRegionDict = afr.ReadRepeatFile(args.rrFilename, args.verbose)
-        logging.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.rrFilename)
-        logging.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.dgvFilename)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.rrFilename)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.dgvFilename)
         dgvDict = afd.ReadDGvFile(args.dgvFilename, args.verbose)
-        logging.info("Finished Reading %s", args.dgvFilename)
+        logger.info("Finished Reading %s", args.dgvFilename)
         data['Cosmic_Fusion_Counts'] = "-"
         data['repName-repClass-repFamily:-site1'] = "-"
         data['repName-repClass-repFamily:-site2'] = "-"
@@ -119,7 +120,7 @@ def main(command=None):
             sv_pos2 = row.loc['pos2']
             sv_gene1 = row.loc['gene1']
             sv_gene2 = row.loc['gene2']
-            logging.info("iAnnotateSV::AddExternalAnnotations: Processing Record: %s\t%s\t%s\t%s\t%s\t%s", sv_chr1, sv_pos1, sv_chr2, sv_pos2, sv_gene1, sv_gene2)
+            logger.info("iAnnotateSV::AddExternalAnnotations: Processing Record: %s\t%s\t%s\t%s\t%s\t%s", sv_chr1, sv_pos1, sv_chr2, sv_pos2, sv_gene1, sv_gene2)
             # Repeat Region Data
             (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(
                 args.verbose, count, row.copy(), repeatRegionDict)
@@ -149,7 +150,7 @@ def main(command=None):
     else:
         data = ReadSVFile(args)
         repeatRegionDict = afr.ReadRepeatFile(args.rrFilename, args.verbose)
-        dgvDict = afr.ReadRepeatFile(args.dgvFilename, args.verbose)
+        dgvDict = afd.ReadDGvFile(args.dgvFilename, args.verbose)
         for count, row in data.iterrows():
             (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(
                 args.verbose, count, row.copy(), repeatRegionDict)
@@ -184,14 +185,14 @@ def main(command=None):
 
 def ReadSVFile(args):
     if(args.verbose):
-        logging.info("Reading Structural Variant File")
+        logger.info("Reading Structural Variant File")
         count = len(open(args.svFilename).readlines())
         if(count > 1):
             data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
             return (data)
         else:
             if(args.verbose):
-                logging.warn("File %s doesnot have any structural variants to annotate.", (args.svFilename))
+                logger.warning("File %s doesnot have any structural variants to annotate.", (args.svFilename))
             data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
             outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
             outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
@@ -210,4 +211,4 @@ if __name__ == "__main__":
     start_time = time.time()
     main()
     end_time = time.time()
-    print("Elapsed time was %g seconds" % (end_time - start_time))
+    logger.info("iAnnotateSV::AddExternalAnnotations: Elapsed time was %g seconds", end_time - start_time)

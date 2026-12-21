@@ -1,0 +1,60 @@
+# Ordinary CI: no Git LFS download. Tests read the committed data slices (tests/fixtures/slices).
+# The LFS-backed checks are in full-assets.yml and run only when data changes.
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      # reportlab 3.6.13 has no cp312 wheel, so it builds from source: its renderPM extension needs the FreeType
+      # headers, and its C code predates C23 (where `bool` is a keyword), so the install below compiles with gnu17.
+      - name: FreeType headers for the reportlab build
+        if: matrix.python-version == '3.12'
+        run: sudo apt-get update && sudo apt-get install -y libfreetype6-dev
+      - name: Install dependencies
+        env:
+          CFLAGS: ${{ matrix.python-version == '3.12' && '-std=gnu17' || '' }}
+        run: pip install poetry && poetry install
+      - name: Lint (ruff rules from pyproject.toml)
+        run: poetry run ruff check .
+      - name: Fast tests
+        run: poetry run python -m pytest tests -q -m "not full" --junitxml=report.xml
+      - name: Test budget
+        run: poetry run python scripts/test_budget.py --junit report.xml
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # gitleaks-action scans the commits of the push or pull request and fails the job on a finding.
+      # No GITLEAKS_LICENSE: the repository belongs to a personal account (an organization needs a free key).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          lfs: false
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: "false"

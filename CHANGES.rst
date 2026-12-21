@@ -27,3 +27,5 @@ RS:Bug fix for running auto selection mode and upgrading requirements
 GJ:Bug fix for selection of transcript, error when MT chromosome. 
 ## v1.3.0
 RS: Adding generate_fusion_peptides Utilities and update for python 3
+## v1.3.1
+RS:Bug fix release; annotation output is unchanged. The wheel and the Docker image now contain the reference data (1.3.0 shipped Git LFS pointer files instead of data), and the image is built from the wheel. The DGV file holds only the five columns read, DGV is read by a header-based reader, and --dgvFile still accepts full UCSC files. Importing the package no longer configures logging, so the run log <prefix>_iAnnotateSV.log is now written to the output folder (the import-time setup had silently disabled it). Passing -rf no longer fails with NameError.

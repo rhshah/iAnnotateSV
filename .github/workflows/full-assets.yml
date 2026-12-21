@@ -1,0 +1,46 @@
+# Full-assets tier: checks the data slices and goldens against the real LFS data.
+# Runs only when data, slices, goldens or their scripts change (or by hand). Not a required check.
+# Each run downloads the LFS data (about 220 MB after Task 5; GitHub Free includes 10 GiB a month).
+name: Full assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "iAnnotateSV/data/**"
+      - "tests/fixtures/slices/**"
+      - "tests/fixtures/golden/**"
+      - "scripts/make_test_slices.py"
+      - "scripts/regen_golden.sh"
+  pull_request:
+    paths:
+      - "iAnnotateSV/data/**"
+      - "tests/fixtures/slices/**"
+      - "tests/fixtures/golden/**"
+      - "scripts/make_test_slices.py"
+      - "scripts/regen_golden.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  full-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Install dependencies
+        run: pip install poetry && poetry install
+      - name: LFS files match their pointers
+        run: poetry run python scripts/check_data.py tree
+      - name: Slices match a fresh build from the full data
+        run: >
+          poetry run python scripts/make_test_slices.py --build hg19
+          --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt
+          --out tests/fixtures/slices/hg19 --check
+      - name: Goldens on the full data
+        run: IANNOTATESV_TEST_DATA=full poetry run python -m pytest tests/test_golden.py -q

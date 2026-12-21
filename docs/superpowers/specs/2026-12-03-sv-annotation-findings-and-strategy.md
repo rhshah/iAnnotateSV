@@ -6,7 +6,7 @@ Covers: iAnnotateSV (`develop`, `msk-target`, `feature/try_polars`), andurill/sv
 Plans that implement this, in order:
 0. `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`: agent rules, lean tests, golden baseline, LFS-aware CI, a release that ships its data (release 1.3.1).
 1. `docs/superpowers/plans/2026-12-03-iannotatesv-breakpoint-fixes.md`: breakpoint fixes and RNA mode (release 1.4.0).
-2. `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`: sv_annotator merged in, MSK profile on by default (release 1.5.0).
+2. `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`: sv_annotator merged in, MSK profile on by default (release 1.6.0).
 3. `docs/superpowers/plans/2026-12-19-iannotatesv-roadmap-library-annotations-api.md`: library and speed, hg38 data parity and the per-build split, polars trial, new annotations, hostable API, cohort check. Each phase gets its own step-level plan before it starts.
 
 Deferred: `docs/superpowers/plans/2026-12-03-genome-nexus-sv-native-port.md` (see §5).
@@ -75,7 +75,7 @@ sv_annotator issues the merge removes:
 
 0. Phase 0: agent rules and guards, a small test suite with a golden baseline of today's output, CI that does not download LFS on ordinary runs, and one release workflow whose wheel and image contain the data (phase 0 plan, release 1.3.1).
 1. Fix iAnnotateSV and fold in RNA mode (plan 1, release 1.4.0).
-2. Merge sv_annotator, with the MSK profile on by default (plan 2, release 1.5.0).
+2. Merge sv_annotator, with the MSK profile on by default (plan 2, release 1.6.0).
 3. Library and speed: importable package (D11), one entry point, a benchmark, an interval index with compact repeat data, hg38 data parity with the per-build split, then the polars trial (roadmap phase L).
 4. New annotations, population SV overlap and HGVS first (roadmap phase N).
 5. Hostable API with VCF in and out, as a Docker image (roadmap phase A).

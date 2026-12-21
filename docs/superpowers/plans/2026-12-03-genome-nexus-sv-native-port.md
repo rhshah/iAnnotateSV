@@ -1,6 +1,6 @@
 # Genome Nexus native SV annotation (DNA, RNA, sv_annotator facts) — Implementation Plan
 
-> **Status (2026-12-19): deferred, not scheduled.** The agreed order is iAnnotateSV fixes → sv_annotator merge → library and speed → new annotations → hostable API (spec §4). Genome Nexus would first call the hosted API (spec §5). This native port is optional; if it is picked up, re-plan it against iAnnotateSV ≥ 1.5.0, where the MSK wording is a profile that stays outside Genome Nexus.
+> **Status (2026-12-19): deferred, not scheduled.** The agreed order is iAnnotateSV fixes → sv_annotator merge → library and speed → new annotations → hostable API (spec §4). Genome Nexus would first call the hosted API (spec §5). This native port is optional; if it is picked up, re-plan it against iAnnotateSV ≥ 1.6.0, where the MSK wording is a profile that stays outside Genome Nexus.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

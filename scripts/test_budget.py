@@ -17,9 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_SECONDS = 60
 MAX_TEST_FUNCTIONS = 40
 BANNED_NAME = re.compile(r"(?i)(v\d|task|round|review|plan)")
-# Baseline 2026-12-20: 72 after Task 3b, lowered to 61 after Task 5 (decision record 2026-12-20-code-hygiene.md).
+# Baseline 2026-12-20: 72 after Task 3b, lowered to 61 after Task 5 (decision record 2026-12-20-code-hygiene.md),
+# then to 32 when plotting (VisualizeSV.py) was removed in 1.5.0.
 # Lowering is free; raising needs a dated record in .agents/memory/decisions/.
-MAX_DUPLICATE_LINES = 61
+MAX_DUPLICATE_LINES = 32
 SYMILAR_ARGS = ["-d", "4", "--ignore-comments", "--ignore-docstrings", "--ignore-imports", "--ignore-signatures"]
 
 

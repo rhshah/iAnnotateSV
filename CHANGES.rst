@@ -48,4 +48,7 @@ RS:A listed transcript id matches without its trailing version (.14) on both sid
 RS:The Ensembl hg38 transcript table (references/ensembl_hg38.sv.table.txt.gz, unversioned ENST ids) is shipped, for -rf with --rna.
 RS:Users of the msk-target branch should switch to --rna plus a breakpoint transcript file.
 ## Unreleased
+RS:Plotting is removed: -p/--plotSV, the VisualizeSV module and the biopython, reportlab and Pillow dependencies. A run that passes -p stops with a message before writing anything; 1.4.0 is the last release that draws plots. The UniProt file (-u) is still read for the kinase-domain columns. Annotation output is unchanged.
+RS:Installing on Python 3.12 no longer needs a C compiler or FreeType (reportlab 3.6.13 had no 3.12 wheel).
+RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3, certifi and idna to the versions their security advisories name.
 RS:Each release gets a GitHub Release, with its CHANGES.rst section as the notes.

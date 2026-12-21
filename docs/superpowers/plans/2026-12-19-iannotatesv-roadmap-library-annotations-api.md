@@ -1,4 +1,4 @@
-# iAnnotateSV after 1.5.0: library and speed, hg38 data, new annotations, hostable API — Implementation Plan
+# iAnnotateSV after 1.6.0: library and speed, hg38 data, new annotations, hostable API — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,19 +8,19 @@
 
 **Tech Stack:** Python ≥ 3.10, pandas, numpy; polars only if Task L5 adopts it; an HTTP framework chosen in phase A's plan after checking current docs (FastAPI is the proposal, for typed request models and generated OpenAPI docs); Docker.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (§4 order, layers, output rule, borrowed annotations, data). **Depends on:** `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md` released as 1.5.0, on the harness, CI and release workflow from `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`.
+**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (§4 order, layers, output rule, borrowed annotations, data). **Depends on:** `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md` released as 1.6.0, on the harness, CI and release workflow from `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`.
 
 **Scope note:** This plan fixes each phase's names, interfaces, outputs and tests. Before a phase starts, write its step-level plan (same format as plans 1 and 2) and check any library, data source or standard it uses against current docs. Phases run in the order L → N → A → V; inside N, N1 and N2 come first. If the size check fails before Task L4, the per-build split from L4 moves to that release.
 
 ## Global Constraints
 
-- Output rule (spec §4): with today's input format, the existing columns of `_functional.txt` and `_Annotated.txt` (the 1.3.0 columns and those added in 1.5.0) keep names, order and values; new columns are appended after all of them, in both files. Goldens change only through `scripts/regen_golden.sh`, and each change pastes `scripts/golden_diff.py` output.
+- Output rule (spec §4): with today's input format, the existing columns of `_functional.txt` and `_Annotated.txt` (the 1.3.0 columns and those added in 1.6.0) keep names, order and values; new columns are appended after all of them, in both files. Goldens change only through `scripts/regen_golden.sh`, and each change pastes `scripts/golden_diff.py` output.
 - The CLI keeps every current option. The broken `igv` command is replaced by `iannotatesv`; `python -m iAnnotateSV` also works.
 - Library entry point: `iAnnotateSV.annotate(svs: pd.DataFrame, config: iAnnotateSV.Config) -> pd.DataFrame`, returning exactly the CLI's output rows and columns. CLI, VCF and HTTP front ends call only this.
 - `Config` holds: `build`, `mode` (`dna`/`rna`), `profile` (`msk` default/`none`), `canonical` (path or `None`), `external` (bool), `oncokb_token`, `data_dir`, `population` (list of sources), engine options.
 - Data (decided 2026-12-19 and 2026-12-20): data files stay in this repo; files of 1 MB or more are in Git LFS; the PyPI packages and the GHCR image both carry the data; nothing is fetched at run time. Every `dist/` file is at most 90 MB (`scripts/check_data.py dist`). When that check fails, the large per-build files move into `iannotatesv-data-hg19` and `iannotatesv-data-hg38` (Task L4), which the code package requires. Data lookup order: `IANNOTATESV_DATA_DIR`, then the build's data package, then the code package's own `data/` folder. Missing optional data → the matching columns empty and one warning, never a crash (plan 1's missing-file rule).
 - New data sources: confirm the licence allows redistribution inside a PyPI package and an image before adding the data; record source, version, date and licence in `iAnnotateSV/data/README.md`.
-- Tests follow `.agents/rules/testing.md`. 31 test functions exist after 1.5.0 and the cap is 40, so each phase's plan prunes to make room or records a decision in `.agents/memory/decisions/` to raise the cap before it adds tests.
+- Tests follow `.agents/rules/testing.md`. 31 test functions exist after 1.6.0 and the cap is 40, so each phase's plan prunes to make room or records a decision in `.agents/memory/decisions/` to raise the cap before it adds tests.
 - The HTTP service never logs request bodies or tokens; the OncoKB token comes only from the server's environment.
 - HPC work follows the HPC rules in `.agents/rules/security.md`: SLURM jobs named `auto-…`, nothing on the login node, clinical files read in place and only with the operator's approval, only aggregates come back. Operator folders, accounts and hosts come from the operator's local settings and never enter this repo.
 
@@ -38,7 +38,7 @@
 
 ### Task L1: Importable package and one entry point (spec D11)
 
-**Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`; extras `plot = ["biopython", "reportlab", "pillow"]`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
+**Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
 
 - [ ] **Tests:** `test_install_in_clean_env` (build a wheel, install it into a fresh venv, run `iannotatesv --help` and `python -c "import iAnnotateSV; print(iAnnotateSV.__version__)"`); `test_annotate_matches_cli` (`annotate()` on `testData.txt` equals the CLI output frame for hg19 with `-c` cv6, MSK profile); `test_no_plot_extra` (with the extra absent, annotation works and `-p` gives a clear error). All goldens unchanged.
 
@@ -46,7 +46,7 @@
 
 **Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (SVs per second and peak memory for 1k, 10k and 100k SVs, per engine), `docs/benchmarks.md`.
 
-- [ ] **Tests:** `test_benchmark_inputs_reproducible` (same seed → same file); `test_chunked_cli` (a 25k-SV input processed in chunks gives the same output as one pass). Record the 1.5.0 baseline numbers in `docs/benchmarks.md` before L3. The 100k run is a script, not a test.
+- [ ] **Tests:** `test_benchmark_inputs_reproducible` (same seed → same file); `test_chunked_cli` (a 25k-SV input processed in chunks gives the same output as one pass). Record the 1.6.0 baseline numbers in `docs/benchmarks.md` before L3. The 100k run is a script, not a test.
 
 ### Task L3: Interval index and compact repeat data (fixes D13)
 
@@ -181,7 +181,7 @@ References and indexes load once at start for the builds in settings; requests s
 
 ## Phase X — Low priority (owner, 2026-12-20)
 
-Neither task blocks any phase above. Each starts only when the owner asks for it.
+No task here blocks any phase above. Each starts only when the owner asks for it.
 
 ### Task X1: Fusion peptides
 
@@ -199,3 +199,11 @@ vFlank (`github.com/rhshah/vFlank`, `vflank` on PyPI and GHCR) designs ddPCR ass
 - [ ] Keep those six columns and the strand convention as they are; the output rule already covers them. Add a case that runs `vflank fusion` on iAnnotateSV's output for the cv6 test input, outside the fast suite, since it needs vFlank and a reference.
 - [ ] When Task A1 writes VCF, check that vFlank's planned BND input reads it, and note any gap in both repositories.
 - [ ] **Done when:** the hand-off case passes and both repositories' docs name the columns and strand convention they share.
+
+### Task X3: Read-based confidence for manual review
+
+Added by the owner, 2026-12-21, when plotting was dropped (decision `2026-12-21-plotting-removed-in-1-5-0.md`): the plots were meant to help manual review, and a score from the reads would help more. targetSeqView (`github.com/Eitan177/targetSeqView`, R and Bioconductor, last developed around 2013) is the example: for each SV it takes the read pairs at both breakpoints from the BAM, realigns them to the junction sequence and to each reference locus alone, and scores how much more likely the SV is than no rearrangement; its review plots come from the same realignment.
+
+- [ ] Decide where it runs and record the choice in `.agents/memory/decisions/`. It needs the BAM and iAnnotateSV reads only the breakpoint table, so it is a step next to the annotator (in the pipeline or a separate tool) that writes a confidence column, not part of `annotate`. Compare targetSeqView with current read-based SV genotypers before choosing.
+- [ ] Any run on clinical BAMs is a new kind of HPC job: ask the owner first (`.agents/rules/security.md`, HPC).
+- [ ] **Done when:** the choice is recorded. If built, the confidence column comes after all existing ones (output rule), and on SVs with known validation results the score separates validated from failed calls.

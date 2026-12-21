@@ -55,6 +55,11 @@ def main(command=None):
         metavar='cosmic_fusion_counts.tsv',
         help="Location of the Cosmic Counts TSV file")
     parser.add_argument(
+        "--missing-ok",
+        action="store_true",
+        dest="missingOk",
+        help="Read a missing -r or -d file as empty (iAnnotateSV passes this for a build without those files)")
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -85,11 +90,6 @@ def main(command=None):
         required=True,
         metavar='/somedir',
         help="Full Path to the output dir")
-    parser.add_argument(
-        "--missing-ok",
-        action="store_true",
-        dest="missingOk",
-        help="Read a missing -r or -d file as empty (iAnnotateSV passes this for a build without those files)")
     args = ''
     if(command is None):
         args = parser.parse_args()

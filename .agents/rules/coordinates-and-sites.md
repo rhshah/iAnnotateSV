@@ -31,14 +31,15 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 | 4 | `5'-UTR of GENE(s):X before coding start` |
 | 5 | `Promoter of GENE(s):X from tx start` |
 | 0 | `IGR: X before GENE(s)` or `IGR: X after GENE(s)` |
-| `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` (plan 1; spec decision 4) |
+| `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` (spec decision 4) |
 
 `s` is the transcript strand `+` or `-`. `X` comes from `helper.bp2str(distance, 2)`, which prints 0 decimals:
 `500bp`, `78Kb`. Do not change that; the `locals()` variant on `feature/try_polars` would print `500.00bp`.
 
 - UTR distance: 3'-UTR on `+` and 5'-UTR on `-` are measured from `cdsEnd` (fixed in 1.4.0, D4); 5'-UTR on `+` and
   3'-UTR on `-` are measured from `cdsStart`.
-- `--rna` junctions (spec decision 4): an exon-edge breakpoint with an intron on that side is a junction, keeps zone
+- `--rna` junctions (spec decision 4; rule in `AnnotateEachBreakpoint(..., rnaJunction=True)`, text from
+  `SiteDescription.describe_site`): an exon-edge breakpoint with an intron on that side is a junction, keeps zone
   2 and takes the frame of the adjacent intron, so `PredictFunction` calls the frame unchanged. Outer edges of the
   first and last exon are not junctions. DNA mode is unchanged. Without `--rna`, an exon-edge breakpoint is exonic
   (D2 is the RNA case).

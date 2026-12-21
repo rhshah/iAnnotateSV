@@ -17,3 +17,9 @@ chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
 2	42169253	0	exact	IGR: 100bp before EML4(+)	guard
 2	30000000	0	exact	IGR: 78Kb after ALK(-)	D5
 3	1000	0	exact	!IntergenicError	guard
+2	42295516	1	exact	Junction of EML4(+): after exon 13	D2
+2	29223528	1	exact	Junction of ALK(-): before exon 20	D2
+2	42301241	1	exact	Junction of EML4(+): before exon 14	D2
+2	42169353	1	prefix	5'-UTR of EML4(+)	guard: outer edge
+2	42332548	1	prefix	3'-UTR of EML4(+)	guard: outer edge
+2	42295516	0	exact	Exon 13 of EML4(+)	guard: DNA mode

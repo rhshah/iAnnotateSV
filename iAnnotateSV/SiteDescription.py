@@ -26,8 +26,9 @@ def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
 
     `coord` is the transcript's row of the table `AnnotateEachBreakpoint` builds: `c` zone (1 exon, 2 intron,
     3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons
-    `e1`/`e2`, `f` intron frame from `exonFrames`. `tx` is the transcript's reference row. Only an intron
-    (zone 2) has an intron number and frame.
+    `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text
+    `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number
+    and frame.
     """
     zone = int(coord['c'])
     gene = tx['name2']
@@ -41,11 +42,13 @@ def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
         e1, e2 = _exon_number(coord['e1'], tx), _exon_number(coord['e2'], tx)
         # The nearer flanking exon names the site; on a - transcript the genomic order is reversed.
         if d1 < d2:
-            side = 'after' if strand == '+' else 'before'
-            desc = f"Intron of {of_gene}:{hp.bp2str(d1, 2)} {side} exon {e1}"
+            dist, side, exon = d1, 'after' if strand == '+' else 'before', e1
         else:
-            side = 'before' if strand == '+' else 'after'
-            desc = f"Intron of {of_gene}:{hp.bp2str(d2, 2)} {side} exon {e2}"
+            dist, side, exon = d2, 'before' if strand == '+' else 'after', e2
+        if coord['j']:
+            desc = f"Junction of {of_gene}: {side} exon {exon}"
+        else:
+            desc = f"Intron of {of_gene}:{hp.bp2str(dist, 2)} {side} exon {exon}"
         intronnum = e1
         intronframe = int(coord['f'])
     elif zone == 3:

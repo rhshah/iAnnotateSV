@@ -1,3 +1,6 @@
 chrom1	pos1	str1	chrom2	pos2	str2	rna	expected	why
 2	42301393	0	2	29223529	0	0	Protein Fusion: out of frame  {EML4:ALK}	D1
 2	42295517	0	2	29223529	0	0	Protein Fusion: in frame  {EML4:ALK}	guard
+2	42295516	0	2	29223528	0	1	Protein Fusion: in frame  {EML4:ALK}	D2
+2	42301392	0	2	29223528	0	1	Protein Fusion: out of frame  {EML4:ALK}	D2
+2	42295516	0	2	29223528	0	0	Protein Fusion: mid-exon  {EML4:ALK}	guard: DNA mode

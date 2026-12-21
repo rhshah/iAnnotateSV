@@ -1,4 +1,4 @@
-# iAnnotateSV 1.5.0: sv_annotator merged in, MSK profile on by default — Implementation Plan
+# iAnnotateSV 1.6.0: sv_annotator merged in, MSK profile on by default — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -340,7 +340,7 @@ def test_oracle_differences_are_all_listed(tmp_path):
 - [ ] **Step 5: Run** — Run: `python -m pytest tests -q` — Expected: all pass.
 - [ ] **Step 6: Commit** — `feat: write facts and MSK profile columns`; the message gives the count per difference class and pastes the `golden_diff.py` output.
 
-### Task 7: hg38 and release 1.5.0
+### Task 7: hg38 and release 1.6.0
 
 **Files:**
 - Create: `iAnnotateSV/data/cytoband/cytoband_hg38.tsv` (from UCSC hg38 `cytoBand.txt`, converted to 1-based `chrom start end arm band`), `tests/fixtures/hg38_refseq_eml4_alk.sv.table.txt` (NM_019063 and NM_004304 rows of `hg38.sv.table.txt`), `tests/test_hg38_facts.py`
@@ -366,4 +366,4 @@ def test_hg38_msk(tmp_path):
 - [ ] **Step 5: Check the package** — Run: `poetry build && python scripts/check_data.py dist dist/* && unzip -l dist/*.whl | grep -cE 'data/(profiles/msk|cytoband)/'` — Expected: check passes (every file under 90 MB); the count equals the number of files under `iAnnotateSV/data/profiles/msk/` and `iAnnotateSV/data/cytoband/`.
 - [ ] **Step 6: Commit and open the PR to `develop`.**
 
-After merge, release 1.5.0 by `.agents/rules/git-flow.md`: cut `release/1.5.0` from `develop` (version `1.5.0` in the five places, `## Unreleased` → `## v1.5.0`), PR to `master`; the owner pushes the tag `1.5.0`, the release workflow publishes the wheel, the image and the GitHub Release, and `master` merges back into `develop`.
+After merge, release 1.6.0 by `.agents/rules/git-flow.md`: cut `release/1.6.0` from `develop` (version `1.6.0` in the five places, `## Unreleased` → `## v1.6.0`), PR to `master`; the owner pushes the tag `1.6.0`, the release workflow publishes the wheel, the image and the GitHub Release, and `master` merges back into `develop`.

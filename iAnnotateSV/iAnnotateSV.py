@@ -261,6 +261,20 @@ def annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx):
 
 
 '''
+The (gene, transcript) that a breakpoint transcript file lists for this SV id; None without such a file. An id the
+file does not list (a typo, or an NA read as 'nan') logs a warning naming it, and the gene rule picks the transcript.
+'''
+
+
+def breakpointTranscript(bkpDict, svId):
+    if bkpDict is None:
+        return(None)
+    if str(svId) not in bkpDict:
+        logger.warning("iAnnotateSV: breakpoint id %s is not in the breakpoint transcript file; the gene rule picks its transcript", svId)
+    return(bkpDict.get(str(svId)))
+
+
+'''
 Process Each Structural Variant
 '''
 
@@ -300,8 +314,8 @@ def processSV(svDF, refDF, args):
         pos2 = int(row.loc['pos2'])
         str1 = int(row.loc['str1'])
         str2 = int(row.loc['str2'])
-        bkpTx1 = bkpDict.get(str(row.loc['id1'])) if bkpDict else None
-        bkpTx2 = bkpDict.get(str(row.loc['id2'])) if bkpDict else None
+        bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
+        bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
         ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
         ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
         (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7

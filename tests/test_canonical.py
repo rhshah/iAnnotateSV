@@ -7,13 +7,20 @@ import helper as hp
 
 
 def test_read_canonical_file(tmp_path):
-    """Catches a breakpoint file read as a gene list (a crash in the kinase step), or ids read as numbers so
-    `001` and `1` collide (D7)."""
+    """Catches a breakpoint file read as a gene list (a crash in the kinase step), ids read as numbers so
+    `001` and `1` collide (D7), a breakpoint file without a gene or transcript column failing with a bare KeyError,
+    and an id listed twice silently keeping its last transcript."""
     p = tmp_path / 'tx.txt'
     p.write_text('gene\ttranscript\tid\nEML4\tENST00000318522\tfusion_1A\n')
     assert hp.ReadCanonicalFile(str(p)) == ('breakpoint', {'fusion_1A': ('EML4', 'ENST00000318522')})
     mode, d = hp.ReadCanonicalFile(str(CV6))
     assert mode == 'gene' and d['ABL1'] == ['NM_005157']
+    p.write_text('id\tGene\tTranscripts\n1\tEML4\tENST00000318522\n')
+    with pytest.raises(SystemExit, match='needs gene, transcript and id columns'):
+        hp.ReadCanonicalFile(str(p))
+    p.write_text('gene\ttranscript\tid\nA\tT1\t1\nB\tT2\t1\nC\tT3\t2\n')
+    with pytest.raises(SystemExit, match='more than once: 1:'):
+        hp.ReadCanonicalFile(str(p))
 
 
 @pytest.mark.parametrize('txs,zones,ct_dict,bkp_tx,expected,warned', [

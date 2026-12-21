@@ -220,7 +220,7 @@ where:
 * **transcript** : The transcript to use for the breakpoint with this id. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
 * **id** : Free text such as ``fusion_1A``, read as a string, so ``001`` and ``1`` stay different.
 
-The SV file then needs two more columns, ``id1`` and ``id2``, the ids of the first and second breakpoint (a run without them stops with an error). A breakpoint whose id is not in the file, or whose transcript does not overlap the breakpoint, falls back to the lowest-zone rule used when no gene is listed; the second case logs a warning naming the transcript.
+The file needs all three columns and lists each id once; otherwise the run stops with an error naming the file (and the repeated ids). The SV file then needs two more columns, ``id1`` and ``id2``, the ids of the first and second breakpoint (a run without them stops with an error). A breakpoint whose id is not in the file, or whose transcript does not overlap the breakpoint, falls back to the lowest-zone rule used when no gene is listed; a warning names the id or the transcript.
 
 The file for hg19 uniprot is created using UCSC table browser (Uniprot spAnnot track). The file for hg19 is in /data/UcscUniprotdomainInfo
 

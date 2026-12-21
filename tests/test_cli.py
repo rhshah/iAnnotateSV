@@ -2,14 +2,14 @@
 from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
 
 
-def test_rna_cli(tmp_path, monkeypatch):
+def test_rna_cli(tmp_path, monkeypatch, caplog):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
-    without `-c` (D6). Its second run catches the same crash in a `-c` run (D6), and a versioned transcript id
-    in a breakpoint file not matching (Review Focus 1). Its third run (hg19 slices, with the kinase step) catches
-    a breakpoint-mode `-c` file crashing the kinase step, which read it as a gene list (D6), and a
-    breakpoint-mode kinase cell not taken from the row's own transcript. Its fourth run catches a versioned id in a
-    gene-mode `-c` list leaving the kinase cell empty (D7)."""
+    without `-c` (D6). Its second run catches the same crash in a `-c` run (D6), a versioned transcript id in a
+    breakpoint file not matching (Review Focus 1), and an id missing from that file falling back with no warning
+    naming it. Its third run (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file crashing the
+    kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the row's own
+    transcript. Its fourth run catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -19,6 +19,7 @@ def test_rna_cli(tmp_path, monkeypatch):
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_IDS} -c {RNA_IDS_TX} -ofp ids -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 'ids_functional.txt')
     assert out.loc[0, 'gene1'] == '-' and out.loc[0, 'fusion'] == '-'  # MT breakpoint
+    assert 'breakpoint id mt_1 is not in' in caplog.text  # mt_1 is not in the transcript file
     assert out.loc[1, 'site1'] == 'Junction of EML4(+): after exon 13'  # id 'fusion_1A', versioned transcript
     use_test_data(monkeypatch)
     run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {FIXTURES / 'kinase_ids.transcripts.txt'} -ofp k -o {tmp_path}")

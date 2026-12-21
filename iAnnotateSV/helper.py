@@ -84,6 +84,8 @@ def StripVersion(transcript):
 '''
 Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
 ('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
+A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message
+naming the file (and the ids), rather than failing on a missing column or keeping one of the transcripts silently.
 '''
 
 
@@ -92,8 +94,14 @@ def ReadCanonicalFile(path):
         header = [name.strip().lower() for name in fin.readline().rstrip("\n").split('\t')]
     if 'id' not in header:
         return('gene', ReadTranscriptFile(path))
+    if not {'gene', 'transcript'} <= set(header):
+        raise SystemExit("iAnnotateSV: breakpoint transcript file needs gene, transcript and id columns: %s" % path)
     df = pd.read_csv(path, sep='\t', header=0, dtype=str, keep_default_na=False)
     df.columns = header
+    repeated = sorted(set(df['id'][df['id'].duplicated()]))
+    if repeated:
+        raise SystemExit("iAnnotateSV: breakpoint transcript file lists ids more than once: %s: %s"
+                         % (", ".join(repeated), path))
     return('breakpoint', {row['id']: (row['gene'], row['transcript']) for _, row in df.iterrows()})
 
 '''

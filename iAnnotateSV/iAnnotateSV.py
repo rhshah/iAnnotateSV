@@ -242,6 +242,25 @@ def main(command=None):
 
 
 '''
+Annotate one breakpoint, in both modes: auto picks the transcript; with -c, FindCT picks it from the candidates.
+Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe), or None when the breakpoint cannot be
+annotated (a chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and
+fusion '-' (D6).
+'''
+
+
+def annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx):
+    try:
+        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, args.autoSelect, rnaJunction=args.rna)
+    except (IntergenicError, ChrError) as e:
+        logger.info("iAnnotateSV: " + str(e))
+        return(None)
+    if args.autoSelect:
+        return(found)
+    return(fct.FindCT(*found, ctDict, bkpTx=bkpTx))
+
+
+'''
 Process Each Structural Variant
 '''
 
@@ -275,59 +294,29 @@ def processSV(svDF, refDF, args):
             'site2',
             'fusion'])
     for count, row in svDF.iterrows():
-        # print row
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
         pos1 = int(row.loc['pos1'])
         pos2 = int(row.loc['pos2'])
         str1 = int(row.loc['str1'])
         str2 = int(row.loc['str2'])
-        if(args.autoSelect):
-            (gene1, transcript1, site1, zone1, strand1, intronnum1,
-             intronframe1) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect, rnaJunction=args.rna)
-            (gene2, transcript2, site2, zone2, strand2, intronnum2,
-             intronframe2) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect, rnaJunction=args.rna)
-            ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=[
-                              'gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
-            ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=[
-                              'gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
-            annDF.loc[
-                count,
-                ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-                 'gene2', 'transcript2', 'site2', 'fusion']] = [
-                chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-                site2, fusionFunction]
-        else:
-            bkpTx1 = bkpDict.get(str(row.loc['id1'])) if bkpDict else None
-            bkpTx2 = bkpDict.get(str(row.loc['id2'])) if bkpDict else None
-            err1 = err2 = False
-            try:
-                (gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect, rnaJunction=args.rna)
-                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = fct.FindCT(gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List, ctDict, bkpTx=bkpTx1)
-            except (IntergenicError, ChrError) as e:
-                err1 = True
-                logger.info("iAnnotateSV: " + str(e))
-                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ("-",)*7
-            try:
-                (gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect, rnaJunction=args.rna)
-                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = fct.FindCT(gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List, ctDict, bkpTx=bkpTx2)
-            except (IntergenicError, ChrError) as e:
-                err2 = True
-                logger.info("iAnnotateSV: " + str(e))
-                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ("-",)*7
+        bkpTx1 = bkpDict.get(str(row.loc['id1'])) if bkpDict else None
+        bkpTx2 = bkpDict.get(str(row.loc['id2'])) if bkpDict else None
+        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
+        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
+        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7
+        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ann2 or ("-",)*7
+        fusionFunction = "-"
+        if ann1 and ann2:
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            if not (err1 or err2):
-                fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
-            else:
-                fusionFunction = "-"
-            annDF.loc[
-                count,
-                ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-                 'gene2', 'transcript2', 'site2', 'fusion']] = [
-                chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-                site2, fusionFunction]
+            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
+        annDF.loc[
+            count,
+            ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
+             'gene2', 'transcript2', 'site2', 'fusion']] = [
+            chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
+            site2, fusionFunction]
     if(args.canonicalTranscripts):
         (svDF) = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)

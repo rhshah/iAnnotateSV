@@ -108,7 +108,7 @@ def main(command=None):
         dest="canonicalTranscripts",
         required=False,
         metavar='canonicalExons.txt',
-        help="Location of canonical transcript list for each gene. Use only if you want the output for specific transcripts for each gene.")
+        help="Location of canonical transcript list for each gene. Use only if you want the output for specific transcripts for each gene. A file with an id column lists one transcript per breakpoint instead (the SV file then needs id1 and id2 columns).")
     parser.add_argument(
         "-p",
         "--plotSV",
@@ -217,7 +217,7 @@ def main(command=None):
             sys.exit()
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
-    svDF = hp.ReadFile(args.svFilename)
+    svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
     annDF = processSV(svDF, NewRefDF, args)
     plotDF = annDF.copy()
     # Print to TSV file
@@ -250,8 +250,15 @@ def processSV(svDF, refDF, args):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
+    ctDict, bkpDict = {}, None
     if(args.canonicalTranscripts):
-        ctDict = hp.ReadTranscriptFile(args.canonicalTranscripts)
+        ctMode, ctDict = hp.ReadCanonicalFile(args.canonicalTranscripts)
+        if ctMode == 'breakpoint':
+            # one transcript per breakpoint id; the gene rule then has no list (ctDict stays empty)
+            bkpDict, ctDict = ctDict, {}
+            if not {'id1', 'id2'} <= set(svDF.columns):
+                logger.critical("iAnnotateSV: breakpoint transcript file given but the SV file has no id1/id2 columns")
+                sys.exit(1)
     annDF = pd.DataFrame(
         columns=[
             'chr1',
@@ -275,7 +282,6 @@ def processSV(svDF, refDF, args):
         pos2 = int(row.loc['pos2'])
         str1 = int(row.loc['str1'])
         str2 = int(row.loc['str2'])
-        b1, b2 = (None,)*2
         if(args.autoSelect):
             (gene1, transcript1, site1, zone1, strand1, intronnum1,
              intronframe1) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect, rnaJunction=args.rna)
@@ -293,21 +299,26 @@ def processSV(svDF, refDF, args):
                 chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
                 site2, fusionFunction]
         else:
+            bkpTx1 = bkpDict.get(str(row.loc['id1'])) if bkpDict else None
+            bkpTx2 = bkpDict.get(str(row.loc['id2'])) if bkpDict else None
+            err1 = err2 = False
             try:
                 (gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List) = aeb.AnnotateEachBreakpoint(chr1, pos1, str1, refDF, args.autoSelect, rnaJunction=args.rna)
-                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = fct.FindCT(gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List, ctDict)
-            except (IntergenicError, ChrError) as b1:
-                logger.info("iAnnotateSV: " + str(b1))
+                (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = fct.FindCT(gene1List, transcript1List, site1List, zone1List, strand1List, intronnum1List, intronframe1List, ctDict, bkpTx=bkpTx1)
+            except (IntergenicError, ChrError) as e:
+                err1 = True
+                logger.info("iAnnotateSV: " + str(e))
                 (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ("-",)*7
             try:
                 (gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List) = aeb.AnnotateEachBreakpoint(chr2, pos2, str2, refDF, args.autoSelect, rnaJunction=args.rna)
-                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = fct.FindCT(gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List, ctDict)
-            except (IntergenicError, ChrError) as b2:
-                logger.info("iAnnotateSV: " + str(b2))
+                (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = fct.FindCT(gene2List, transcript2List, site2List, zone2List, strand2List, intronnum2List, intronframe2List, ctDict, bkpTx=bkpTx2)
+            except (IntergenicError, ChrError) as e:
+                err2 = True
+                logger.info("iAnnotateSV: " + str(e))
                 (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ("-",)*7
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            if not any([b1, b2]):
+            if not (err1 or err2):
                 fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
             else:
                 fusionFunction = "-"

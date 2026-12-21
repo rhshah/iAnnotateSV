@@ -55,8 +55,8 @@ Read the Human Annotation using pandas
 '''
 
 
-def ReadFile(infile):
-    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True')
+def ReadFile(infile, dtype=None):
+    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True', dtype=dtype)
     return(dataDF)
 
 '''
@@ -70,6 +70,21 @@ def ReadTranscriptFile(infile):
         rows = (line.strip("\n").split('\t') for line in fin)
         dataDict = {row[0]: row[1:] for row in rows}
     return(dataDict)
+
+'''
+Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
+('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
+'''
+
+
+def ReadCanonicalFile(path):
+    with open(path) as fin:
+        header = [name.strip().lower() for name in fin.readline().rstrip("\n").split('\t')]
+    if 'id' not in header:
+        return('gene', ReadTranscriptFile(path))
+    df = pd.read_csv(path, sep='\t', header=0, dtype=str, keep_default_na=False)
+    df.columns = header
+    return('breakpoint', {row['id']: (row['gene'], row['transcript']) for _, row in df.iterrows()})
 
 '''
 Convert the genePred starts (txStart, cdsStart, every exonStarts value) from 0-based to 1-based,

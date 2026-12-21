@@ -13,7 +13,7 @@ D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defec
   get +1 (idempotent), so in code every interval is 1-based closed (spec section 3, decision 3; D3 and D9, fixed in
   1.4.0). Never add or subtract 1 again by hand. `AnnotationForKinaseDomain` reads its own copy of the file.
 - A chromosome is accepted with or without `chr`; only `chr1-22`, `chrX`, `chrY` are annotated, anything else is a
-  `ChrError` (a `-` row, never a crash, once D6 is fixed).
+  `ChrError` (a `-` row, never a crash, with or without `-c`; D6 fixed in 1.4.0).
 
 ## Zones (`zone` column of the internal series)
 

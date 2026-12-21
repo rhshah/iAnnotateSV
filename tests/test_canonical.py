@@ -1,0 +1,28 @@
+"""Canonical transcript files: gene mode and breakpoint mode, and the transcript pick."""
+import pytest
+from support import CV6
+
+import FindCanonicalTranscript as fct
+import helper as hp
+
+
+def test_read_canonical_file(tmp_path):
+    """Catches a breakpoint file read as a gene list (a crash in the kinase step), or ids read as numbers so
+    `001` and `1` collide (D7)."""
+    p = tmp_path / 'tx.txt'
+    p.write_text('gene\ttranscript\tid\nEML4\tENST00000318522\tfusion_1A\n')
+    assert hp.ReadCanonicalFile(str(p)) == ('breakpoint', {'fusion_1A': ('EML4', 'ENST00000318522')})
+    mode, d = hp.ReadCanonicalFile(str(CV6))
+    assert mode == 'gene' and d['ABL1'] == ['NM_005157']
+
+
+@pytest.mark.parametrize('txs,zones,bkp_tx,expected,warned', [
+    (['ENST00000111111', 'ENST00000318522'], [1, 2], ('EML4', 'ENST00000318522.14'), 'ENST00000318522', False),
+    (['ENST00000318522'], [2], ('EML4', 'ENST00000999999'), 'ENST00000318522', True),
+])
+def test_find_ct_breakpoint_mode(txs, zones, bkp_tx, expected, warned, caplog):
+    """Catches a versioned transcript id that never matches a table without versions (Review Focus 1), and a
+    transcript that does not overlap the breakpoint being dropped without a warning naming it."""
+    n = len(txs)
+    out = fct.FindCT(['EML4'] * n, txs, ['s'] * n, zones, ['+'] * n, [13] * n, [1] * n, {}, bkpTx=bkp_tx)
+    assert out[1] == expected and (bkp_tx[1] in caplog.text) == warned

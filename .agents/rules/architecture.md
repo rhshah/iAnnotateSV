@@ -22,6 +22,12 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
      A known defect not yet in the spec's list (found 2026-12-21, owner to decide), never intended behaviour;
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and
      `FindCanonicalTranscript.FindCT` picks the one listed for the gene in the `-c` file, else the lowest zone.
+     `helper.ReadCanonicalFile` reads the `-c` file: a header with an `id` column (any case) makes it a breakpoint file
+     (`{id: (gene, transcript)}`, ids as strings) and the SV file then needs `id1`/`id2` columns (else exit with a message).
+     `processSV` passes the breakpoint's entry as `bkpTx`; `FindCT` takes the first candidate whose transcript equals it
+     after stripping a trailing `.N` version from both sides. An id not in the file, or a transcript that does not overlap
+     the breakpoint (a warning names it), falls back to the gene rule with an empty list, so the lowest zone. D7 (the
+     `msk-target` regex substring match on gene and numeric-only ids) is avoided by this port: exact match, string ids.
    Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
@@ -41,7 +47,7 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | `VisualizeSV` (`-p`) | folder `PREFIX_iAnnotateSVplots/` inside the output folder |
 
 Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour:
-D6 (`processSV`), D11, D13 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D1 and D8
+D11, D13 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D6 (`processSV` keeps `err1`/`err2` flags, so an intergenic or unsupported-chromosome breakpoint with `-c` is a `-` row), D1 and D8
 (`SiteDescription.describe_site`), D3 and D9 (`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance
 measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR) D5 (`AnnotateEachBreakpoint._nearest_transcript`), D2 (`--rna` makes `processSV` call
 `AnnotateEachBreakpoint(..., rnaJunction=True)`) and D10 (`-rf` is honoured; the missing-file rules below).

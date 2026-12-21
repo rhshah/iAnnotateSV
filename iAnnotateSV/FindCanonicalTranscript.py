@@ -5,12 +5,22 @@ Created on  Mar 4, 2015
 '''
 from operator import itemgetter
 import logging
+import re
 logger = logging.getLogger(__name__)
+
+
+def StripVersion(transcript):
+    '''A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522.'''
+    return re.sub(r'\.\d+$', '', str(transcript))
+
+
 '''
 Get the mininmumIndex for a list and return the variables that match canonical transcript
 Preference:# zone: 1=exon, 2=intron, 3=3'-UTR, 4=5'-UTR, 5=promoter
+bkpTx = (gene, transcript) is the transcript listed for this breakpoint: the first candidate with that transcript
+(version ignored on both sides, exact otherwise) wins; if none matches, a warning names it and the gene rule applies.
 '''  
-def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict):
+def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None):
     gene = None
     transcript = None
     site = None
@@ -23,24 +33,29 @@ def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,in
     if(chkval):
         cts = None
         minIndex = None
-        for gene in geneList:
-            #print gene
-            if gene in ctDict:
-                cts = ctDict.get(gene)
-                break
-        if(cts):
-            if(len(cts) > 1 ):
-                minIndex = min(enumerate(zoneList), key=itemgetter(1))[0] 
+        if bkpTx:
+            wanted = StripVersion(bkpTx[1])
+            matches = [i for i, t in enumerate(transcriptList) if StripVersion(t) == wanted]
+            if matches:
+                minIndex = matches[0]
             else:
-                #print "CTS",cts[0]
-                try:
-                    #print "I am here", transcriptList.index(cts[0])
-                    minIndex = transcriptList.index(cts[0])
-                except ValueError:
-                    logger.warning("iAnnotateSV::FindCanonicalTranscript: The given canonical transcript does not cover the coordinates.")
+                logger.warning("iAnnotateSV::FindCanonicalTranscript: The given transcript %s does not cover the coordinates; using the gene rule.", bkpTx[1])
+        if minIndex is None:
+            for gene in geneList:
+                if gene in ctDict:
+                    cts = ctDict.get(gene)
+                    break
+            if(cts):
+                if(len(cts) > 1 ):
                     minIndex = min(enumerate(zoneList), key=itemgetter(1))[0]
-        else:
-            minIndex = min(enumerate(zoneList), key=itemgetter(1))[0] 
+                else:
+                    try:
+                        minIndex = transcriptList.index(cts[0])
+                    except ValueError:
+                        logger.warning("iAnnotateSV::FindCanonicalTranscript: The given canonical transcript does not cover the coordinates.")
+                        minIndex = min(enumerate(zoneList), key=itemgetter(1))[0]
+            else:
+                minIndex = min(enumerate(zoneList), key=itemgetter(1))[0]
         #print minIndex
         gene = geneList[minIndex]
         transcript = transcriptList[minIndex]

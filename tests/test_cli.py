@@ -1,15 +1,21 @@
 """Command-line behaviour: the RNA flags and a build that lacks the hg19-only data files."""
-from support import CV6, GOLDEN, MINI_TABLE, RNA_V1, read_tsv, run_cli
+from support import CV6, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli
 
 
 def test_rna_cli(tmp_path):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
-    and `--no-external` still writing the Annotated file."""
+    and `--no-external` still writing the Annotated file. Its second run catches an unsupported-chromosome
+    breakpoint crashing a `-c` run (D6), and a versioned transcript id in a breakpoint file not matching
+    (Review Focus 1)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
     assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
     assert not (tmp_path / 't_Annotated.txt').exists()
+    run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_IDS} -c {RNA_IDS_TX} -ofp ids -o {tmp_path} --rna --no-external")
+    out = read_tsv(tmp_path / 'ids_functional.txt')
+    assert out.loc[0, 'gene1'] == '-' and out.loc[0, 'fusion'] == '-'  # MT breakpoint
+    assert out.loc[1, 'site1'] == 'Junction of EML4(+): after exon 13'  # id 'fusion_1A', versioned transcript
 
 
 def test_hg38_without_hg19_only_data(tmp_path, caplog):

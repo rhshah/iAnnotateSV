@@ -91,7 +91,9 @@ Else To Run:
     -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
                             Use only if you want the output for specific
-                            transcripts for each gene.
+                            transcripts for each gene. A file with an id column
+                            lists one transcript per breakpoint instead (the SV
+                            file then needs id1 and id2 columns).
     -p, --plotSV          Plot the structural variant in question (very primitive)
     -u uniprot.txt, --uniprotFile uniprot.txt
                             Location of UniProt list contain information for
@@ -208,6 +210,18 @@ as the headers where:
 * **Gene** : Gene symobol should match the gene name from  /data/references file.
 * **Transcripts** : Transcripts is a particular transcript that you are interested in using instead of auto-selection.
 
+A file with a header line holding an ``id`` column (any case) is read as a breakpoint file instead, one transcript per breakpoint:
+
+gene  transcript  id
+
+where:
+
+* **gene** : Gene symbol, for the reader of the file; the match uses the transcript and the id only.
+* **transcript** : The transcript to use for the breakpoint with this id. A trailing version (``.14``) is ignored on both sides; otherwise the match is exact.
+* **id** : Free text such as ``fusion_1A``, read as a string, so ``001`` and ``1`` stay different.
+
+The SV file then needs two more columns, ``id1`` and ``id2``, the ids of the first and second breakpoint (a run without them stops with an error). A breakpoint whose id is not in the file, or whose transcript does not overlap the breakpoint, falls back to the lowest-zone rule used when no gene is listed; the second case logs a warning naming the transcript.
+
 The file for hg19 uniprot is created using UCSC table browser (Uniprot spAnnot track). The file for hg19 is in /data/UcscUniprotdomainInfo
 
 iAnnotateSV package
@@ -293,9 +307,10 @@ Submodules
    * **intronnumList** : Which intron the event occurs if the event is in intron for each transcript,
    * **intronframeList** : What is the frame of the intron where the event is occuring for each transcript. 
    * **ctDict** : a dictionary containing the canonical transcript information for each gene. [Gene=>Transcript]
+   * **bkpTx** : optional (gene, transcript) listed for this breakpoint in a breakpoint transcript file; it wins over ``ctDict``.
    :Example:
    
-        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict)``
+        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None)``
 
 ``PredictFunction`` module
 --------------------------
@@ -480,7 +495,9 @@ Here is the Usage again::
         -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
                             Use only if you want the output for specific
-                            transcripts for each gene.
+                            transcripts for each gene. A file with an id column
+                            lists one transcript per breakpoint instead (the SV
+                            file then needs id1 and id2 columns).
         -p, --plotSV          Plot the structural variant in question[default]
         -u uniprot.txt, --uniprotFile uniprot.txt
                             Location of UniProt list contain information for

@@ -181,7 +181,7 @@ References and indexes load once at start for the builds in settings; requests s
 
 ## Phase X — Low priority (owner, 2026-12-20)
 
-Neither task blocks any phase above. Each starts only when the owner asks for it.
+No task here blocks any phase above. Each starts only when the owner asks for it.
 
 ### Task X1: Fusion peptides
 
@@ -199,3 +199,11 @@ vFlank (`github.com/rhshah/vFlank`, `vflank` on PyPI and GHCR) designs ddPCR ass
 - [ ] Keep those six columns and the strand convention as they are; the output rule already covers them. Add a case that runs `vflank fusion` on iAnnotateSV's output for the cv6 test input, outside the fast suite, since it needs vFlank and a reference.
 - [ ] When Task A1 writes VCF, check that vFlank's planned BND input reads it, and note any gap in both repositories.
 - [ ] **Done when:** the hand-off case passes and both repositories' docs name the columns and strand convention they share.
+
+### Task X3: Read-based confidence for manual review
+
+Added by the owner, 2026-12-21, when plotting was dropped (decision `2026-12-21-plotting-removed-in-1-5-0.md`): the plots were meant to help manual review, and a score from the reads would help more. targetSeqView (`github.com/Eitan177/targetSeqView`, R and Bioconductor, last developed around 2013) is the example: for each SV it takes the read pairs at both breakpoints from the BAM, realigns them to the junction sequence and to each reference locus alone, and scores how much more likely the SV is than no rearrangement; its review plots come from the same realignment.
+
+- [ ] Decide where it runs and record the choice in `.agents/memory/decisions/`. It needs the BAM and iAnnotateSV reads only the breakpoint table, so it is a step next to the annotator (in the pipeline or a separate tool) that writes a confidence column, not part of `annotate`. Compare targetSeqView with current read-based SV genotypers before choosing.
+- [ ] Any run on clinical BAMs is a new kind of HPC job: ask the owner first (`.agents/rules/security.md`, HPC).
+- [ ] **Done when:** the choice is recorded. If built, the confidence column comes after all existing ones (output rule), and on SVs with known validation results the score separates validated from failed calls.

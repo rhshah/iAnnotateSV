@@ -340,6 +340,21 @@ def test_oracle_differences_are_all_listed(tmp_path):
 - [ ] **Step 5: Run** — Run: `python -m pytest tests -q` — Expected: all pass.
 - [ ] **Step 6: Commit** — `feat: write facts and MSK profile columns`; the message gives the count per difference class and pastes the `golden_diff.py` output.
 
+### Task 6b: Remove plotting (`-p`)
+
+Decision: `.agents/memory/decisions/2026-12-21-plotting-removed-in-1-5-0.md`. No output column changes; no golden moves.
+
+**Files:**
+- Delete: `iAnnotateSV/VisualizeSV.py`
+- Modify: `iAnnotateSV/iAnnotateSV.py` (drop the `VisualizeSV` import, `plotSV` and its call; `-p/--plotSV` stays only to stop the run), `pyproject.toml`, `poetry.lock`, `requirements.txt`, `requirements-dev.txt`, `setup.py` (drop biopython, reportlab and Pillow), `.github/workflows/ci.yml` (drop the FreeType step and the `-std=gnu17` CFLAGS, which exist only for building reportlab on 3.12), `README.rst`, `docs/iAnnotateSV.rst`, `docs/README.md` (the requirements list, the `-p` usage line, the `VisualizeSV` section), `AGENTS.md` (layout line), `.agents/rules/architecture.md` (step 8 and the plots row), `CHANGES.rst` (under `## Unreleased`)
+- Test: `tests/test_cli.py::test_rna_cli` gains one `-p` run (no new test function)
+
+- [ ] **Step 1: Write the failing assertion.** In `test_rna_cli`: `with pytest.raises(SystemExit, match='-p/--plotSV was removed in 1.5.0'): run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp p -o {tmp_path} -p")`.
+- [ ] **Step 2: Run** — Run: `python -m pytest tests/test_cli.py -q` — Expected: FAIL (no `SystemExit`).
+- [ ] **Step 3: Remove plotting** as listed. `main` checks `-p` right after parsing, before any file is read, and stops with `sys.exit("-p/--plotSV was removed in 1.5.0; see CHANGES.rst")`.
+- [ ] **Step 4: Run** — Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml && poetry build && unzip -p dist/*.whl '*/METADATA' | grep -ciE '^Requires-Dist: (pillow|reportlab|biopython)'` — Expected: all pass; the budget passes; the count is 0. Lower `MAX_DUPLICATE_LINES` to the new measured count if it fell (the cap follows the baseline down).
+- [ ] **Step 5: Commit** — `feat!: remove plotting (-p) and its dependencies`.
+
 ### Task 7: hg38 and release 1.5.0
 
 **Files:**

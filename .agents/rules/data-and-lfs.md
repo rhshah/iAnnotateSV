@@ -34,7 +34,7 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | File | Size today | LFS after Task 2 | Content and how it is built |
 |---|---|---|---|
 | `references/hg19.sv.table.txt` | 14 MB | yes | genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`), unversioned ids (`NM_032291`); source and build recipe not recorded |
-| `references/ensembl_hg38.sv.table.txt.gz` | 9,454,044 bytes | yes | Ensembl hg38 transcript table in the genePred-style columns (versioned `ENST` ids), gzip; copied from the `msk-target` branch; use with `-rf` and `--rna` |
+| `references/ensembl_hg38.sv.table.txt.gz` | 9,454,044 bytes | yes | Ensembl hg38 transcript table in the genePred-style columns (unversioned `ENST` ids, `ENST00000318522`), gzip; copied from the `msk-target` branch; use with `-rf` and `--rna` |
 | `references/hg18.sv.table.txt`, `hg38.sv.table.txt` | 13 MB, 14 MB | no (plain git; the two exceptions in rule 2) | same format; source and build recipe not recorded |
 | `repeat_region/hg19_repeatRegion.tsv` | 178 MB | yes | no header; `chrom start end repName score strand`; roadmap L3 ships it in compact form (59.1 to 36.0 MB) |
 | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | 7.7 MB | yes | five columns, `chrom chromStart chromEnd name varType`, built from UCSC's 22-column file with `scripts/slim_dgv.py` and read by `AnnotateForDGv.ReadDGvFile` by header name; `--dgvFile` still accepts a full UCSC file |

@@ -56,8 +56,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D11, D13
 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D6 (`annotateBreakpoint`, so a breakpoint on an unsupported chromosome or
 on one with no transcripts is a `-` row in both modes), D1 and D8 (`SiteDescription.describe_site`), D3 and D9
-(`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance measured from `cdsEnd` for `+` 3'-UTR and `-` 5'-UTR)
-D5 (`AnnotateEachBreakpoint._nearest_transcript`), D2 (`--rna` makes `annotateBreakpoint` call
+(`helper.ToOneBased` at load, intron loop bound), D4 (UTR distance measured from `cdsEnd` for `+` 3'-UTR and `-`
+5'-UTR), D5 (`AnnotateEachBreakpoint._nearest_transcript`), D2 (`--rna` makes `annotateBreakpoint` call
 `AnnotateEachBreakpoint(..., rnaJunction=True)`) and D10 (`-rf` is honoured; the missing-file rules below).
 
 `main` options added in 1.4.0: `--rna` (exon-edge breakpoints become junctions) and `--no-external` (skips

@@ -38,11 +38,11 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 
 - UTR distance: 3'-UTR on `+` and 5'-UTR on `-` are measured from `cdsEnd` (fixed in 1.4.0, D4); 5'-UTR on `+` and
   3'-UTR on `-` are measured from `cdsStart`.
-- `--rna` junctions (the command-line flag `--rna` sets `rnaJunction`; spec decision 4; rule in `AnnotateEachBreakpoint(..., rnaJunction=True)`, text from
-  `SiteDescription.describe_site`): an exon-edge breakpoint with an intron on that side is a junction, keeps zone
-  2 and takes the frame of the adjacent intron, so `PredictFunction` calls the frame unchanged. Outer edges of the
-  first and last exon are not junctions. DNA mode is unchanged. Without `--rna`, an exon-edge breakpoint is exonic
-  (D2 is the RNA case, fixed in 1.4.0 by `--rna`).
+- `--rna` junctions (the command-line flag `--rna` sets `rnaJunction`; spec decision 4; rule in
+  `AnnotateEachBreakpoint(..., rnaJunction=True)`, text from `SiteDescription.describe_site`): an exon-edge
+  breakpoint with an intron on that side is a junction, keeps zone 2 and takes the frame of the adjacent intron, so
+  `PredictFunction` calls the frame unchanged. Outer edges of the first and last exon are not junctions. DNA mode is
+  unchanged. Without `--rna`, an exon-edge breakpoint is exonic (D2 is the RNA case, fixed in 1.4.0 by `--rna`).
 
 ## Strand and frame
 

@@ -1,4 +1,4 @@
-# Phase 0 rulings (R1-R49)
+# Phase 0 rulings (R1-R50)
 
 - **Date:** 2026-12-20 (rulings made while the phase 0 plan ran, in order; R15 asked for this record at the end)
 - **Form:** each ruling gives what was decided, why, and its cost if wrong. The first thirteen come from the plan's
@@ -161,8 +161,22 @@
   `git tag *` (which replaces the `-a`, `-s` and `-d` entries), `git push * tag *`, `gh release create*` and
   `git -C * push*`. `git push *.*.*` was left out because it would also block branches such as `release/1.3.1`.
   `CLAUDE.md` and `.agents/rules/security.md` now say exactly what is denied. A bare `git push origin <tag>` is still
-  not matched; the GitHub tag ruleset, which the owner sets up, is the control that cannot be bypassed. Cost if wrong:
-  an agent cannot list tags with `git tag -l` and uses `git show-ref --tags` instead.
+  not matched, and the tag ruleset does not stop an agent (see R50). Cost if wrong: an agent cannot list tags with
+  `git tag -l` and uses `git show-ref --tags` instead.
+- **R50 (owner decision):** The agent applies the GitHub settings with the owner's login:
+  - required checks `test (3.10)`, `test (3.11)`, `test (3.12)` and `secrets-scan`, from GitHub Actions, on `develop`
+    and `master`;
+  - a `master` ruleset like `develop`'s: no deletion, no force push, pull request required;
+  - a `release tags` ruleset on `refs/tags/*.*.*`: only repository admins create, move or delete those tags.
+
+  `develop` and `master` have no bypass. The only bypass entry `develop` had (organization admin) matched nobody in a
+  personal repository, and GitHub would not save the ruleset with it, so it was removed; nothing changed in practice.
+  Those two rulesets bind every login, the owner's included, and so bind agents. The tag ruleset lets the owner's admin
+  login through, and an agent works with that login, so for tags the deny list and `security.md` are the control; the
+  first version of R49 said the tag ruleset could not be bypassed, which was wrong. The agent asks the owner before
+  each of these, one at a time: merging PR 63 into `develop`, merging `release/1.3.1` into `master`, and running
+  `release.yml` by hand. The owner pushes the tag. Cost if wrong: nobody can push straight to `develop` or `master`; a
+  fix lands through a pull request, or an admin turns the ruleset off for it.
 
 ## Deferred to later plans
 

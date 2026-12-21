@@ -7,7 +7,8 @@ def test_rna_cli(tmp_path, monkeypatch):
     and `--no-external` still writing the Annotated file. Its second run catches an unsupported-chromosome
     breakpoint crashing a `-c` run (D6), and a versioned transcript id in a breakpoint file not matching
     (Review Focus 1). Its third run (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
-    crashing the kinase step, which read it as a gene list (D6)."""
+    crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken
+    from the row's own transcript."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -19,7 +20,8 @@ def test_rna_cli(tmp_path, monkeypatch):
     assert out.loc[1, 'site1'] == 'Junction of EML4(+): after exon 13'  # id 'fusion_1A', versioned transcript
     use_test_data(monkeypatch)
     run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {FIXTURES / 'kinase_ids.transcripts.txt'} -ofp k -o {tmp_path}")
-    assert {'kinase_domain1', 'kinase_domain2'} <= set(read_tsv(tmp_path / 'k_functional.txt').columns)
+    out = read_tsv(tmp_path / 'k_functional.txt')
+    assert out.loc[0, 'kinase_domain2'] == 'Kinase Domain Included' and out.loc[0, 'kinase_domain1'] == ''
 
 
 def test_hg38_without_hg19_only_data(tmp_path, caplog):

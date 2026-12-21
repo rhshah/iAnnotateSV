@@ -79,7 +79,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
                     d = None
                 if position > df.iloc[tindex]['cdsEnd']:
                     c = 3 
-                    d = position - df.iloc[tindex]['cdsStart']
+                    d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
                     #print "In 3'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
@@ -100,7 +100,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect):
                     d = None
                 if position > df.iloc[tindex]['cdsEnd']:
                     c = 4
-                    d = position - df.iloc[tindex]['cdsStart']
+                    d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
                     #print "In 5'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f

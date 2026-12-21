@@ -1,8 +1,8 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
 Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
-`PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). Today's code has the defects named below. Describe them as
-defects, never as intended behaviour, and do not fix one inside a phase-0 change (no output changes in phase 0).
+`PredictFunction.py`; `docs/iAnnotateSV.rst` (strands). The defects still open are named below and in the spec; D1,
+D3, D4, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defect, never as intended behaviour.
 
 ## Coordinates
 
@@ -36,7 +36,8 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 `s` is the transcript strand `+` or `-`. `X` comes from `helper.bp2str(distance, 2)`, which prints 0 decimals:
 `500bp`, `78Kb`. Do not change that; the `locals()` variant on `feature/try_polars` would print `500.00bp`.
 
-- UTR distance: 3'-UTR on `+` and 5'-UTR on `-` must be measured from `cdsEnd`; today they use `cdsStart` (D4).
+- UTR distance: 3'-UTR on `+` and 5'-UTR on `-` are measured from `cdsEnd` (fixed in 1.4.0, D4); 5'-UTR on `+` and
+  3'-UTR on `-` are measured from `cdsStart`.
 - `--rna` junctions (spec decision 4): an exon-edge breakpoint with an intron on that side is a junction, keeps zone
   2 and takes the frame of the adjacent intron, so `PredictFunction` calls the frame unchanged. Outer edges of the
   first and last exon are not junctions. DNA mode is unchanged. Without `--rna`, an exon-edge breakpoint is exonic

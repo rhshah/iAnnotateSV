@@ -9,3 +9,7 @@ chrom	pos	rna	match	expected	why
 2	42169353	0	exact	5'-UTR of EML4(+):259bp before coding start	D3
 chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
 1	183000	0	prefix	5'-UTR of DDX11L17(+)	guard: non-coding
+2	42330307	0	exact	3'-UTR of EML4(+):100bp after coding stop	D4
+2	29920759	0	exact	5'-UTR of ALK(-):100bp before coding start	D4
+2	42169512	0	exact	5'-UTR of EML4(+):100bp before coding start	guard
+2	29193124	0	exact	3'-UTR of ALK(-):100bp after coding stop	guard

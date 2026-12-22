@@ -56,7 +56,7 @@ For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strand
 - the 3′ partner has `str = 1` if its gene is on `+`, else `0`.
 
 The 5′ partner then matches and the 3′ partner does not. Use `--rna` for these calls
-([Command line](../reference/cli.md#notes)).
+([RNA fusions](../guides/rna.md), [Command line](../reference/cli.md#notes)).
 
 ## Examples
 

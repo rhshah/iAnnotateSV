@@ -19,11 +19,12 @@ On a `-` gene, the first base along the transcript is the highest position of th
 is the end of exon 20 on the chromosome, not its start.
 
 Write the read strands as [RNA fusions](../concepts/strands.md#rna-fusions) says: the 5′ partner matches its
-transcript strand and the 3′ partner does not. For EML4 (`+`, 5′) and ALK (`-`, 3′), both are `0`:
+transcript strand and the 3′ partner does not. For EML4 (`+`, 5′) and ALK (`-`, 3′), both are `0`. The header and
+the EML4 to ALK row of the test file `tests/fixtures/rna_ids.sv.txt`:
 
-| chr1 | pos1 | str1 | chr2 | pos2 | str2 | id1 | id2 |
-|---|---|---|---|---|---|---|---|
-| `2` | `42295516` | `0` | `2` | `29223528` | `0` | `fusion_1A` | `fusion_1B` |
+```text
+--8<-- "tests/fixtures/rna_ids.sv.txt:1:1,3:3"
+```
 
 `id1` and `id2` are optional. They name the breakpoints for a breakpoint transcript file (next section).
 
@@ -42,30 +43,35 @@ python "$pkg/iAnnotateSV.py" --rna --no-external -r hg38 -rf "$pkg/data/referenc
     - `-c transcripts.txt` is a breakpoint transcript file: one transcript per breakpoint id
       ([Transcripts](transcripts.md#one-transcript-per-breakpoint)).
 
-`transcripts.txt` for the SV above:
+`transcripts.txt` for the SV above, the first lines of `tests/fixtures/rna_ids.transcripts.txt`:
 
 ```text
-gene	transcript	id
-EML4	ENST00000318522.14	fusion_1A
-ALK	ENST00000389048	fusion_1B
+--8<-- "tests/fixtures/rna_ids.transcripts.txt:1:3"
 ```
 
-The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`:
+The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. The tests check the site and fusion texts of this SV on
+three Ensembl hg38 transcripts, in `tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column
+`rna` is `1` for a run with `--rna` and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
 
-| site1 | site2 | fusion |
-|---|---|---|
-| `Junction of EML4(+): after exon 13` | `Junction of ALK(-): before exon 20` | `Protein Fusion: in frame  {EML4:ALK}` |
+```text
+--8<-- "tests/cases/sites.tsv:1:1,20:21,25:25"
+```
 
-Without `--rna`, the same breakpoints are in the exons: `Exon 13 of EML4(+)`, `Exon 20 of ALK(-)` and
-`Protein Fusion: mid-exon  {EML4:ALK}`.
+The rows of `tests/cases/fusions.tsv`:
+
+```text
+--8<-- "tests/cases/fusions.tsv:1:1,4:4,6:6"
+```
+
+With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons,
+and the fusion is `mid-exon`.
 
 !!! warning
 
     Without `-c`, the run takes the first transcript that covers each breakpoint
     ([Transcript pick](../reference/glossary.md#transcript-pick)). The Ensembl table lists many transcripts per gene.
-    For the ALK breakpoint above, the run then takes `ENST00000642122`: the site is
-    `5'-UTR of ALK(-):32bp before coding start`, and the fusion is `Transcript Fusion {EML4:ALK}`. Give a
-    breakpoint transcript file, or a gene list with `-c`, for RNA calls.
+    The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts
+    then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
 
 ## Junctions
 

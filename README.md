@@ -9,7 +9,7 @@ iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, 
 ## Install
 
 ```bash
-pip install iAnnotateSV                              # Python 3.10 or later; the wheel holds the data
+pip install iAnnotateSV                              # Python 3.10, 3.11 or 3.12; the wheel holds the data
 docker pull ghcr.io/rhshah/iannotatesv:latest        # or a version tag
 ```
 
@@ -30,5 +30,5 @@ Guides, the column reference and how it works: [rhshah.github.io/iAnnotateSV](ht
 
 ## Citation and licence
 
-To cite iAnnotateSV, see [About](https://rhshah.github.io/iAnnotateSV/about/). iAnnotateSV is under the
+To cite iAnnotateSV, see [About](https://rhshah.github.io/iAnnotateSV/stable/about/). iAnnotateSV is under the
 [Apache License 2.0](https://github.com/rhshah/iAnnotateSV/blob/develop/LICENSE.txt).

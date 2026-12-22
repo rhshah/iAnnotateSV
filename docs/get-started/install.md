@@ -11,7 +11,8 @@ runs.
     pip install iAnnotateSV
     ```
 
-    - The package needs Python 3.10 or later. CI tests it on Python 3.10, 3.11 and 3.12.
+    - The package needs Python 3.10, 3.11 or 3.12. `pyproject.toml` allows Python 3.10 and later, but the pinned
+      pandas 2.2.2 has wheels for Python 3.12 at most. CI tests Python 3.10, 3.11 and 3.12.
     - The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and
       UniProt files, the transcript lists and the test SVs. A run downloads nothing.
     - The release workflow checks that the wheel is at most 90,000,000 bytes.

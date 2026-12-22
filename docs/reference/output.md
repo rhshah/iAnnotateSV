@@ -14,7 +14,8 @@ With `-ofp PREFIX -o DIR`, a run writes these files:
 | `DIR/PREFIX_Annotated.json` | The same table as `PREFIX_Annotated.txt`, as JSON. |
 | `DIR/PREFIX_iAnnotateSV.log` | The log of the run. |
 
-With `--no-external`, the run writes `PREFIX_functional.txt` and the log only. With `-c` as well, the two
+With `--no-external`, the run writes `PREFIX_functional.txt` and the log only
+([External annotations](../guides/external.md#skip-them)). With `-c` as well, the two
 kinase-domain columns are present and empty.
 
 ## Functional columns
@@ -32,7 +33,7 @@ columns. The column "With" says when a column is present.
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it. With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](../concepts/sites-and-zones.md#zones). | `NM_001163285` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](../guides/transcripts.md)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](../concepts/sites-and-zones.md#zones). | `NM_001163285` |
 | `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](../concepts/sites-and-zones.md#distances). Every form is in [Site text](../concepts/sites-and-zones.md#site-text). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
@@ -74,7 +75,8 @@ row's `fusion` is then `-` (D6).
 !!! warning
 
     Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the
-    kinase-domain columns, are present and empty. The run logs one warning for each missing file. On hg19 the repeat
+    kinase-domain columns, are present and empty. The run logs one warning for each missing file
+    ([Builds](../guides/builds.md)). On hg19 the repeat
     and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](input.md#columns)).
 
 ## Examples

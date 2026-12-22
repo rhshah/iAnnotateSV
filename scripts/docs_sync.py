@@ -150,22 +150,27 @@ def _cell(value: str) -> str:
 
 def generated_blocks():
     """{page path: {block name: body}} for every block that --write writes."""
-    functional = "hg19_auto_functional.tsv"
+    functional, cv6 = "hg19_auto_functional.tsv", "hg19_cv6_functional.tsv"
     pair = ["str1", "site1", "str2", "site2", "fusion"]
-    picked = ["transcript1", "site1", "transcript2", "site2", "fusion"]
+    picked, picked1 = ["transcript1", "site1", "transcript2", "site2", "fusion"], ["gene1", "transcript1", "site1"]
     return {
         # Row 41 is a fusion of two genes, row 43 a deletion of one exon.
         DOCS / "index.md": {"example-home": example_table(functional, FUNCTIONAL_EXAMPLE, [41, 43])},
         # Row 30 of the cv6 golden is the EWSR1 to ERG fusion of the first run (data/test/testData.txt with -c cv6).
-        DOCS / "get-started" / "first-run.md": {"example-first-run": example_table(
-            "hg19_cv6_functional.tsv", ["gene1", "transcript1", "site1", "gene2", "transcript2", "site2", "fusion"], [30])},
+        DOCS / "get-started" / "first-run.md": {
+            "example-first-run": example_table(
+                cv6, ["gene1", "transcript1", "site1", "gene2", "transcript2", "site2", "fusion"], [30]),
+            "example-first-run-external": example_table(
+                "hg19_cv6_annotated.tsv", ["gene1", "gene2", "Cosmic_Fusion_Counts"], [30])},
         REFERENCE / "cli.md": {module: cli_help(module) for module in CLI_MODULES},
         REFERENCE / "input.md": {"example-input": example_table(functional, INPUT_COLUMNS)},
         REFERENCE / "output.md": {"example-functional": example_table(functional, FUNCTIONAL_EXAMPLE),
                                   "example-annotated": example_table("hg19_auto_annotated.tsv", EXTERNAL_EXAMPLE)},
         # Row 41 of the auto golden and row 30 of the cv6 golden are the same SV, EWSR1 to ERG.
         CONCEPTS / "run-flow.md": {"example-pick-auto": example_table(functional, picked, [41]),
-                                   "example-pick-cv6": example_table("hg19_cv6_functional.tsv", picked, [30])},
+                                   "example-pick-cv6": example_table(cv6, picked, [30])},
+        DOCS / "guides" / "transcripts.md": {"example-transcripts-auto": example_table(functional, picked1, [41]),
+                                             "example-transcripts-cv6": example_table(cv6, picked1, [30])},
         CONCEPTS / "coordinates.md": {
             "example-coordinates": example_table(functional, ["chr1", "pos1", "site1", "pos2", "site2"], [16])},
         CONCEPTS / "sites-and-zones.md": {"example-sites": example_table(

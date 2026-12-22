@@ -44,12 +44,22 @@ Without `-c`, the run is in auto mode. It takes the first transcript that covers
 ([Transcript pick](../reference/glossary.md#transcript-pick)). The rule that should take the one with the smallest
 distance fails, which is an open defect.
 
-The same SV gives different transcripts in the two goldens:
+The same SV gives different transcripts in the two goldens. Without `-c`, row 41 of
+`tests/fixtures/golden/hg19_auto_functional.tsv`:
 
-| Golden | Transcript of EWSR1 | `site1` |
+<!-- docs_sync:begin example-transcripts-auto -->
+| `gene1` | `transcript1` | `site1` |
 |---|---|---|
-| `hg19_auto_functional.tsv`, row 41 (auto mode) | `NM_001163285` | `Intron of EWSR1(+):131bp after exon 10` |
-| `hg19_cv6_functional.tsv`, row 30 (`-c` cv6) | `NM_013986` | `Intron of EWSR1(+):131bp after exon 11` |
+| EWSR1 | NM_001163285 | Intron of EWSR1(+):131bp after exon 10 |
+<!-- docs_sync:end example-transcripts-auto -->
+
+With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
+
+<!-- docs_sync:begin example-transcripts-cv6 -->
+| `gene1` | `transcript1` | `site1` |
+|---|---|---|
+| EWSR1 | NM_013986 | Intron of EWSR1(+):131bp after exon 11 |
+<!-- docs_sync:end example-transcripts-cv6 -->
 
 Give `-c` when the transcript matters, as it does for a report.
 
@@ -63,12 +73,10 @@ A gene list names the transcript of each gene. The bundled lists are in `data/ca
 | `canonical_transcripts_cv5.txt` | The cv5 list. |
 | `canonical_transcripts.txt` | A transcript for every gene. The kinase-domain step reads it. |
 
-The format, as `helper.ReadTranscriptFile` reads it:
+The format, as `helper.ReadTranscriptFile` reads it, in the first lines of `canonical_transcripts_cv6.txt`:
 
 ```text
-Gene	Transcripts
-ABL1	NM_005157
-ACVR1	NM_001111067
+--8<-- "iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt:1:3"
 ```
 
 - One gene per line, tab-separated: the gene name, then its transcript.
@@ -85,12 +93,11 @@ ACVR1	NM_001111067
 ## One transcript per breakpoint
 
 A breakpoint transcript file names the transcript of each breakpoint by an id. Use it when two calls on one gene
-need different transcripts, as RNA calls often do ([RNA fusions](rna.md)).
+need different transcripts, as RNA calls often do ([RNA fusions](rna.md)). The first lines of the test file
+`tests/fixtures/rna_ids.transcripts.txt`:
 
 ```text
-gene	transcript	id
-EML4	ENST00000318522.14	fusion_1A
-ALK	ENST00000389048	fusion_1B
+--8<-- "tests/fixtures/rna_ids.transcripts.txt:1:3"
 ```
 
 - The file has the columns `gene`, `transcript` and `id`, in any order and any case.

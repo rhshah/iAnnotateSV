@@ -96,8 +96,7 @@ annotated files 25.</figcaption>
 
 ## Read one row
 
-Row 30 of `cv6_functional.txt` is an SV from chromosome 22 to chromosome 21. Its gene, transcript, site and fusion
-columns:
+Row 30 of `cv6_functional.txt`, with its gene, transcript, site and fusion columns:
 
 <!-- docs_sync:begin example-first-run -->
 | `gene1` | `transcript1` | `site1` | `gene2` | `transcript2` | `site2` | `fusion` |
@@ -116,5 +115,11 @@ columns:
   introns have the same frame. EWSR1 is the 5′ partner, so it comes first
   ([Fusions and frame](../concepts/fusions-and-frame.md)).
 
-The same row of `cv6_Annotated.txt` adds the external columns. `Cosmic_Fusion_Counts` is `121`: the COSMIC fusion
-counts file gives 121 for the pair EWSR1 and ERG ([External annotations](../guides/external.md)).
+The same row of `cv6_Annotated.txt` adds the external columns. `Cosmic_Fusion_Counts` is the count that the COSMIC
+fusion counts file gives for the two genes ([External annotations](../guides/external.md)):
+
+<!-- docs_sync:begin example-first-run-external -->
+| `gene1` | `gene2` | `Cosmic_Fusion_Counts` |
+|---|---|---|
+| EWSR1 | ERG | 121 |
+<!-- docs_sync:end example-first-run-external -->

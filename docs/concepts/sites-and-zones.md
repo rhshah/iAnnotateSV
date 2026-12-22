@@ -89,7 +89,7 @@ on the chromosome, and its site text gives the distance to it, as in `IGR: 11Kb 
 With `--rna`, a breakpoint on the edge of a coding exon that faces an intron is a junction. It is in zone 2, takes
 the frame of that intron, and its site text starts with `Junction of`. The outer edges of the first and last exon face
 no intron, so they are never junctions. Without `--rna`, such a breakpoint is in the exon
-([Command line](../reference/cli.md#notes)).
+([RNA fusions](../guides/rna.md), [Command line](../reference/cli.md#notes)).
 
 ## Non-coding transcripts
 

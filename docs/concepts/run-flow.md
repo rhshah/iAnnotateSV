@@ -74,7 +74,8 @@ it finds the transcripts that hold the position, gives each a zone, picks one tr
       the transcript table, and describes it.
     - With `-c`, `FindAllTranscripts` describes every transcript that holds the position. `FindCT` then picks the
       transcript that the file lists for the breakpoint id or for the gene. When the file lists none that holds the
-      position, it picks the transcript with the lowest zone code ([Command line](../reference/cli.md#notes)).
+      position, it picks the transcript with the lowest zone code ([Transcripts](../guides/transcripts.md),
+      [Command line](../reference/cli.md#notes)).
 3. `describe_site` writes the site text, the intron number and the intron frame of the transcript
    ([Site text](sites-and-zones.md#site-text)).
 
@@ -100,7 +101,8 @@ it finds the transcripts that hold the position, gives each a zone, picks one tr
 | `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with `-c` |
 
 `AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns.
-`--no-external` skips this step. [Output](../reference/output.md) lists every column.
+`--no-external` skips this step ([External annotations](../guides/external.md#skip-them)).
+[Output](../reference/output.md) lists every column.
 
 ## Example
 

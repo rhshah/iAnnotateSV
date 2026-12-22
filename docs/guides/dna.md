@@ -4,14 +4,12 @@ Annotate the SVs that a DNA caller reports, on hg19 with a transcript list.
 
 ## Write the SV table
 
-Write one SV per row, tab-separated, with a header line:
+Write one SV per row, tab-separated, with a header line. The header and the first row of
+`data/test/bigTestData.txt` in the package:
 
 ```text
-chr1	pos1	str1	chr2	pos2	str2
-12	12026474	0	12	12027168	1
+--8<-- "iAnnotateSV/data/test/bigTestData.txt:1:2"
 ```
-
-This is the first row of `data/test/bigTestData.txt` in the package.
 
 - Positions are 1-based. Write chromosomes without `chr` on hg19 ([Input](../reference/input.md#columns)).
 - `str1` and `str2` are [read strands](../reference/glossary.md#read-strand): `0` top (plus, reference), `1`

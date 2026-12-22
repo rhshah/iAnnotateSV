@@ -25,7 +25,12 @@ def serve(monkeypatch, fixture):
         posts.append(request)
         assert request.get_header("Authorization") == "Bearer t"
         entries = []
-        for query in json.loads(request.data):
+        queries = json.loads(request.data)
+        if len(posts) == 1:  # no live call backs the field names and enum, so pin them
+            assert queries[0] == {
+                "id": "0", "geneA": {"hugoSymbol": "EML4"}, "geneB": {"hugoSymbol": "ALK"},
+                "structuralVariantType": "INVERSION", "functionalFusion": True}
+        for query in queries:
             genes = (query["geneA"]["hugoSymbol"], query["geneB"]["hugoSymbol"])
             entry = curated if genes == ("EML4", "ALK") else other
             entries.append({**entry, "query": {**entry["query"], "id": query["id"]}})
@@ -36,7 +41,8 @@ def serve(monkeypatch, fixture):
 
 
 def make_failure(monkeypatch, failure):
-    """Fail the second POST, so the first batch has already answered; with no token, fail the test on any POST."""
+    """Answer the first POST's first query and fail the second POST; with no token, fail the test on any POST."""
+    curated = json.loads(FIXTURE.read_text())[0]
     posts = []
 
     def urlopen(request, timeout):
@@ -44,7 +50,7 @@ def make_failure(monkeypatch, failure):
             pytest.fail("OncoKB was called without a token")
         posts.append(request)
         if len(posts) == 1:
-            return io.BytesIO(b"[]")
+            return io.BytesIO(json.dumps([curated]).encode())
         if failure == "timeout":
             raise TimeoutError("secret-token")
         raise urllib.error.HTTPError(request.full_url, 503, "secret-token", {}, None)

@@ -29,10 +29,10 @@ is missing, after GHCR and PyPI have already published, so check the heading bef
 Agents do steps 1-3, 6 and 7, and ask the owner before each merge, each manual workflow run and each branch deletion.
 The owner does steps 4 and 5 (`security.md`).
 
-1. Cut the branch: `release/X.Y.Z` from `develop`, or `hotfix/X.Y.Z` from `master`. Set the version in all five places:
-   `pyproject.toml`, `iAnnotateSV/__init__.py`, `setup.cfg` (`current_version`), `docs/conf.py` (`version`, `release`)
-   and `setup.py` (`download_url`). The release workflow checks only `pyproject.toml` against the tag. Rename
-   `## Unreleased` to `## vX.Y.Z` (a hotfix writes its own section).
+1. Cut the branch: `release/X.Y.Z` from `develop`, or `hotfix/X.Y.Z` from `master`. Set the version in all four places:
+   `pyproject.toml`, `iAnnotateSV/__init__.py`, `setup.cfg` (`current_version`) and `setup.py` (`download_url`). The
+   release workflow checks only `pyproject.toml` against the tag. Rename `## Unreleased` to `## vX.Y.Z` (a hotfix
+   writes its own section).
 2. Open the PR to `master`. CI runs the gates (`validation-gates.md`). Merge it with a merge commit.
 3. Run `release.yml` on `master` with `publish` off. It builds, checks and smoke-tests the wheel, the sdist and the
    image, and publishes nothing.

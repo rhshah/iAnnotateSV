@@ -19,7 +19,6 @@ coloredlogs = "15.0.1"
 [tool.poetry.group.dev.dependencies]
 flake8 = "*"
 ruff = "*"
-sphinx = "*"
 pytest = "*"
 pylint = "*"
 
@@ -27,7 +26,6 @@ pylint = "*"
 select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201"]
 
 [tool.ruff.lint.per-file-ignores]
-"docs/conf.py" = ["ERA001"]  # Sphinx's template keeps its options as comments
 "scripts/*" = ["T201"]  # the scripts are CLIs whose output is their job; package code never prints
 
 [tool.pytest.ini_options]

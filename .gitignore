@@ -60,9 +60,6 @@ instance/
 # Scrapy stuff:
 .scrapy
 
-# Sphinx documentation
-docs/_build/
-
 # PyBuilder
 target/
 
@@ -99,4 +96,6 @@ iAnnotateSV/data/.DS_Store
 .claude/worktrees/
 .claude/settings.local.json
 .venv/
+.venv-docs/
+site/
 report.xml

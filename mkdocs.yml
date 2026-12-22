@@ -1,0 +1,78 @@
+site_name: iAnnotateSV
+site_description: Annotate structural variants from NGS with genes, transcripts, sites, fusions and frame.
+site_url: https://rhshah.github.io/iAnnotateSV/
+repo_url: https://github.com/rhshah/iAnnotateSV
+repo_name: rhshah/iAnnotateSV
+edit_uri: edit/develop/docs/
+copyright: Copyright &copy; Ronak H Shah and contributors, Apache License 2.0
+docs_dir: docs
+exclude_docs: |
+  /superpowers/
+  /includes/
+  /README.md
+  /iAnnotateSV.rst
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle: {icon: lucide/sun-moon, name: Switch to light mode}
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: lucide/sun, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: lucide/moon, name: Switch to system preference}
+  features: [navigation.instant, navigation.instant.prefetch, navigation.tracking, navigation.tabs,
+    navigation.sections, navigation.indexes, navigation.path, navigation.top, navigation.footer, toc.follow,
+    search.suggest, search.highlight, content.code.copy, content.code.annotate, content.tabs.link,
+    content.tooltips, content.action.edit, content.action.view, content.action.copy]
+
+extra:
+  version: {provider: mike, default: stable, alias: true}
+  social:
+    - {icon: fontawesome/brands/github, link: "https://github.com/rhshah/iAnnotateSV"}
+    - {icon: fontawesome/brands/python, link: "https://pypi.org/project/iAnnotateSV/"}
+
+plugins:
+  - search
+  - mike: {canonical_version: stable}
+  - glightbox
+  - git-revision-date-localized: {type: date, enable_creation_date: true, fallback_to_build_date: true, strict: false}
+  - social
+  - privacy
+  - minify: {minify_html: true}
+  - table-reader
+  - llmstxt:
+      markdown_description: iAnnotateSV annotates structural variants (two breakpoints) with genes, transcripts, sites, fusions and frame.
+      full_output: llms-full.txt
+      sections:
+        Home: [index.md]
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+  - pymdownx.highlight: {anchor_linenums: true, line_spans: __span, pygments_lang_class: true}
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.snippets: {base_path: ["."], check_paths: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - {name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+  - pymdownx.tabbed: {alternate_style: true, combine_header_slug: true}
+  - pymdownx.tasklist: {custom_checkbox: true}
+
+nav:
+  - Home: index.md

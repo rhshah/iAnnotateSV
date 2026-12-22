@@ -8,6 +8,7 @@ A block sits between `<!-- docs_sync:begin NAME -->` and `<!-- docs_sync:end NAM
 - An `example-*` block holds a Markdown table of the first three rows of a golden, or of the rows its page entry
   names, as is. The reference pages use the first rows; the home page, the first-run page and the concept pages
   (docs/concepts) name rows that show a case.
+- `budget` (docs/development/testing.md) holds a Markdown table of the caps in scripts/test_budget.py.
 - `functional` and `annotated` (docs/reference/output.md) are column tables written by hand. --check compares their
   columns, in order, with the golden headers; --write does not touch them.
 Run it in the package venv with Python 3.10, as CI does: argparse help text differs between Python versions.
@@ -23,6 +24,8 @@ import platform
 import sys
 from pathlib import Path
 
+import test_budget as budget
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "iAnnotateSV"
 GOLDEN = ROOT / "tests" / "fixtures" / "golden"
@@ -31,6 +34,7 @@ REFERENCE = DOCS / "reference"
 CONCEPTS = DOCS / "concepts"
 EXAMPLE = "example-"
 EXAMPLE_ROWS = 3
+TABLES = (EXAMPLE, "budget")  # blocks that hold a Markdown table; the others hold -h output in a text fence
 CLI_MODULES = ["iAnnotateSV", "AddExternalAnnotations"]
 INPUT_COLUMNS = ["chr1", "pos1", "str1", "chr2", "pos2", "str2"]
 FUNCTIONAL_EXAMPLE = ["gene1", "site1", "gene2", "site2", "fusion"]
@@ -67,9 +71,9 @@ def _span(text, name):
 
 
 def replace_block(text: str, name: str, body: str) -> str:
-    """Put `body` between the markers of block `name`: in a text fence, or as is for an `example-*` table."""
+    """Put `body` between the markers of block `name`: in a text fence, or as is for a table block."""
     start, stop = _span(text, name)
-    inner = body if name.startswith(EXAMPLE) else f"```text\n{body}\n```"
+    inner = body if name.startswith(TABLES) else f"```text\n{body}\n```"
     return f"{text[:start]}\n{inner}\n{text[stop:]}"
 
 
@@ -84,8 +88,9 @@ def block_problems(page: str, text: str, blocks: dict[str, str]) -> list[str]:
             continue
         if fresh:
             continue
-        if name.startswith(EXAMPLE):
-            advice = "it differs from the golden rows; run `python scripts/docs_sync.py --write`"
+        if name.startswith(TABLES):
+            source = "the golden rows" if name.startswith(EXAMPLE) else "the caps in scripts/test_budget.py"
+            advice = f"it differs from {source}; run `python scripts/docs_sync.py --write`"
         else:
             advice = (f"it differs from the -h output on Python {platform.python_version()}; regenerate it with "
                       "`python scripts/docs_sync.py --write` on Python 3.10, the version CI checks with")
@@ -148,6 +153,17 @@ def _cell(value: str) -> str:
     return value.strip().replace("|", "\\|").replace("{", "\\{").replace("}", "\\}")
 
 
+def budget_table() -> str:
+    """A Markdown table of the test budget, with the caps that scripts/test_budget.py enforces."""
+    rows = [("Time of the fast suite", f"at most {budget.MAX_SECONDS} s"),
+            ("Non-blank lines in `tests/**/*.py`", "at most the non-blank lines in `iAnnotateSV/**/*.py`"),
+            ("Test functions", f"at most {budget.MAX_TEST_FUNCTIONS}"),
+            ("Duplicated lines in `iAnnotateSV/**/*.py`", f"at most {budget.MAX_DUPLICATE_LINES}"),
+            (f"Test file names that match `{budget.BANNED_NAME.pattern}`", "none")]
+    lines = ["| Measure | Cap |", "|---|---|"]
+    return "\n".join(lines + [f"| {_cell(measure)} | {cap} |" for measure, cap in rows])
+
+
 def generated_blocks():
     """{page path: {block name: body}} for every block that --write writes."""
     functional, cv6 = "hg19_auto_functional.tsv", "hg19_cv6_functional.tsv"
@@ -162,6 +178,7 @@ def generated_blocks():
                 cv6, ["gene1", "transcript1", "site1", "gene2", "transcript2", "site2", "fusion"], [30]),
             "example-first-run-external": example_table(
                 "hg19_cv6_annotated.tsv", ["gene1", "gene2", "Cosmic_Fusion_Counts"], [30])},
+        DOCS / "development" / "testing.md": {"budget": budget_table()},
         REFERENCE / "cli.md": {module: cli_help(module) for module in CLI_MODULES},
         REFERENCE / "input.md": {"example-input": example_table(functional, INPUT_COLUMNS)},
         REFERENCE / "output.md": {"example-functional": example_table(functional, FUNCTIONAL_EXAMPLE),
@@ -203,7 +220,7 @@ def column_table_problems():
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="rewrite the CLI and example blocks")
+    mode.add_argument("--write", action="store_true", help="rewrite the generated blocks")
     mode.add_argument("--check", action="store_true", help="exit 1 when a block or column table is out of date")
     args = parser.parse_args(argv)
     pages = generated_blocks()

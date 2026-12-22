@@ -98,9 +98,9 @@ Rows 41 and 43 of `tests/fixtures/golden/hg19_auto_functional.tsv`, the golden o
 
     ---
 
-    How to write, preview and check a page of this site.
+    Set up a clone, branches, tests, releases and writing docs.
 
-    [:lucide-arrow-right: Development](development/docs.md)
+    [:lucide-arrow-right: Development](development/index.md)
 
 -   :lucide-history:{ .lg .middle } __Changelog__
 

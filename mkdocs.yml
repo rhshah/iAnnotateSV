@@ -79,7 +79,12 @@ plugins:
       markdown_description: iAnnotateSV annotates structural variants (two breakpoints) with genes, transcripts, sites, fusions and frame.
       full_output: llms-full.txt
       sections:
-        Home: [index.md]
+        Start: [index.md, get-started/*.md]
+        Guides: [guides/*.md]
+        How it works: [concepts/*.md]
+        Reference: [reference/*.md]
+        Development: [development/*.md]
+        Project: [changelog.md, about.md]
 
 markdown_extensions:
   - abbr
@@ -134,6 +139,10 @@ nav:
       - Python API: reference/api.md
       - Glossary: reference/glossary.md
   - Development:
+      - development/index.md
+      - Git flow: development/git-flow.md
+      - Testing: development/testing.md
+      - Releases: development/releases.md
       - Writing docs: development/docs.md
   - Changelog: changelog.md
   - About: about.md

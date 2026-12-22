@@ -1,0 +1,68 @@
+# Testing
+
+What a test may be, how large the suite may grow, and which checks a change passes.
+
+<figure markdown>
+```mermaid
+flowchart TB
+  accTitle: The gates in order
+  accDescr: Gate 0 is the pre-commit hook on the staged files. Then come gate 1, ruff, gate 2, the fast tests, and gate 3, the test budget, which CI runs on every pull request. Then come gate 4, the goldens, gate 5, the full-assets tier, and gate 6, the data checks.
+  hook["0. pre-commit hook"]
+  lint["1. ruff"]:::exon
+  fast["2. fast tests"]:::exon
+  budget["3. test budget"]:::exon
+  golden["4. goldens"]
+  full["5. full-assets tier"]
+  data["6. data checks"]
+  hook --> lint --> fast --> budget --> golden --> full --> data
+  classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
+```
+<figcaption>The gates, in the order to run them. CI runs the blue ones in its <code>test</code> job, on Python 3.10,
+3.11 and 3.12.</figcaption>
+</figure>
+
+## The gates in order
+
+Each gate is cheaper than the next, and a later gate assumes that the earlier ones passed. The rule
+[`validation-gates.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/validation-gates.md) gives
+each command, its pass condition and what it cannot see.
+
+CI also runs these:
+
+- A secrets scan, on every push and pull request to `develop` or `master`.
+- The docs sync check, `scripts/docs_sync.py --check`, in the `test` job on Python 3.10.
+- The strict docs build, on every pull request to `develop` or `master`.
+- The full-assets workflow, on a change to the data, the slices, the goldens or their scripts. It downloads the LFS
+  data. It is not a required check.
+
+## Kinds of test
+
+A test is one of four kinds:
+
+| Kind | What it compares |
+|---|---|
+| goldens | the output files of the bundled test SVs with the files in `tests/fixtures/golden/` |
+| case tables | one row per case, in `tests/cases/` or in a table in the test |
+| sv_annotator oracle | the output with that of sv_annotator, apart from a list of known differences. The suite has none yet. |
+| failure modes | one failure each, at most 5 per plan |
+
+A test at a network boundary is allowed in addition, and it is the only place for a mock. A new case is a row in a
+table, not a new function. The rule
+[`testing.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/testing.md) gives each rule with its
+reason.
+
+## Budget
+
+`scripts/test_budget.py` checks these caps in CI. It exits 1 when one is exceeded.
+
+<!-- docs_sync:begin budget -->
+| Measure | Cap |
+|---|---|
+| Time of the fast suite | at most 60 s |
+| Non-blank lines in `tests/**/*.py` | at most the non-blank lines in `iAnnotateSV/**/*.py` |
+| Test functions | at most 40 |
+| Duplicated lines in `iAnnotateSV/**/*.py` | at most 32 |
+| Test file names that match `(?i)(v\d\|task\|round\|review\|plan)` | none |
+<!-- docs_sync:end budget -->
+
+Raising a cap needs a dated record in `.agents/memory/decisions/`, in the same change.

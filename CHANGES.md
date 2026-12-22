@@ -72,3 +72,10 @@ RS:Installing on Python 3.12 no longer needs a C compiler or FreeType (reportlab
 RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3, certifi and idna to the versions their security advisories name.
 
 RS:Each release gets a GitHub Release, with its CHANGES.md section as the notes.
+
+## Unreleased
+RS:The docs are now a Zensical site on GitHub Pages (https://rhshah.github.io/iAnnotateSV/), versioned with mike (dev and stable). Read the Docs is retired.
+
+RS:Sphinx and its files are removed (this also removes docutils, the subject of two Dependabot alerts). README.md replaces README.rst and docs/README.md.
+
+RS:CHANGES.rst is now CHANGES.md.

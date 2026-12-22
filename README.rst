@@ -207,7 +207,8 @@ as the header and where:
 * ``Intron of GENE(s):X before exon N`` or ``Intron of GENE(s):X after exon N``
 * ``Junction of GENE(s): before exon N`` or ``Junction of GENE(s): after exon N``: with ``--rna``, a breakpoint on the edge of an exon that faces an intron, inside the coding region (``cdsStart`` to ``cdsEnd``); the edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon stay ``Exon N``
 * ``3'-UTR of GENE(s):X after coding stop`` and ``5'-UTR of GENE(s):X before coding start``
-* ``IGR: X before GENE(s)`` or ``IGR: X after GENE(s)``: an intergenic breakpoint, named by the nearest transcript; ``before`` means the breakpoint lies X before that transcript's start, ``after`` X past its end, in genome coordinates whatever the strand
+* ``Promoter of GENE(s):X from tx start``: within ``-d`` bases (default 3000) upstream of a transcript's transcription start, before ``txStart`` on ``+`` and after ``txEnd`` on ``-``; ``X`` is the distance from the transcription start
+* ``IGR: X before GENE(s)`` or ``IGR: X after GENE(s)``: an intergenic breakpoint, in no transcript and no transcript's promoter, named by the nearest transcript; ``before`` means the breakpoint lies X before that transcript's start, ``after`` X past its end, in genome coordinates whatever the strand
 
 A breakpoint on a chromosome outside chr1-22, X and Y (such as ``MT``), or on one with no transcripts in the reference, gets ``-`` as its gene, transcript and site, and the row's **fusion** is ``-``.
 

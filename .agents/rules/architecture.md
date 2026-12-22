@@ -27,19 +27,21 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
      on its own, so the two breakpoints of an intragenic SV can name two isoforms of the gene (the MSK columns then
      stay empty, `output-contract.md`);
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and `FindCanonicalTranscript.FindCT` picks
-     the one listed for the gene in the `-c` file, else the lowest zone. The gene is the first candidate gene the file
-     lists that has a transcript-body hit (zone 1-4); a gene whose only hits are promoters counts only when no
-     candidate has a body hit (D17), so another gene's promoter never beats an exon, intron or UTR, while a listed
-     transcript's promoter still beats its own gene's other isoforms. `helper.ReadCanonicalFile` reads the `-c` file:
+     the one listed for the gene in the `-c` file, else the lowest zone. The gene is the first gene the file lists
+     among the candidates with an exon, intron or UTR hit (zone 1-4), in reference order; a listed gene whose only
+     hits are promoters is chosen only when no candidate has such a hit (D17). Within the chosen gene its listed
+     transcript wins over every other candidate, even where its hit is its promoter (hg19 11:2163205 with cv6: IGF2's
+     promoter, where 1.5.0, without promoter candidates, gave INS-IGF2's 3'-UTR). A transcript name on several rows
+     takes its lowest-zone row (`FindCanonicalTranscript.ListedIndex`). `helper.ReadCanonicalFile` reads the `-c` file:
      a header with an `id` column (any case) makes it a breakpoint file (`{id: (gene, transcript)}`, ids as strings),
      which must also have `gene` and `transcript` columns and list each id once (else exit with a message naming the
      file and the ids); the SV file then needs `id1`/`id2` columns (else exit with a message). `processSV` passes the
-     breakpoint's entry as `bkpTx`; `FindCT` takes the first candidate whose transcript equals it. An id not in the
-     file, or a transcript that does not overlap the breakpoint, falls back to the gene rule with an empty list, so the
-     lowest zone; a warning names the id or the transcript. Both lookups, and the kinase step's (step 6), compare
-     transcript ids after `helper.StripVersion` removes a trailing `.N` version from both sides (D7). D7 (the
-     `msk-target` regex substring match on gene and numeric-only ids) is avoided by this port: exact match apart from
-     the version, string ids.
+     breakpoint's entry as `bkpTx`; `FindCT` takes the candidate whose transcript equals it, before the gene rule.
+     An id not in the file, or a transcript that does not overlap the breakpoint, falls back to the gene rule with an
+     empty list, so the lowest zone; a warning names the id or the transcript. Both lookups, and the kinase step's
+     (step 6), compare transcript ids after `helper.StripVersion` removes a trailing `.N` version from both sides
+     (D7). D7 (the `msk-target` regex substring match on gene and numeric-only ids) is avoided by this port: exact
+     match apart from the version, string ids.
    Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt

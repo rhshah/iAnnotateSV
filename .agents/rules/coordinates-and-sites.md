@@ -1,8 +1,9 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
-Sources: spec sections 2 (D1-D5, D9, D17), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
-`PredictFunction.py`, `helper.ExtendPromoterRegion`; `docs/iAnnotateSV.rst` (strands). The defects still open are
-named below and in the spec; D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0, D17 in 1.6.0. Describe an open defect as a defect, never as intended behaviour.
+Sources: spec sections 2 (D1-D5, D9, D17, D18), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`,
+`SiteDescription.py`, `PredictFunction.py`, `helper.ExtendPromoterRegion`; `docs/iAnnotateSV.rst` (strands). The
+defects still open are named below and in the spec; D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0, D17 and D18 in
+1.6.0. Describe an open defect as a defect, never as intended behaviour.
 
 ## Coordinates
 

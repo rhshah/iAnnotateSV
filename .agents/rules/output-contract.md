@@ -94,18 +94,22 @@ never a Note saying the SV does not include the kinase domain. The Note's openin
 
 Without `-c`, iAnnotateSV picks transcripts itself, so the MSK columns can use transcripts sv_annotator does not
 (`main` warns once and prints the path of `profiles/msk/canonical_transcripts.tsv`; pass it as `-c` to match
-sv_annotator). Even with that list, FindCanonicalTranscript's gene rule takes the first candidate gene at the site
-that the list names and that has a transcript-body hit (`FindCanonicalTranscript.FindCT`), not the lowest zone; with
-the MSK list's ~18,000 genes this can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead
-of PSMC5 exon 1). A gene whose only hit is a promoter is taken only when no candidate has a body hit (D17), so
-another gene's promoter never replaces an exon, intron or UTR (oracle row 33 keeps `Exon 4 of RECQL4(-)`, not
-LRRC14's promoter 790 bp away).
+sv_annotator). Even with that list, FindCanonicalTranscript's gene rule (`FindCanonicalTranscript.FindCT`) takes
+the first gene the list names among the candidates with an exon, intron or UTR hit, not the lowest zone; with the
+MSK list's ~18,000 genes this can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead of
+PSMC5 exon 1). A listed gene whose only hit is a promoter is chosen only when no candidate has such a hit (D17;
+oracle row 33 keeps `Exon 4 of RECQL4(-)`, not LRRC14's promoter 790 bp away). Within the chosen gene its listed
+transcript wins even where its hit is its promoter, also over another gene's exon, intron or UTR (hg19 11:2163205
+with cv6: `Promoter of IGF2(-):851bp`, where 1.5.0 gave INS-IGF2's 3'-UTR). A transcript of a breakpoint file
+(`bkpTx`) applies before the gene rule.
 
 Promoter sites differ from sv_annotator's (D17). sv_annotator's iAnnotateSV extended both ends of every transcript
 by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`; 1.6.0 takes only
-the `-d` bases upstream of the transcription start and measures from it. The oracle's promoter rows, run with `-c`
-the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp": sv_annotator's off-by-one
-exon and transcript starts, D3):
+the `-d` bases upstream of the transcription start and measures from it. The oracle rows with a promoter site in
+either tool, run with `-c` the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp":
+sv_annotator's off-by-one exon and transcript starts, D3). Rows 44, 57 and 72 match in all eight but the 1-bp items
+(site1 of row 57; site1, a `+` promoter, and site2 of row 72); row 28's site1 and fusion differ because the list
+names ERG NM_004449 (an intron here), as before D17. The rows that differ because of D17:
 - row 31: site2 is `3'-UTR of PKD1(-):499bp after coding stop` (sv_annotator `Promoter of TSC2(+):41Kb from tx
   start`, 516 bp past TSC2's 3' end), so gene2 (PKD1, not TSC2) and fusion (`-`, not `Deletion within transcript`)
   differ too; site1 differs by 1 bp; gene1, Note, Annotation and Position match.
@@ -114,7 +118,6 @@ exon and transcript starts, D3):
 - row 70: site2 differs (`578bp`, sv_annotator `2Kb`); gene1, gene2, site1, fusion, Note, Annotation and Position match.
 - row 92: site1 differs (`6bp`, sv_annotator `42Kb`) and site2 by 1 bp; gene1, gene2, fusion, Note, Annotation and
   Position match.
-- row 72 (a `+` promoter): site1 and site2 differ by 1 bp; every other column matches.
 
 sv_annotator's own test SVs and every difference from its output in Note, Annotation and Position are in
 `tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).

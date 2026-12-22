@@ -9,21 +9,26 @@ import helper as hp
 logger = logging.getLogger(__name__)
 
 
-def ListedIndex(transcriptList, transcript):
-    '''Index of the first candidate that is this listed transcript (version ignored on both sides, exact otherwise),
-    or None.'''
+def ListedIndex(transcriptList, transcript, zoneList):
+    '''Index of the candidate that is this listed transcript (version ignored on both sides, exact otherwise), or
+    None. Where several rows share the name (a multicopy gene), the lowest zone, then the first: the copy whose body
+    holds the breakpoint, not a neighbouring copy whose promoter does (D17).'''
     wanted = hp.StripVersion(transcript)
-    return next((i for i, t in enumerate(transcriptList) if hp.StripVersion(t) == wanted), None)
+    matches = [i for i, t in enumerate(transcriptList) if hp.StripVersion(t) == wanted]
+    return min(matches, key=lambda i: zoneList[i], default=None)
 
 
 '''
 Get the mininmumIndex for a list and return the variables that match canonical transcript
 Preference:# zone: 1=exon, 2=intron, 3=3'-UTR, 4=5'-UTR, 5=promoter
-bkpTx = (gene, transcript) is the transcript listed for this breakpoint: the first candidate with that transcript wins;
-if none matches, a warning names it and the gene rule applies. The gene rule takes the first candidate gene that ctDict
-lists and that has a transcript-body hit (zone 1-4), or, when no candidate has one, the first listed gene (D17), then
-the one transcript ctDict lists for that gene the same way, even where that transcript's hit is its promoter, else
-the lowest zone. Both matches ignore a trailing .N version on both sides (D7).
+bkpTx = (gene, transcript) is the transcript listed for this breakpoint: the candidate with that transcript wins; if
+none matches, a warning names it and the gene rule applies. The gene rule (D17) takes the first gene that ctDict lists
+among the candidates with an exon, intron or UTR hit (zone 1-4), in table order; only when no candidate has such a hit
+does it look at the promoter (zone 5) candidates. A listed gene whose only hit is a promoter is never chosen over a
+body hit, but within the chosen gene the one transcript ctDict lists wins over every other candidate, even where its
+hit is its promoter. Else (no listed gene, several listed transcripts, or the listed one not a candidate) the lowest
+zone wins. A transcript name on several rows matches the lowest-zone row (ListedIndex), and every match ignores a
+trailing .N version on both sides (D7).
 rowList holds each candidate's label in the reference table; the pick returns its label last, so later steps read
 the row the site was described on even where two rows share a transcript name.
 '''  
@@ -41,20 +46,19 @@ def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,in
         cts = None
         minIndex = None
         if bkpTx:
-            minIndex = ListedIndex(transcriptList, bkpTx[1])
+            minIndex = ListedIndex(transcriptList, bkpTx[1], zoneList)
             if minIndex is None:
                 logger.warning("iAnnotateSV::FindCanonicalTranscript: The given transcript %s does not cover the coordinates; using the gene rule.", bkpTx[1])
         if minIndex is None:
-            # The gene rule (D17): the first listed gene with a transcript-body hit (zone 1-4); a gene whose only hits
-            # are promoters (zone 5) counts only when no candidate has a body hit. So another gene's promoter never
-            # beats an exon, intron or UTR, and the picks from before D17, when promoters were not candidates, stay.
-            body = {g for g, z in zip(geneList, zoneList) if z < 5} or set(geneList)
-            cts = next((ctDict[g] for g in geneList if g in ctDict and g in body), None)
+            # The gene rule (D17): genes in the order of their body hits (zone 1-4), so a gene that comes first only
+            # through a promoter row (zone 5) does not jump ahead; promoter rows count only when there is no body hit.
+            hits = [g for g, z in zip(geneList, zoneList) if z < 5] or geneList
+            cts = next((ctDict[g] for g in hits if g in ctDict), None)
             if(cts):
                 if(len(cts) > 1 ):
                     minIndex = min(enumerate(zoneList), key=itemgetter(1))[0]
                 else:
-                    minIndex = ListedIndex(transcriptList, cts[0])
+                    minIndex = ListedIndex(transcriptList, cts[0], zoneList)
                     if minIndex is None:
                         logger.warning("iAnnotateSV::FindCanonicalTranscript: The given canonical transcript %s does not cover the coordinates; using the lowest zone.", cts[0])
                         minIndex = min(enumerate(zoneList), key=itemgetter(1))[0]

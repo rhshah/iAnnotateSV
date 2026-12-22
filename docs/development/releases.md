@@ -75,6 +75,6 @@ The owner checks that the release shipped:
 - PyPI shows `X.Y.Z`.
 - `ghcr.io/rhshah/iannotatesv:X.Y.Z` exists.
 - The GitHub Releases page lists `X.Y.Z`.
-- The version menu of this site lists `X.Y` as `stable`.
+- The version menu of this site lists `X.Y.Z` as `stable`.
 
 Then `master` goes back into `develop` through a pull request ([Git flow](git-flow.md)).

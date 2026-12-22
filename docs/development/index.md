@@ -31,7 +31,11 @@ python scripts/test_budget.py --junit report.xml
 bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden
 ```
 
-The last command prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code.
+The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the
+slices, and fails on pointer files. The Source tab of [Install](../get-started/install.md#get-the-package) has the
+`git lfs pull --include` command.
+
+The golden step prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code.
 [Testing](testing.md#the-gates-in-order) shows every gate.
 
 ## Where the rules are

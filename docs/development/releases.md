@@ -6,14 +6,14 @@ How a version gets from `develop` to PyPI, GHCR, the GitHub Releases page and th
 ```mermaid
 flowchart TB
   accTitle: The steps of a release
-  accDescr: A pull request takes release/X.Y.Z to master. The owner approves the merge. release.yml runs on master with publish off. The owner tags the merge commit and pushes the tag. The tag starts release.yml, which publishes to GHCR, PyPI and GitHub Releases, and docs.yml, which deploys the docs. Then the release is checked and master is merged back into develop.
+  accDescr: A pull request takes release/X.Y.Z to master. The owner approves the merge. release.yml runs on master with publish off. The owner tags the merge commit and pushes the tag. The tag starts release.yml, which publishes to GHCR, PyPI and GitHub Releases, and docs.yml, which deploys the docs. Then the owner checks what shipped, and master is merged back into develop.
   pr["PR: release/X.Y.Z to master"]
   merge["Owner approves the merge"]:::breakpoint
   dry["release.yml on master,<br/>publish off"]:::exon
   tag["Owner tags X.Y.Z<br/>and pushes the tag"]:::breakpoint
   publish["release.yml: GHCR, PyPI,<br/>GitHub Release"]:::exon
   docs["docs.yml:<br/>X.Y and stable"]:::exon
-  check["Check what shipped"]
+  check["Check what shipped"]:::breakpoint
   back["PR: back-merge<br/>master to develop"]
   pr --> merge --> dry --> tag
   tag --> publish --> check
@@ -25,6 +25,9 @@ flowchart TB
 <figcaption>A release. Red: a step of the owner. Blue: a GitHub Actions workflow. A hotfix takes the same path from
 <code>hotfix/X.Y.Z</code>.</figcaption>
 </figure>
+
+The owner tags, pushes the tag and checks what shipped. Agents do the other steps, and ask the owner before each
+merge, each manual workflow run (such as the run with `publish` off) and each branch deletion.
 
 The rule [`git-flow.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/git-flow.md) has each step
 and its commands. This page says what the workflows do.
@@ -66,6 +69,8 @@ The Docs workflow publishes this site with mike:
 The site root opens `stable`, or `dev` while there is no `stable`.
 
 ## After the tag
+
+The owner checks that the release shipped:
 
 - PyPI shows `X.Y.Z`.
 - `ghcr.io/rhshah/iannotatesv:X.Y.Z` exists.

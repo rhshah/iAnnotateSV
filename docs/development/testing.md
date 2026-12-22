@@ -62,7 +62,7 @@ reason.
 | Non-blank lines in `tests/**/*.py` | at most the non-blank lines in `iAnnotateSV/**/*.py` |
 | Test functions | at most 40 |
 | Duplicated lines in `iAnnotateSV/**/*.py` | at most 32 |
-| Test file names that match `(?i)(v\d\|task\|round\|review\|plan)` | none |
+| Test file names that match `(?i)(v\d|task|round|review|plan)` | none |
 <!-- docs_sync:end budget -->
 
 Raising a cap needs a dated record in `.agents/memory/decisions/`, in the same change.

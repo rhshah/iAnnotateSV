@@ -62,8 +62,9 @@ A change on `develop` adds its lines to `CHANGES.md` under `## Unreleased`, in t
 ## Who merges and who tags
 
 - `develop` and `master` change only through a pull request with passing checks. Nobody pushes to them.
-- The owner approves each merge. An agent asks before it merges.
+- Agents ask the owner before each merge, each manual workflow run and each branch deletion.
 - Only the owner creates and pushes a release tag. A tag push publishes a release ([Releases](releases.md)).
+- The owner checks that the release shipped.
 
 The rule [`git-flow.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/git-flow.md) has the steps
 of a release and of a hotfix. The rule

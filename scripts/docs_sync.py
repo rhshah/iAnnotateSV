@@ -161,7 +161,7 @@ def budget_table() -> str:
             ("Duplicated lines in `iAnnotateSV/**/*.py`", f"at most {budget.MAX_DUPLICATE_LINES}"),
             (f"Test file names that match `{budget.BANNED_NAME.pattern}`", "none")]
     lines = ["| Measure | Cap |", "|---|---|"]
-    return "\n".join(lines + [f"| {_cell(measure)} | {cap} |" for measure, cap in rows])
+    return "\n".join(lines + [f"| {measure} | {cap} |" for measure, cap in rows])
 
 
 def generated_blocks():

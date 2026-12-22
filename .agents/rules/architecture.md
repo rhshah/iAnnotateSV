@@ -53,7 +53,7 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    `--oncokb-url`, and logs once per run: a warning that the OncoKB columns are empty when there is no token (never
    the token or the URL); with `--profile msk` and no `-c`, a warning that the MSK columns use auto-selected
    transcripts, naming the path of `profiles/msk/canonical_transcripts.tsv` to pass as `-c`; and, like
-   the other default files, one warning when the build has no cytoband file (hg38 until plan 2 Task 7).
+   the other default files, one warning when the build has no cytoband file (hg18).
 8. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) before the
    appended ones and writes `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
@@ -79,7 +79,7 @@ on one with no transcripts is a `-` row in both modes), D1 and D8 (`SiteDescript
 `AddExternalAnnotations`, so no `_Annotated.txt`, `.xlsx` or `.json`; with `-c` the kinase columns stay present and
 empty). Every data path given on the command line (`-rf -rr -dgv -cc -cct -u -c`) is checked once before
 annotating: a missing file exits with `iAnnotateSV: <option> file not found: <path>`, a Git LFS pointer is
-refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV, UniProt or cytoband file) logs one
+refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV or UniProt file, no hg18 cytoband file) logs one
 warning from `main` and its columns are written empty; the readers stay silent.
 `AddExternalAnnotations.main` run on its own checks its given `-r -d -c -cct -s` paths the same way;
 `iAnnotateSV.main` calls it with `--missing-ok`, which lets a missing `-r` or `-d` read as empty.

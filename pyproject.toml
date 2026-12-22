@@ -4,9 +4,15 @@ version = "1.5.0"
 description = "iAnnotateSV is a Python library and command-line software toolkit to annotate structural variants detected from Next Generation DNA sequencing data."
 authors = ["Ronak Shah <shahr2@mskcc.org>"]
 readme = "docs/README.md"
-packages = [{include = "iAnnotateSV"}]
+packages = [
+    {include = "iAnnotateSV"},
+    # sv_annotator's MIT notice goes where its data goes; a bare `include` would install a top-level `licenses/`.
+    {include = "sv_annotator-LICENSE.txt", from = "licenses", to = "iAnnotateSV/licenses"},
+]
 include = [
-    "iAnnotateSV/data/*"
+    "iAnnotateSV/data/*",
+    "iAnnotateSV/data/cytoband/*",
+    "iAnnotateSV/data/profiles/**",
 ]
 
 [tool.poetry.dependencies]

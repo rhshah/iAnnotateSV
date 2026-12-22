@@ -24,6 +24,7 @@ REFFLAT_SUMMARY = FIXTURES / "sv_annotator" / "refflat_summary_hg19.tsv"
 FACTS_TABLE = FIXTURES / "hg19_refseq_facts.sv.table.txt"
 MSK_CANONICAL = PROFILES / "msk" / "canonical_transcripts.tsv"
 EDGE_SVS = FIXTURES / "edge_svs.txt"
+HG38_EML4_ALK = FIXTURES / "hg38_refseq_eml4_alk.sv.table.txt"
 # The 1.3.0 columns of each output file, keyed by (file kind, run with -c); `output-contract.md` lists them.
 _SITES = "chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 {}gene2 transcript2 site2 {}fusion"
 _EXTERNAL = ("Cosmic_Fusion_Counts repName-repClass-repFamily:-site1 repName-repClass-repFamily:-site2 CC_Chr_Band "
@@ -46,7 +47,7 @@ import Cytoband  # noqa: E402
 import helper as hp  # noqa: E402
 import MskReport  # noqa: E402
 import PredictFunction as pf  # noqa: E402
-from Profile import load_profile, read_list  # noqa: E402, F401
+from Profile import load_profile  # noqa: E402
 
 MSK = load_profile("msk")
 
@@ -115,6 +116,18 @@ def facts_tx(name):
     table = _facts_table()
     column, value = ("name2", name[len("gene:"):]) if name.startswith("gene:") else ("#name", name)
     return table[table[column] == value].iloc[0]
+
+
+def hg38_tx(name):
+    """The 1-based row of the hg38 EML4 and ALK fixture for a transcript name."""
+    table = hp.ToOneBased(hp.ReadFile(HG38_EML4_ALK))
+    return table[table["#name"] == name].iloc[0]
+
+
+def in_coding_exon(tx, position):
+    """Whether `position` is a coding base of `tx` (a 1-based row), read from its exon and CDS columns."""
+    exons = zip(tx["exonStarts"].split(","), tx["exonEnds"].split(","))
+    return tx["cdsStart"] <= position <= tx["cdsEnd"] and any(s and int(s) <= position <= int(e) for s, e in exons)
 
 
 @functools.cache

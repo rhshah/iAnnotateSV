@@ -4,7 +4,7 @@ One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's
 record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths below are relative to this folder.
 
 Files marked sv_annotator come from andurill/sv_annotator at commit `de479f1`, under its MIT licence
-(`licenses/sv_annotator-LICENSE.txt` in the repo). `scripts/export_sv_annotator_data.py` writes them from a clone of
+(`licenses/sv_annotator-LICENSE.txt` in the repo, `iAnnotateSV/licenses/` in the wheel). `scripts/export_sv_annotator_data.py` writes them from a clone of
 that commit, reading `main/constants.py` with `ast`; dates are the ones its source comments give.
 
 | Path | Source | Version or date | LFS | How it was built |
@@ -31,6 +31,7 @@ that commit, reading `main/constants.py` with `ast`; dates are the ones its sour
 | `profiles/msk/kinase_domains_cds.tsv` | built from `profiles/msk/kinase_domains_hg19_genomic.tsv` and `references/hg19.sv.table.txt` | the two inputs' versions | no | `scripts/kinase_to_cds.py`; columns `gene transcript cds_from cds_to` (`cds_from` <= `cds_to`): each hg19 genomic range's two ends as coding c. numbers on its transcript in the hg19 table, matched without version; all 77 ranges converted, none skipped (a range whose transcript is missing or with an end outside the coding bases would be skipped and listed here); every range starts on the first base of a codon and ends on the last. `Profile.kinase_cds` reads it, and `SiteFacts.genomic_from_cds` maps it onto the build in use (spec S5) |
 | `profiles/msk/oncokb_fusions_2019-01.tsv` | sv_annotator `main/constants.py` `OncoKb_known_fusions`, taken from the OncoKB API v1.19 (last updated 2019-01-24) | `de479f1` (created 2019-02-03) | no | one column `fusion`, `A:B` as in the source; 183 fusions (the source lists `EWSR1:ERG`, `EWSR1:ETV1`, `TMPRSS2:ETV1` and `ETV6:NTRK3` twice) |
 | `cytoband/cytoband_hg19.tsv` | sv_annotator `main/constants.py` `ideogram_9606_GCF_000001305_13_850_V1`; its `data/data_sources.txt` names NCBI MapView `BUILD.37.3/initial_release/ideogram_9606_GCF_000001305.13_850_V1` | `de479f1` (created 2018-10-28) | no | columns `chrom start end arm band` (`chrom` without `chr`), 862 bands, values unchanged: neighbouring bands share their boundary base (`1-2300000`, then `2300000-5400000`) |
+| `cytoband/cytoband_hg38.tsv` | UCSC hg38 `database/cytoBand.txt.gz` (https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cytoBand.txt.gz), sha256 `e514e48b0a12a516fd5231b44241a20a282f290bdd6131cadcddc6276ee26082` | Last-Modified 2022-10-29 | no | `scripts/build_hg38_cytoband.py`; columns as `cytoband_hg19.tsv`, 862 bands on 1-22, X and Y (chrM and unplaced contigs left out), neighbouring bands sharing their boundary base as there |
 | `test/testData.txt` | written for this project | unknown | no | hand-made SV table, `chr1 pos1 str1 chr2 pos2 str2` |
 | `test/bigTestData.txt` | written for this project | unknown | no | hand-made SV table, same columns |
 

@@ -42,7 +42,7 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | `cosmic/CosmicConsensus_transFeb2014.tsv`, `cancer_gene_census.tsv`, `cosmic_fusion_counts.tsv` | under 1 MB | no (plain git) | 2014-era COSMIC releases |
 | `canonicalInfo/canonical_transcripts.txt`, `_cv5.txt`, `_cv6.txt` | under 1 MB | no (plain git) | `Gene` and `Transcripts` columns, tab-separated; cv6 wins over sv_annotator's list where they disagree (AGENTS.md invariant 4) |
 | `profiles/msk/*` (`canonical_transcripts.tsv`, `refseq_canonical_transcripts.tsv`, `canonical_differences.tsv`, `hotspots.txt`, `tumour_suppressors.txt`, `kinase_domains_hg19_genomic.tsv`, `kinase_domains_cds.tsv`, `oncokb_fusions_2019-01.tsv`) | under 1 MB each | no (plain git) | the MSK profile, read by `Profile.load_profile`: canonical transcripts (cv6 wins, also usable with `-c`), panel, hotspot and tumour-suppressor genes, kinase domains in c. numbers, the January 2019 OncoKB fusion list; from sv_annotator `de479f1` (MIT) or built by `scripts/build_msk_canonical.py` and `scripts/kinase_to_cds.py` |
-| `cytoband/cytoband_hg19.tsv` | under 1 MB | no (plain git) | hg19 cytobands from sv_annotator `de479f1` (NCBI ideogram), read by `Cytoband.load`; no hg38 file until plan 2 Task 7 |
+| `cytoband/cytoband_hg19.tsv`, `cytoband_hg38.tsv` | under 1 MB each | no (plain git) | cytobands read by `Cytoband.load`: hg19 from sv_annotator `de479f1` (NCBI ideogram), hg38 built from UCSC by `scripts/build_hg38_cytoband.py` |
 | `test/testData.txt`, `bigTestData.txt` | 30 and 133 lines | no | SV input files for the goldens |
 
 `iAnnotateSV/data/README.md` (Task 5) is the place for each file's source, version and build; where unknown it

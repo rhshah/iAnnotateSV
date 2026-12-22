@@ -1,13 +1,13 @@
 [
   {
-    "query": {"id": "0", "alteration": "EML4-ALK Fusion", "svType": "INVERSION"},
+    "query": {"id": "0", "alteration": "EML4::ALK Fusion", "svType": "INVERSION"},
     "geneExist": true,
     "variantExist": true,
     "oncogenic": "Oncogenic",
     "highestSensitiveLevel": "LEVEL_1"
   },
   {
-    "query": {"id": "1", "alteration": "ALB-GAPDH Fusion", "svType": "DELETION"},
+    "query": {"id": "1", "alteration": "ALB::GAPDH Fusion", "svType": "DELETION"},
     "geneExist": false,
     "variantExist": false,
     "oncogenic": "Unknown",

@@ -10,8 +10,9 @@ Source code:   <http://github.com/rhshah/iAnnotateSV>
 
 License:   [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
-Data from [sv_annotator](https://github.com/andurill/sv_annotator) (commit `de479f1`; the MSK profile lists, the hg19
-cytobands and a test oracle) is under the MIT License, kept as `licenses/sv_annotator-LICENSE.txt`.
+Wording rules and data from [sv_annotator](https://github.com/andurill/sv_annotator) (commit `de479f1`; the MSK
+profile, the hg19 cytobands and a test oracle) are under the MIT License, kept as
+`licenses/sv_annotator-LICENSE.txt` (in the wheel: `iAnnotateSV/licenses/`).
 
 [![image](https://img.shields.io/pypi/v/iAnnotateSV.svg)](https://pypi.python.org/pypi/iAnnotateSV)
 [![image](https://zenodo.org/badge/18929/rhshah/iAnnotateSV.svg)](https://zenodo.org/badge/latestdoi/18929/rhshah/iAnnotateSV)
@@ -71,6 +72,21 @@ Else To Run:
     ```bash
     python path/to/path/to/iAnnotateSV.py -i svFile.txt -ofp outputfilePrefix -o /path/to/output/dir -r hg19 -d 3000 -c canonicalTranscripts.txt
     ```
+
+## MSK profile and new columns
+
+Every run appends new columns after the existing ones in `_functional.txt` and `_Annotated.txt`: facts (SV type, c.
+positions, cytobands, OncoKB status) and, from the MSK profile, `Note`, `Annotation`, `Position` and
+`oncokb_sv_type`. [`output-contract.md`](https://github.com/rhshah/iAnnotateSV/blob/master/.agents/rules/output-contract.md)
+describes each column.
+
+- The MSK profile is on by default; `--profile none` leaves out its four columns.
+- To match [sv_annotator](https://github.com/andurill/sv_annotator), pass
+  `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`. Without `-c`, a warning prints the installed path.
+- OncoKB: pass `--oncokb-token TOKEN` or set `ONCOKB_TOKEN`. Only gene names and the SV type are sent. With no token
+  the OncoKB columns are empty and the MSK wording uses the bundled January 2019 fusion list.
+- The wording rules and MSK profile lists come from sv_annotator (MIT License,
+  `licenses/sv_annotator-LICENSE.txt`).
 
 ## RNA fusions
 

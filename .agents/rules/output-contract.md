@@ -59,7 +59,7 @@ A row with a `-` site (an unsupported chromosome, or one with no transcripts) ha
 |---|---|
 | `svtype` | `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`, inferred from the chromosomes and read strands (`SiteFacts.sv_type`) |
 | `cdna1`, `cdna2` | the site's HGVS c. position on the chosen transcript (`c.1012`, `c.667+1302`, `c.3173-644`); a UTR, non-coding, intergenic or out-of-transcript site is `chrN:g.POS` (`SiteFacts.breakpoint_cdna`) |
-| `cytoband1`, `cytoband2` | arm and band (`q34.12`); empty when no single band holds the site or the build has no cytoband file (hg38 until plan 2 Task 7) |
+| `cytoband1`, `cytoband2` | arm and band (`q34.12`); empty when no single band holds the site or the build has no cytoband file (hg18) |
 | `oncokb_known_fusion` | `True` or `False` (OncoKB's `variantExist` for the exact query); empty without a live answer |
 | `oncokb_oncogenic` | OncoKB's `oncogenic` text (for example `Oncogenic`, `Likely Oncogenic`, `Unknown`); empty without a live answer |
 | `oncokb_highest_level` | OncoKB's highest sensitive level (for example `LEVEL_1`); empty when OncoKB gives none or without a live answer |

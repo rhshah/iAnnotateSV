@@ -1,3 +1,4 @@
 build	chrom	pos	match	expected	why
 hg19	9	133729722	exact	q34.12	oracle 6
 hg19	22	23632014	exact	q11.23	oracle 6
+hg38	2	29223528	prefix	p23	hg38 ALK

@@ -102,7 +102,27 @@ Else To Run:
                             reported as a junction (use with an Ensembl reference)
       --no-external         Skip the repeat, DGV, COSMIC and kinase-domain
                             annotations; write only the _functional.txt file
+      --profile {msk,none}  Wording profile for the Note, Annotation, Position and
+                            oncokb_sv_type columns [msk]; none omits them
+      --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the
+                            ONCOKB_TOKEN environment variable]; never logged
+      --oncokb-url URL      OncoKB structural-variant annotation endpoint
 
+
+MSK profile and new columns
+---------------------------
+
+Every run appends new columns after the existing ones in ``_functional.txt`` and ``_Annotated.txt``: facts (SV type,
+c. positions, cytobands, OncoKB status) and, from the MSK profile, ``Note``, ``Annotation``, ``Position`` and
+``oncokb_sv_type``. `output-contract.md <.agents/rules/output-contract.md>`_ describes each column.
+
+* The MSK profile is on by default; ``--profile none`` leaves out its four columns.
+* To match `sv_annotator <https://github.com/andurill/sv_annotator>`_, pass
+  ``-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv``.
+* OncoKB: pass ``--oncokb-token`` or set ``ONCOKB_TOKEN``. Only gene names and the SV type are sent. With no token the
+  OncoKB columns are empty and the MSK wording uses the bundled January 2019 fusion list.
+* The wording rules and MSK profile lists come from sv_annotator (commit ``de479f1``, MIT License,
+  ``licenses/sv_annotator-LICENSE.txt``).
 
 RNA fusions
 -----------

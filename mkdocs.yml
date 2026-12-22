@@ -41,7 +41,16 @@ plugins:
   - glightbox
   - git-revision-date-localized: {type: date, enable_creation_date: true, fallback_to_build_date: true, strict: false}
   - social
-  - privacy
+  - privacy:
+      # Unused by the site: the theme bundle and plyr name these, so the build would publish copies of them.
+      assets_exclude:
+        - pagead2.googlesyndication.com/*
+        - imasdk.googleapis.com/*
+        - s0.2mdn.net/*
+        - player.vimeo.com/*
+        - cdn.plyr.io/*
+        - unpkg.com/pyodide*
+        - unpkg.com/ace-builds*
   - minify: {minify_html: true}
   - table-reader
   - llmstxt:

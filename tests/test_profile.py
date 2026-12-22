@@ -20,6 +20,7 @@ def test_load_profile(name, ok):
     else:
         assert p.canonical['ABL1'] == ('NM_005157.4', 'NM_005157')
         assert 'ALK' in p.hotspots and 'BCR:ABL1' in p.fallback_fusions and 'EGFR' in p.panel
+        assert p.kinase_cds.set_index('gene').loc['ALK', ['cds_from', 'cds_to']].tolist() == [3349, 4146]
 
 
 def test_canonical_list():

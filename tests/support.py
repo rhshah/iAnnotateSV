@@ -1,4 +1,5 @@
 """Shared paths and helpers for the tests."""
+import functools
 import importlib.util
 import os
 import sys
@@ -19,6 +20,8 @@ BIG_TEST_DATA = PACKAGE / "data" / "test" / "bigTestData.txt"
 DGV_UCSC = FIXTURES / "dgv_ucsc_format.tsv"
 PROFILES = PACKAGE / "data" / "profiles"
 ORACLE = FIXTURES / "sv_annotator" / "oracle.tsv"
+REFFLAT_SUMMARY = FIXTURES / "sv_annotator" / "refflat_summary_hg19.tsv"
+FACTS_TABLE = FIXTURES / "hg19_refseq_facts.sv.table.txt"
 # Files that the breakpoint-fix plan creates.
 RNA_V1 = FIXTURES / "rna_v1.sv.txt"
 RNA_IDS = FIXTURES / "rna_ids.sv.txt"
@@ -29,6 +32,7 @@ if str(PACKAGE) not in sys.path:
     sys.path.insert(0, str(PACKAGE))
 
 import AnnotateEachBreakpoint as aeb  # noqa: E402
+import helper as hp  # noqa: E402
 import PredictFunction as pf  # noqa: E402
 from Profile import read_list  # noqa: E402, F401
 
@@ -75,6 +79,44 @@ def run_cli(args):
 def read_tsv(path):
     """Read a table as strings, so a comparison sees exactly what was written."""
     return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+
+
+def case_rows(name):
+    """Rows of tests/cases/<name>.tsv as named tuples of strings; an empty cell is ''."""
+    return list(read_tsv(CASES / f"{name}.tsv").itertuples(index=False))
+
+
+def as_int(text):
+    """A case cell as an int; an empty cell is None."""
+    return int(text) if text else None
+
+
+@functools.cache
+def _facts_table():
+    return hp.ToOneBased(hp.ReadFile(FACTS_TABLE))
+
+
+def facts_tx(name):
+    """The 1-based row of the hg19 facts fixture for a transcript name, or for `gene:NAME` the row of that gene."""
+    table = _facts_table()
+    column, value = ("name2", name[len("gene:"):]) if name.startswith("gene:") else ("#name", name)
+    return table[table[column] == value].iloc[0]
+
+
+def refflat_summary_hg19():
+    """sv_annotator's refFlat_summary rows, as strings, indexed by transcript."""
+    return read_tsv(REFFLAT_SUMMARY).set_index("Transcript")
+
+
+def kinase_rows_for(genes):
+    """Each gene's kinase range in both forms: transcript, cds_from, cds_to, and the genomic start, end (ints).
+    A gene without a row in kinase_domains_cds.tsv raises KeyError."""
+    msk = PROFILES / "msk"
+    rows = pd.read_csv(msk / "kinase_domains_cds.tsv", sep="\t").merge(
+        pd.read_csv(msk / "kinase_domains_hg19_genomic.tsv", sep="\t"),
+        left_on=["gene", "transcript"], right_on=["HUGO", "Refseq_transcriptID"])
+    rows = rows.rename(columns={"Start": "start", "End": "end"}).set_index("gene").loc[genes]
+    return list(rows[["transcript", "cds_from", "cds_to", "start", "end"]].itertuples(index=False))
 
 
 def case_kw(row):

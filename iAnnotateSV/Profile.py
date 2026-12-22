@@ -11,7 +11,8 @@ PROFILE_NAMES = ("msk", "none")
 
 class Profile(NamedTuple):
     """One profile's data. `canonical` is gene -> (transcript, reported transcript); `kinase_cds` holds the kinase
-    domains in c. numbers (columns `gene transcript cds_from cds_to`); `fallback_fusions` holds `A:B` names."""
+    domains in c. numbers (columns `gene transcript cds_from cds_to`, the numbers as ints, built from the hg19 ranges
+    by scripts/kinase_to_cds.py); `fallback_fusions` holds `A:B` names."""
 
     name: str
     canonical: dict
@@ -46,6 +47,6 @@ def load_profile(name):
         panel=set(transcripts["Gene"][transcripts["IsPanel"] == "1"]),
         hotspots=set(read_list(hp.DataPath(folder + "hotspots.txt"))),
         tumour_suppressors=set(read_list(hp.DataPath(folder + "tumour_suppressors.txt"))),
-        kinase_cds=pd.DataFrame(columns=["gene", "transcript", "cds_from", "cds_to"]),
+        kinase_cds=_table(folder + "kinase_domains_cds.tsv").astype({"cds_from": int, "cds_to": int}),
         fallback_fusions=set(_table(folder + "oncokb_fusions_2019-01.tsv")["fusion"]),
     )

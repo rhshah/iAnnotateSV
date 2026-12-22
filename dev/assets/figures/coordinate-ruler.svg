@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248" width="1080" height="372" role="img" aria-labelledby="coordinate-ruler-title coordinate-ruler-desc">
+  <title id="coordinate-ruler-title">A genePred exon on a ruler of bases 1 to 12</title>
+  <desc id="coordinate-ruler-desc">An exon covers bases 4 to 9. The genePred file stores its start as 3, the 0-based edge before base 4, and its end as 9, the last base. iAnnotateSV adds 1 to the start when it loads the file. A breakpoint at position 3 is the last intron base, 1bp before the exon.</desc>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919">
+    <!-- transcript track: intron lines, exon box (bases 4 to 9) -->
+    <line x1="96" y1="80" x2="240" y2="80" stroke="#9078ff" stroke-width="2"/>
+    <line x1="528" y1="80" x2="672" y2="80" stroke="#9078ff" stroke-width="2"/>
+    <rect x="240" y="72" width="288" height="16" fill="#3054d8"/>
+    <text x="384" y="64" text-anchor="middle">exon: bases 4 to 9 in code</text>
+    <text x="600" y="64" text-anchor="middle">intron</text>
+    <text x="84" y="84" text-anchor="end" font-weight="600">transcript</text>
+    <!-- bases, 1-based -->
+    <text x="84" y="118" text-anchor="end" font-weight="600">base</text>
+    <text x="84" y="133" text-anchor="end">1-based</text>
+    <rect x="96" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="120" y="125" text-anchor="middle" font-size="16">1</text>
+    <rect x="144" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="168" y="125" text-anchor="middle" font-size="16">2</text>
+    <rect x="192" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="216" y="125" text-anchor="middle" font-size="16">3</text>
+    <rect x="240" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="264" y="125" text-anchor="middle" font-size="16">4</text>
+    <rect x="288" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="312" y="125" text-anchor="middle" font-size="16">5</text>
+    <rect x="336" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="360" y="125" text-anchor="middle" font-size="16">6</text>
+    <rect x="384" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="408" y="125" text-anchor="middle" font-size="16">7</text>
+    <rect x="432" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="456" y="125" text-anchor="middle" font-size="16">8</text>
+    <rect x="480" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="504" y="125" text-anchor="middle" font-size="16">9</text>
+    <rect x="528" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="552" y="125" text-anchor="middle" font-size="16">10</text>
+    <rect x="576" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="600" y="125" text-anchor="middle" font-size="16">11</text>
+    <rect x="624" y="104" width="48" height="32" fill="none" stroke="#191919" stroke-width="1"/>
+    <text x="648" y="125" text-anchor="middle" font-size="16">12</text>
+    <!-- edges, 0-based -->
+    <text x="84" y="160" text-anchor="end" font-weight="600">edge</text>
+    <text x="84" y="175" text-anchor="end">0-based</text>
+    <line x1="96" y1="136" x2="96" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="96" y="164" text-anchor="middle">0</text>
+    <line x1="144" y1="136" x2="144" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="144" y="164" text-anchor="middle">1</text>
+    <line x1="192" y1="136" x2="192" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="192" y="164" text-anchor="middle">2</text>
+    <line x1="240" y1="136" x2="240" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="240" y="164" text-anchor="middle" font-weight="700">3</text>
+    <line x1="288" y1="136" x2="288" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="288" y="164" text-anchor="middle">4</text>
+    <line x1="336" y1="136" x2="336" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="336" y="164" text-anchor="middle">5</text>
+    <line x1="384" y1="136" x2="384" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="384" y="164" text-anchor="middle">6</text>
+    <line x1="432" y1="136" x2="432" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="432" y="164" text-anchor="middle">7</text>
+    <line x1="480" y1="136" x2="480" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="480" y="164" text-anchor="middle">8</text>
+    <line x1="528" y1="136" x2="528" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="528" y="164" text-anchor="middle" font-weight="700">9</text>
+    <line x1="576" y1="136" x2="576" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="576" y="164" text-anchor="middle">10</text>
+    <line x1="624" y1="136" x2="624" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="624" y="164" text-anchor="middle">11</text>
+    <line x1="672" y1="136" x2="672" y2="148" stroke="#191919" stroke-width="1"/>
+    <text x="672" y="164" text-anchor="middle">12</text>
+    <!-- the two file values -->
+    <line x1="240" y1="172" x2="240" y2="188" stroke="#191919" stroke-width="1"/>
+    <text x="240" y="204" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">exonStarts = 3 in the file</text>
+    <text x="240" y="220" text-anchor="middle">0-based: the edge before base 4</text>
+    <text x="240" y="236" text-anchor="middle">ToOneBased adds 1: start 4</text>
+    <line x1="528" y1="172" x2="528" y2="188" stroke="#191919" stroke-width="1"/>
+    <text x="528" y="204" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">exonEnds = 9 in the file</text>
+    <text x="528" y="220" text-anchor="middle">1-based: the last base, 9</text>
+    <text x="528" y="236" text-anchor="middle">kept as 9</text>
+    <!-- breakpoint at position 3 -->
+    <line x1="216" y1="24" x2="216" y2="104" stroke="#e76975" stroke-width="2"/>
+    <circle cx="216" cy="20" r="4" fill="#e76975"/>
+    <rect x="192" y="104" width="48" height="32" fill="none" stroke="#e76975" stroke-width="3"/>
+    <text x="204" y="24" text-anchor="end" font-weight="600">breakpoint at pos 3</text>
+    <text x="204" y="40" text-anchor="end">intron, 1bp before the exon</text>
+  </g>
+</svg>

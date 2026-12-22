@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="1080" height="540" role="img" aria-labelledby="transcript-zones-title transcript-zones-desc">
+  <title id="transcript-zones-title">The zones of a plus-strand transcript, with four breakpoints</title>
+  <desc id="transcript-zones-desc">A transcript of GENE on the plus strand has four exons. Exon 1 starts with the 5'-UTR and exon 4 ends with the 3'-UTR; introns join the exons, and intergenic regions flank the transcript. Four breakpoints carry their site text: 5'-UTR of GENE(+):40bp before coding start; Exon 2 of GENE(+); Intron of GENE(+):300bp before exon 3; 3'-UTR of GENE(+):80bp after coding stop. A legend gives the zone codes: 1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter (never used), 0 intergenic.</desc>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919">
+    <!-- intergenic flanks and introns -->
+    <line x1="16" y1="184" x2="96" y2="184" stroke="#998400" stroke-width="2"/>
+    <line x1="672" y1="184" x2="704" y2="184" stroke="#998400" stroke-width="2"/>
+    <line x1="192" y1="184" x2="256" y2="184" stroke="#9078ff" stroke-width="2"/>
+    <line x1="336" y1="184" x2="480" y2="184" stroke="#9078ff" stroke-width="2"/>
+    <line x1="544" y1="184" x2="592" y2="184" stroke="#9078ff" stroke-width="2"/>
+    <!-- plus-strand chevrons on the introns -->
+    <polyline points="220,179 226,184 220,189" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="372,179 378,184 372,189" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="564,179 570,184 564,189" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <!-- exons: coding parts tall, UTR parts short -->
+    <rect x="144" y="168" width="48" height="32" fill="#3054d8"/>
+    <rect x="256" y="168" width="80" height="32" fill="#3054d8"/>
+    <rect x="480" y="168" width="64" height="32" fill="#3054d8"/>
+    <rect x="592" y="168" width="32" height="32" fill="#3054d8"/>
+    <rect x="96" y="176" width="48" height="16" fill="#219fbd"/>
+    <rect x="624" y="176" width="48" height="16" fill="#219fbd"/>
+    <!-- exon numbers -->
+    <text x="144" y="228" text-anchor="middle">exon 1</text>
+    <text x="296" y="228" text-anchor="middle">exon 2</text>
+    <text x="512" y="228" text-anchor="middle">exon 3</text>
+    <text x="608" y="228" text-anchor="middle">exon 4</text>
+    <text x="704" y="136" text-anchor="end" font-weight="600">GENE, + strand, 5' to 3' →</text>
+    <!-- distances: from the breakpoint to the coding start, the nearer exon, the coding stop -->
+    <line x1="120" y1="156" x2="144" y2="156" stroke="#191919" stroke-width="1"/>
+    <line x1="120" y1="152" x2="120" y2="160" stroke="#191919" stroke-width="1"/>
+    <line x1="144" y1="152" x2="144" y2="160" stroke="#191919" stroke-width="1"/>
+    <line x1="440" y1="204" x2="480" y2="204" stroke="#191919" stroke-width="1"/>
+    <line x1="440" y1="200" x2="440" y2="208" stroke="#191919" stroke-width="1"/>
+    <line x1="480" y1="200" x2="480" y2="208" stroke="#191919" stroke-width="1"/>
+    <line x1="624" y1="204" x2="648" y2="204" stroke="#191919" stroke-width="1"/>
+    <line x1="624" y1="200" x2="624" y2="208" stroke="#191919" stroke-width="1"/>
+    <line x1="648" y1="200" x2="648" y2="208" stroke="#191919" stroke-width="1"/>
+    <!-- breakpoints and their site text -->
+    <line x1="120" y1="28" x2="120" y2="176" stroke="#e76975" stroke-width="2"/>
+    <circle cx="120" cy="184" r="4" fill="#e76975"/>
+    <text x="128" y="40" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5'-UTR of GENE(+):40bp before coding start</text>
+    <line x1="296" y1="76" x2="296" y2="168" stroke="#e76975" stroke-width="2"/>
+    <circle cx="296" cy="184" r="4" fill="#e76975"/>
+    <text x="304" y="88" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Exon 2 of GENE(+)</text>
+    <line x1="440" y1="184" x2="440" y2="256" stroke="#e76975" stroke-width="2"/>
+    <circle cx="440" cy="184" r="4" fill="#e76975"/>
+    <text x="432" y="268" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Intron of GENE(+):300bp before exon 3</text>
+    <line x1="648" y1="192" x2="648" y2="288" stroke="#e76975" stroke-width="2"/>
+    <circle cx="648" cy="184" r="4" fill="#e76975"/>
+    <text x="640" y="300" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3'-UTR of GENE(+):80bp after coding stop</text>
+    <!-- legend: zone codes -->
+    <line x1="16" y1="316" x2="704" y2="316" stroke="#191919" stroke-width="0.5"/>
+    <text x="16" y="344" font-weight="600">zone</text>
+    <rect x="64" y="334" width="16" height="12" fill="#3054d8"/>
+    <text x="88" y="344">1 exon</text>
+    <line x1="144" y1="340" x2="160" y2="340" stroke="#9078ff" stroke-width="2"/>
+    <text x="168" y="344">2 intron</text>
+    <rect x="240" y="336" width="16" height="8" fill="#219fbd"/>
+    <text x="264" y="344">3 3'-UTR, 4 5'-UTR</text>
+    <rect x="408" y="334" width="16" height="12" fill="none" stroke="#007248" stroke-width="2" stroke-dasharray="3 2"/>
+    <text x="432" y="344">5 promoter (off)</text>
+    <line x1="568" y1="340" x2="584" y2="340" stroke="#998400" stroke-width="2"/>
+    <text x="592" y="344">0 intergenic</text>
+  </g>
+</svg>

@@ -1,0 +1,88 @@
+# RNA fusions
+
+Annotate fusion calls from RNA, such as those of STAR-Fusion or Arriba, on the Ensembl hg38 transcripts.
+
+[![Two exon edges and the fusion RNA. EML4 is on the plus strand: breakpoint 2:42295516 is the last base of exon 13, before the intron that leads to exon 14. With --rna its site text is Junction of EML4(+): after exon 13; without --rna it is Exon 13 of EML4(+). ALK is on the minus strand: breakpoint 2:29223528 is the highest base of exon 20, which is its first base along the transcript, after the intron that comes from exon 19. With --rna its site text is Junction of ALK(-): before exon 20; without --rna it is Exon 20 of ALK(-). Below, the fusion RNA joins EML4 exon 13 to ALK exon 20, and the fusion column reads Protein Fusion: in frame {EML4:ALK}.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/rna-edge.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/rna-edge.svg>)
+
+An RNA fusion call names the last base of the 5′ exon and the first base of the 3′ exon. With `--rna`, both are junctions, and the fusion takes the frame of the introns next to them.
+
+## Write the SV table
+
+An RNA caller reports each breakpoint on the edge of an exon:
+
+- the 5′ partner's breakpoint is the last base of its exon, along the transcript;
+- the 3′ partner's breakpoint is the first base of its exon, along the transcript.
+
+On a `-` gene, the first base along the transcript is the highest position of the exon. So the ALK breakpoint above is the end of exon 20 on the chromosome, not its start.
+
+Write the read strands as [RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#rna-fusions>) says: the 5′ partner matches its transcript strand and the 3′ partner does not. For EML4 (`+`, 5′) and ALK (`-`, 3′), both are `0`. The header and the EML4 to ALK row of the test file `tests/fixtures/rna_ids.sv.txt`:
+
+```text
+chr1    pos1    str1    chr2    pos2    str2    id1 id2
+2   42295516    0   2   29223528    0   fusion_1A   fusion_1B
+```
+
+`id1` and `id2` are optional. They name the breakpoints for a breakpoint transcript file (next section).
+
+## Run
+
+```bash
+python "$pkg/iAnnotateSV.py" --rna --no-external -r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz" -i fusions.txt -c transcripts.txt -ofp rna -o out  # (1)!
+```
+
+1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md#call-the-command-line>)). Each option:
+
+   - `--rna` describes a breakpoint on an exon edge that faces an intron as a [junction](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#junction>).
+   - `--no-external` skips the repeat, DGV, COSMIC and kinase-domain annotations.
+   - `-r hg38` names the build, and `-rf` the Ensembl hg38 transcript table that the package holds. Its ids are Ensembl ids without a version, such as `ENST00000318522`.
+   - `-c transcripts.txt` is a breakpoint transcript file: one transcript per breakpoint id ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md#one-transcript-per-breakpoint>)).
+
+`transcripts.txt` for the SV above, the first lines of `tests/fixtures/rna_ids.transcripts.txt`:
+
+```text
+gene    transcript  id
+EML4    ENST00000318522.14  fusion_1A
+ALK ENST00000389048 fusion_1B
+```
+
+The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. The tests check the site and fusion texts of this SV on three Ensembl hg38 transcripts, in `tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column `rna` is `1` for a run with `--rna` and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
+
+```text
+chrom   pos rna match   expected    why
+2   42295516    1   exact   Junction of EML4(+): after exon 13  D2
+2   29223528    1   exact   Junction of ALK(-): before exon 20  D2
+2   42295516    0   exact   Exon 13 of EML4(+)  guard: DNA mode
+```
+
+The rows of `tests/cases/fusions.tsv`:
+
+```text
+chrom1  pos1    str1    chrom2  pos2    str2    rna expected    why
+2   42295516    0   2   29223528    0   1   Protein Fusion: in frame  {EML4:ALK}    D2
+2   42295516    0   2   29223528    0   0   Protein Fusion: mid-exon  {EML4:ALK}    guard: DNA mode
+```
+
+With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons, and the fusion is `mid-exon`.
+
+> [!WARNING]
+>
+> Without `-c`, the run takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#transcript-pick>)). The Ensembl table lists many transcripts per gene. The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
+
+## Junctions
+
+- A junction is in zone 2, the intron zone, and takes the frame of the intron next to it. So two junctions give a frame, as two intron breakpoints do ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md#frame>)).
+- The edge of a UTR exon keeps its UTR text.
+- The outer edges of the first and the last exon face no intron, so they are never junctions.
+- Without `--rna`, a breakpoint on an exon edge is in the exon, and a fusion with it is `mid-exon`.
+
+[RNA junctions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>) gives the rule.
+
+## Without `--no-external`
+
+Without `--no-external`, an hg38 run also writes `rna_Annotated.txt`, `.xlsx` and `.json`. hg38 has no repeat, DGV or UniProt file, so these columns are present and empty:
+
+- `repName-repClass-repFamily:-site1` and `-site2`;
+- `DGv_Name-DGv_VarType-site1` and `-site2`;
+- with `-c`, `kinase_domain1` and `kinase_domain2`.
+
+The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).

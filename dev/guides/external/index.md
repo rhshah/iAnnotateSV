@@ -1,0 +1,50 @@
+# External annotations
+
+A run adds 10 columns from repeat, DGV and COSMIC files after the functional columns. With `-c`, it also adds two kinase-domain columns from a UniProt file, right after `site1` and `site2`.
+
+## Sources
+
+| Columns | Source file in `data/` | Option | Matched by |
+| --- | --- | --- | --- |
+| `repName-repClass-repFamily:-site1`, `-site2` | `repeat_region/BUILD_repeatRegion.tsv` | `-rr` | Chromosome and position: the repeats that contain each breakpoint. |
+| `DGv_Name-DGv_VarType-site1`, `-site2` | `database_of_genomic_variants/BUILD_DGv_Annotation.tsv` | `-dgv` | Chromosome and position: the DGV entries that contain each breakpoint. |
+| `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type`, `CC_Translocation_Partner` | `cosmic/cancer_gene_census.tsv` (COSMIC Cancer Gene Census) | `-cc` | Gene name: `gene1` and `gene2` against the Census symbol. |
+| `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
+| `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
+
+- `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
+- The COSMIC files are the same for every build.
+- Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
+- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+
+[External columns](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source and version of each file.
+
+## Kinase domains
+
+With `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads `canonicalInfo/canonical_transcripts.txt`. Without `-c`, the two columns are absent.
+
+## Skip them
+
+`--no-external` skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `PREFIX_functional.txt` and its log only. With `-c`, the two kinase-domain columns are present and empty.
+
+## Add them later
+
+`AddExternalAnnotations.py` adds the 10 external columns to a `_functional.txt` file. `iAnnotateSV.py` runs it as its last step; you can run it on its own, for example on the output of a `--no-external` run:
+
+```bash
+python "$pkg/AddExternalAnnotations.py" \
+    -r "$pkg/data/repeat_region/hg19_repeatRegion.tsv" \
+    -d "$pkg/data/database_of_genomic_variants/hg19_DGv_Annotation.tsv" \
+    -c "$pkg/data/cosmic/cancer_gene_census.tsv" \
+    -cct "$pkg/data/cosmic/cosmic_fusion_counts.tsv" \
+    -s out/cv6_functional.txt \
+    -ofp cv6_Annotated \
+    -o out
+```
+
+- Its options differ from those of `iAnnotateSV.py`: here `-r` is the repeat file, `-d` the DGV file and `-c` the Census file. All seven options are required.
+- It writes `out/cv6_Annotated.txt`, `.xlsx` and `.json`. On the first-run output, `cv6_Annotated.txt` equals the golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`.
+- `--missing-ok` reads a missing repeat or DGV file as empty. `iAnnotateSV.py` passes it, so a build without those files still runs.
+- It does not add the kinase-domain columns: `iAnnotateSV.py` adds those with `-c`.
+
+[AddExternalAnnotations.py](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#addexternalannotationspy>) lists every option.

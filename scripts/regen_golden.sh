@@ -8,8 +8,9 @@ golden=tests/fixtures/golden
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-# The goldens come from the package data, never from the slices.
-unset IANNOTATESV_DATA_DIR
+# The goldens come from the package data, never from the slices, and never from a live OncoKB call: without a token
+# the OncoKB columns are empty and the MSK wording reads the bundled fallback list.
+unset IANNOTATESV_DATA_DIR ONCOKB_TOKEN
 
 python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/testData.txt \
     -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o "$out"

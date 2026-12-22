@@ -40,7 +40,7 @@ class Breakpoint:
     coding bases), the coding bounds `cds_start` < `cds_end` and the `kinase` range (both genomic) all come from that
     transcript. `chrom` has no `chr`; `transcript` is the reported, unversioned name (None when the profile lists no
     transcript for the gene); `strand` is the transcript's (`''` without one); `zone` is iAnnotateSV's (0 intergenic,
-    1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR); `cytoband` is `''` when no single band holds the position."""
+    1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter); `cytoband` is `''` when no single band holds the position."""
 
     chrom: str
     pos: int
@@ -70,7 +70,7 @@ class Event:
     known_fusion: bool
 
 
-def breakpoint(chrom, pos, gene, tx, zone, bands, profile):
+def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile):
     """The Breakpoint at `chrom`:`pos` named after `gene`, on `tx` (one row of a reference table passed through
     `helper.ToOneBased`) with iAnnotateSV's `zone` on it, `bands` from `Cytoband.load`. With no `tx` (an intergenic
     breakpoint) or a gene the profile does not list, the breakpoint has no transcript model and its cDNA is the g.
@@ -80,7 +80,7 @@ def breakpoint(chrom, pos, gene, tx, zone, bands, profile):
     canonical, reported = profile.canonical.get(gene, ("", None))
     if tx is None or reported is None:
         return Breakpoint(chrom, pos, gene, reported, "", zone, None, None, _genomic(chrom, pos),
-                          _band(bands, chrom, pos), None, None, None, None)
+                          Cytoband.band_or_empty(bands, chrom, pos), None, None, None, None)
     name = hp.StripVersion(tx["#name"])
     exon, intron = sf.exon_intron(tx, pos)
     if zone == 2 and intron is None:
@@ -93,14 +93,25 @@ def breakpoint(chrom, pos, gene, tx, zone, bands, profile):
     # The profile looks a few genes up by another id (PRIM2: ENST00000607273.1) and reports the RefSeq one.
     transcript = reported if name in (hp.StripVersion(canonical), reported) else name
     cdna = sf.breakpoint_cdna(tx, chrom, pos)
-    return Breakpoint(chrom, pos, gene, transcript, tx["strand"], zone, exon, intron, cdna, _band(bands, chrom, pos),
-                      last_exon, cds_start, cds_end, _kinase_range(tx, name, gene, profile))
+    return Breakpoint(chrom, pos, gene, transcript, tx["strand"], zone, exon, intron, cdna,
+                      Cytoband.band_or_empty(bands, chrom, pos), last_exon, cds_start, cds_end,
+                      _kinase_range(tx, name, gene, profile))
 
 
 def fusion_partners(fusion):
     """(A, B) from the `{A:B}` of iAnnotateSV's fusion text, or None when it names no such pair."""
     match = re.search(r"\{([^{}:]+):([^{}:]+)\}", fusion)
     return match.groups() if match else None
+
+
+def known_fusion(fusion, profile, live=None):
+    """Whether the `{A:B}` fusion of iAnnotateSV's `fusion` text counts as known for the wording: OncoKB's `live`
+    answer when there is one, else whether `A:B` is in the profile's fallback list (False when the text names no
+    pair)."""
+    if live is not None:
+        return live
+    partners = fusion_partners(fusion)
+    return partners is not None and "%s:%s" % partners in profile.fallback_fusions
 
 
 def report(event, profile):
@@ -123,13 +134,6 @@ def _name(event):
 
 def _genomic(chrom, pos):
     return "chr%s:g.%s" % (chrom, pos)
-
-
-def _band(bands, chrom, pos):
-    try:
-        return Cytoband.band(bands, chrom, pos)
-    except Cytoband.MissingCytoBand:
-        return ""
 
 
 def _kinase_range(tx, name, gene, profile):
@@ -252,6 +256,9 @@ class _Sv:
         or exon k (type 2); `firstexon` is always 1, as in sv_annotator (IMPACT practice)."""
         if b.bp.last_exon is None:
             raise _Gate("a coding breakpoint has no transcript model")
+        if (b.bp.zone == 1 and b.bp.exon is None) or (b.bp.zone == 2 and b.bp.intron is None):
+            raise _Gate("the transcript gives no %s number at %s:%s" % ("exon" if b.bp.zone == 1 else "intron",
+                                                                       b.bp.chrom, b.bp.pos))
         b.lastexon = str(b.bp.last_exon)
         start, stop = (b.bp.cds_start, b.bp.cds_end) if b.strand == "+" else (b.bp.cds_end, b.bp.cds_start)
         kind = (1 if orientation == 2 else 2) if fusion else (1 if (b.strand == "+") == (orientation == 1) else 2)

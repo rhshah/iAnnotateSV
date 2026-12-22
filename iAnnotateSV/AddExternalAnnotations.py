@@ -14,6 +14,7 @@ import helper as hp
 import AnnotateForRepeatRegion as afr
 import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
+import OutputColumns as oc
 import coloredlogs
 logger = logging.getLogger(__name__)
 
@@ -185,6 +186,9 @@ def main(command=None):
             data.loc[count, "DGv_Name-DGv_VarType-site1"] = "<=>".join(dgv_loc1)
             data.loc[count, "DGv_Name-DGv_VarType-site2"] = "<=>".join(dgv_loc2)
 
+    # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
+    appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]
+    data = data[[column for column in data.columns if column not in appended] + appended]
     # Print to TSV file
     data.to_csv(outFileTxt, sep='\t', index=False)
     # Print to Json

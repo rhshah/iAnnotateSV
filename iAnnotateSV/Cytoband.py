@@ -12,11 +12,15 @@ class MissingCytoBand(Exception):
     """No band, or more than one band, holds the position (sv_annotator raises in both cases)."""
 
 
+def data_path(build):
+    """The band file of `build`, `cytoband/cytoband_<build>.tsv` through `helper.DataPath`; it may not exist."""
+    return hp.DataPath("cytoband/cytoband_%s.tsv" % build)
+
+
 def load(build):
-    """The bands of `build` (`cytoband/cytoband_<build>.tsv` through `helper.DataPath`), columns `chrom start end arm
-    band`, chrom without `chr`, start and end 1-based closed. A build without the file gives an empty frame; the
-    caller warns."""
-    path = hp.DataPath("cytoband/cytoband_%s.tsv" % build)
+    """The bands of `build` (the file at `data_path(build)`), columns `chrom start end arm band`, chrom without `chr`,
+    start and end 1-based closed. A build without the file gives an empty frame; the caller warns."""
+    path = data_path(build)
     if not os.path.isfile(path):
         return pd.DataFrame(columns=COLUMNS)
     # Band names stay text: read as numbers, 11.20 would become 11.2.
@@ -32,3 +36,11 @@ def band(bands, chrom, position):
     if len(hits) != 1:
         raise MissingCytoBand("chr%s:%s lies in %d cytobands, not one" % (chrom, position, len(hits)))
     return hits["arm"].iloc[0] + hits["band"].iloc[0]
+
+
+def band_or_empty(bands, chrom, position):
+    """`band`, or `''` where `band` raises MissingCytoBand."""
+    try:
+        return band(bands, chrom, position)
+    except MissingCytoBand:
+        return ""

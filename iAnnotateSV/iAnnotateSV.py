@@ -14,6 +14,10 @@ import PredictFunction as pf
 import FindCanonicalTranscript as fct
 import AddExternalAnnotations as aea
 import AnnotationForKinaseDomain as kda
+import AnnotateFactsAndProfile as afp
+import Cytoband
+import OncoKB
+import Profile
 from models import *
 import os
 import sys
@@ -164,6 +168,26 @@ def main(command=None):
         action="store_true",
         dest="noExternal",
         help="Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the _functional.txt file")
+    parser.add_argument(
+        "--profile",
+        action="store",
+        dest="profile",
+        default="msk",
+        choices=Profile.PROFILE_NAMES,
+        help="Wording profile for the Note, Annotation, Position and oncokb_sv_type columns [msk]; none omits them")
+    parser.add_argument(
+        "--oncokb-token",
+        action="store",
+        dest="oncokbToken",
+        metavar='TOKEN',
+        help="OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment variable]; never logged")
+    parser.add_argument(
+        "--oncokb-url",
+        action="store",
+        dest="oncokbUrl",
+        default=OncoKB.DEFAULT_URL,
+        metavar='URL',
+        help="OncoKB structural-variant annotation endpoint [%(default)s]")
     args = ""
     if(command is None):
         args = parser.parse_args()
@@ -185,7 +209,14 @@ def main(command=None):
     # Check if file for canonical transcript is given or not
     if(args.canonicalTranscripts):
         args.autoSelect = False
-    
+    args.oncokbToken = args.oncokbToken or os.environ.get("ONCOKB_TOKEN")
+    if not args.oncokbToken:
+        logger.warning("iAnnotateSV: no OncoKB token (--oncokb-token or ONCOKB_TOKEN): the OncoKB columns are empty%s",
+                       "; the MSK wording reads known fusions from the January 2019 list" if args.profile == "msk" else "")
+    if args.profile == "msk" and not args.canonicalTranscripts:
+        logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass "
+                       "-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv to match sv_annotator")
+
     hp.CheckGivenPaths([
         ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),
         ("-cct", args.cctFilename), ("-u", args.uniprot), ("-c", args.canonicalTranscripts)])
@@ -205,6 +236,7 @@ def main(command=None):
         if not args.uniprot:
             args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
             WarnIfMissing(args.uniprot, args.canonicalTranscripts and not args.noExternal)
+        WarnIfMissing(Cytoband.data_path(args.refVersion), True)
         rrPath = args.rrFilename
         dgvPath = args.dgvFilename
         ccPath = args.ccFilename
@@ -269,7 +301,8 @@ def breakpointTranscript(bkpDict, svId):
 
 
 '''
-Process Each Structural Variant
+Process Each Structural Variant: annotate both breakpoints, predict the fusion, add the kinase columns with -c, then
+append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site.
 '''
 
 
@@ -301,6 +334,7 @@ def processSV(svDF, refDF, args):
             'transcript2',
             'site2',
             'fusion'])
+    sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
     for count, row in svDF.iterrows():
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
@@ -312,6 +346,7 @@ def processSV(svDF, refDF, args):
         bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
         ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
         ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
+        sites[count] = (ann1, ann2)
         (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7
         (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ann2 or ("-",)*7
         fusionFunction = "-"
@@ -326,11 +361,10 @@ def processSV(svDF, refDF, args):
             chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
             site2, fusionFunction]
     if(args.canonicalTranscripts):
-        (svDF) = kda.run(annDF, args.refFile, args.canonicalTranscripts,
+        annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
-        return(svDF)
-    else:
-        return(annDF)
+    return(afp.run(annDF, sites, refDF, args.refVersion, Profile.load_profile(args.profile), args.oncokbToken,
+                   args.oncokbUrl))
 
 
 '''

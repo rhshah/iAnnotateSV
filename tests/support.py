@@ -22,6 +22,16 @@ PROFILES = PACKAGE / "data" / "profiles"
 ORACLE = FIXTURES / "sv_annotator" / "oracle.tsv"
 REFFLAT_SUMMARY = FIXTURES / "sv_annotator" / "refflat_summary_hg19.tsv"
 FACTS_TABLE = FIXTURES / "hg19_refseq_facts.sv.table.txt"
+MSK_CANONICAL = PROFILES / "msk" / "canonical_transcripts.tsv"
+EDGE_SVS = FIXTURES / "edge_svs.txt"
+# The 1.3.0 columns of each output file, keyed by (file kind, run with -c); `output-contract.md` lists them.
+_SITES = "chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 {}gene2 transcript2 site2 {}fusion"
+_EXTERNAL = ("Cosmic_Fusion_Counts repName-repClass-repFamily:-site1 repName-repClass-repFamily:-site2 CC_Chr_Band "
+             "CC_Tumour_Types(Somatic) CC_Cancer_Syndrome CC_Mutation_Type CC_Translocation_Partner "
+             "DGv_Name-DGv_VarType-site1 DGv_Name-DGv_VarType-site2").split()
+_FUNCTIONAL = {False: _SITES.format("", "").split(), True: _SITES.format("kinase_domain1 ", "kinase_domain2 ").split()}
+COLUMNS_1_3 = {(kind, c): _FUNCTIONAL[c] + (_EXTERNAL if kind == "annotated" else [])
+               for kind in ("functional", "annotated") for c in (False, True)}
 # Files that the breakpoint-fix plan creates.
 RNA_V1 = FIXTURES / "rna_v1.sv.txt"
 RNA_IDS = FIXTURES / "rna_ids.sv.txt"
@@ -127,10 +137,8 @@ def oracle_event(row):
         tx, zone = None, 0
         if not rows.empty:
             tx, zone = rows.iloc[0], annotate(hp.ExtendPromoterRegion(rows, 3000), chrom, pos)[3]
-        bkps.append(MskReport.breakpoint(chrom, pos, gene, tx, zone, bands, MSK))
-    partners = MskReport.fusion_partners(o.fusion)
-    known = partners is not None and "%s:%s" % partners in MSK.fallback_fusions
-    return MskReport.Event(o.svtype, *bkps, o.fusion, known)
+        bkps.append(MskReport.make_breakpoint(chrom, pos, gene, tx, zone, bands, MSK))
+    return MskReport.Event(o.svtype, *bkps, o.fusion, MskReport.known_fusion(o.fusion, MSK))
 
 
 def refflat_summary_hg19():

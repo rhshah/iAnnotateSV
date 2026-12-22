@@ -17,9 +17,13 @@ def test_msk_report_cases(r):
 
 def test_gating_returns_empty(caplog):
     """Genes off the panel must leave the four profile columns empty with one warning naming the SV: sv_annotator
-    raised there, which would drop the row or stop the run."""
+    raised there, which would drop the row or stop the run. Also an intron site (zone 2) whose transcript gives no
+    intron number, which raised TypeError (None + 1) instead of gating."""
     ev = oracle_event('8')
     ev.bkp1.gene = ev.bkp2.gene = 'NOT_A_GENE'
     assert MskReport.report(ev, MSK) == ('', '', '', '')
     warnings = [rec.getMessage() for rec in caplog.records if rec.levelname == 'WARNING']
     assert len(warnings) == 1 and '15:90523585>15:90628575' in warnings[0]
+    ev = oracle_event('4')
+    ev.bkp1.intron = None
+    assert MskReport.report(ev, MSK) == ('', '', '', '')

@@ -39,10 +39,24 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    transcript and the reference names are compared without their `.N` version (D7).
    In breakpoint mode (`bkpMode=True`, set by `processSV`) it does not read the `-c` file: each row's own
    `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
-7. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
-   adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) and writes
-   `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
-8. Plotting (`-p`) was removed in 1.5.0: `main` stops a run that passes `-p` right after parsing, before it writes
+7. `processSV` then calls `AnnotateFactsAndProfile.run`, which appends the fact columns and, unless `--profile none`,
+   the MSK profile columns (`OutputColumns.FACT`, `OutputColumns.PROFILE`; values in `output-contract.md`). For each
+   site it takes the reference row of the transcript iAnnotateSV chose (the covering row of that name; for an
+   intergenic site, the nearest transcript's row), so the facts and the wording use the same transcript as `site1`
+   and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` from the read strands (as ints; no
+   given type), `SiteFacts.breakpoint_cdna`, `Cytoband.band_or_empty`; then one `OncoKB.annotate` call for the whole
+   run over the unique queries; then `MskReport.make_breakpoint` for each site (no transcript model for an
+   intergenic one), `MskReport.known_fusion` (OncoKB's answer, else the profile's January 2019 list) and
+   `MskReport.report`. A row with a `-` site gets every appended column empty. `main` loads the profile
+   (`--profile`, default `msk`), takes the token from `--oncokb-token`, else `ONCOKB_TOKEN`, and the endpoint from
+   `--oncokb-url`, and logs once per run: a warning that the OncoKB columns are empty when there is no token (never
+   the token or the URL); with `--profile msk` and no `-c`, a warning that the MSK columns use auto-selected
+   transcripts and that `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv` matches sv_annotator; and, like
+   the other default files, one warning when the build has no cytoband file (hg38 until plan 2 Task 7).
+8. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
+   adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) before the
+   appended ones and writes `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
+9. Plotting (`-p`) was removed in 1.5.0: `main` stops a run that passes `-p` right after parsing, before it writes
    anything (decision `2026-12-21-plotting-removed-in-1-5-0.md`).
 
 ## Files written per run (`-ofp PREFIX -o DIR`)
@@ -50,8 +64,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 | Step | File |
 |---|---|
 | `main` | `PREFIX_iAnnotateSV.log` |
-| `main` | `PREFIX_functional.txt` (13 columns, 15 with `-c`) |
-| `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`) |
+| `main` | `PREFIX_functional.txt` (13 columns, 15 with `-c`, then the 9 fact columns and, with the MSK profile, 4 more) |
+| `AddExternalAnnotations` | `PREFIX_Annotated.txt`, `.xlsx`, `.json` (23 columns, 25 with `-c`, then the same appended columns) |
 
 Column lists: `output-contract.md`. Defects still open in this flow, never to be treated as intended behaviour: D11, D13
 (`AnnotateForRepeatRegion`). Fixed in 1.4.0: D6 (`annotateBreakpoint`, so a breakpoint on an unsupported chromosome or
@@ -64,7 +78,7 @@ on one with no transcripts is a `-` row in both modes), D1 and D8 (`SiteDescript
 `AddExternalAnnotations`, so no `_Annotated.txt`, `.xlsx` or `.json`; with `-c` the kinase columns stay present and
 empty). Every data path given on the command line (`-rf -rr -dgv -cc -cct -u -c`) is checked once before
 annotating: a missing file exits with `iAnnotateSV: <option> file not found: <path>`, a Git LFS pointer is
-refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV or UniProt file) logs one warning
-from `main` and its columns are written empty; the readers stay silent.
+refused as `DataPath` refuses it. A missing default file (no hg38 repeat, DGV, UniProt or cytoband file) logs one
+warning from `main` and its columns are written empty; the readers stay silent.
 `AddExternalAnnotations.main` run on its own checks its given `-r -d -c -cct -s` paths the same way;
 `iAnnotateSV.main` calls it with `--missing-ok`, which lets a missing `-r` or `-d` read as empty.

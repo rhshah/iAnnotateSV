@@ -1,7 +1,8 @@
 # Output contract
 
 Source: spec section 4 "Output rule" and decision record `2026-12-19-output-rule.md`. Columns below are read from
-`iAnnotateSV.py` (`processSV`), `AnnotationForKinaseDomain.run` and `AddExternalAnnotations.main`.
+`iAnnotateSV.py` (`processSV`), `AnnotationForKinaseDomain.run`, `AnnotateFactsAndProfile.run` (names in
+`OutputColumns.py`) and `AddExternalAnnotations.main`.
 
 ## The rule
 
@@ -46,11 +47,45 @@ Several hits in one cell are joined with `<=>`.
 A default data file that does not exist for the build (the hg38 repeat, DGV and UniProt files) leaves its columns
 present and empty (repeat, DGV, `kinase_domain1/2`), with one warning from `main` naming the file.
 
+## Appended columns (plan 2, 1.6.0)
+
+After the last column above, in both files (`_Annotated.txt` puts the ten external columns before them): the 9 fact
+columns (`OutputColumns.FACT`), always written, then the 4 MSK profile columns (`OutputColumns.PROFILE`,
+sv_annotator's names), unless `--profile none`. Both are computed on the transcript iAnnotateSV chose for each site.
+A row with a `-` site (an unsupported chromosome, or one with no transcripts) has every appended cell empty.
+
+| Column | Value |
+|---|---|
+| `svtype` | `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`, inferred from the chromosomes and read strands (`SiteFacts.sv_type`) |
+| `cdna1`, `cdna2` | the site's HGVS c. position on the chosen transcript (`c.1012`, `c.667+1302`, `c.3173-644`); a UTR, non-coding, intergenic or out-of-transcript site is `chrN:g.POS` (`SiteFacts.breakpoint_cdna`) |
+| `cytoband1`, `cytoband2` | arm and band (`q34.12`); empty when no single band holds the site or the build has no cytoband file (hg38 until plan 2 Task 7) |
+| `oncokb_known_fusion` | `True` or `False` (OncoKB's `variantExist` for the exact query); empty without a live answer |
+| `oncokb_oncogenic` | OncoKB's `oncogenic` text (for example `Oncogenic`, `Likely Oncogenic`, `Unknown`); empty without a live answer |
+| `oncokb_highest_level` | OncoKB's highest sensitive level (for example `LEVEL_1`); empty when OncoKB gives none or without a live answer |
+| `oncokb_source` | `live` when OncoKB answered this row's query; otherwise `fallback-2019-01` with the MSK profile (the wording read known fusions from the bundled January 2019 list) and empty with `--profile none` |
+| `Note` | sv_annotator's note, starting `Note: ` |
+| `Annotation` | sv_annotator's annotation, for example `EML4 (NM_019063) - ALK (NM_004304) fusion: c.667+1302:EML4_c.3173-644:ALKinv` or `BCR (NM_004327) - ABL1 (NM_005157) fusion: t(9;22)(q34.12;q11.23)(chr9:g.133729722::chr22:g.23632014)` |
+| `Position` | sv_annotator's position (`EML4 exon 6 to ALK exon 20`, `exons 8 - 11`, `intron 5`) |
+| `oncokb_sv_type` | `FUSION` for a known fusion, `vIII`, `CTD` or `KDD` for those EGFR alterations, else empty |
+
+The OncoKB query of a row is `(geneA, geneB, svtype, functional_fusion)`: the `{A:B}` partners of the `fusion` text,
+else `gene1` and `gene2`; `functional_fusion` is true when `fusion` starts with `Protein Fusion` or
+`Transcript Fusion`. One call covers the run, and only with a token (`--oncokb-token` or `ONCOKB_TOKEN`); without
+one, or when the call fails, the three OncoKB value columns are empty and one warning says so.
+The four profile columns are empty, with one warning naming the SV, where sv_annotator raised: neither gene on the
+MSK panel, no breakpoint both on the panel and coding, no single cytoband for a translocation site, a coding site
+with no transcript model or no exon or intron number, a fusion text naming other genes, unresolved CDKN2A isoforms.
+
+Without `-c`, iAnnotateSV picks transcripts itself, so the MSK columns can use transcripts sv_annotator does not
+(`main` warns once; pass `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv` to match sv_annotator). Known
+effect, kept as sv_annotator's rule: a kinase gene on a transcript other than the one of the profile's kinase table
+has no kinase range, so a hotspot kinase partner turns a known fusion into a `rearrangement`, the Note gains the
+Archer paragraph, and `oncokb_sv_type` is empty. sv_annotator's own test SVs and every difference from its output
+are in `tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
+
 ## Where new columns go
 
-After the last existing column of each file, in both files. Planned order of the next releases (plan 2, 1.6.0): the
-fact columns `svtype cdna1 cdna2 cytoband1 cytoband2 oncokb_known_fusion oncokb_oncogenic oncokb_highest_level
-oncokb_source`, then with the MSK profile `Note Annotation Position oncokb_sv_type` (sv_annotator's names).
-When a later change adds columns, add them to this file in the same commit and regenerate the goldens
-(`validation-gates.md`); a golden gains the new columns and `golden_diff.py` prints `added column  NAME` for each.
-Existing cells do not change, except for a listed defect fix.
+After the last existing column of each file, in both files, after the columns above. When a later change adds
+columns, add them to this file in the same commit and regenerate the goldens (`validation-gates.md`); a golden gains
+the new columns and `golden_diff.py` prints `added column  NAME` for each. Existing cells do not change, except for
+a listed defect fix.

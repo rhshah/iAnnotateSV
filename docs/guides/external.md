@@ -1,7 +1,7 @@
 # External annotations
 
-After the functional columns, a run adds 10 columns from repeat, DGV and COSMIC files, and with `-c` two kinase-domain
-columns from a UniProt file.
+A run adds 10 columns from repeat, DGV and COSMIC files after the functional columns. With `-c`, it also adds two
+kinase-domain columns from a UniProt file, right after `site1` and `site2`.
 
 ## Sources
 
@@ -11,7 +11,7 @@ columns from a UniProt file.
 | `DGv_Name-DGv_VarType-site1`, `-site2` | `database_of_genomic_variants/BUILD_DGv_Annotation.tsv` | `-dgv` | Chromosome and position: the DGV entries that contain each breakpoint. |
 | `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type`, `CC_Translocation_Partner` | `cosmic/cancer_gene_census.tsv` (COSMIC Cancer Gene Census) | `-cc` | Gene name: `gene1` and `gene2` against the Census symbol. |
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
-| `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | The transcript of each breakpoint and its UniProt protein-kinase domain. |
+| `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
 
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are
   empty ([Builds](builds.md)).

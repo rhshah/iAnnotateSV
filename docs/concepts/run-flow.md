@@ -50,8 +50,10 @@ it finds the transcripts that hold the position, gives each a zone, picks one tr
 2. It opens the log, `DIR/PREFIX_iAnnotateSV.log`.
 3. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A
    missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
-4. It fills each data path that is not given with the package file for the build that `-r` names. A missing default
-   repeat, DGV or UniProt file logs one warning, and its columns are written empty.
+4. It fills each data path that is not given with a package file. The repeat, DGV and UniProt files follow the build
+   that `-r` names. The COSMIC files are the same for every build. A missing default repeat, DGV or UniProt file logs
+   one warning, and its columns are written empty. The UniProt warning needs `-c`. With `--no-external`, there are no
+   such warnings.
 5. It reads the transcript table and adds 1 to every start with `helper.ToOneBased`
    ([Coordinates](coordinates.md#genepred-starts)).
 6. It calls `helper.ExtendPromoterRegion`. The function copies `txStart` and `txEnd` into `geneStart` and `geneEnd`,

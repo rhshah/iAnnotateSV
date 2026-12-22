@@ -58,7 +58,8 @@ IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q    # needs t
 bash scripts/regen_golden.sh && git diff --stat tests/fixtures/golden  # regenerate goldens
 python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
 python scripts/check_data.py tree                         # LFS files match their pointers
-python scripts/docs_sync.py --write                       # after a CLI or column change; --check is a CI gate
+python scripts/docs_sync.py --write                       # after a CLI or column change
+python scripts/docs_sync.py --check                       # docs sync gate (CI runs it)
 python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt   # docs env; any Python >= 3.11
 .venv-docs/bin/zensical serve                             # preview the site
 .venv-docs/bin/zensical build --strict                    # docs gate
@@ -74,6 +75,9 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
   fixes a listed defect.
 - `ruff check .`: clean.
+- `python scripts/docs_sync.py --check`: exits 0. After a CLI or column change, run `--write` first.
+- `.venv-docs/bin/zensical build --strict`: exits 0 with no warning, when `docs/`, `mkdocs.yml` or a docstring
+  changed.
 
 If a test or golden fails, fix the code, never the test or the golden.
 

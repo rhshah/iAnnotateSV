@@ -55,6 +55,8 @@ jobs:
           key: docs-cache-${{ hashFiles('requirements-docs.txt') }}-${{ github.run_id }}
           restore-keys: docs-cache-${{ hashFiles('requirements-docs.txt') }}-
       - run: pip install -r requirements-docs.txt
+      # The build that `mike deploy` runs is not strict, so a manual run would otherwise skip the check.
+      - run: zensical build --strict
       - name: Git identity for mike
         run: |
           git config user.name "github-actions[bot]"

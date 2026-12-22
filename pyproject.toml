@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "iAnnotateSV"
-version = "1.4.0"
+version = "1.5.0"
 description = "iAnnotateSV is a Python library and command-line software toolkit to annotate structural variants detected from Next Generation DNA sequencing data."
 authors = ["Ronak Shah <shahr2@mskcc.org>"]
 readme = "docs/README.md"

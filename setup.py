@@ -12,7 +12,7 @@ setup(
       long_description='See Readme',
       include_package_data=True,
       url='https://github.com/rhshah/iAnnotateSV',
-       download_url = 'https://github.com/rhshah/iAnnotateSV/tarball/1.4.0', 
+       download_url = 'https://github.com/rhshah/iAnnotateSV/tarball/1.5.0', 
       author=iAnnotateSV.__author__,
       author_email='rons.shah@gmail.com',
       license=iAnnotateSV.__license__,

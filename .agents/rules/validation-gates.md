@@ -23,7 +23,7 @@ Rules around the gates:
 - A golden is regenerated only by `scripts/regen_golden.sh`, after unmodified code produced the old one. Never edit
   a golden by hand.
 - A commit that changes a golden contains: the regenerated golden files, the `golden_diff.py` output pasted in the
-  message, and for **every changed row its defect ID** (D1-D13) or the decision it follows. A cell with no ID means
+  message, and for **every changed row its defect ID** (from the spec's section 2 table) or the decision it follows. A cell with no ID means
   the change is a bug; fix the code, not the golden. A change in a functional golden repeats in the matching
   annotated golden; external columns change only in rows whose `gene1` or `gene2` changed. Added columns (only
   `added column` lines) need no defect ID: the commit lists them in `output-contract.md`. `regen_golden.sh` unsets

@@ -7,7 +7,7 @@ Source: spec section 4 "Output rule" and decision record `2026-12-19-output-rule
 ## The rule
 
 With today's input format, the existing columns of both files keep their **names, order and values**, except where a
-listed defect fix applies (D1-D13 in the spec). Every changed golden row names its defect. New results go in **new
+listed defect fix applies (a defect ID in the spec's section 2 table). Every changed golden row names its defect. New results go in **new
 columns after all existing columns, in both files**: never inserted among them, never renamed, never reordered.
 New inputs get their own outputs (VCF in gives annotated VCF out; the API returns JSON).
 
@@ -82,7 +82,8 @@ Kinase domains (S5): once per run, each gene's domain is placed on the build in 
 numbers (`kinase_domains_cds.tsv`) on the kinase table's own transcript, found in the reference without its version
 (`MskReport.place_kinase_domains`). Where the reference lacks that transcript (an Ensembl `-rf` table, so the RNA
 workflow), the domain is placed on the build's shipped RefSeq table (`references/<build>.sv.table.txt`) instead, read
-only then: a genomic range depends only on the build. Every site of that gene uses that genomic range, whatever
+only then: a genomic range depends only on the build; a shipped table that is missing or a Git LFS pointer is skipped
+with one warning naming it, never an error. Every site of that gene uses that genomic range, whatever
 transcript the site is on. Where neither table places it, the domain is unknown, and an SV with a coding site in
 that kinase gene gets empty profile columns and one warning saying to pass `-rf` a table that has the transcript,
 never a Note saying the SV does not include the kinase domain. The Note's opening words drop the transcript ids,

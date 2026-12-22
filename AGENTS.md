@@ -4,7 +4,7 @@ iAnnotateSV is a Python CLI that annotates structural variants (SVs) from a tabl
 (`chr1 pos1 str1 chr2 pos2 str2`). For each breakpoint it names the gene, transcript and site (exon, intron, UTR,
 promoter, intergenic), predicts the effect of the pair (fusion, deletion, duplication, inversion, frame), and adds
 repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules is
-`docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (the "spec"; defect IDs D1-D13).
+`docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (the "spec"; its section 2 table lists the defect IDs).
 
 ## Layout (`iAnnotateSV/`, flat imports such as `import helper as hp`)
 

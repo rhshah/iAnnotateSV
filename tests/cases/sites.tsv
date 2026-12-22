@@ -23,3 +23,6 @@ chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
 2	42169353	1	prefix	5'-UTR of EML4(+)	guard: outer edge
 2	42332548	1	prefix	3'-UTR of EML4(+)	guard: outer edge
 2	42295516	0	exact	Exon 13 of EML4(+)	guard: DNA mode
+2	42264930	0	exact	Exon 7 of EML4(+)	D16: exon over the first candidate's intron
+2	42264900	0	exact	Intron of EML4(+):19bp before exon 7	D16: nearer intron of two
+2	42303200	0	exact	Exon 15 of EML4(+)	D16: exon over another isoform's 5'-UTR

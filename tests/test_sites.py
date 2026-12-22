@@ -26,11 +26,13 @@ def test_site_cases(ref_mini, row):
 
 @pytest.mark.parametrize('row', DESCRIBED, ids=case_id)
 def test_list_mode_matches_auto(ref_mini, row):
-    """The `-c` list mode and auto mode disagree on a site (text, zone, strand, intron number or frame): each
-    mode had its own copy of the code, and auto mode's copy read the frame from the zone column (D1)."""
-    auto = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))[2:]
-    lists = annotate(ref_mini, row['chrom'], int(row['pos']), auto=False, **case_kw(row))[2:]
-    assert auto == tuple(None if values[0] == 'Null' else values[0] for values in lists)
+    """The `-c` list mode and auto mode disagree on a site (text, zone, strand, intron number or frame) of the
+    transcript auto mode picks: each mode had its own copy of the code, and auto mode's copy read the frame from the
+    zone column (D1)."""
+    auto = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))
+    lists = annotate(ref_mini, row['chrom'], int(row['pos']), auto=False, **case_kw(row))
+    i = lists[1].index(auto[1])
+    assert auto[2:] == tuple(None if values[i] == 'Null' else values[i] for values in lists[2:])
 
 
 def test_missing_gene_name(ref_mini):

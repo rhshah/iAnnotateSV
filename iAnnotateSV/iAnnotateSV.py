@@ -214,8 +214,8 @@ def main(command=None):
         logger.warning("iAnnotateSV: no OncoKB token (--oncokb-token or ONCOKB_TOKEN): the OncoKB columns are empty%s",
                        "; the MSK wording reads known fusions from the January 2019 list" if args.profile == "msk" else "")
     if args.profile == "msk" and not args.canonicalTranscripts:
-        logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass "
-                       "-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv to match sv_annotator")
+        logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass -c %s to match sv_annotator",
+                       hp.DataPath("profiles/msk/canonical_transcripts.tsv"))
 
     hp.CheckGivenPaths([
         ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),

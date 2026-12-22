@@ -23,7 +23,6 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     genes that gets MSK wording or loses its facts; an intergenic site written as a c. position. Also the run-level
     messages (the MSK profile without `-c`, no OncoKB token) missing or repeated."""
     use_test_data(monkeypatch)
-    monkeypatch.delenv('ONCOKB_TOKEN', raising=False)
     run_cli(f'-r hg19 -i {EDGE_SVS} -ofp t -o {tmp_path}')
     out = read_tsv(tmp_path / 't_Annotated.txt')
     error = (out.site1 == '-') | (out.site2 == '-')

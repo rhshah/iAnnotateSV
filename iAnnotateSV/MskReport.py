@@ -4,8 +4,9 @@ Ported from andurill/sv_annotator (commit de479f1, MIT, Copyright 2019 GowthamJ;
 licenses/sv_annotator-LICENSE.txt): `main/models.py` (`bkp.expand`, `sv.expand`), `main/annotation.py` and
 `main/notes.py`. The wording is copied exactly, odd spacing included. What changed (spec section 2): every fact of a
 breakpoint comes from one transcript and from fields, not from iAnnotateSV's site text (S1, S2); there is no VEP (S3);
-kinase status is computed in a plain loop (S4); EGFR vIII, CTD and KDD come from the exon numbers (S6). Where
-sv_annotator raises, `report` returns four empty strings and logs one warning.
+kinase status is computed in a plain loop (S4), on kinase domains placed on the reference in use (S5); EGFR vIII,
+CTD and KDD come from the exon numbers (S6). Where sv_annotator raises, `report` returns four empty strings and logs
+one warning.
 """
 import logging
 import re
@@ -37,8 +38,9 @@ CLINICAL_WARNING = (
 @dataclass
 class Breakpoint:
     """One breakpoint on one transcript (S1): exon and intron numbers, `cdna`, `last_exon` (the last exon holding
-    coding bases), the coding bounds `cds_start` < `cds_end` and the `kinase` range (both genomic) all come from that
-    transcript. `chrom` has no `chr`; `transcript` is the reported, unversioned name (None when the profile lists no
+    coding bases) and the coding bounds `cds_start` < `cds_end` (genomic) all come from that transcript; `kinase` is
+    the gene's kinase domain (low, high) from `place_kinase_domains`, whatever the transcript (None: unknown, or not
+    a kinase gene). `chrom` has no `chr`; `transcript` is the reported, unversioned name (None when the profile lists no
     transcript for the gene); `strand` is the transcript's (`''` without one); `zone` is iAnnotateSV's (0 intergenic,
     1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter); `cytoband` is `''` when no single band holds the position."""
 
@@ -70,17 +72,19 @@ class Event:
     known_fusion: bool
 
 
-def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile):
+def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases):
     """The Breakpoint at `chrom`:`pos` named after `gene`, on `tx` (one row of a reference table passed through
-    `helper.ToOneBased`) with iAnnotateSV's `zone` on it, `bands` from `Cytoband.load`. With no `tx` (an intergenic
-    breakpoint) or a gene the profile does not list, the breakpoint has no transcript model and its cDNA is the g.
-    form; as in sv_annotator, its transcript is then the gene's reported canonical one (None for an unlisted gene).
-    An RNA junction (zone 2 on an exon edge) gets the intron the edge faces."""
+    `helper.ToOneBased`) with iAnnotateSV's `zone` on it, `bands` from `Cytoband.load`, `kinases` from
+    `place_kinase_domains` on the same reference. With no `tx` (an intergenic breakpoint) or a gene the profile does
+    not list, the breakpoint has no transcript model and its cDNA is the g. form; as in sv_annotator, its transcript is
+    then the gene's reported canonical one (None for an unlisted gene). An RNA junction (zone 2 on an exon edge) gets
+    the intron the edge faces."""
     chrom = str(chrom).removeprefix("chr")
     canonical, reported = profile.canonical.get(gene, ("", None))
+    kinase = kinases.get((gene, chrom))
     if tx is None or reported is None:
         return Breakpoint(chrom, pos, gene, reported, "", zone, None, None, _genomic(chrom, pos),
-                          Cytoband.band_or_empty(bands, chrom, pos), None, None, None, None)
+                          Cytoband.band_or_empty(bands, chrom, pos), None, None, None, kinase)
     name = hp.StripVersion(tx["#name"])
     exon, intron = sf.exon_intron(tx, pos)
     if zone == 2 and intron is None:
@@ -94,8 +98,7 @@ def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile):
     transcript = reported if name in (hp.StripVersion(canonical), reported) else name
     cdna = sf.breakpoint_cdna(tx, chrom, pos)
     return Breakpoint(chrom, pos, gene, transcript, tx["strand"], zone, exon, intron, cdna,
-                      Cytoband.band_or_empty(bands, chrom, pos), last_exon, cds_start, cds_end,
-                      _kinase_range(tx, name, gene, profile))
+                      Cytoband.band_or_empty(bands, chrom, pos), last_exon, cds_start, cds_end, kinase)
 
 
 def fusion_partners(fusion):
@@ -136,18 +139,25 @@ def _genomic(chrom, pos):
     return "chr%s:g.%s" % (chrom, pos)
 
 
-def _kinase_range(tx, name, gene, profile):
-    """The gene's kinase domain in genomic bases (low, high), when `tx` is the transcript the profile's c. numbers
-    are on (S1); else None."""
-    kinase = profile.kinase_cds
-    rows = kinase[(kinase["gene"] == gene) & (kinase["transcript"].map(hp.StripVersion) == name)]
-    if rows.empty:
-        return None
-    try:
-        ends = [int(sf.genomic_from_cds(tx, n)) for n in (rows["cds_from"].iloc[0], rows["cds_to"].iloc[0])]
-    except ValueError:  # the build's transcript is shorter than the range
-        return None
-    return min(ends), max(ends)
+def place_kinase_domains(ref, profile):
+    """The profile's kinase domains on the reference in use (S5): {(gene, chrom without `chr`): (low, high)} genomic
+    bases, each from the c. numbers on the kinase table's own transcript, found in `ref` (a reference table passed
+    through `helper.ToOneBased`) without its version; the first row per chromosome. A gene whose transcript is not in
+    `ref` (an Ensembl table) or is shorter than the range is left out: its domain is unknown, and `report` leaves
+    the profile columns empty for an SV that needs it. Run once per reference."""
+    kinase = profile.kinase_cds.assign(name=profile.kinase_cds["transcript"].map(hp.StripVersion))
+    names = ref["#name"].map(hp.StripVersion)
+    placed = {}
+    for _, tx in ref[names.isin(set(kinase["name"]))].iterrows():
+        row = kinase[kinase["name"] == hp.StripVersion(tx["#name"])].iloc[0]
+        key = (row["gene"], str(tx["chrom"]).removeprefix("chr"))
+        if key in placed:
+            continue
+        try:
+            placed[key] = tuple(sorted(int(sf.genomic_from_cds(tx, n)) for n in (row["cds_from"], row["cds_to"])))
+        except ValueError:  # the build's transcript is shorter than the range
+            pass
+    return placed
 
 
 class _Bkp:
@@ -337,9 +347,11 @@ class _Sv:
         """`get_kinase_status`: how much of the kinase domain lies in the breakpoint's `sites`."""
         if not b.is_kinase:
             return
-        if b.sites is None or b.bp.kinase is None:
-            logger.warning("MskReport: %s: cannot find the %s for %s", self.name,
-                           "breakpoint site positions" if b.sites is None else "kinase domain", b.gene)
+        if b.bp.kinase is None:
+            # Unknown is not absent: the Note would say the SV does not include the kinase domain.
+            raise _Gate("the kinase domain of %s is not on this reference" % b.gene)
+        if b.sites is None:
+            logger.warning("MskReport: %s: cannot find the breakpoint site positions for %s", self.name, b.gene)
             return
         (low, high), (k_low, k_high) = sorted(b.sites), b.bp.kinase
         # sv_annotator's overlap is high - low of the shared span, so a span sharing one base counts as none.

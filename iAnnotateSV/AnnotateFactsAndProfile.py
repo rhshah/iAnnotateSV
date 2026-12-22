@@ -20,13 +20,15 @@ def run(annDF, sites, refDF, build, profile, token, url):
     """`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None.
     `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets
     every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`),
-    `build` names the cytoband file, and `token` and `url` go to `OncoKB.annotate`."""
+    `build` names the cytoband file, and `token` and `url` go to `OncoKB.annotate`. The profile's kinase domains are
+    placed on `refDF` once (`MskReport.place_kinase_domains`)."""
     bands = Cytoband.load(build)
+    kinases = MskReport.place_kinase_domains(refDF, profile) if profile is not None else {}
     svs = {i: _Sv(annDF.loc[i], pair, refDF) for i, pair in sites.items() if all(pair)}
     live = OncoKB.annotate([sv.query for sv in svs.values()], token, url)
     new = pd.DataFrame("", index=annDF.index, columns=oc.FACT + (oc.PROFILE if profile is not None else []))
     for i, sv in svs.items():
-        new.loc[i] = sv.columns(bands, live.get(sv.query), profile)
+        new.loc[i] = sv.columns(bands, kinases, live.get(sv.query), profile)
     return pd.concat([annDF, new], axis=1)
 
 
@@ -63,10 +65,11 @@ class _Sv:
         genes = MskReport.fusion_partners(self.fusion) or tuple(site.gene for site in self.sites)
         self.query = (*genes, self.svtype, self.fusion.startswith(FUSION_PREFIXES))
 
-    def columns(self, bands, result, profile):
-        """The row's new cells: the facts, then with `profile` its four columns. `result` is OncoKB's answer for the
-        query, or None (no token, a failed lookup, or a query the reply left out); the wording then reads known
-        fusions from the profile's fallback list."""
+    def columns(self, bands, kinases, result, profile):
+        """The row's new cells: the facts, then with `profile` its four columns (`kinases` from
+        `MskReport.place_kinase_domains`). `result` is OncoKB's answer for the query, or None (no token, a failed
+        lookup, or a query the reply left out); the wording then reads known fusions from the profile's fallback
+        list."""
         facts = [self.svtype, *(sf.breakpoint_cdna(s.tx, s.chrom, s.pos) for s in self.sites),
                  *(Cytoband.band_or_empty(bands, s.chrom, s.pos) for s in self.sites)]
         if result is not None:
@@ -77,6 +80,6 @@ class _Sv:
             return facts
         known = MskReport.known_fusion(self.fusion, profile, None if result is None else result.known_fusion)
         # An intergenic site has no transcript model (MskReport.make_breakpoint), whatever its nearest transcript.
-        bkps = [MskReport.make_breakpoint(s.chrom, s.pos, s.gene, s.tx if s.zone else None, s.zone, bands, profile)
-                for s in self.sites]
+        bkps = [MskReport.make_breakpoint(s.chrom, s.pos, s.gene, s.tx if s.zone else None, s.zone, bands, profile,
+                                          kinases) for s in self.sites]
         return facts + list(MskReport.report(MskReport.Event(self.svtype, *bkps, self.fusion, known), profile))

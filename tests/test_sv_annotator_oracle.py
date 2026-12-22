@@ -14,7 +14,6 @@ def test_oracle_differences_are_all_listed(tmp_path, monkeypatch):
     drifting on real SVs. The run: hg19 slices, `-c` the MSK canonical list, no OncoKB token; a row the run cannot
     take (no read strands) is an `all` difference; sv_annotator's `None` reads as empty."""
     use_test_data(monkeypatch)
-    monkeypatch.delenv('ONCOKB_TOKEN', raising=False)
     oracle = read_tsv(ORACLE).replace('None', '').set_index('row')
     svs = oracle[oracle.strands != 'none']
     svs[['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2']].to_csv(tmp_path / 'svs.txt', sep='\t', index=False)

@@ -45,13 +45,14 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    intergenic site, the nearest transcript's row), so the facts and the wording use the same transcript as `site1`
    and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` from the read strands (as ints; no
    given type), `SiteFacts.breakpoint_cdna`, `Cytoband.band_or_empty`; then one `OncoKB.annotate` call for the whole
-   run over the unique queries; then `MskReport.make_breakpoint` for each site (no transcript model for an
-   intergenic one), `MskReport.known_fusion` (OncoKB's answer, else the profile's January 2019 list) and
-   `MskReport.report`. A row with a `-` site gets every appended column empty. `main` loads the profile
+   run over the unique queries; then, with a profile, `MskReport.place_kinase_domains` once (each kinase gene's
+   domain placed on the loaded reference from the kinase table's own transcript), `MskReport.make_breakpoint` for
+   each site (no transcript model for an intergenic one; the gene's placed kinase domain whatever its transcript),
+   `MskReport.known_fusion` (OncoKB's answer, else the profile's January 2019 list) and `MskReport.report`. A row with a `-` site gets every appended column empty. `main` loads the profile
    (`--profile`, default `msk`), takes the token from `--oncokb-token`, else `ONCOKB_TOKEN`, and the endpoint from
    `--oncokb-url`, and logs once per run: a warning that the OncoKB columns are empty when there is no token (never
    the token or the URL); with `--profile msk` and no `-c`, a warning that the MSK columns use auto-selected
-   transcripts and that `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv` matches sv_annotator; and, like
+   transcripts, naming the path of `profiles/msk/canonical_transcripts.tsv` to pass as `-c`; and, like
    the other default files, one warning when the build has no cytoband file (hg38 until plan 2 Task 7).
 8. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) before the

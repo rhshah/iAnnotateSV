@@ -118,6 +118,12 @@ def facts_tx(name):
 
 
 @functools.cache
+def facts_kinases():
+    """The MSK profile's kinase domains placed on the hg19 facts fixture."""
+    return MskReport.place_kinase_domains(_facts_table(), MSK)
+
+
+@functools.cache
 def _oracle_hg19():
     return read_tsv(ORACLE).set_index("row"), Cytoband.load("hg19")
 
@@ -126,7 +132,7 @@ def oracle_event(row):
     """The MskReport.Event of one oracle row on the hg19 facts fixture. Each breakpoint is on its gene's MSK canonical
     transcript where that transcript covers it, its zone found by AnnotateEachBreakpoint on that one row (S1: one
     transcript per breakpoint); elsewhere it has no transcript (sv_annotator's intergenic rule: zone 0, g. form).
-    `known_fusion` comes from the profile's fallback list."""
+    The kinase domains are placed on the same fixture; `known_fusion` comes from the profile's fallback list."""
     oracle, bands = _oracle_hg19()
     o, table = oracle.loc[str(row)], _facts_table()
     bkps = []
@@ -137,7 +143,7 @@ def oracle_event(row):
         tx, zone = None, 0
         if not rows.empty:
             tx, zone = rows.iloc[0], annotate(hp.ExtendPromoterRegion(rows, 3000), chrom, pos)[3]
-        bkps.append(MskReport.make_breakpoint(chrom, pos, gene, tx, zone, bands, MSK))
+        bkps.append(MskReport.make_breakpoint(chrom, pos, gene, tx, zone, bands, MSK, facts_kinases()))
     return MskReport.Event(o.svtype, *bkps, o.fusion, MskReport.known_fusion(o.fusion, MSK))
 
 

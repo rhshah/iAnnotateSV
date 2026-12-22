@@ -13,7 +13,7 @@ New inputs get their own outputs (VCF in gives annotated VCF out; the API return
 
 ## `PREFIX_functional.txt`
 
-13 columns without `-c`:
+The 1.3.0 columns, then the appended columns below (9, or 13 with the MSK profile). 13 columns without `-c`:
 
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 gene2 transcript2 site2 fusion`
 
@@ -27,7 +27,8 @@ are still present and empty.
 
 ## `PREFIX_Annotated.txt` (also written as `.xlsx` and `.json`)
 
-The functional columns, then these 10 external columns in this order: 23 columns without `-c`, 25 with `-c`.
+The 1.3.0 functional columns, then these 10 external columns in this order (23 columns without `-c`, 25 with
+`-c`), then the appended columns below.
 
 1. `Cosmic_Fusion_Counts`
 2. `repName-repClass-repFamily:-site1`
@@ -74,14 +75,23 @@ else `gene1` and `gene2`; `functional_fusion` is true when `fusion` starts with 
 one, or when the call fails, the three OncoKB value columns are empty and one warning says so.
 The four profile columns are empty, with one warning naming the SV, where sv_annotator raised: neither gene on the
 MSK panel, no breakpoint both on the panel and coding, no single cytoband for a translocation site, a coding site
-with no transcript model or no exon or intron number, a fusion text naming other genes, unresolved CDKN2A isoforms.
+with no transcript model or no exon or intron number, a fusion text naming other genes, unresolved CDKN2A isoforms;
+and one case sv_annotator did not have: a coding kinase-gene site whose kinase domain is not on the reference (below).
+
+Kinase domains (S5): once per run, each gene's domain is placed on the reference in use, from the profile's c.
+numbers (`kinase_domains_cds.tsv`) on the kinase table's own transcript, found in the reference without its version
+(`MskReport.place_kinase_domains`). Every site of that gene uses that genomic range, whatever transcript the site is
+on. Where the reference lacks that transcript (an Ensembl `-rf` table) the domain is unknown, and an SV with a
+coding site in that kinase gene gets empty profile columns and one warning, never a Note saying the SV does not
+include the kinase domain.
 
 Without `-c`, iAnnotateSV picks transcripts itself, so the MSK columns can use transcripts sv_annotator does not
-(`main` warns once; pass `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv` to match sv_annotator). Known
-effect, kept as sv_annotator's rule: a kinase gene on a transcript other than the one of the profile's kinase table
-has no kinase range, so a hotspot kinase partner turns a known fusion into a `rearrangement`, the Note gains the
-Archer paragraph, and `oncokb_sv_type` is empty. sv_annotator's own test SVs and every difference from its output
-are in `tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
+(`main` warns once and prints the path of `profiles/msk/canonical_transcripts.tsv`; pass it as `-c` to match
+sv_annotator). Even with that list, FindCanonicalTranscript's gene rule takes the first candidate gene at the site
+that the list names (`FindCanonicalTranscript.py`, the `for gene in geneList` loop), not the lowest zone; with the
+MSK list's ~18,000 genes this can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead of
+PSMC5 exon 1). sv_annotator's own test SVs and every difference from its output are in
+`tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
 
 ## Where new columns go
 

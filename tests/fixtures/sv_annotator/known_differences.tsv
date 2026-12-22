@@ -37,9 +37,9 @@ row	column	class	detail
 74	position	S1_TRANSCRIPT	EML4 on NM_019063 here (intron 6), on NM_001145076 in sv_annotator's site text (intron 5)
 83	note	S1_TRANSCRIPT	EML4 on NM_019063 here (intron 13), on NM_001145076 in sv_annotator's site text (intron 12)
 83	position	S1_TRANSCRIPT	EML4 on NM_019063 here (intron 13), on NM_001145076 in sv_annotator's site text (intron 12)
-85	annotation	S1_TRANSCRIPT	site 2 chr10:51584256: NCOA4 NM_001145260 here, TIMM23B in sv_annotator (TIMM23B left the hg19 table in af5463a)
-85	note	S1_TRANSCRIPT	site 2 chr10:51584256: NCOA4 NM_001145260 here, TIMM23B in sv_annotator (TIMM23B left the hg19 table in af5463a)
-85	position	S1_TRANSCRIPT	site 2 chr10:51584256: NCOA4 NM_001145260 here, TIMM23B in sv_annotator (TIMM23B left the hg19 table in af5463a)
+85	annotation	TX_MODEL	the hg19 table lacks TIMM23B (removed in af5463a); only NCOA4 NM_001145260 covers site 2 chr10:51584256
+85	note	TX_MODEL	the hg19 table lacks TIMM23B (removed in af5463a); only NCOA4 NM_001145260 covers site 2 chr10:51584256
+85	position	TX_MODEL	the hg19 table lacks TIMM23B (removed in af5463a); only NCOA4 NM_001145260 covers site 2 chr10:51584256
 88	annotation	S1_TRANSCRIPT	ERG on NM_004449 here (cv6 wins, intron 3), on NM_182918 in sv_annotator (intron 1)
 88	note	S1_TRANSCRIPT	ERG on NM_004449 here (cv6 wins, intron 3), on NM_182918 in sv_annotator (intron 1)
 88	position	S1_TRANSCRIPT	ERG on NM_004449 here (cv6 wins, intron 3), on NM_182918 in sv_annotator (intron 1)

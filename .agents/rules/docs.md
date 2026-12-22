@@ -23,7 +23,8 @@ pages under `docs/`. The guide for people, with the palette and one of each page
   and commit `docs/reference/cli.md` with the change.
 - **An output column**: its row in the table of `docs/reference/output.md`, in the same commit.
 - **A regenerated golden**: run `python scripts/docs_sync.py --write`; it rewrites the `example-*` tables from the
-  goldens' first three rows. Commit them with the goldens.
+  goldens: the first three rows, or the rows a page's entry in `generated_blocks` names (the concept pages). Commit
+  them with the goldens. A concept page's text that explains a row by its values is checked by eye.
 - **Generated blocks**: `scripts/docs_sync.py` owns the text between `<!-- docs_sync:begin NAME -->` and
   `<!-- docs_sync:end NAME -->`; never edit it by hand. The column tables `functional` and `annotated` in
   `docs/reference/output.md` are the exception: they are hand-written, and `--check` compares their columns with the
@@ -41,12 +42,14 @@ pages under `docs/`. The guide for people, with the palette and one of each page
   A diagram scales down to the column width, so a left-to-right chain of more than about five nodes goes
   `flowchart TB`, or sets `useMaxWidth: false` in its frontmatter and scrolls sideways (the `.mermaid` rule in
   `docs/stylesheets/extra.css`; the frontmatter is in `docs/development/docs.md`).
-- **SVG figure:** draw it with the `diagram-design` skill as a file in `docs/assets/figures/`: palette hex values
-  only, dark text, a transparent background, under 50 KB, no external reference. Show it with the `sv-figure`
-  pattern from `docs/development/docs.md` (a white card in both schemes), with alt text and a caption.
-- **Palette:** the eight values are CSS custom properties in `docs/stylesheets/extra.css`. A change reruns the
-  `dataviz` skill's validator (contrast of at least 3:1 on `#ffffff` and `#0b0c0f`, `--pairs all`) and updates
-  `extra.css`, the swatch table and the `classDef` block in one commit.
+- **SVG figure:** draw it with the `diagram-design` skill as a file in `docs/assets/figures/`: the palette hex values
+  and the ink `#191919` only (text in the ink, never white on a fill), a transparent background, under 50 KB, no
+  external reference. Show it with the `sv-figure` pattern from `docs/development/docs.md` (a white card in both
+  schemes and in the lightbox), with alt text and a caption.
+- **Palette:** the eight values and the ink (`--sv-ink`, figures only, 17.58:1 on `#ffffff`) are CSS custom
+  properties in `docs/stylesheets/extra.css`. A change reruns the `dataviz` skill's validator (contrast of at least
+  3:1 on `#ffffff` and `#0b0c0f`, `--pairs all`) and updates `extra.css`, the swatch table and the `classDef` block in
+  one commit.
 - **Images and Mermaid only.** No runnable code block: it would load pyodide or ace from a third-party host. No video
   in the lightbox: it would load the plyr, Vimeo or Google video code.
 
@@ -73,7 +76,7 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 
 | Gate | Command | Pass condition | What it cannot see |
 |---|---|---|---|
-| sync check | `python scripts/docs_sync.py --check` | exit 0: the CLI blocks equal the `-h` output, the `example-*` tables equal the goldens' first rows, and the column tables equal the golden headers | the meaning and example text of a row; any other page |
+| sync check | `python scripts/docs_sync.py --check` | exit 0: the CLI blocks equal the `-h` output, the `example-*` tables equal their golden rows, and the column tables equal the golden headers | the meaning and example text of a row; any other page |
 | strict build | `.venv-docs/bin/zensical build --strict` | exit 0 with no warning: links resolve, snippet paths exist (`check_paths`), docstrings render | whether a concept page still matches the code and the rule files; whether a diagram reads in both schemes |
 
 Run the sync check in the package venv: argparse help text differs between Python versions, and CI captures it on

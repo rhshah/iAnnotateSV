@@ -5,7 +5,8 @@
 
 A block sits between `<!-- docs_sync:begin NAME -->` and `<!-- docs_sync:end NAME -->`.
 - `iAnnotateSV` and `AddExternalAnnotations` (docs/reference/cli.md) hold the module's `-h` output in a text fence.
-- An `example-*` block holds a Markdown table of the first three rows of a golden, as is.
+- An `example-*` block holds a Markdown table of the first three rows of a golden, or of the rows its page entry
+  names, as is. The reference pages use the first rows; the concept pages (docs/concepts) name rows that show a case.
 - `functional` and `annotated` (docs/reference/output.md) are column tables written by hand. --check compares their
   columns, in order, with the golden headers; --write does not touch them.
 Run it in the package venv with Python 3.10, as CI does: argparse help text differs between Python versions.
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "iAnnotateSV"
 GOLDEN = ROOT / "tests" / "fixtures" / "golden"
 REFERENCE = ROOT / "docs" / "reference"
+CONCEPTS = ROOT / "docs" / "concepts"
 EXAMPLE = "example-"
 EXAMPLE_ROWS = 3
 CLI_MODULES = ["iAnnotateSV", "AddExternalAnnotations"]
@@ -127,23 +129,43 @@ def _golden(name, count=0):
         return next(reader), list(itertools.islice(reader, count))
 
 
-def example_table(name: str, columns: list[str]) -> str:
-    """A Markdown table of `columns` in the first EXAMPLE_ROWS rows of golden `name`."""
-    header, rows = _golden(name, EXAMPLE_ROWS)
+def example_table(name: str, columns: list[str], numbers: list[int] | None = None) -> str:
+    """A Markdown table of `columns` in golden `name`: its first EXAMPLE_ROWS rows, or the rows `numbers` in that
+    order (1 is the first row under the header)."""
+    header, rows = _golden(name, max(numbers) if numbers else EXAMPLE_ROWS)
+    if numbers:
+        rows = [rows[number - 1] for number in numbers]
     picks = [header.index(column) for column in columns]
     lines = ["| " + " | ".join(f"`{column}`" for column in columns) + " |", "|" + "---|" * len(columns)]
-    lines += ["| " + " | ".join(row[i].strip().replace("|", "\\|") for i in picks) + " |" for row in rows]
+    lines += ["| " + " | ".join(_cell(row[i]) for i in picks) + " |" for row in rows]
     return "\n".join(lines)
+
+
+def _cell(value: str) -> str:
+    """A golden value as a table cell. Escaped braces keep attr_list from reading `{EWSR1:ERG}` as attributes."""
+    return value.strip().replace("|", "\\|").replace("{", "\\{").replace("}", "\\}")
 
 
 def generated_blocks():
     """{page path: {block name: body}} for every block that --write writes."""
     functional = "hg19_auto_functional.tsv"
+    pair = ["str1", "site1", "str2", "site2", "fusion"]
+    picked = ["transcript1", "site1", "transcript2", "site2", "fusion"]
     return {
         REFERENCE / "cli.md": {module: cli_help(module) for module in CLI_MODULES},
         REFERENCE / "input.md": {"example-input": example_table(functional, INPUT_COLUMNS)},
         REFERENCE / "output.md": {"example-functional": example_table(functional, FUNCTIONAL_EXAMPLE),
                                   "example-annotated": example_table("hg19_auto_annotated.tsv", EXTERNAL_EXAMPLE)},
+        # Row 41 of the auto golden and row 30 of the cv6 golden are the same SV, EWSR1 to ERG.
+        CONCEPTS / "run-flow.md": {"example-pick-auto": example_table(functional, picked, [41]),
+                                   "example-pick-cv6": example_table("hg19_cv6_functional.tsv", picked, [30])},
+        CONCEPTS / "coordinates.md": {
+            "example-coordinates": example_table(functional, ["chr1", "pos1", "site1", "pos2", "site2"], [16])},
+        CONCEPTS / "sites-and-zones.md": {"example-sites": example_table(
+            functional, ["pos1", "gene1", "transcript1", "site1"], [24, 1, 16, 12, 99, 96, 15, 28, 53])},
+        CONCEPTS / "strands.md": {"example-strands": example_table(functional, pair, [41, 23])},
+        CONCEPTS / "fusions-and-frame.md": {
+            "example-fusions": example_table(functional, pair, [41, 23, 44, 29, 2, 1, 43, 26, 3])},
     }
 
 

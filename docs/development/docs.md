@@ -39,8 +39,8 @@ docs gate: `.venv-docs/bin/zensical build --strict`. It exits 0 with no warning.
 ## Palette
 
 Six colours mark the zones of a transcript and a breakpoint. Two mark the read strands. Each role has one value
-that reads on the light page, on the dark page and on the white figure card. The values are CSS custom properties
-in `docs/stylesheets/extra.css`.
+that reads on the light page, on the dark page and on the white figure card. One ink is for the text and lines of a
+figure, which always sits on the white card. The values are CSS custom properties in `docs/stylesheets/extra.css`.
 
 | | Role | Property | Hex | Marks |
 |---|---|---|---|---|
@@ -52,6 +52,7 @@ in `docs/stylesheets/extra.css`.
 | <span class="sv-swatch" style="background-color: var(--sv-breakpoint)" aria-hidden="true"></span> | breakpoint | `--sv-breakpoint` | `#e76975` | a breakpoint |
 | <span class="sv-swatch" style="background-color: var(--sv-read-top)" aria-hidden="true"></span> | top read | `--sv-read-top` | `#ae3c03` | a read with `str` 0 (top, plus, reference) |
 | <span class="sv-swatch" style="background-color: var(--sv-read-bottom)" aria-hidden="true"></span> | bottom read | `--sv-read-bottom` | `#b10099` | a read with `str` 1 (bottom, minus) |
+| <span class="sv-swatch" style="background-color: var(--sv-ink)" aria-hidden="true"></span> | ink | `--sv-ink` | `#191919` | the text and lines of a figure, on the white card only |
 
 The `dataviz` skill's validator checked the eight values on 2026-12-22:
 
@@ -60,9 +61,12 @@ The `dataviz` skill's validator checked the eight values on 2026-12-22:
   dark.
 - **Colour vision.** All 28 pairs pass. The closest pair under simulated deuteranopia is top read and promoter (ΔE
   8.7; the target is 8). The closest pair in normal vision is intron and exon (ΔE 17.2; the floor is 15).
+- **Ink.** The validator's `contrast()` and `apca()` give `#191919` on `#ffffff` 17.58:1 and APCA Lc 104.4. Its
+  lightness and chroma checks are for series colours, not for an ink, so they do not apply.
 
-To change a value, rerun the validator on all eight values against both page colours, with `--pairs all`. Then
-change `extra.css`, this table and the `classDef` block below in one commit.
+To change a value, rerun the validator on all eight values against both page colours, with `--pairs all`, and
+check the ink's contrast on `#ffffff`. Then change `extra.css`, this table and the `classDef` block below in one
+commit.
 
 ### Mermaid classes
 
@@ -93,6 +97,23 @@ flowchart LR
 
 The key under `config` is the diagram type: a sequence diagram uses `sequence`.
 
+Wrap the diagram in a figure with a caption. This is the source of the example below:
+
+````markdown
+<figure markdown>
+```mermaid
+flowchart LR
+  accTitle: The zones of a breakpoint
+  accDescr: A breakpoint falls in one zone, coded in the internal zone column: ...
+  breakpoint(["Breakpoint"]):::breakpoint
+  breakpoint -->|"1"| exon["Exon"]:::exon
+  classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
+  classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
+```
+<figcaption>CAPTION</figcaption>
+</figure>
+````
+
 <figure markdown>
 ```mermaid
 flowchart LR
@@ -117,9 +138,9 @@ occurs today: the promoter extension is switched off.</figcaption>
 
 ## Figures
 
-A figure is an SVG file in `docs/assets/figures/`. It uses palette hex values only, dark text and a transparent
-background. The page shows it as an image on a white card, so it reads in both schemes, and a click opens it in the
-lightbox:
+A figure is an SVG file in `docs/assets/figures/`. It uses the palette hex values and the ink only, and a
+transparent background. Text is in the ink, never white on a fill. The page shows it as an image on a white card, so
+it reads in both schemes, and a click opens it in the lightbox, on the same white card:
 
 ```markdown
 <figure class="sv-figure" markdown>
@@ -195,7 +216,7 @@ Each fact lives in one place. The site includes or generates it from there, or a
 |---|---|---|---|
 | CLI options | argparse in `iAnnotateSV.py` and `AddExternalAnnotations.py` | a generated block in `reference/cli.md` | `scripts/docs_sync.py --check` in CI |
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md`, with the meaning and an example per column | the same script: names and order equal the golden headers |
-| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes into the reference pages | `scripts/docs_sync.py --check` in CI |
+| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes into the reference and concept pages | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | a snippet include in `reference/data.md` | none needed |
 | Changes | `CHANGES.rst` | a snippet include in `changelog.md` | none needed |
 | API | docstrings | mkdocstrings in `reference/api.md` | the strict build |
@@ -205,10 +226,11 @@ Each fact lives in one place. The site includes or generates it from there, or a
 
 - **No identifiers.** No patient identifier on any page, figure or example. Use the placeholders `P-0000000` and
   `C-000000-L000`. No e-mail address: contact goes through GitHub issues.
-- **Real rows only.** An example row comes from a golden. `scripts/docs_sync.py --write` copies the first three
-  rows of a golden into an `example-*` block, and `--check` in CI fails when the block differs from the golden. A
-  snippet line range shows a raw row instead, as in the example above. Never type or invent a row. No data-type
-  file (`.tsv`, `.csv`, ...) goes under `docs/`: the pre-commit hook blocks it.
+- **Real rows only.** An example row comes from a golden. `scripts/docs_sync.py --write` copies rows of a golden
+  into an `example-*` block: the first three, or the rows that the page's entry in `generated_blocks` names. `--check`
+  in CI fails when the block differs from the golden. A snippet line range shows a raw row instead, as in the example
+  above. Never type or invent a row. No data-type file (`.tsv`, `.csv`, ...) goes under `docs/`: the pre-commit hook
+  blocks it.
 - **Generated blocks.** `scripts/docs_sync.py` owns the text between `<!-- docs_sync:begin NAME -->` and
   `<!-- docs_sync:end NAME -->`. Do not edit it by hand: `--write` rewrites it. The column tables `functional` and
   `annotated` in `reference/output.md` are the exception: they are written by hand, and `--check` compares their

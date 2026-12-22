@@ -27,8 +27,8 @@ The SV file that `-i` reads: a tab-separated table with one structural variant p
 - The output repeats the six columns as the input writes them. It does not copy any other column.
 - `id1` and `id2` are read only with a `-c` file that has an `id` column ([Command line](cli.md#notes)). They name
   the breakpoints in that file.
-- `str1` and `str2` are read strands. A read strand is not a transcript strand: a transcript strand is `+` or `-`,
-  and the site text shows it, as in `Intron of ETV6(+)`.
+- `str1` and `str2` are read strands ([Strands](../concepts/strands.md#read-strands)). A read strand is not a
+  transcript strand: a transcript strand is `+` or `-`, and the site text shows it, as in `Intron of ETV6(+)`.
 - The run annotates the chromosomes `1` to `22`, `X` and `Y`. A breakpoint on another chromosome, such as `MT`, or
   on a chromosome with no transcript in the reference, gets `-` as its gene, transcript and site. The row's `fusion`
   is then `-` (D6).

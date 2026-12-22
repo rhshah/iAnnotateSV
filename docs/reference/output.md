@@ -27,19 +27,19 @@ columns. The column "With" says when a column is present.
 |---|---|---|---|
 | `chr1` | always | The chromosome of breakpoint 1, as the input writes it. | `12` |
 | `pos1` | always | The position of breakpoint 1, 1-based. | `12026474` |
-| `str1` | always | The read strand at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
+| `str1` | always | The [read strand](../concepts/strands.md#read-strands) at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
 | `chr2` | always | The chromosome of breakpoint 2, as the input writes it. | `12` |
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it. With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest zone code. | `NM_001163285` |
-| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the distance. | `Intron of EWSR1(+):131bp after exon 10` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it. With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](../concepts/sites-and-zones.md#zones). | `NM_001163285` |
+| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](../concepts/sites-and-zones.md#distances). Every form is in [Site text](../concepts/sites-and-zones.md#site-text). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
 | `kinase_domain2` | `-c` only | Whether gene 2 keeps its kinase domain, as `kinase_domain1`. | `Kinase Domain Included` |
-| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](../concepts/fusions-and-frame.md). | `Protein Fusion: in frame  {EWSR1:ERG}` |
 <!-- docs_sync:end functional -->
 
 A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its

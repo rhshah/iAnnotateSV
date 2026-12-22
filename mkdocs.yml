@@ -10,7 +10,6 @@ exclude_docs: |
   /superpowers/
   /includes/
   /README.md
-  /iAnnotateSV.rst
 
 theme:
   name: material
@@ -109,6 +108,13 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - How it works:
+      - concepts/index.md
+      - Run flow: concepts/run-flow.md
+      - Coordinates: concepts/coordinates.md
+      - Sites and zones: concepts/sites-and-zones.md
+      - Strands: concepts/strands.md
+      - Fusions and frame: concepts/fusions-and-frame.md
   - Reference:
       - reference/index.md
       - Command line: reference/cli.md

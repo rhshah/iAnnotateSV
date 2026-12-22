@@ -44,6 +44,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
      match apart from the version, string ids.
    Both describe each transcript with `SiteDescription.describe_site` (site text, intron number and frame).
 5. `PredictFunction.PredictFunctionForSV(ann1S, ann2S)` turns the two annotated breakpoints into the `fusion` text.
+   A site counts as part of its transcript except in zone 0 or 3 and, between two genes, a promoter on the side
+   whose read keeps the gene's 5' end (D19; `coordinates-and-sites.md`, "Strand and frame").
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
    table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`); the listed
    transcript and the reference names are compared without their `.N` version (D7).

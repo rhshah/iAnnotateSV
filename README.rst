@@ -127,6 +127,8 @@ c. positions, cytobands, OncoKB status) and, from the MSK profile, ``Note``, ``A
   their distance is from it (D17). sv_annotator called both flanks of a transcript promoter and measured from
   ``txStart``, so its promoter site text can differ: a breakpoint past a gene's 3' end is not a promoter here, and a
   minus-strand promoter reads, for example, ``Promoter of TERT(-):6bp`` where sv_annotator printed ``42Kb``.
+  sv_annotator also counted every promoter as part of its gene in the fusion text; between two genes, a promoter on
+  the side that keeps the gene's 5' end is no fusion partner here (D19), so such a row's fusion is ``-``.
 * OncoKB: pass ``--oncokb-token`` or set ``ONCOKB_TOKEN``; ``--oncokb-url`` must be ``https://``. Each query sends only
   the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
   batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses
@@ -189,7 +191,7 @@ as the header and where:
 * **transcript2** : Transcript used for the second breakpoint,
 * **site2** : Explanation of the site where the second breakpoint occurs [Example=>Intron of ERG(-):393bp after exon 4],
 * **kinase_domain2** (with ``-c`` only, after **site2**) : Explanation of the site where the second breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
-* **fusion** : Explanation if the evnet leads to fusion or not. [Example=>Protein Fusion: in frame  {EWSR1:ERG}]
+* **fusion** : Explanation if the event leads to fusion or not. [Example=>Protein Fusion: in frame  {EWSR1:ERG}]. A promoter site counts as part of its gene, except, between two genes, on the side that keeps the gene's 5' end (a ``+`` transcript with read strand 0, a ``-`` one with read strand 1): that piece holds only DNA upstream of the gene, so it is no fusion partner (D19)
 * **Cosmic_Fusion_Counts** : Number of Counts for the Events from Cosmic Fusion Results
 * **repName-repClass-repFamily:-site1** : Repeat Region Annotation for site 1
 * **repName-repClass-repFamily:-site2** : Repeat Region Annotation for site 2

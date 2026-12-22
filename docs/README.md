@@ -86,7 +86,9 @@ describes each column.
 - Promoter sites (`-d`, default 3000) are only the bases upstream of a transcript's transcription start, and their
   distance is from it (D17). sv_annotator called both flanks of a transcript promoter and measured from `txStart`, so
   its promoter site text can differ: a breakpoint past a gene's 3' end is not a promoter here, and a minus-strand
-  promoter reads, for example, `Promoter of TERT(-):6bp` where sv_annotator printed `42Kb`.
+  promoter reads, for example, `Promoter of TERT(-):6bp` where sv_annotator printed `42Kb`. sv_annotator also counted
+  every promoter as part of its gene in the fusion text; between two genes, a promoter on the side that keeps the
+  gene's 5' end is no fusion partner here (D19), so such a row's fusion is `-`.
 - OncoKB: pass `--oncokb-token TOKEN` or set `ONCOKB_TOKEN`; `--oncokb-url` must be `https://`. Each query sends only
   the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
   batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses

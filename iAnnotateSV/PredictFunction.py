@@ -11,8 +11,11 @@ def PredictFunctionForSV(ann1S, ann2S):
                     or(ann1S.txstrand1 == '-' and ann1S.readstrand1 == 1))
     strandmatch2 = ((ann2S.txstrand2 == '+' and ann2S.readstrand2 == 0)
                     or(ann2S.txstrand2 == '-' and ann2S.readstrand2 == 1))
-    txactive1 = (ann1S.zone1 > 0 and ann1S.zone1 != 3)
-    txactive2 = (ann2S.zone2 > 0 and ann2S.zone2 != 3)
+    # A promoter (zone 5) on the strandmatch side keeps only DNA upstream of the TSS: the gene's TSS and exons go to
+    # the other piece, so between two genes that side is no fusion partner (D19). Within one gene it still counts.
+    twogenes = ann1S.gene1 != ann2S.gene2
+    txactive1 = (ann1S.zone1 > 0 and ann1S.zone1 != 3 and not (twogenes and ann1S.zone1 == 5 and strandmatch1))
+    txactive2 = (ann2S.zone2 > 0 and ann2S.zone2 != 3 and not (twogenes and ann2S.zone2 == 5 and strandmatch2))
 
     txt = '-'
     if(txactive1 and strandmatch1) and (txactive2 and strandmatch2):

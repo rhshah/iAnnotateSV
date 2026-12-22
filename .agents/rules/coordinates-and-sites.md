@@ -1,8 +1,8 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
-Sources: spec sections 2 (D1-D5, D9, D17, D18), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`,
+Sources: spec sections 2 (D1-D5, D9, D17-D19), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`,
 `SiteDescription.py`, `PredictFunction.py`, `helper.ExtendPromoterRegion`; `docs/iAnnotateSV.rst` (strands). The
-defects still open are named below and in the spec; D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0, D17 and D18 in
+defects still open are named below and in the spec; D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0, D17-D19 in
 1.6.0. Describe an open defect as a defect, never as intended behaviour.
 
 ## Coordinates
@@ -57,7 +57,14 @@ UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` 
 ## Strand and frame
 
 - Transcript strand `+`/`-` comes from the table. Read strand `str1`/`str2` is `0` (top/plus/reference) or `1`
-  (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`).
+  (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`): that piece
+  keeps the gene's 5' end, and its gene is the 5' partner, first in `{A:B}`.
+- In the `fusion` text a site is part of its transcript in zones 1, 2, 4 and 5, not in 0 or 3. Between two genes, a
+  promoter (zone 5) on the matching side is not: that piece keeps only DNA upstream of the TSS, and the gene's TSS and
+  exons go to the other piece (D19, fixed in 1.6.0; with promoters back (D17) it gave `Transcript Fusion`,
+  `Antisense Fusion` or `Protein Fusion`, as sv_annotator's iAnnotateSV did). A promoter on the other side (the 3'
+  partner, as in a promoter swap) still counts, and so does a promoter within one gene (a deletion from a gene's
+  promoter into its intron stays `Deletion within transcript`).
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
   order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side. Intron i lies
   between exons i and i + 1, so `describe_site`'s intron number is the smaller of its two exon numbers

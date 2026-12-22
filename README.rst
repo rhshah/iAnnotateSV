@@ -132,10 +132,12 @@ RNA fusions
 
 * Run with ``--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz``.
   With ``--no-external`` only ``_functional.txt`` is written (with ``-c`` its two kinase-domain columns are empty).
-* For the MSK columns also pass ``-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv``: its RefSeq ids are
-  not in the Ensembl table, so each breakpoint falls back to its lowest-zone transcript (exon or intron before UTR,
-  one warning each). Auto mode picks by zone too, then by the nearest site, so it can name another isoform of the
-  same zone.
+* The MSK columns need no ``-c`` here. Auto mode takes each breakpoint's lowest-zone transcript, then the nearest
+  site, so a junction comes before an intron of another isoform. The MSK list
+  (``iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv``) names RefSeq transcripts, which the Ensembl table
+  lacks, so with it each breakpoint only falls back to its lowest-zone transcript (one warning each). An SV whose two
+  coding breakpoints land on two transcripts of one gene gets empty MSK columns and one warning; to choose its
+  transcripts, pass ``-c`` Ensembl ids, as a gene list or a breakpoint file.
 * Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
 * Strands: the 5' partner has ``str = 0`` if its gene is on ``+``, else ``1``; the 3' partner has ``str = 1`` if
   ``+``, else ``0``.
@@ -308,7 +310,7 @@ Submodules
    * **tx** : the transcript's row of the reference table
    :Example:
 
-        ``describe_site(coord,tx)`` returns ``SiteAnnotation(gene,transcript,desc,zone,strand,intronnum,intronframe)``
+        ``describe_site(coord,tx)`` returns ``SiteAnnotation(gene,transcript,desc,zone,strand,intronnum,intronframe,row)``, ``row`` being the transcript's label in the reference table
 
 ``FindCanonicalTranscript`` module
 ----------------------------------
@@ -325,11 +327,12 @@ Submodules
    * **strandList** : direction of the read for the event[either 0 or 1],
    * **intronnumList** : Which intron the event occurs if the event is in intron for each transcript,
    * **intronframeList** : What is the frame of the intron where the event is occuring for each transcript. 
+   * **rowList** : each transcript's label in the reference table; the chosen one is returned last, so the facts read the row the site was described on.
    * **ctDict** : a dictionary containing the canonical transcript information for each gene. [Gene=>Transcript]
    * **bkpTx** : optional (gene, transcript) listed for this breakpoint in a breakpoint transcript file; it wins over ``ctDict``.
    :Example:
    
-        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None)``
+        ``FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,rowList,ctDict,bkpTx=None)``
 
 ``PredictFunction`` module
 --------------------------

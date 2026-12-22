@@ -19,6 +19,7 @@ class SiteAnnotation(NamedTuple):
     strand: str
     intronnum: int | None
     intronframe: int | None
+    row: int  # the transcript's label in the reference table, so later steps read the row the site was described on
 
 
 def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
@@ -59,7 +60,7 @@ def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
         desc = f"Promoter of {of_gene}:{hp.bp2str(int(coord['d']), 2)} from tx start"
     else:
         desc = 'Unexpected Error'
-    return SiteAnnotation(gene, tx['#name'], desc, zone, strand, intronnum, intronframe)
+    return SiteAnnotation(gene, tx['#name'], desc, zone, strand, intronnum, intronframe, tx.name)
 
 
 def _exon_number(k, tx):

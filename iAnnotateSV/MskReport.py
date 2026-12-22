@@ -221,7 +221,12 @@ class _Sv:
             raise _Gate("neither gene is on the panel")
         if not (b1.panel_coding() or b2.panel_coding()):
             raise _Gate("no breakpoint is both on the panel and coding")
-        self.intragenic = b1.gene == b2.gene and b1.transcript == b2.transcript and b1.is_coding and b2.is_coding
+        self.intragenic = b1.gene == b2.gene and b1.is_coding and b2.is_coding
+        if self.intragenic and b1.transcript != b2.transcript:
+            # Not in sv_annotator, whose list gives a gene one transcript: iAnnotateSV picks each breakpoint's own
+            # (D16), and a Note on two isoforms of one gene contradicts itself.
+            raise _Gate("both breakpoints are coding in %s but on two of its transcripts (%s, %s); pass -c with one "
+                        "transcript of the gene that covers both" % (b1.gene, b1.transcript, b2.transcript))
         self.fusion = functional_fusion(event.fusion) and b1.is_coding and b2.is_coding
         self.known = self.fusion and event.known_fusion
         if self.fusion:

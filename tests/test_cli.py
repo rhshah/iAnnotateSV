@@ -6,12 +6,14 @@ from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_
 def test_rna_cli(tmp_path, monkeypatch, caplog):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
-    without `-c` (D6). Its second run catches the same crash in a `-c` run (D6), a versioned transcript id in a
-    breakpoint file not matching (Review Focus 1), and an id missing from that file falling back with no warning
-    naming it. Its third run (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file crashing the
-    kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the row's own
-    transcript. Its fourth run catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7). Its
-    last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
+    without `-c` (D6). The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
+    the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
+    facts found the transcript again by name). The next run catches the same MT crash in a `-c` run (D6), a versioned
+    transcript id in a breakpoint file not matching (Review Focus 1), and an id missing from that file falling back
+    with no warning naming it. The next (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
+    crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
+    row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7).
+    The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
     anything, and an `--oncokb-url` that is not https accepted, or refused with the token in the message."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
@@ -19,6 +21,14 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
     assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
     assert out.loc[1, 'gene1'] == '-' and out.loc[1, 'fusion'] == '-'  # MT breakpoint, no -c
     assert not (tmp_path / 't_Annotated.txt').exists()
+    (tmp_path / 'dup.txt').write_text(MINI_TABLE.read_text().replace('ENST00000401738', 'ENST00000318522'))
+    (tmp_path / 'sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n2\t42264930\t0\t2\t29223529\t0\n')
+    for c in ('', f' -c {CV6}'):
+        run_cli(f"-r hg38 -rf {tmp_path / 'dup.txt'} -i {tmp_path / 'sv.txt'}{c} -ofp d -o {tmp_path} --no-external "
+                "--profile none")
+        out = read_tsv(tmp_path / 'd_functional.txt')
+        assert (out.loc[0, 'transcript1'], out.loc[0, 'site1'], out.loc[0, 'cdna1']) == (
+            'ENST00000318522', 'Exon 7 of EML4(+)', 'c.679')  # c.667+199 on the first row
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_IDS} -c {RNA_IDS_TX} -ofp ids -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 'ids_functional.txt')
     assert out.loc[0, 'gene1'] == '-' and out.loc[0, 'fusion'] == '-'  # MT breakpoint

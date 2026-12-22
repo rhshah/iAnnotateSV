@@ -22,8 +22,10 @@ Preference:# zone: 1=exon, 2=intron, 3=3'-UTR, 4=5'-UTR, 5=promoter
 bkpTx = (gene, transcript) is the transcript listed for this breakpoint: the first candidate with that transcript wins;
 if none matches, a warning names it and the gene rule applies. The gene rule takes the one transcript ctDict lists for
 the gene the same way, else the lowest zone. Both matches ignore a trailing .N version on both sides (D7).
+rowList holds each candidate's label in the reference table; the pick returns its label last, so later steps read
+the row the site was described on even where two rows share a transcript name.
 '''  
-def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,ctDict,bkpTx=None):
+def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,intronframeList,rowList,ctDict,bkpTx=None):
     gene = None
     transcript = None
     site = None
@@ -67,6 +69,7 @@ def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,in
         intronframe = intronframeList[minIndex]  
         if(intronframe == "Null"):
             intronframe = None
+        row = rowList[minIndex]
     else:
         gene = geneList
         transcript = transcriptList
@@ -75,4 +78,5 @@ def FindCT(geneList,transcriptList,siteList,zoneList,strandList,intronnumList,in
         strand = strandList
         intronnum = intronnumList
         intronframe = intronframeList
-    return(gene,transcript,site,zone,strand,intronnum,intronframe)
+        row = rowList
+    return(gene,transcript,site,zone,strand,intronnum,intronframe,row)

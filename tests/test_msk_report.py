@@ -19,7 +19,9 @@ def test_msk_report_cases(r):
 def test_gating_returns_empty(caplog):
     """Genes off the panel must leave the four profile columns empty with one warning naming the SV: sv_annotator
     raised there, which would drop the row or stop the run. Also an intron site (zone 2) whose transcript gives no
-    intron number, which raised TypeError (None + 1) instead of gating."""
+    intron number, which raised TypeError (None + 1) instead of gating, and an intragenic SV whose coding
+    breakpoints are on two transcripts of the gene (D16 picks each on its own), whose Note described both isoforms
+    ("includes the kinase domain of AXL and does not include the kinase domain of AXL")."""
     ev = oracle_event('8')
     ev.bkp1.gene = ev.bkp2.gene = 'NOT_A_GENE'
     assert MskReport.report(ev, MSK) == ('', '', '', '')
@@ -28,6 +30,10 @@ def test_gating_returns_empty(caplog):
     ev = oracle_event('4')
     ev.bkp1.intron = None
     assert MskReport.report(ev, MSK) == ('', '', '', '')
+    ev = oracle_event('143')  # an intragenic EGFR duplication
+    ev.bkp2.transcript = 'NM_000000'
+    caplog.clear()
+    assert MskReport.report(ev, MSK) == ('', '', '', '') and 'two of its transcripts' in caplog.text
 
 
 def test_kinase_domain_from_the_reference():

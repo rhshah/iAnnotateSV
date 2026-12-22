@@ -94,9 +94,12 @@ describes each column.
 
 - Run with `--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz`.
   With `--no-external` only `_functional.txt` is written (with `-c` its two kinase-domain columns are empty).
-- For the MSK columns also pass `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`: its RefSeq ids are not in
-  the Ensembl table, so each breakpoint falls back to its lowest-zone transcript (exon or intron before UTR, one warning
-  each). Auto mode picks by zone too, then by the nearest site, so it can name another isoform of the same zone.
+- The MSK columns need no `-c` here. Auto mode takes each breakpoint's lowest-zone transcript, then the nearest site,
+  so a junction comes before an intron of another isoform. The MSK list
+  (`iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`) names RefSeq transcripts, which the Ensembl table lacks,
+  so with it each breakpoint only falls back to its lowest-zone transcript (one warning each). An SV whose two coding
+  breakpoints land on two transcripts of one gene gets empty MSK columns and one warning; to choose its transcripts,
+  pass `-c` Ensembl ids, as a gene list or a breakpoint file.
 - Positions are the exon-boundary bases, as STAR-Fusion and Arriba report them.
 - Strands: the 5′ partner has `str = 0` if its gene is on `+`, else `1`; the 3′ partner has `str = 1` if `+`, else `0`.
 - Without `--no-external`, an hg38 run also writes the `_Annotated` files; their repeat and DGV columns (and, with

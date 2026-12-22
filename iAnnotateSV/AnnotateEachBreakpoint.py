@@ -46,7 +46,8 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
         if((geneStart <= position) and (geneEnd >= position)):
             #print position,geneStart,geneEnd
             transcriptIndex.append(index)
-    geneName, transcript, desc, zone, strandDirection, intronnum, intronframe = (None,)*7
+    # row: the chosen transcript's label in df (the nearest one for an intergenic site), returned last
+    geneName, transcript, desc, zone, strandDirection, intronnum, intronframe, row = (None,)*8
     if(transcriptIndex):
         coordData = pd.DataFrame(index=np.asarray(transcriptIndex),columns=['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f'])
         coordData['j'] = False # True for an RNA exon-junction (zone 2 at an exon edge)
@@ -168,9 +169,9 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f','j']] = apList
             #print "In Intron","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
         if(autoSelect):
-            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindATranscript(coordData, df)
+            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindATranscript(coordData, df)
         else:
-            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindAllTranscripts(coordData, df)
+            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindAllTranscripts(coordData, df)
     #For Intergenic calls
     else:
         if not idxList:
@@ -179,6 +180,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
         geneName = df.loc[nearestIdx,'name2']
         strandDirection = df.loc[nearestIdx,'strand']
         transcript = df.loc[nearestIdx,'#name']
+        row = nearestIdx
         zone = 0
         desc = 'IGR: ' + hp.bp2str(dist,2) + ' ' + side + ' ' + str(geneName) + '(' + str(strandDirection) + ')'
-    return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe)   
+    return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row)

@@ -76,7 +76,10 @@ one, or when the call fails, the three OncoKB value columns are empty and one wa
 The four profile columns are empty, with one warning naming the SV, where sv_annotator raised: neither gene on the
 MSK panel, no breakpoint both on the panel and coding, no single cytoband for a translocation site, a coding site
 with no transcript model or no exon or intron number, a fusion text naming other genes, unresolved CDKN2A isoforms;
-and one case sv_annotator did not have: a coding kinase-gene site whose kinase domain is unknown (below).
+and two cases sv_annotator did not have: a coding kinase-gene site whose kinase domain is unknown (below), and an SV
+with both breakpoints coding in one gene but on two of its transcripts (each breakpoint's transcript is picked on its
+own, D16; its Note would describe two isoforms, for example "includes the kinase domain of AXL and does not include
+the kinase domain of AXL"; the warning says to pass `-c` with one transcript of the gene that covers both).
 
 Kinase domains (S5): once per run, each gene's domain is placed on the build in use, from the profile's c.
 numbers (`kinase_domains_cds.tsv`) on the kinase table's own transcript, found in the reference without its version

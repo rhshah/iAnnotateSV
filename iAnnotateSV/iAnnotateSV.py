@@ -353,8 +353,8 @@ def processSV(svDF, refDF, args, profile):
         ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
         ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
         sites[count] = (ann1, ann2)
-        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7
-        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ann2 or ("-",)*7
+        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
+        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]
         fusionFunction = "-"
         if ann1 and ann2:
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])

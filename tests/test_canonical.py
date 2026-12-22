@@ -33,5 +33,6 @@ def test_find_ct_listed_transcript(txs, zones, ct_dict, bkp_tx, expected, warned
     versions (D7, Review Focus 1), and a transcript that does not overlap the breakpoint being dropped without a
     warning naming it."""
     n = len(txs)
-    out = fct.FindCT(['EML4'] * n, txs, ['s'] * n, zones, ['+'] * n, [13] * n, [1] * n, ct_dict, bkpTx=bkp_tx)
+    out = fct.FindCT(['EML4'] * n, txs, ['s'] * n, zones, ['+'] * n, [13] * n, [1] * n, list(range(n)), ct_dict,
+                     bkpTx=bkp_tx)
     assert out[1] == expected and warned in caplog.text and bool(caplog.records) == bool(warned)

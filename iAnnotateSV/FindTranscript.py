@@ -9,7 +9,7 @@ import SiteDescription as sd
 
 
 def FindATranscript(queryDF, refDF):
-    """Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation` 7-tuple.
+    """Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation`.
     `queryDF` has one row per candidate, labelled by its row in `refDF` (a default index, so label = position), with
     the zone `c` and the distance `d` from `AnnotateEachBreakpoint`."""
     # The pick (D16): the lowest zone (1 exon < 2 intron < 3 3'-UTR < 4 5'-UTR < 5 promoter, as FindCT's fallback in
@@ -24,10 +24,11 @@ def FindATranscript(queryDF, refDF):
 
 
 def FindAllTranscripts(queryDF, refDF):
-    """Describe the breakpoint in every candidate transcript (`-c` mode): seven lists, one entry per candidate,
-    for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string "Null"."""
+    """Describe the breakpoint in every candidate transcript (`-c` mode): eight lists, one entry per candidate (the
+    `SiteAnnotation` fields), for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string
+    "Null"."""
     sites = [sd.describe_site(row, refDF.iloc[count]) for count, row in queryDF.iterrows()]
     return ([s.gene for s in sites], [s.transcript for s in sites], [s.desc for s in sites],
             [s.zone for s in sites], [s.strand for s in sites],
             ["Null" if s.intronnum is None else s.intronnum for s in sites],
-            ["Null" if s.intronframe is None else s.intronframe for s in sites])
+            ["Null" if s.intronframe is None else s.intronframe for s in sites], [s.row for s in sites])

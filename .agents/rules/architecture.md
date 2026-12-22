@@ -21,7 +21,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    - without `-c` (auto): `FindTranscript.FindATranscript` picks one candidate: the lowest zone (exon < intron <
      3'-UTR < 5'-UTR < promoter, as `FindCT`'s fallback below), then the smallest `d` in that zone, then the first in
      reference order (D16; from 1.3.0 to 1.5.0 pandas 2 made it always the first candidate). Each breakpoint is picked
-     on its own, so the two breakpoints of an intragenic SV can name two isoforms of the gene;
+     on its own, so the two breakpoints of an intragenic SV can name two isoforms of the gene (the MSK columns then
+     stay empty, `output-contract.md`);
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and `FindCanonicalTranscript.FindCT` picks
      the one listed for the gene in the `-c` file, else the lowest zone. `helper.ReadCanonicalFile` reads the `-c` file:
      a header with an `id` column (any case) makes it a breakpoint file (`{id: (gene, transcript)}`, ids as strings),
@@ -42,9 +43,10 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
 7. `processSV` then calls `AnnotateFactsAndProfile.run`, which appends the fact columns and, unless `--profile none`,
    the MSK profile columns (`OutputColumns.FACT`, `OutputColumns.PROFILE`; values in `output-contract.md`). For each
-   site it takes the reference row of the transcript iAnnotateSV chose (the covering row of that name; for an
-   intergenic site, the nearest transcript's row), so the facts and the wording use the same transcript as `site1`
-   and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` (the SV file's own type when it has
+   site it takes the reference row the site was described on, by the label `annotateBreakpoint` returns last
+   (`SiteAnnotation.row`, through `FindCT`'s `rowList` with `-c`; for an intergenic site, the nearest transcript's
+   row), never by name: some references hold two overlapping rows of one name. So the facts and the wording use the
+   same row as `site1` and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` (the SV file's own type when it has
    an `SV_Type` column, else an `svtype` one, and the value is known; else from the read strands, as ints; one
    warning per run counts the SVs whose value is empty or unknown), `SiteFacts.breakpoint_cdna`,
    `Cytoband.band_or_empty`; then one `OncoKB.annotate` call for the whole run over the unique queries; then, with a

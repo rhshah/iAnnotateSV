@@ -61,16 +61,17 @@ def ReadFile(infile, dtype=None):
     return(dataDF)
 
 '''
-Read the Human Canonical Transcript Files and return a dictionary
+Read the Human Canonical Transcript Files and return a dictionary of gene -> the fields after it.
+A file with a Reported_Transcript column (the MSK profile's) gives only the transcript; its other columns are not
+transcripts.
 '''
 
 
 def ReadTranscriptFile(infile):
-    dataDict = None
     with open(infile) as fin:
-        rows = (line.strip("\n").split('\t') for line in fin)
-        dataDict = {row[0]: row[1:] for row in rows}
-    return(dataDict)
+        rows = [line.strip("\n").split('\t') for line in fin]
+    end = 2 if rows and 'Reported_Transcript' in rows[0] else None
+    return({row[0]: row[1:end] for row in rows})
 
 '''
 A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed

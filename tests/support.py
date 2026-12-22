@@ -30,6 +30,7 @@ if str(PACKAGE) not in sys.path:
 
 import AnnotateEachBreakpoint as aeb  # noqa: E402
 import PredictFunction as pf  # noqa: E402
+from Profile import read_list  # noqa: E402, F401
 
 
 def _load_cli():
@@ -74,11 +75,6 @@ def run_cli(args):
 def read_tsv(path):
     """Read a table as strings, so a comparison sees exactly what was written."""
     return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
-
-
-def read_list(path):
-    """A list file with one name per line and no header, as the profile's gene lists are written."""
-    return path.read_text().splitlines()
 
 
 def case_kw(row):

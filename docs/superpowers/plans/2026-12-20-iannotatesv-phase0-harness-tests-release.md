@@ -281,7 +281,7 @@ def test_dgv_formats_agree(tmp_path):
 
 **Files:**
 - Create: `.github/workflows/release.yml`, `.dockerignore`, `tests/test_check_data.py`
-- Modify: `scripts/check_data.py` (add mode `dist`), `Dockerfile`, `pyproject.toml` and `iAnnotateSV/__init__.py` (`1.3.0` → `1.3.1`), `CHANGES.md`
+- Modify: `scripts/check_data.py` (add mode `dist`), `Dockerfile`, `pyproject.toml` and `iAnnotateSV/__init__.py` (`1.3.0` → `1.3.1`), `CHANGES.rst`
 - Delete: `.github/workflows/python-publish.yml`, `.github/workflows/docker-publish.yml` (both check out without LFS, so 1.3.0 shipped pointer files; spec D12)
 
 **Interfaces:**
@@ -323,7 +323,7 @@ def test_check_data_dist(member, content, max_bytes, ok, tmp_path):
 - [ ] **Step 4: Dry run locally, with the full LFS data present.**
   Run: `poetry build && python scripts/check_data.py dist dist/* && ls -l dist && docker build -t iannotatesv:dryrun . && docker run --rm -v "$PWD":/repo -w /repo iannotatesv:dryrun sh -c 'python "$(python -c "import os,iAnnotateSV;print(os.path.dirname(iAnnotateSV.__file__))")/iAnnotateSV.py" -r hg19 -i iAnnotateSV/data/test/testData.txt -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o /repo/out && cmp out/cv6_Annotated.txt tests/fixtures/golden/hg19_cv6_annotated.tsv'`
   Expected: check passes; the wheel is about 77 MB (estimate: 92 MB measured before Task 5, less 15.5 MB from DGV); `cmp` prints nothing. Delete `out/`.
-- [ ] **Step 5: Bump to 1.3.1.** The `CHANGES.md` entry says: the wheel and image now contain the reference data (1.3.0 shipped LFS pointer files); the DGV file holds only the five columns read; importing the package no longer configures logging; annotation output is unchanged.
+- [ ] **Step 5: Bump to 1.3.1.** The `CHANGES.rst` entry says: the wheel and image now contain the reference data (1.3.0 shipped LFS pointer files); the DGV file holds only the five columns read; importing the package no longer configures logging; annotation output is unchanged.
 - [ ] **Step 6: Run** — Run: `python -m pytest tests -q && python scripts/test_budget.py` — Expected: 8 passed (5 functions), exit 0.
 - [ ] **Step 7: Commit and mark the PR ready** — stage each changed and deleted path by name (AGENTS.md: never `commit -a`), then `git commit -m "release: 1.3.1 ships its data; one release workflow; image built from the wheel"`.
 

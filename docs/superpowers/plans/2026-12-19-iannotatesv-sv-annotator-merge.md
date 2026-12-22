@@ -344,7 +344,7 @@ def test_oracle_differences_are_all_listed(tmp_path):
 
 **Files:**
 - Create: `iAnnotateSV/data/cytoband/cytoband_hg38.tsv` (from UCSC hg38 `cytoBand.txt`, converted to 1-based `chrom start end arm band`), `tests/fixtures/hg38_refseq_eml4_alk.sv.table.txt` (NM_019063 and NM_004304 rows of `hg38.sv.table.txt`), `tests/test_hg38_facts.py`
-- Modify: `tests/cases/cytoband.tsv`, `pyproject.toml` (`include` covers `iAnnotateSV/data/profiles/**` and `iAnnotateSV/data/cytoband/*`), `iAnnotateSV/data/README.md`, `docs/README.md` (profiles, fact columns, OncoKB token, sv_annotator credit and licence), `CHANGES.md`
+- Modify: `tests/cases/cytoband.tsv`, `pyproject.toml` (`include` covers `iAnnotateSV/data/profiles/**` and `iAnnotateSV/data/cytoband/*`), `iAnnotateSV/data/README.md`, `docs/README.md` (profiles, fact columns, OncoKB token, sv_annotator credit and licence), `CHANGES.rst`
 
 - [ ] **Step 1: Write the row and the failing test.** `cytoband.tsv`: `hg38	2	29223528	prefix	p23	hg38 ALK`. `tests/test_hg38_facts.py`:
 

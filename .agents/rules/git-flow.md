@@ -24,7 +24,8 @@ The file runs oldest first, one `## vX.Y.Z` heading per release. A change on `de
 heading to `## vX.Y.Z`. The GitHub Release takes its notes from the `## vX.Y.Z` section; its job fails when the section
 is missing, after GHCR and PyPI have already published, so check the heading before the tag.
 
-The file is Markdown, and the docs site includes it as its changelog page. Put a name in angle brackets, such as
+The file is Markdown, and the docs site includes it as its changelog page. Entries are separated by a blank line, so
+each one is its own paragraph on the page. Put a name in angle brackets, such as
 `<prefix>_iAnnotateSV.log`, in backticks: bare, Markdown reads it as an HTML tag and the page drops it.
 
 ## A release, step by step

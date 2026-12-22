@@ -34,18 +34,19 @@ Promoter region (`-d`) { #promoter-region }
 Junction (RNA) { #junction }
 :   With `--rna`, a breakpoint in the coding region, on the edge of an exon that faces an intron. It is in zone 2,
     takes the frame of that intron, and its site text starts with `Junction of`. See
-    [RNA junctions](../concepts/sites-and-zones.md#rna-junctions).
+    [RNA junctions](../concepts/sites-and-zones.md#rna-junctions) and the guide [RNA fusions](../guides/rna.md).
 
 ## Transcripts and frame
 
 Transcript pick (auto mode) { #transcript-pick }
 :   Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of
     them; the rule that should take the one with the smallest distance fails, which is an open defect. See
-    [Run flow](../concepts/run-flow.md#each-breakpoint).
+    [Run flow](../concepts/run-flow.md#each-breakpoint) and the guide [Transcripts](../guides/transcripts.md).
 
 Canonical list (`-c`, cv6) { #canonical-list }
 :   A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the
-    bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](cli.md#notes).
+    bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](cli.md#notes) and the
+    guide [Transcripts](../guides/transcripts.md).
 
 Frame (in frame, out of frame) { #frame }
 :   The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints
@@ -80,7 +81,8 @@ Slice { #slice }
 
 LFS pointer file { #lfs-pointer-file }
 :   The small text file that stands in for a Git LFS file that is not downloaded. It starts with
-    `version https://git-lfs.github.com/spec/v1`. iAnnotateSV refuses it as data (D12).
+    `version https://git-lfs.github.com/spec/v1`. iAnnotateSV refuses it as data (D12). The guide
+    [Builds](../guides/builds.md) lists the LFS files of each build.
 
 Defect ID { #defect-id }
 :   The label of a confirmed defect, D1 to D13. A commit that changes a golden names a defect ID, or the decision it

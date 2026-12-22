@@ -17,12 +17,15 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
 - Merges into `develop` and `master` are merge commits, never squash or rebase. Reason: the tag sits on that history,
   and a squash drops the commits that the merge back into `develop` relies on.
 
-## CHANGES.rst
+## CHANGES.md
 
 The file runs oldest first, one `## vX.Y.Z` heading per release. A change on `develop` adds its lines under a
 `## Unreleased` heading at the end of the file, in the same commit as the change. The release branch renames that
 heading to `## vX.Y.Z`. The GitHub Release takes its notes from the `## vX.Y.Z` section; its job fails when the section
 is missing, after GHCR and PyPI have already published, so check the heading before the tag.
+
+The file is Markdown, and the docs site includes it as its changelog page. Put a name in angle brackets, such as
+`<prefix>_iAnnotateSV.log`, in backticks: bare, Markdown reads it as an HTML tag and the page drops it.
 
 ## A release, step by step
 

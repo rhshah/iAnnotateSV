@@ -6,7 +6,8 @@
 A block sits between `<!-- docs_sync:begin NAME -->` and `<!-- docs_sync:end NAME -->`.
 - `iAnnotateSV` and `AddExternalAnnotations` (docs/reference/cli.md) hold the module's `-h` output in a text fence.
 - An `example-*` block holds a Markdown table of the first three rows of a golden, or of the rows its page entry
-  names, as is. The reference pages use the first rows; the concept pages (docs/concepts) name rows that show a case.
+  names, as is. The reference pages use the first rows; the home page, the first-run page and the concept pages
+  (docs/concepts) name rows that show a case.
 - `functional` and `annotated` (docs/reference/output.md) are column tables written by hand. --check compares their
   columns, in order, with the golden headers; --write does not touch them.
 Run it in the package venv with Python 3.10, as CI does: argparse help text differs between Python versions.
@@ -25,8 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "iAnnotateSV"
 GOLDEN = ROOT / "tests" / "fixtures" / "golden"
-REFERENCE = ROOT / "docs" / "reference"
-CONCEPTS = ROOT / "docs" / "concepts"
+DOCS = ROOT / "docs"
+REFERENCE = DOCS / "reference"
+CONCEPTS = DOCS / "concepts"
 EXAMPLE = "example-"
 EXAMPLE_ROWS = 3
 CLI_MODULES = ["iAnnotateSV", "AddExternalAnnotations"]
@@ -152,6 +154,11 @@ def generated_blocks():
     pair = ["str1", "site1", "str2", "site2", "fusion"]
     picked = ["transcript1", "site1", "transcript2", "site2", "fusion"]
     return {
+        # Row 41 is a fusion of two genes, row 43 a deletion of one exon.
+        DOCS / "index.md": {"example-home": example_table(functional, FUNCTIONAL_EXAMPLE, [41, 43])},
+        # Row 30 of the cv6 golden is the EWSR1 to ERG fusion of the first run (data/test/testData.txt with -c cv6).
+        DOCS / "get-started" / "first-run.md": {"example-first-run": example_table(
+            "hg19_cv6_functional.tsv", ["gene1", "transcript1", "site1", "gene2", "transcript2", "site2", "fusion"], [30])},
         REFERENCE / "cli.md": {module: cli_help(module) for module in CLI_MODULES},
         REFERENCE / "input.md": {"example-input": example_table(functional, INPUT_COLUMNS)},
         REFERENCE / "output.md": {"example-functional": example_table(functional, FUNCTIONAL_EXAMPLE),

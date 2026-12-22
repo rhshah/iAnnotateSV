@@ -335,7 +335,7 @@ def test_unsupported_chromosome_gives_dash_row(tmp_path):
 ### Task 9: Release 1.4.0
 
 **Files:**
-- Modify: `iAnnotateSV/__init__.py` and `pyproject.toml` (`1.3.1` → `1.4.0`), `CHANGES.rst` (new `## v1.4.0` entry: one line per D1–D10 behaviour change, the new flags, hg38 runs without hg19-only data, a pointer to the spec)
+- Modify: `iAnnotateSV/__init__.py` and `pyproject.toml` (`1.3.1` → `1.4.0`), `CHANGES.md` (new `## v1.4.0` entry: one line per D1–D10 behaviour change, the new flags, hg38 runs without hg19-only data, a pointer to the spec)
 - Modify: `.github/workflows/release.yml` (GHCR login), `Dockerfile` (source label), `pyproject.toml` and `poetry.lock` (dev group). Both come from the 1.3.1 release (decided 2026-12-20): its publish job failed at the GHCR login because the `RS_PAT` token had stopped working, and Poetry warns that `[tool.poetry.dev-dependencies]` will be removed.
 
 - [ ] **Step 1: Prune** — delete any test that a row or a golden now covers. Run: `python -m pytest tests -q --junitxml=/tmp/r.xml && python scripts/test_budget.py --junit /tmp/r.xml` — Expected: at most 14 test functions, exit 0.

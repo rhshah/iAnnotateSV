@@ -3,7 +3,7 @@
 # `publish` true; a manual run on a branch never publishes. The image pushed is the one smoke-tested.
 # The publish job pushes the image first and uploads to PyPI last: PyPI refuses a second upload of
 # the same version, so the step that cannot be repeated runs only after the GHCR login and push worked.
-# The github-release job then creates the GitHub Release from the version's CHANGES.rst section.
+# The github-release job then creates the GitHub Release from the version's CHANGES.md section.
 # 1.3.0 shipped Git LFS pointer files because the old publish workflows checked out without LFS.
 name: Release
 
@@ -126,7 +126,7 @@ jobs:
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
 
-  # 6. The GitHub Release, with the version's "## vX.Y.Z" section of CHANGES.rst as its notes. A job of its own, so a
+  # 6. The GitHub Release, with the version's "## vX.Y.Z" section of CHANGES.md as its notes. A job of its own, so a
   # failure here is rerun alone and GHCR and PyPI are not touched again. --verify-tag keeps gh from creating a tag.
   github-release:
     needs: [build, publish]
@@ -145,9 +145,9 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           awk -v head="## v$VERSION" '{ sub(/[ \t\r]+$/, "") } $0 == head { p = 1; next } /^## / { p = 0 } p' \
-            CHANGES.rst > notes.md
+            CHANGES.md > notes.md
           if [ ! -s notes.md ]; then
-            echo "CHANGES.rst has no '## v$VERSION' section" >&2
+            echo "CHANGES.md has no '## v$VERSION' section" >&2
             exit 1
           fi
           if gh release view "$TAG" > /dev/null 2>&1; then

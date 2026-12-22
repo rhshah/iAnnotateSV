@@ -13,7 +13,7 @@ pages under `docs/`. The guide for people, with the palette and one of each page
 | Output columns and their order | the goldens | a hand-written table in `docs/reference/output.md` | the same script: names and order equal the golden headers |
 | Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | a snippet include | none needed |
-| Changes | `CHANGES.rst` | a snippet include | none needed |
+| Changes | `CHANGES.md` | a snippet include | none needed |
 | API | docstrings | mkdocstrings | the strict build |
 | Coordinates, sites, strands, frame | `.agents/rules/*.md` (for agents) | the pages under `docs/concepts/` (for people) | this rule: a change to one updates the other in the same commit |
 
@@ -23,8 +23,9 @@ pages under `docs/`. The guide for people, with the palette and one of each page
   and commit `docs/reference/cli.md` with the change.
 - **An output column**: its row in the table of `docs/reference/output.md`, in the same commit.
 - **A regenerated golden**: run `python scripts/docs_sync.py --write`; it rewrites the `example-*` tables from the
-  goldens: the first three rows, or the rows a page's entry in `generated_blocks` names (the concept pages). Commit
-  them with the goldens. A concept page's text that explains a row by its values is checked by eye.
+  goldens: the first three rows, or the rows a page's entry in `generated_blocks` names (the home page, the first-run
+  page and the concept pages). Commit them with the goldens. The text of those pages that explains a row by its values
+  is checked by eye.
 - **Generated blocks**: `scripts/docs_sync.py` owns the text between `<!-- docs_sync:begin NAME -->` and
   `<!-- docs_sync:end NAME -->`; never edit it by hand. The column tables `functional` and `annotated` in
   `docs/reference/output.md` are the exception: they are hand-written, and `--check` compares their columns with the

@@ -127,7 +127,7 @@ No math.
 | | `development/testing.md` | The four kinds of test, the budget, the gates in order | flowchart |
 | | `development/releases.md` | Release, publish and docs deploy; who does what | flowchart |
 | | `development/docs.md` | How to write and preview pages; the living style guide | palette swatches; one of each element |
-| Changelog | `changelog.md` | Includes `CHANGES.rst` | — |
+| Changelog | `changelog.md` | Includes `CHANGES.md` | — |
 | About | `about.md` | Citation, acknowledgements, licences, contributors | — |
 
 Specs and plans under `docs/superpowers/` stay in the repo and are excluded from the site (`exclude_docs`).
@@ -163,7 +163,7 @@ Specs and plans under `docs/superpowers/` stay in the repo and are excluded from
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md` (meaning and example per column) | the same script: names and order equal the golden headers |
 | Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | snippet include | none needed |
-| Changes | `CHANGES.rst` | snippet include | none needed |
+| Changes | `CHANGES.md` | snippet include | none needed |
 | API | docstrings | mkdocstrings | the strict build |
 | Coordinates, sites, strands, frame | `.agents/rules/*.md` (for agents) | concept pages (for people) | rule `.agents/rules/docs.md`: a change to one updates the other in the same commit |
 
@@ -209,7 +209,9 @@ Other checks:
   - `poetry.lock`: Sphinx and its own dependencies leave. `requirements-dev.txt` loses its `sphinx` line.
   - `setup.cfg`: `long_description` points to `README.md`.
   - `.gitignore`: add `site/`, `.cache/` and `.venv-docs/`.
-  - `CHANGES.rst`: the old entries get `## vX.Y.Z` headings; no other text changes.
+  - `CHANGES.md`: the changelog moves from reStructuredText to Markdown (owner's decision, 2026-12-22, `git mv`). The
+    old entries get `## vX.Y.Z` headings. Other text changes only where Markdown would not show it, and where the
+    owner corrected the 1.4.0 entry's defect IDs.
   - `AGENTS.md`, and the rule files that name the removed files: `code-hygiene.md`, `git-flow.md`,
     `coordinates-and-sites.md`.
   - `validation-gates.md`, the `qa-check` skill and `ci.yml`.
@@ -222,7 +224,7 @@ Other checks:
   - `docs/README.md`: deleted here, but plan 2's Global Constraints and Task 7 Step 3 name it. This plan's Task 8
     moves those references to `docs/about.md` (licences) and the guide and reference pages. It also messages the plan
     2 session.
-  - `CHANGES.rst`: both add lines under `## Unreleased`; it merges normally.
+  - `CHANGES.md`: both add lines under `## Unreleased`; it merges normally.
   - `AGENTS.md` and `.agents/rules/*`: each plan changes different lines.
   - `iAnnotateSV/data/README.md`: plan 2 edits it; this plan only includes it.
 - **After this plan lands:** plan 2's new options and columns fail `docs_sync.py --check` until plan 2 updates

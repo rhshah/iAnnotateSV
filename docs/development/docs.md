@@ -216,9 +216,9 @@ Each fact lives in one place. The site includes or generates it from there, or a
 |---|---|---|---|
 | CLI options | argparse in `iAnnotateSV.py` and `AddExternalAnnotations.py` | a generated block in `reference/cli.md` | `scripts/docs_sync.py --check` in CI |
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md`, with the meaning and an example per column | the same script: names and order equal the golden headers |
-| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes into the reference and concept pages | `scripts/docs_sync.py --check` in CI |
+| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes into the home, first-run, reference and concept pages | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | a snippet include in `reference/data.md` | none needed |
-| Changes | `CHANGES.rst` | a snippet include in `changelog.md` | none needed |
+| Changes | `CHANGES.md` | a snippet include in `changelog.md` | none needed |
 | API | docstrings | mkdocstrings in `reference/api.md` | the strict build |
 | Coordinates, sites, strands, frame | `.agents/rules/*.md`, for agents | the pages under `concepts/`, for people | the rule [`docs.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/docs.md): a change to one updates the other in the same commit |
 

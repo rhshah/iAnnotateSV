@@ -635,8 +635,9 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   - `pyproject.toml`: `readme = "README.md"`; `homepage = "https://rhshah.github.io/iAnnotateSV/"`;
     `repository = "https://github.com/rhshah/iAnnotateSV"`; `documentation = "https://rhshah.github.io/iAnnotateSV/"`.
   - `setup.cfg`: `long_description = file: README.md`.
-  - `CHANGES.rst`: every old entry without a heading (for example `v1.0.5`) becomes `## vX.Y.Z`. No other text
-    changes.
+  - `CHANGES.md`: moved from reStructuredText with `git mv` (owner's decision, 2026-12-22). Every old entry without a
+    heading (for example `v1.0.5`) becomes `## vX.Y.Z`. Other text changes only where Markdown would not show it,
+    and where the owner corrected the 1.4.0 entry's defect IDs.
 - Delete: `README.rst`, `docs/README.md`.
 
 | Page | Content | Source | Visual |
@@ -646,11 +647,11 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
 | `get-started/first-run` | The smoke-test command from `release.yml` (lines 77–81) as an annotated code block, one note per option. The files that appear. How to read one row (links to the concept pages). A warning: a data file that is an LFS pointer is refused (D12, `DataPath`). | `release.yml`, `output-contract.md` | Mermaid of the output files; one golden row |
 | `guides/dna` | The usual DNA run; the options that matter (`-r`, `-d`, `-c`, `-o`, `-ofp`), with the defaults the parser sets. | `docs/README.md` "Quick Usage", `reference/cli.md` | annotated commands |
 | `guides/rna` | `--rna --no-external -r hg38 -rf iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz`. Positions are exon-boundary bases (STAR-Fusion, Arriba). The strand convention. What `--no-external` writes. Which hg38 `_Annotated` columns are empty. | `docs/README.md` "RNA fusions": copy its facts | `rna-edge.svg`: a junction on an exon boundary, with its `Junction of ...` site text |
-| `guides/transcripts` | Auto mode versus `-c FILE`; the cv6 list; the file format (read `FindCanonicalTranscript.py`); ids match without their version; a malformed file stops the run (1.4.0). | code, `CHANGES.rst` v1.4.0 | Mermaid flowchart of the pick |
+| `guides/transcripts` | Auto mode versus `-c FILE`; the cv6 list; the file format (read `FindCanonicalTranscript.py`); ids match without their version; a malformed file stops the run (1.4.0). | code, `CHANGES.md` v1.4.0 | Mermaid flowchart of the pick |
 | `guides/external` | The 10 external columns and where each comes from (repeat regions, DGV, COSMIC Cancer Census, COSMIC fusion counts); kinase domains with `-c`; `--no-external`; `AddExternalAnnotations` as a command of its own. | `output-contract.md`, the `AddExternalAnnotations` parser | table |
 | `guides/builds` | Tabs hg19 and hg38: the reference file; what is empty on hg38 (repeat, DGV and kinase domains until roadmap L4); the LFS `--include` list per build. | `docs/README.md`, `iAnnotateSV/data/README.md` | tabs |
 | `reference/data` | A short intro, then `--8<-- "iAnnotateSV/data/README.md"`. | — | — |
-| `changelog` | `# Changelog`, then `--8<-- "CHANGES.rst"`. | — | — |
+| `changelog` | `# Changelog`, then `--8<-- "CHANGES.md"`. | — | — |
 | `about` | Citation (the current text and the Zenodo badge); acknowledgements (dRanger_annotate by Mike Lawrence, Broad Institute); contributors from `README.rst` (spelling corrected, GitHub links); the Apache 2.0 licence linked to `LICENSE.txt`; a "Third-party licences" section, empty until plan 2 adds sv_annotator's. | `README.rst` | — |
 | `README.md` | The name and one sentence; badges (PyPI version, CI, docs); install (pip, Docker) in four lines; one run command; links to the docs site and the citation; the licence. Every link is absolute (PyPI shows this file). At most 40 lines. | | |
 
@@ -661,9 +662,9 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
 
 - [ ] **Step 3: Edit `pyproject.toml` and `setup.cfg`.** Expected: `uvx poetry@2.5.3 check` reports no error.
 
-- [ ] **Step 4: Normalize the old `CHANGES.rst` headings.** Expected: `grep -n -E '^v[0-9]' CHANGES.rst` prints
-  nothing, and `git diff --word-diff CHANGES.rst` shows only added `## `. `release.yml` still finds its
-  `## vVERSION` section.
+- [ ] **Step 4: Move the changelog to `CHANGES.md` and normalize its old headings.** Expected:
+  `grep -n -E '^v[0-9]' CHANGES.md` prints nothing, and `git diff -M --word-diff` shows added `## ` and only the
+  listed Markdown fixes. `release.yml` reads `CHANGES.md` and still finds its `## vVERSION` section.
 
 - [ ] **Step 5: Delete the old README files.** `git rm README.rst docs/README.md`. Then
   `git grep -n -E 'README\.rst|docs/README\.md' -- . ':!docs/superpowers' ':!.agents/memory'` prints nothing; point
@@ -678,7 +679,7 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   and the home page at mobile width (`resize_window` preset `mobile`, then reset it to `desktop`).
 
 - [ ] **Step 8: Run the gates, then commit.**
-  `git add README.md docs/index.md docs/get-started docs/guides docs/reference/data.md docs/changelog.md docs/about.md docs/assets/figures/rna-edge.svg mkdocs.yml pyproject.toml setup.cfg CHANGES.rst`.
+  `git add README.md docs/index.md docs/get-started docs/guides docs/reference/data.md docs/changelog.md docs/about.md docs/assets/figures/rna-edge.svg mkdocs.yml pyproject.toml setup.cfg CHANGES.md`.
   The deletions are already staged by `git rm`.
 
 ### Task 7: Development pages and the agents' view
@@ -727,7 +728,7 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   - `.github/workflows/docs.yml`: the triggers and the deploy job.
   - `.agents/rules/validation-gates.md` and `.agents/skills/qa-check/SKILL.md`: two rows each.
   - `.agents/rules/git-flow.md`: a docs check in the release steps.
-  - `CHANGES.rst`: lines under `## Unreleased`.
+  - `CHANGES.md`: lines under `## Unreleased`.
   - `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`: point its `docs/README.md` references to
     the new pages.
 - After the merge (settings only, no files): Pages and the repo homepage.
@@ -781,7 +782,7 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   Release, add: "Check the docs: the version menu at `https://rhshah.github.io/iAnnotateSV/` lists `X.Y (stable)`. If
   it does not, ask the owner, then run the Docs workflow on the tag (`gh workflow run docs.yml --ref X.Y.Z`)."
 
-- [ ] **Step 4: Add the `CHANGES.rst` lines.** Under `## Unreleased` (create the heading below `## v1.5.0` if it is
+- [ ] **Step 4: Add the `CHANGES.md` lines.** Under `## Unreleased` (create the heading below `## v1.5.0` if it is
   missing), in the file's `RS:` style:
   - `RS:The docs are now a Zensical site on GitHub Pages (https://rhshah.github.io/iAnnotateSV/), versioned with mike (dev and stable). Read the Docs is retired.`
   - `RS:Sphinx and its files are removed (this also removes docutils, the subject of two Dependabot alerts). README.md replaces README.rst and docs/README.md.`

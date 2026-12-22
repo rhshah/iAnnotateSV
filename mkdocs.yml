@@ -9,7 +9,6 @@ docs_dir: docs
 exclude_docs: |
   /superpowers/
   /includes/
-  /README.md
 
 theme:
   name: material
@@ -108,6 +107,17 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Get started:
+      - get-started/index.md
+      - Install: get-started/install.md
+      - First run: get-started/first-run.md
+  - Guides:
+      - guides/index.md
+      - DNA SVs: guides/dna.md
+      - RNA fusions: guides/rna.md
+      - Transcripts: guides/transcripts.md
+      - External annotations: guides/external.md
+      - Builds: guides/builds.md
   - How it works:
       - concepts/index.md
       - Run flow: concepts/run-flow.md
@@ -120,7 +130,10 @@ nav:
       - Command line: reference/cli.md
       - Input: reference/input.md
       - Output: reference/output.md
+      - Data files: reference/data.md
       - Python API: reference/api.md
       - Glossary: reference/glossary.md
   - Development:
       - Writing docs: development/docs.md
+  - Changelog: changelog.md
+  - About: about.md

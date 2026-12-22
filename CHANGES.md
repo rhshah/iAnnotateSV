@@ -10,7 +10,7 @@ RS:Addition of coloredlogs and some trivial bug fixes
 RS:Added Functionality to use multiple tracks to annotate.
 ## v1.0.4
 Minor Bug fixes
-v1.0.5
+## v1.0.5
 Major Bug Fix:
 Did not assign intron number properly in some cases and that might give wrong annotation
 ## v1.0.6
@@ -28,11 +28,11 @@ GJ:Bug fix for selection of transcript, error when MT chromosome.
 ## v1.3.0
 RS: Adding generate_fusion_peptides Utilities and update for python 3
 ## v1.3.1
-RS:Bug fix release; annotation output is unchanged. The wheel and the Docker image now contain the reference data (1.3.0 shipped Git LFS pointer files instead of data), and the image is built from the wheel. The DGV file holds only the five columns read, DGV is read by a header-based reader, and --dgvFile still accepts full UCSC files. Importing the package no longer configures logging, so the run log <prefix>_iAnnotateSV.log is now written to the output folder (the import-time setup had silently disabled it). Passing -rf no longer fails with NameError.
+RS:Bug fix release; annotation output is unchanged. The wheel and the Docker image now contain the reference data (1.3.0 shipped Git LFS pointer files instead of data), and the image is built from the wheel. The DGV file holds only the five columns read, DGV is read by a header-based reader, and --dgvFile still accepts full UCSC files. Importing the package no longer configures logging, so the run log `<prefix>_iAnnotateSV.log` is now written to the output folder (the import-time setup had silently disabled it). Passing -rf no longer fails with NameError.
 ## v1.4.0
 RS:Breakpoint annotation fixes D1-D10, listed in docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md (section 2). Output values change, so the golden files moved; each changed golden row is named with its defect in its commit.
 RS:Without -c (auto mode) the intron frame is read from the frame column; before, every intron-to-intron fusion and every intragenic exon deletion or duplication was reported as in frame (D1, D8).
-RS:genePred start coordinates are converted to 1-based once at load (D3, D9). A breakpoint on the base just left of an exon (in genomic coordinates) is no longer called exonic. Distances measured from a start grow by 1 bp: intron distances "X before exon N" on + transcripts and "X after exon N" on - transcripts (the only golden cells that moved), and 5'-UTR distances on + and 3'-UTR distances on - (measured from the coding start; the goldens' Kb-rounded values do not show it). "X after exon N" on + and "X before exon N" on - do not change. The intron loop no longer reads past the last exon (D9).
+RS:genePred start coordinates are converted to 1-based once at load (D3). A breakpoint on the base just left of an exon (in genomic coordinates) is no longer called exonic. Distances measured from a start grow by 1 bp: intron distances "X before exon N" on + transcripts and "X after exon N" on - transcripts (the only golden cells that moved), and 5'-UTR distances on + and 3'-UTR distances on - (measured from the coding start; the goldens' Kb-rounded values do not show it). "X after exon N" on + and "X before exon N" on - do not change. The intron loop no longer reads past the last exon (D9).
 RS:3'-UTR distances on + transcripts and 5'-UTR distances on - transcripts are measured from the coding end, so their "after coding stop" and "before coding start" values change (D4).
 RS:An intergenic breakpoint names the nearest transcript before or after it, with the right distance and text, as an "IGR:" row, and no longer crashes on pandas 2 (D5).
 RS:A breakpoint on an unsupported chromosome (for example MT or a GL/KI contig) or on a chromosome with no transcripts gives a "-" row (gene, transcript, site and fusion "-") instead of stopping the run, with or without -c (D6).
@@ -51,4 +51,4 @@ RS:Users of the msk-target branch should switch to --rna plus a breakpoint trans
 RS:Plotting is removed: -p/--plotSV, the VisualizeSV module and the biopython, reportlab and Pillow dependencies. A run that passes -p stops with a message before writing anything; 1.4.0 is the last release that draws plots. The UniProt file (-u) is still read for the kinase-domain columns. Annotation output is unchanged.
 RS:Installing on Python 3.12 no longer needs a C compiler or FreeType (reportlab 3.6.13 had no 3.12 wheel).
 RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3, certifi and idna to the versions their security advisories name.
-RS:Each release gets a GitHub Release, with its CHANGES.rst section as the notes.
+RS:Each release gets a GitHub Release, with its CHANGES.md section as the notes.

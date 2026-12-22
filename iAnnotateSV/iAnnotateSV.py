@@ -187,7 +187,7 @@ def main(command=None):
         dest="oncokbUrl",
         default=OncoKB.DEFAULT_URL,
         metavar='URL',
-        help="OncoKB structural-variant annotation endpoint [%(default)s]")
+        help="OncoKB structural-variant annotation endpoint, https only [%(default)s]")
     args = ""
     if(command is None):
         args = parser.parse_args()
@@ -195,6 +195,10 @@ def main(command=None):
         args = parser.parse_args(command.split())
     if args.plotSV:
         sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.rst")
+    try:
+        OncoKB.check_url(args.oncokbUrl)
+    except ValueError as error:  # the message never quotes the URL or the token
+        sys.exit("iAnnotateSV: --oncokb-url: %s" % error)
 
     # Log to a file and to the console; this is the only place the package configures logging
     loggeroutput = args.outDir + "/" + args.outFilePrefix + "_iAnnotateSV.log"
@@ -206,6 +210,7 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
+    profile = Profile.load_profile(args.profile)  # here, so a broken install stops the run before any annotation
     # Check if file for canonical transcript is given or not
     if(args.canonicalTranscripts):
         args.autoSelect = False
@@ -250,7 +255,7 @@ def main(command=None):
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
-    annDF = processSV(svDF, NewRefDF, args)
+    annDF = processSV(svDF, NewRefDF, args, profile)
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -302,11 +307,12 @@ def breakpointTranscript(bkpDict, svId):
 
 '''
 Process Each Structural Variant: annotate both breakpoints, predict the fusion, add the kinase columns with -c, then
-append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site.
+append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site, with
+`profile` from Profile.load_profile and the SV file's own type column, SV_Type (or else svtype), when it has one.
 '''
 
 
-def processSV(svDF, refDF, args):
+def processSV(svDF, refDF, args, profile):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
@@ -363,8 +369,8 @@ def processSV(svDF, refDF, args):
     if(args.canonicalTranscripts):
         annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
-    return(afp.run(annDF, sites, refDF, args.refVersion, Profile.load_profile(args.profile), args.oncokbToken,
-                   args.oncokbUrl))
+    given = next((svDF[name] for name in ('SV_Type', 'svtype') if name in svDF.columns), None)
+    return(afp.run(annDF, sites, refDF, args.refVersion, profile, args.oncokbToken, args.oncokbUrl, given))
 
 
 '''

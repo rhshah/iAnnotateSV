@@ -20,8 +20,10 @@ def test_output_columns(profile, canonical, tmp_path, monkeypatch):
 
 def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     """Review Focus 1-3: a `-` site (MT, an unplaced contig) that crashes the run or gets facts; a pair of non-panel
-    genes that gets MSK wording or loses its facts; an intergenic site written as a c. position. Also the run-level
-    messages (the MSK profile without `-c`, no OncoKB token) missing or repeated."""
+    genes that gets MSK wording or loses its facts; an intergenic site written as a c. position. The input's
+    `SV_Type` column: a known type (any case) that loses to the read strands in `svtype` or the Note, or an unknown
+    one (CNV) that raises instead of being inferred. Also the run-level messages (the MSK profile without `-c`, no
+    OncoKB token, the unknown SV types) missing or repeated."""
     use_test_data(monkeypatch)
     run_cli(f'-r hg19 -i {EDGE_SVS} -ofp t -o {tmp_path}')
     out = read_tsv(tmp_path / 't_Annotated.txt')
@@ -29,7 +31,10 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     assert error.sum() == 2 and (out.loc[error, oc.FACT + oc.PROFILE] == '').all().all()
     non_panel = out.gene1 == 'PCGF3'
     assert non_panel.sum() == 1 and (out.loc[non_panel, 'Note'] == '').all() and (out.loc[non_panel, 'cdna1'] != '').all()
-    igr = out[out.site1.str.startswith('IGR')].iloc[0]
-    assert igr.cdna1 == 'chr15:g.90523585' and igr.Note.startswith('Note: The IDH2 rearrangement is a deletion')
-    for message in ['the MSK columns use auto-selected transcripts', 'no OncoKB token']:
+    assert out.loc[non_panel, 'svtype'].tolist() == ['TRANSLOCATION']
+    igr = out[out.site1.str.startswith('IGR')]
+    assert igr.cdna1.tolist() == ['chr15:g.90523585'] * 2 and igr.svtype.tolist() == ['DELETION', 'DUPLICATION']
+    assert [n[:48] for n in igr.Note] == ['Note: The IDH2 rearrangement is a deletion of ex',
+                                          'Note: The IDH2 rearrangement is a duplication of']
+    for message in ['the MSK columns use auto-selected transcripts', 'no OncoKB token', "no known SV type for 1 of 3 SVs (values: 'CNV')"]:
         assert caplog.text.count(message) == 1

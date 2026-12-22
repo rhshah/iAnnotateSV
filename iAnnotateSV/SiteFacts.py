@@ -73,13 +73,18 @@ def cds_position(tx, position):
     return "c." + label + ("%+d" % d if d else "")
 
 
+def genomic(chrom, position):
+    """`chr<chrom>:g.<position>`, the genomic form of a breakpoint (`chrom` with or without `chr`)."""
+    return "chr%s:g.%d" % (str(chrom).removeprefix("chr"), position)
+
+
 def breakpoint_cdna(tx, chrom, position):
-    """The c. position when it is coding (`c.N`, `c.N+d`, `c.N-d`), else `chr<chrom>:g.<position>`: sv_annotator's
-    rule, which keeps UTR (`c.-`, `c.*`), non-coding and out-of-transcript positions genomic."""
+    """The c. position when it is coding (`c.N`, `c.N+d`, `c.N-d`), else `genomic`: sv_annotator's rule, which keeps
+    UTR (`c.-`, `c.*`), non-coding and out-of-transcript positions genomic."""
     cdna = cds_position(tx, position)
     if cdna and not cdna.startswith(("c.-", "c.*")):
         return cdna
-    return "chr%s:g.%d" % (str(chrom).removeprefix("chr"), position)
+    return genomic(chrom, position)
 
 
 def exon_intron(tx, position):

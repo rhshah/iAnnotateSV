@@ -19,7 +19,9 @@ def data_path(build):
 
 def load(build):
     """The bands of `build` (the file at `data_path(build)`), columns `chrom start end arm band`, chrom without `chr`,
-    start and end 1-based closed. A build without the file gives an empty frame; the caller warns."""
+    start and end 1-based closed, except that neighbouring bands share their boundary base (one band's `end` is the
+    next one's `start`), so a boundary base lies in two bands and `band` raises for it. A build without the file gives
+    an empty frame; the caller warns."""
     path = data_path(build)
     if not os.path.isfile(path):
         return pd.DataFrame(columns=COLUMNS)

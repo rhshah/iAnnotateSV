@@ -11,12 +11,13 @@ CLASSES = re.compile(r'S1_TRANSCRIPT|TX_MODEL|VEP_SHIFT|FIXED:D\d+|NO_STRANDS|OR
 def test_oracle_differences_are_all_listed(tmp_path, monkeypatch):
     """Any oracle Note, Annotation or Position that a change moves away from sv_annotator's output, or back to it,
     without the matching row of known_differences.tsv: the facts, the transcript iAnnotateSV picks or the MSK wording
-    drifting on real SVs. The run: hg19 slices, `-c` the MSK canonical list, no OncoKB token; a row the run cannot
+    drifting on real SVs. The run: hg19 slices, `-c` the MSK canonical list, sv_annotator's own SV type (its input
+    gave the type, so the run reads the `svtype` column as it would `SV_Type`), no OncoKB token; a row the run cannot
     take (no read strands) is an `all` difference; sv_annotator's `None` reads as empty."""
     use_test_data(monkeypatch)
     oracle = read_tsv(ORACLE).replace('None', '').set_index('row')
     svs = oracle[oracle.strands != 'none']
-    svs[['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2']].to_csv(tmp_path / 'svs.txt', sep='\t', index=False)
+    svs[['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'svtype']].to_csv(tmp_path / 'svs.txt', sep='\t', index=False)
     run_cli(f'-r hg19 -i {tmp_path / "svs.txt"} -c {MSK_CANONICAL} --profile msk -ofp o -o {tmp_path} --no-external')
     got = read_tsv(tmp_path / 'o_functional.txt').set_index(svs.index)
     got['Note'] = got.Note.str.removeprefix('Note: ')

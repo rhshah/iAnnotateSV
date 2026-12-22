@@ -10,7 +10,7 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    `helper.ReadFile`, and calls `helper.ExtendPromoterRegion`. That function only copies `txStart`/`txEnd` into
    `geneStart`/`geneEnd` and ignores its `distance`; it has no promoter extension, so `-d` has no effect and zone 5
    never occurs (spec section 2, "Not defects").
-2. `main` reads the SV file and calls `processSV(svDF, refDF, args)`. For every SV row it annotates both
+2. `main` reads the SV file and calls `processSV(svDF, refDF, args, profile)`. For every SV row it annotates both
    breakpoints through `annotateBreakpoint` (one path for both modes), then predicts the pair's effect.
 3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript
    whose `geneStart`-`geneEnd` holds the position and assigns each a zone (`coordinates-and-sites.md`). A chromosome
@@ -43,17 +43,21 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    the MSK profile columns (`OutputColumns.FACT`, `OutputColumns.PROFILE`; values in `output-contract.md`). For each
    site it takes the reference row of the transcript iAnnotateSV chose (the covering row of that name; for an
    intergenic site, the nearest transcript's row), so the facts and the wording use the same transcript as `site1`
-   and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` from the read strands (as ints; no
-   given type), `SiteFacts.breakpoint_cdna`, `Cytoband.band_or_empty`; then one `OncoKB.annotate` call for the whole
-   run over the unique queries; then, with a profile, `MskReport.place_kinase_domains` once (each kinase gene's
-   domain placed on the loaded reference from the kinase table's own transcript), `MskReport.make_breakpoint` for
-   each site (no transcript model for an intergenic one; the gene's placed kinase domain whatever its transcript),
-   `MskReport.known_fusion` (OncoKB's answer, else the profile's January 2019 list) and `MskReport.report`. A row with a `-` site gets every appended column empty. `main` loads the profile
-   (`--profile`, default `msk`), takes the token from `--oncokb-token`, else `ONCOKB_TOKEN`, and the endpoint from
-   `--oncokb-url`, and logs once per run: a warning that the OncoKB columns are empty when there is no token (never
-   the token or the URL); with `--profile msk` and no `-c`, a warning that the MSK columns use auto-selected
-   transcripts, naming the path of `profiles/msk/canonical_transcripts.tsv` to pass as `-c`; and, like
-   the other default files, one warning when the build has no cytoband file (hg18).
+   and `site2` (spec section 4, which removes S1). Per row: `SiteFacts.sv_type` (the SV file's own type when it has
+   an `SV_Type` column, else an `svtype` one, and the value is known; else from the read strands, as ints; one
+   warning per run counts the SVs whose value is empty or unknown), `SiteFacts.breakpoint_cdna`,
+   `Cytoband.band_or_empty`; then one `OncoKB.annotate` call for the whole run over the unique queries; then, with a
+   profile, `MskReport.place_kinase_domains` once (each kinase gene's domain placed from the kinase table's own
+   transcript on the loaded reference, or, for a transcript it lacks, on the build's shipped RefSeq table, read only
+   then), `MskReport.make_breakpoint` for each site (no transcript model for an intergenic one; the gene's placed
+   kinase domain whatever its transcript), `MskReport.known_fusion` (OncoKB's answer, else the profile's January
+   2019 list) and `MskReport.report`. A row with a `-` site gets every appended column empty. `main` stops before it
+   writes anything when `--oncokb-url` is not `https://` (the message quotes neither the URL nor the token), loads the
+   profile (`--profile`, default `msk`) before reading the reference, takes the token from `--oncokb-token`, else
+   `ONCOKB_TOKEN`, and the endpoint from `--oncokb-url`, and logs once per run: a warning that the OncoKB columns are
+   empty when there is no token (never the token or the URL); with `--profile msk` and no `-c`, a warning that the
+   MSK columns use auto-selected transcripts, naming the path of `profiles/msk/canonical_transcripts.tsv` to pass as
+   `-c`; and, like the other default files, one warning when the build has no cytoband file (hg18).
 8. `main` writes `<prefix>_functional.txt`, then calls `AddExternalAnnotations.main`, which reads that file back,
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) before the
    appended ones and writes `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.

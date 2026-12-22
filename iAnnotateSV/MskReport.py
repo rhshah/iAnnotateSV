@@ -4,11 +4,12 @@ Ported from andurill/sv_annotator (commit de479f1, MIT, Copyright 2019 GowthamJ;
 licenses/sv_annotator-LICENSE.txt): `main/models.py` (`bkp.expand`, `sv.expand`), `main/annotation.py` and
 `main/notes.py`. The wording is copied exactly, odd spacing included. What changed (spec section 2): every fact of a
 breakpoint comes from one transcript and from fields, not from iAnnotateSV's site text (S1, S2); there is no VEP (S3);
-kinase status is computed in a plain loop (S4), on kinase domains placed on the reference in use (S5); EGFR vIII,
+kinase status is computed in a plain loop (S4), on kinase domains placed on the build in use (S5); EGFR vIII,
 CTD and KDD come from the exon numbers (S6). Where sv_annotator raises, `report` returns four empty strings and logs
 one warning.
 """
 import logging
+import os
 import re
 from dataclasses import dataclass
 
@@ -83,7 +84,7 @@ def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases):
     canonical, reported = profile.canonical.get(gene, ("", None))
     kinase = kinases.get((gene, chrom))
     if tx is None or reported is None:
-        return Breakpoint(chrom, pos, gene, reported, "", zone, None, None, _genomic(chrom, pos),
+        return Breakpoint(chrom, pos, gene, reported, "", zone, None, None, sf.genomic(chrom, pos),
                           Cytoband.band_or_empty(bands, chrom, pos), None, None, None, kinase)
     name = hp.StripVersion(tx["#name"])
     exon, intron = sf.exon_intron(tx, pos)
@@ -99,6 +100,11 @@ def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases):
     cdna = sf.breakpoint_cdna(tx, chrom, pos)
     return Breakpoint(chrom, pos, gene, transcript, tx["strand"], zone, exon, intron, cdna,
                       Cytoband.band_or_empty(bands, chrom, pos), last_exon, cds_start, cds_end, kinase)
+
+
+def functional_fusion(fusion):
+    """Whether iAnnotateSV's `fusion` text calls the SV a fusion (`Protein Fusion` or `Transcript Fusion`)."""
+    return fusion.startswith(("Protein Fusion", "Transcript Fusion"))
 
 
 def fusion_partners(fusion):
@@ -135,17 +141,25 @@ def _name(event):
     return "%s:%s>%s:%s" % (event.bkp1.chrom, event.bkp1.pos, event.bkp2.chrom, event.bkp2.pos)
 
 
-def _genomic(chrom, pos):
-    return "chr%s:g.%s" % (chrom, pos)
-
-
-def place_kinase_domains(ref, profile):
-    """The profile's kinase domains on the reference in use (S5): {(gene, chrom without `chr`): (low, high)} genomic
-    bases, each from the c. numbers on the kinase table's own transcript, found in `ref` (a reference table passed
-    through `helper.ToOneBased`) without its version; the first row per chromosome. A gene whose transcript is not in
-    `ref` (an Ensembl table) or is shorter than the range is left out: its domain is unknown, and `report` leaves
-    the profile columns empty for an SV that needs it. Run once per reference."""
+def place_kinase_domains(ref, profile, build=None):
+    """The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases,
+    each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference
+    table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts
+    (an Ensembl table), the domains are also placed on `build`'s shipped RefSeq table (`references/<build>.sv.table.txt`
+    through `helper.DataPath`, read only then; `ref` wins where both place a gene): a genomic range depends only on the
+    build. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown,
+    and `report` leaves the profile columns empty for an SV that needs it. Called once per run."""
     kinase = profile.kinase_cds.assign(name=profile.kinase_cds["transcript"].map(hp.StripVersion))
+    placed = _place_kinase_domains(ref, kinase)
+    missing = set(kinase["name"]) - set(ref["#name"].map(hp.StripVersion))
+    shipped = hp.DataPath("references/%s.sv.table.txt" % build) if build and missing else None
+    if shipped and os.path.isfile(shipped):
+        placed = {**_place_kinase_domains(hp.ToOneBased(hp.ReadFile(shipped)), kinase), **placed}
+    return placed
+
+
+def _place_kinase_domains(ref, kinase):
+    """`place_kinase_domains` on `ref` alone; `kinase` is the profile's table with the unversioned `name`."""
     names = ref["#name"].map(hp.StripVersion)
     placed = {}
     for _, tx in ref[names.isin(set(kinase["name"]))].iterrows():
@@ -190,7 +204,7 @@ class _Sv:
         if not (b1.panel_coding() or b2.panel_coding()):
             raise _Gate("no breakpoint is both on the panel and coding")
         self.intragenic = b1.gene == b2.gene and b1.transcript == b2.transcript and b1.is_coding and b2.is_coding
-        self.fusion = event.fusion.startswith(("Protein Fusion", "Transcript Fusion")) and b1.is_coding and b2.is_coding
+        self.fusion = functional_fusion(event.fusion) and b1.is_coding and b2.is_coding
         self.known = self.fusion and event.known_fusion
         if self.fusion:
             partners = fusion_partners(event.fusion)
@@ -258,7 +272,8 @@ class _Sv:
         if self.intragenic:
             return head + "%s_%s%s" % (p1.bp.cdna, p2.bp.cdna, short)
         other = p2 if named[0] is p1 else p1
-        return head + "%s:%s_%s%s" % (named[0].bp.cdna, named[0].gene, _genomic(other.bp.chrom, other.bp.pos), short)
+        return head + "%s:%s_%s%s" % (named[0].bp.cdna, named[0].gene, sf.genomic(other.bp.chrom, other.bp.pos),
+                                      short)
 
     def bkp_info(self, b, orientation, fusion=0):
         """`get_bkp_info` on fields: the exon the SV keeps and the gene's span it keeps or removes. Type 1 keeps the
@@ -281,6 +296,7 @@ class _Sv:
             b.exon = str(b.bp.intron + 1 if kind == 1 else b.bp.intron)
             b.site = "intron " + b.intron
         elif b.transcript == ERG_NON_CANONICAL and fusion == 1:
+            # Unreachable as ported: a coding site always has zone 1 or 2. Kept from sv_annotator; the owner decides.
             b.exon, b.site, kind = "4", "intron 3", 1
             logger.warning("MskReport: %s: breakpoint attributes are estimated for %s:%s. Manual review required",
                            self.name, b.bp.chrom, b.bp.pos)
@@ -349,7 +365,8 @@ class _Sv:
             return
         if b.bp.kinase is None:
             # Unknown is not absent: the Note would say the SV does not include the kinase domain.
-            raise _Gate("the kinase domain of %s is not on this reference" % b.gene)
+            raise _Gate("the kinase domain of %s is unknown: neither the reference nor the build's shipped RefSeq table "
+                        "has its kinase_domains_cds.tsv transcript; pass -rf a table that has it" % b.gene)
         if b.sites is None:
             logger.warning("MskReport: %s: cannot find the breakpoint site positions for %s", self.name, b.gene)
             return
@@ -375,7 +392,8 @@ class _Sv:
             self.exons = self.exons.replace("and", "to")
 
     def prefix(self):
-        """`get_prefix`: the Note's opening words, without the `(NM_…)` transcripts."""
+        """`get_prefix`: the Note's opening words, without the `(NM_…)` or `(ENST…)` transcripts (unversioned, as
+        `make_breakpoint` names them)."""
         conj = " is an " if self.svtype == "INVERSION" or self.intragenic else " is a "
         head, svtype = "The " + self.annotation.split(":")[0], self.svtype.lower()
         if self.known:
@@ -388,7 +406,7 @@ class _Sv:
             prefix = head + conj + svtype + (" with breakpoints in " if self.both else " with a breakpoint in ")
         else:
             prefix = head + conj + svtype + " of "
-        return re.sub(r" \(NM_[0-9]+\)", "", prefix, count=2)
+        return re.sub(r" \((?:NM_|ENST)[0-9]+\)", "", prefix, count=2)
 
     def misc(self):
         """`get_misc_notes`: frame and kinase sentence."""
@@ -431,11 +449,11 @@ class _Sv:
         return "CDKN2A" if "CDKN2A" in (self.p1.gene, self.p2.gene) else None
 
     def cdkn2a(self):
-        """The CDKN2A isoform sentence, from the partners' transcripts."""
-        logger.warning("MskReport: %s: manual review required for variants involving CDKN2A", self.name)
+        """The CDKN2A isoform sentence, from the partners' transcripts; unresolved isoforms gate (one warning)."""
         transcripts = {p.transcript for p in (self.p1, self.p2) if isinstance(p.transcript, str)}
         if not transcripts:
             raise _Gate("the CDKN2A isoforms cannot be resolved")
+        logger.warning("MskReport: %s: manual review required for variants involving CDKN2A", self.name)
         if len(transcripts) == 2:
             return " This variant affects both CDKN2Ap14ARF (NM_058195) and CDKN2Ap16INK4A (NM_000077) isoforms."
         if transcripts.pop() == "NM_058195":

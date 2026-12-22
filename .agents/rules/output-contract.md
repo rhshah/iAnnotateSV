@@ -57,12 +57,12 @@ A row with a `-` site (an unsupported chromosome, or one with no transcripts) ha
 
 | Column | Value |
 |---|---|
-| `svtype` | `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`, inferred from the chromosomes and read strands (`SiteFacts.sv_type`) |
+| `svtype` | `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`: the SV file's own type when it has an `SV_Type` column (else an `svtype` column) holding `DEL`, `DUP`, `INV`, `TRA`, `BND` or a full name, any case; otherwise, and for an empty or unknown value (one warning per run), inferred from the chromosomes and read strands (`SiteFacts.sv_type`). The MSK wording and the OncoKB query use the same value |
 | `cdna1`, `cdna2` | the site's HGVS c. position on the chosen transcript (`c.1012`, `c.667+1302`, `c.3173-644`); a UTR, non-coding, intergenic or out-of-transcript site is `chrN:g.POS` (`SiteFacts.breakpoint_cdna`) |
 | `cytoband1`, `cytoband2` | arm and band (`q34.12`); empty when no single band holds the site or the build has no cytoband file (hg18) |
 | `oncokb_known_fusion` | `True` or `False` (OncoKB's `variantExist` for the exact query); empty without a live answer |
-| `oncokb_oncogenic` | OncoKB's `oncogenic` text (for example `Oncogenic`, `Likely Oncogenic`, `Unknown`); empty without a live answer |
-| `oncokb_highest_level` | OncoKB's highest sensitive level (for example `LEVEL_1`); empty when OncoKB gives none or without a live answer |
+| `oncokb_oncogenic` | OncoKB's `oncogenic` text (for example `Oncogenic`, `Likely Oncogenic`, `Unknown`); empty without a live answer, or when the text holds a character other than a letter, digit, space, underscore or hyphen (it could run as a formula in the XLSX; one warning per run) |
+| `oncokb_highest_level` | OncoKB's highest sensitive level (for example `LEVEL_1`); empty when OncoKB gives none, without a live answer, or under the same character rule as `oncokb_oncogenic` |
 | `oncokb_source` | `live` when OncoKB answered this row's query; otherwise `fallback-2019-01` with the MSK profile (the wording read known fusions from the bundled January 2019 list) and empty with `--profile none` |
 | `Note` | sv_annotator's note, starting `Note: ` |
 | `Annotation` | sv_annotator's annotation, for example `EML4 (NM_019063) - ALK (NM_004304) fusion: c.667+1302:EML4_c.3173-644:ALKinv` or `BCR (NM_004327) - ABL1 (NM_005157) fusion: t(9;22)(q34.12;q11.23)(chr9:g.133729722::chr22:g.23632014)` |
@@ -76,14 +76,17 @@ one, or when the call fails, the three OncoKB value columns are empty and one wa
 The four profile columns are empty, with one warning naming the SV, where sv_annotator raised: neither gene on the
 MSK panel, no breakpoint both on the panel and coding, no single cytoband for a translocation site, a coding site
 with no transcript model or no exon or intron number, a fusion text naming other genes, unresolved CDKN2A isoforms;
-and one case sv_annotator did not have: a coding kinase-gene site whose kinase domain is not on the reference (below).
+and one case sv_annotator did not have: a coding kinase-gene site whose kinase domain is unknown (below).
 
-Kinase domains (S5): once per run, each gene's domain is placed on the reference in use, from the profile's c.
+Kinase domains (S5): once per run, each gene's domain is placed on the build in use, from the profile's c.
 numbers (`kinase_domains_cds.tsv`) on the kinase table's own transcript, found in the reference without its version
-(`MskReport.place_kinase_domains`). Every site of that gene uses that genomic range, whatever transcript the site is
-on. Where the reference lacks that transcript (an Ensembl `-rf` table) the domain is unknown, and an SV with a
-coding site in that kinase gene gets empty profile columns and one warning, never a Note saying the SV does not
-include the kinase domain.
+(`MskReport.place_kinase_domains`). Where the reference lacks that transcript (an Ensembl `-rf` table, so the RNA
+workflow), the domain is placed on the build's shipped RefSeq table (`references/<build>.sv.table.txt`) instead, read
+only then: a genomic range depends only on the build. Every site of that gene uses that genomic range, whatever
+transcript the site is on. Where neither table places it, the domain is unknown, and an SV with a coding site in
+that kinase gene gets empty profile columns and one warning saying to pass `-rf` a table that has the transcript,
+never a Note saying the SV does not include the kinase domain. The Note's opening words drop the transcript ids,
+`(NM_…)` or `(ENST…)`; the `Annotation` keeps them.
 
 Without `-c`, iAnnotateSV picks transcripts itself, so the MSK columns can use transcripts sv_annotator does not
 (`main` warns once and prints the path of `profiles/msk/canonical_transcripts.tsv`; pass it as `-c` to match

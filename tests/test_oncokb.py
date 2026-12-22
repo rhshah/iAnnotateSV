@@ -33,6 +33,8 @@ def serve(monkeypatch, fixture):
         for query in queries:
             genes = (query["geneA"]["hugoSymbol"], query["geneB"]["hugoSymbol"])
             entry = curated if genes == ("EML4", "ALK") else other
+            if genes == ("A", "B7"):  # values that a spreadsheet would run as formulas
+                entry = {**entry, "oncogenic": "=1+1", "highestSensitiveLevel": "@SUM(A1)"}
             entries.append({**entry, "query": {**entry["query"], "id": query["id"]}})
         return io.BytesIO(json.dumps(entries[::-1]).encode())
 
@@ -58,14 +60,20 @@ def make_failure(monkeypatch, failure):
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
 
 
-def test_live_in_batches_of_100(monkeypatch):
-    """Only this catches queries lost or mismatched across batches, or answers matched by position."""
+def test_live_in_batches_of_100(monkeypatch, caplog):
+    """Only this catches queries lost or mismatched across batches, or answers matched by position. Also an OncoKB
+    text that would run as a formula in the XLSX (`=`, `@`) kept instead of written empty with one warning, and a
+    URL that is not https (the token in clear text) sent a request instead of refused."""
     calls = serve(monkeypatch, FIXTURE)
     queries = [('EML4', 'ALK', 'INVERSION', True)] + [('A', f'B{i}', 'DELETION', False) for i in range(249)]
     r = OncoKB.annotate(queries, token='t')
     assert r[('EML4', 'ALK', 'INVERSION', True)].known_fusion is True and calls() == 3
     assert r[('EML4', 'ALK', 'INVERSION', True)] == (True, "Oncogenic", "LEVEL_1")
     assert len(r) == 250 and r[('A', 'B248', 'DELETION', False)] == (False, "Unknown", "")
+    assert r[('A', 'B7', 'DELETION', False)] == (False, "", "") and len(caplog.records) == 1
+    with pytest.raises(ValueError, match='https://'):
+        OncoKB.annotate(queries, token='t', url='http://www.oncokb.org/api/v1/annotate/structuralVariants')
+    assert calls() == 3
 
 
 @pytest.mark.parametrize('failure', ['no_token', 'http_503', 'timeout'])

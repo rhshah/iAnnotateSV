@@ -101,14 +101,23 @@ of PSMC5 exon 1). A gene whose only hit is a promoter is taken only when no cand
 another gene's promoter never replaces an exon, intron or UTR (oracle row 33 keeps `Exon 4 of RECQL4(-)`, not
 LRRC14's promoter 790 bp away).
 
-Promoter sites differ from sv_annotator's in the site text (D17). sv_annotator's iAnnotateSV extended both ends of
-every transcript by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`;
-1.6.0 takes only the `-d` bases upstream of the transcription start and measures from it. In the oracle: row 31's
-`Promoter of TSC2(+):41Kb from tx start` (516 bp past TSC2's 3' end) is `3'-UTR of PKD1(-):499bp after coding stop`
-here, and the minus-strand promoters read from the TSS: row 37 `Promoter of TP53BP1(-):32bp` (sv_annotator `86Kb`),
-row 70 `Promoter of SOCS1(-):578bp` (`2Kb`), row 92 `Promoter of TERT(-):6bp` (`42Kb`). Their Note, Annotation and
-Position match sv_annotator's. sv_annotator's own test SVs and every difference from its output in those three
-columns are in `tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
+Promoter sites differ from sv_annotator's (D17). sv_annotator's iAnnotateSV extended both ends of every transcript
+by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`; 1.6.0 takes only
+the `-d` bases upstream of the transcription start and measures from it. The oracle's promoter rows, run with `-c`
+the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp": sv_annotator's off-by-one
+exon and transcript starts, D3):
+- row 31: site2 is `3'-UTR of PKD1(-):499bp after coding stop` (sv_annotator `Promoter of TSC2(+):41Kb from tx
+  start`, 516 bp past TSC2's 3' end), so gene2 (PKD1, not TSC2) and fusion (`-`, not `Deletion within transcript`)
+  differ too; site1 differs by 1 bp; gene1, Note, Annotation and Position match.
+- row 37: site1 differs (`32bp`, sv_annotator `86Kb`); gene2 and site2 differ as they did before 1.6.0 (the `-c`
+  gene rule names the listed MAP1A, sv_annotator RNU6-28P); gene1, fusion, Note, Annotation and Position match.
+- row 70: site2 differs (`578bp`, sv_annotator `2Kb`); gene1, gene2, site1, fusion, Note, Annotation and Position match.
+- row 92: site1 differs (`6bp`, sv_annotator `42Kb`) and site2 by 1 bp; gene1, gene2, fusion, Note, Annotation and
+  Position match.
+- row 72 (a `+` promoter): site1 and site2 differ by 1 bp; every other column matches.
+
+sv_annotator's own test SVs and every difference from its output in Note, Annotation and Position are in
+`tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
 
 ## Where new columns go
 

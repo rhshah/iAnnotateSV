@@ -73,6 +73,12 @@ Else To Run:
                             reported as a junction (use with an Ensembl reference)
       --no-external         Skip the repeat, DGV, COSMIC and kinase-domain
                             annotations; write only the _functional.txt file
+      --profile {msk,none}  Wording profile for the Note, Annotation, Position and
+                            oncokb_sv_type columns [msk]; none omits them
+      --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the
+                            ONCOKB_TOKEN environment variable]; never logged
+      --oncokb-url URL      OncoKB structural-variant annotation endpoint, https
+                            only [https://www.oncokb.org/api/v1/annotate/structuralVariants]
 
 
 RNA fusions
@@ -99,6 +105,10 @@ as the header and where:
 * **chr2:** Its the chromosome name for second break point [1,2,3,4,5,6,7 etc..],
 * **pos2:** Its the chromosome loaction for second break point [1-based],
 * **str2:** Its the read direction for the second break point [0=top/plus/reference, 1=bottom/minus/complement], 
+* **SV_Type** (optional; a column named **svtype** is read when there is no **SV_Type**): the SV's type, ``DEL``,
+  ``DUP``, ``INV``, ``TRA``, ``BND`` or ``DELETION``, ``DUPLICATION``, ``INVERSION``, ``TRANSLOCATION`` (any case). It
+  is used as given for the **svtype** column, the MSK wording and the OncoKB query; without it, or for an empty or
+  unknown value (one warning per run), the type is inferred from the chromosomes and read directions.
 
 Output file will is a tab-delimited file containing:
 
@@ -131,6 +141,26 @@ as the header and where:
 * **CC_Translocation_Partner** : Cosmic Cancer Census Translocation Partners for the gene.
 * **DGv_Name-DGv_VarType-site1** : Database of Genomic Variants annotation for site 1
 * **DGv_Name-DGv_VarType-site** : Database of Genomic Variants annotation for site 2
+
+After these columns, in both ``_functional.txt`` and ``_Annotated.txt``, every run appends 9 fact columns and, unless
+``--profile none``, the MSK profile's 4 columns. A row whose breakpoint gets ``-`` has all of them empty.
+
+* **svtype** : ``DELETION``, ``DUPLICATION``, ``INVERSION`` or ``TRANSLOCATION``: the input's **SV_Type** (or
+  **svtype**) when it holds a known type, else inferred from the chromosomes and read directions
+* **cdna1**, **cdna2** : the breakpoint's HGVS c. position on the chosen transcript (``c.667+1302``); a UTR,
+  non-coding or intergenic breakpoint is written ``chrN:g.POS``
+* **cytoband1**, **cytoband2** : the cytoband (``q34.12``); empty when no single band holds the breakpoint or the
+  build has no cytoband file (hg18)
+* **oncokb_known_fusion**, **oncokb_oncogenic**, **oncokb_highest_level** : OncoKB's answer (``True``/``False``, for
+  example ``Oncogenic`` and ``LEVEL_1``); empty without a token or when the lookup fails, and a text holding anything
+  but letters, digits, spaces, underscores and hyphens is written empty
+* **oncokb_source** : ``live`` when OncoKB answered; otherwise ``fallback-2019-01`` with the MSK profile (its wording
+  then reads known fusions from the bundled January 2019 list), empty with ``--profile none``
+* **Note**, **Annotation**, **Position**, **oncokb_sv_type** : the MSK profile's wording, as sv_annotator writes it
+  (for example ``EML4 (NM_019063) - ALK (NM_004304) fusion: c.667+1302:EML4_c.3173-644:ALKinv`` and
+  ``EML4 exon 6 to ALK exon 20``); empty, with one warning naming the SV, where sv_annotator would stop (for example
+  neither gene on the MSK panel). Pass ``-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`` to use
+  sv_annotator's transcripts.
 
 **site1** and **site2** take one of these forms, where ``GENE(s)`` is the gene with its strand and ``X`` a distance such as ``126bp``:
 

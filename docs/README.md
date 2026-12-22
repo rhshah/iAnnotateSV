@@ -83,8 +83,10 @@ describes each column.
 - The MSK profile is on by default; `--profile none` leaves out its four columns.
 - To match [sv_annotator](https://github.com/andurill/sv_annotator), pass
   `-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`. Without `-c`, a warning prints the installed path.
-- OncoKB: pass `--oncokb-token TOKEN` or set `ONCOKB_TOKEN`. Only gene names and the SV type are sent. With no token
-  the OncoKB columns are empty and the MSK wording uses the bundled January 2019 fusion list.
+- OncoKB: pass `--oncokb-token TOKEN` or set `ONCOKB_TOKEN`; `--oncokb-url` must be `https://`. Each query sends only
+  the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
+  batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses
+  the bundled January 2019 fusion list.
 - The wording rules and MSK profile lists come from sv_annotator (MIT License,
   `licenses/sv_annotator-LICENSE.txt`).
 

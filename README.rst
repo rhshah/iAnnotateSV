@@ -106,7 +106,8 @@ Else To Run:
                             oncokb_sv_type columns [msk]; none omits them
       --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the
                             ONCOKB_TOKEN environment variable]; never logged
-      --oncokb-url URL      OncoKB structural-variant annotation endpoint
+      --oncokb-url URL      OncoKB structural-variant annotation endpoint, https
+                            only [https://www.oncokb.org/api/v1/annotate/structuralVariants]
 
 
 MSK profile and new columns
@@ -119,8 +120,10 @@ c. positions, cytobands, OncoKB status) and, from the MSK profile, ``Note``, ``A
 * The MSK profile is on by default; ``--profile none`` leaves out its four columns.
 * To match `sv_annotator <https://github.com/andurill/sv_annotator>`_, pass
   ``-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv``.
-* OncoKB: pass ``--oncokb-token`` or set ``ONCOKB_TOKEN``. Only gene names and the SV type are sent. With no token the
-  OncoKB columns are empty and the MSK wording uses the bundled January 2019 fusion list.
+* OncoKB: pass ``--oncokb-token`` or set ``ONCOKB_TOKEN``; ``--oncokb-url`` must be ``https://``. Each query sends only
+  the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
+  batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses
+  the bundled January 2019 fusion list.
 * The wording rules and MSK profile lists come from sv_annotator (commit ``de479f1``, MIT License,
   ``licenses/sv_annotator-LICENSE.txt``).
 
@@ -148,6 +151,10 @@ as the header and where:
 * **chr2:** Its the chromosome name for second break point [1,2,3,4,5,6,7 etc..],
 * **pos2:** Its the chromosome loaction for second break point [1-based],
 * **str2:** Its the read direction for the second break point [0=top/plus/reference, 1=bottom/minus/complement], 
+* **SV_Type** (optional; a column named **svtype** is read when there is no **SV_Type**): the SV's type, ``DEL``,
+  ``DUP``, ``INV``, ``TRA``, ``BND`` or ``DELETION``, ``DUPLICATION``, ``INVERSION``, ``TRANSLOCATION`` (any case). It
+  is used as given for the **svtype** column, the MSK wording and the OncoKB query; without it, or for an empty or
+  unknown value (one warning per run), the type is inferred from the chromosomes and read directions.
 
 Output file will is a tab-delimited file containing:
 

@@ -48,7 +48,8 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
    whose read keeps the gene's 5' end (D19; `coordinates-and-sites.md`, "Strand and frame").
 6. With `-c` only, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` using the UniProt
    table and the canonical lists (`-c` file, then `data/canonicalInfo/canonical_transcripts.txt`); the listed
-   transcript and the reference names are compared without their `.N` version (D7).
+   transcript and the reference names are compared without their `.N` version (D7). Only a row whose `fusion` names
+   an `{A:B}` pair can get kinase values; every other row, fusion `-` included (D19), gets two empty cells.
    In breakpoint mode (`bkpMode=True`, set by `processSV`) it does not read the `-c` file: each row's own
    `transcript1`/`transcript2` is used, and `-` or empty gives an empty cell.
 7. `processSV` then calls `AnnotateFactsAndProfile.run`, which appends the fact columns and, unless `--profile none`,

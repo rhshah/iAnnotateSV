@@ -18,7 +18,7 @@ The 1.3.0 columns, then the appended columns below (9, or 13 with the MSK profil
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 gene2 transcript2 site2 fusion`
 
 15 columns with `-c` (`kinase_domain1` and `kinase_domain2` are inserted at positions 9 and 13 by
-`AnnotationForKinaseDomain.run`):
+`AnnotationForKinaseDomain.run`, and are empty unless `fusion` names an `{A:B}` pair, so also for a D19 row):
 
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 kinase_domain1 gene2 transcript2 site2 kinase_domain2 fusion`
 

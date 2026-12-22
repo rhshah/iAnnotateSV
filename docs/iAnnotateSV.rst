@@ -50,7 +50,10 @@ Else To Run:
       -i svfile.txt, --svFile svfile.txt
                             Location of the structural variants file to annotate
       -d 3000, --distance 3000
-                            Distance used to extend the promoter region
+                            Promoter length: the bases upstream of each
+                            transcript's transcription start (before txStart on +,
+                            after txEnd on -) that count as its promoter; 0 turns
+                            promoter sites off [3000]
       -a, --autoSelect      Auto Select which transcript to be used[default]
       -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
@@ -439,7 +442,8 @@ Submodules
       * This will read a tab-delimited file into a panadas dataframe
    2. **ExtendPromoterRegion()**
    
-      * This will extend the promoter region to a given length
+      * This sets each transcript's span to the transcript plus its promoter, the given number of
+        bases upstream of its transcription start (before txStart on +, after txEnd on -; 0 adds none)
    3. **bp2str()**
    
       * This will convert base pair information to string information

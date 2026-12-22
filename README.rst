@@ -79,7 +79,10 @@ Else To Run:
       -i svfile.txt, --svFile svfile.txt
                             Location of the structural variants file to annotate
       -d 3000, --distance 3000
-                            Distance used to extend the promoter region
+                            Promoter length: the bases upstream of each
+                            transcript's transcription start (before txStart on +,
+                            after txEnd on -) that count as its promoter; 0 turns
+                            promoter sites off [3000]
       -a, --autoSelect      Auto Select which transcript to be used[default]
       -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                             Location of canonical transcript list for each gene.
@@ -120,6 +123,10 @@ c. positions, cytobands, OncoKB status) and, from the MSK profile, ``Note``, ``A
 * The MSK profile is on by default; ``--profile none`` leaves out its four columns.
 * To match `sv_annotator <https://github.com/andurill/sv_annotator>`_, pass
   ``-c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv``.
+* Promoter sites (``-d``, default 3000) are only the bases upstream of a transcript's transcription start, and
+  their distance is from it (D17). sv_annotator called both flanks of a transcript promoter and measured from
+  ``txStart``, so its promoter site text can differ: a breakpoint past a gene's 3' end is not a promoter here, and a
+  minus-strand promoter reads, for example, ``Promoter of TERT(-):6bp`` where sv_annotator printed ``42Kb``.
 * OncoKB: pass ``--oncokb-token`` or set ``ONCOKB_TOKEN``; ``--oncokb-url`` must be ``https://``. Each query sends only
   the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
   batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses
@@ -468,7 +475,8 @@ Submodules
       * This will read a tab-delimited file into a panadas dataframe
    2. **ExtendPromoterRegion()**
    
-      * This will extend the promoter region to a given length
+      * This sets each transcript's span to the transcript plus its promoter, the given number of
+        bases upstream of its transcription start (before txStart on +, after txEnd on -; 0 adds none)
    3. **bp2str()**
    
       * This will convert base pair information to string information

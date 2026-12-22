@@ -36,6 +36,14 @@ def WarnIfMissing(path, used):
         logger.warning("iAnnotateSV: %s does not exist for this build; its columns are written empty", path)
 
 
+def promoterLength(text):
+    """The -d value as a whole number of bases, 0 or more (D17); anything else stops the run with argparse's usage
+    error, before anything is written."""
+    if not text.isdigit():
+        raise argparse.ArgumentTypeError("must be a whole number of bases, 0 or more: %r" % text)
+    return int(text)
+
+
 def main(command=None):
 
     parser = argparse.ArgumentParser(
@@ -93,10 +101,12 @@ def main(command=None):
         "--distance",
         action="store",
         dest="distance",
+        type=promoterLength,
         default=3000,
         required=False,
         metavar='3000',
-        help="Distance used to extend the promoter region")
+        help="Promoter length: the bases upstream of each transcript's transcription start (before txStart on +, "
+             "after txEnd on -) that count as its promoter; 0 turns promoter sites off [%(default)s]")
     parser.add_argument(
         "-a",
         "--autoSelect",
@@ -274,9 +284,9 @@ def main(command=None):
 
 '''
 Annotate one breakpoint, in both modes: auto picks the transcript; with -c, FindCT picks it from the candidates.
-Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe), or None when the breakpoint cannot be
-annotated (a chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and
-fusion '-' (D6).
+Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe, row), `row` being the chosen transcript's
+label in refDF (the nearest transcript's for an intergenic site), or None when the breakpoint cannot be annotated (a
+chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and fusion '-' (D6).
 '''
 
 

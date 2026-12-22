@@ -95,10 +95,20 @@ never a Note saying the SV does not include the kinase domain. The Note's openin
 Without `-c`, iAnnotateSV picks transcripts itself, so the MSK columns can use transcripts sv_annotator does not
 (`main` warns once and prints the path of `profiles/msk/canonical_transcripts.tsv`; pass it as `-c` to match
 sv_annotator). Even with that list, FindCanonicalTranscript's gene rule takes the first candidate gene at the site
-that the list names (`FindCanonicalTranscript.py`, the `for gene in geneList` loop), not the lowest zone; with the
-MSK list's ~18,000 genes this can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead of
-PSMC5 exon 1). sv_annotator's own test SVs and every difference from its output are in
-`tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
+that the list names and that has a transcript-body hit (`FindCanonicalTranscript.FindCT`), not the lowest zone; with
+the MSK list's ~18,000 genes this can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead
+of PSMC5 exon 1). A gene whose only hit is a promoter is taken only when no candidate has a body hit (D17), so
+another gene's promoter never replaces an exon, intron or UTR (oracle row 33 keeps `Exon 4 of RECQL4(-)`, not
+LRRC14's promoter 790 bp away).
+
+Promoter sites differ from sv_annotator's in the site text (D17). sv_annotator's iAnnotateSV extended both ends of
+every transcript by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`;
+1.6.0 takes only the `-d` bases upstream of the transcription start and measures from it. In the oracle: row 31's
+`Promoter of TSC2(+):41Kb from tx start` (516 bp past TSC2's 3' end) is `3'-UTR of PKD1(-):499bp after coding stop`
+here, and the minus-strand promoters read from the TSS: row 37 `Promoter of TP53BP1(-):32bp` (sv_annotator `86Kb`),
+row 70 `Promoter of SOCS1(-):578bp` (`2Kb`), row 92 `Promoter of TERT(-):6bp` (`42Kb`). Their Note, Annotation and
+Position match sv_annotator's. sv_annotator's own test SVs and every difference from its output in those three
+columns are in `tests/fixtures/sv_annotator/` (`oracle.tsv`, `known_differences.tsv`).
 
 ## Where new columns go
 

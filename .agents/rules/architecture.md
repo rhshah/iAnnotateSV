@@ -7,13 +7,16 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
 
 1. `main` (`iAnnotateSV.py`) parses the CLI, opens `<outDir>/<prefix>_iAnnotateSV.log`, fills every unset data path
    with its default (phase 0: through `helper.DataPath`, see `data-and-lfs.md`), reads the reference table with
-   `helper.ReadFile`, and calls `helper.ExtendPromoterRegion`. That function only copies `txStart`/`txEnd` into
-   `geneStart`/`geneEnd` and ignores its `distance`; it has no promoter extension, so `-d` has no effect and zone 5
-   never occurs (spec section 2, "Not defects").
+   `helper.ReadFile` (then `helper.ToOneBased`), and calls `helper.ExtendPromoterRegion(refDF, args.distance)`.
+   That sets `geneStart`-`geneEnd` to the transcript plus its promoter, the `-d` bases upstream of the transcription
+   start (before `txStart` on `+`, after `txEnd` on `-`; D17, fixed in 1.6.0: until then it copied
+   `txStart`/`txEnd`, so `-d` had no effect and zone 5 never occurred). `-d` is a whole number of bases, 0 or more
+   (0: no promoters); anything else stops the run at parsing.
 2. `main` reads the SV file and calls `processSV(svDF, refDF, args, profile)`. For every SV row it annotates both
    breakpoints through `annotateBreakpoint` (one path for both modes), then predicts the pair's effect.
 3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript
-   whose `geneStart`-`geneEnd` holds the position and assigns each a zone (`coordinates-and-sites.md`). A chromosome
+   whose `geneStart`-`geneEnd` (the transcript or its promoter) holds the position and assigns each a zone
+   (`coordinates-and-sites.md`). A chromosome
    outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch (an `IGR:` row),
    which raises `IntergenicError` only when the chromosome has no transcripts at all (`models.py`).
    `annotateBreakpoint` catches both, with or without `-c`: that breakpoint's fields and the row's fusion are `-`.
@@ -24,7 +27,10 @@ until the library refactor (spec D11, roadmap L1); do not add package-relative i
      on its own, so the two breakpoints of an intragenic SV can name two isoforms of the gene (the MSK columns then
      stay empty, `output-contract.md`);
    - with `-c`: `FindTranscript.FindAllTranscripts` returns every candidate and `FindCanonicalTranscript.FindCT` picks
-     the one listed for the gene in the `-c` file, else the lowest zone. `helper.ReadCanonicalFile` reads the `-c` file:
+     the one listed for the gene in the `-c` file, else the lowest zone. The gene is the first candidate gene the file
+     lists that has a transcript-body hit (zone 1-4); a gene whose only hits are promoters counts only when no
+     candidate has a body hit (D17), so another gene's promoter never beats an exon, intron or UTR, while a listed
+     transcript's promoter still beats its own gene's other isoforms. `helper.ReadCanonicalFile` reads the `-c` file:
      a header with an `id` column (any case) makes it a breakpoint file (`{id: (gene, transcript)}`, ids as strings),
      which must also have `gene` and `transcript` columns and list each id once (else exit with a message naming the
      file and the ids); the SV file then needs `id1`/`id2` columns (else exit with a message). `processSV` passes the

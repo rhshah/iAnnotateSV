@@ -1,4 +1,5 @@
-"""Command-line behaviour: the RNA flags, the removed -p flag, and a build that lacks the hg19-only data files."""
+"""Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, and a build that lacks the
+hg19-only data files."""
 import pytest
 from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
 
@@ -8,9 +9,11 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
     without `-c` (D6). The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
     the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
-    facts found the transcript again by name). The next run catches the same MT crash in a `-c` run (D6), a versioned
-    transcript id in a breakpoint file not matching (Review Focus 1), and an id missing from that file falling back
-    with no warning naming it. The next (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
+    facts found the transcript again by name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
+    upstream of a + transcript is its promoter, one base further is not, and -d 0 turns promoters off) and a negative
+    or fractional -d accepted instead of stopping the run. The next run catches the same MT crash in a `-c` run (D6),
+    a versioned transcript id in a breakpoint file not matching (Review Focus 1), and an id missing from that file
+    falling back with no warning naming it. The next (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
     crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
     row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7).
     The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
@@ -29,6 +32,16 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
         out = read_tsv(tmp_path / 'd_functional.txt')
         assert (out.loc[0, 'transcript1'], out.loc[0, 'site1'], out.loc[0, 'cdna1']) == (
             'ENST00000318522', 'Exon 7 of EML4(+)', 'c.679')  # c.667+199 on the first row
+    (tmp_path / 'up.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n2\t42169253\t0\t2\t42169252\t1\n')
+    for d, sites in (('100', ['Promoter of EML4(+):100bp from tx start', 'IGR: 101bp before EML4(+)']),
+                     ('0', ['IGR: 100bp before EML4(+)', 'IGR: 101bp before EML4(+)'])):
+        run_cli(f"-r hg38 -rf {MINI_TABLE} -i {tmp_path / 'up.txt'} -d {d} -ofp up -o {tmp_path} --no-external "
+                "--profile none")
+        assert read_tsv(tmp_path / 'up_functional.txt').loc[0, ['site1', 'site2']].tolist() == sites
+    for bad in ('-1', '1.5'):
+        with pytest.raises(SystemExit):
+            run_cli(f"-r hg38 -rf {MINI_TABLE} -i {tmp_path / 'up.txt'} -d {bad} -ofp bad -o {tmp_path}")
+    assert not list(tmp_path.glob('bad_*'))
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_IDS} -c {RNA_IDS_TX} -ofp ids -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 'ids_functional.txt')
     assert out.loc[0, 'gene1'] == '-' and out.loc[0, 'fusion'] == '-'  # MT breakpoint

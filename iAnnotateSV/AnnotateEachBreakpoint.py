@@ -62,28 +62,17 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
             f = None #for introns: how many bases in the partially completed codon?
     
             #print df.iloc[tindex]['#name']
-            #in promoter region ?
-            if position < df.iloc[tindex]['txStart']:
+            #in promoter region ? geneStart-geneEnd adds only the upstream flank (helper.ExtendPromoterRegion, D17), so
+            #a position outside txStart-txEnd is before txStart on + or after txEnd on -: d is its distance from the TSS
+            txStart = df.iloc[tindex]['txStart']
+            txEnd = df.iloc[tindex]['txEnd']
+            if position < txStart or position > txEnd:
                 c = 5
-                d = df.iloc[tindex]['txStart'] - position
+                d = txStart - position if position < txStart else position - txEnd
                 apList = [c,d,e,d1,d2,e1,e2,f]
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                #print "In Promoter 1",position,df.iloc[tindex]['txStart'],"c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                 continue
-            else:
-                c = None
-                d = None
-            if position > df.iloc[tindex]['txEnd']:
-                c = 5 
-                d = position - df.iloc[tindex]['txEnd']
-                apList = [c,d,e,d1,d2,e1,e2,f]
-                coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                #print "In Promoter 2","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
-                continue
-            else:
-                c = None
-                d = None 
-            
+
             #in UTR region ?
             if(df.iloc[tindex]['strand'] == '+'):
                 if df.iloc[tindex]['cdsStart'] > position:

@@ -133,18 +133,16 @@ def ToOneBased(df):
     return(df)
 
 '''
-Using the txStart and txEnd extend the Promoter region
-and assign its value to geneStart and geneEnd
+Set geneStart-geneEnd, the span in which AnnotateEachBreakpoint finds a transcript: txStart-txEnd plus the promoter,
+the `distance` bases upstream of the transcription start (D17). On a + transcript that is txStart - distance to
+txStart - 1, on a - transcript txEnd + 1 to txEnd + distance; the downstream side is never a promoter. `df` is
+1-based (ToOneBased); `distance` is a whole number of bases, and 0 means no promoter.
 '''
 
 
 def ExtendPromoterRegion(df, distance):
-    if(distance):
-        distance = int(distance)
-    else:
-        distance = 3000
-    df['geneStart'] = df['txStart']
-    df['geneEnd'] = df['txEnd']
+    df['geneStart'] = df['txStart'].where(df['strand'] != '+', df['txStart'] - distance)
+    df['geneEnd'] = df['txEnd'].where(df['strand'] != '-', df['txEnd'] + distance)
     return(df)
 
 '''

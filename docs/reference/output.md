@@ -74,7 +74,8 @@ row's `fusion` is then `-` (D6).
 !!! warning
 
     Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the
-    kinase-domain columns, are present and empty. The run logs one warning for each missing file.
+    kinase-domain columns, are present and empty. The run logs one warning for each missing file. On hg19 the repeat
+    and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](input.md#columns)).
 
 ## Examples
 

@@ -6,12 +6,20 @@ The SV file that `-i` reads: a tab-separated table with one structural variant p
 
 | Column | Meaning |
 |---|---|
-| `chr1` | The chromosome of breakpoint 1, with or without `chr`: `7` or `chr7`. |
+| `chr1` | The chromosome of breakpoint 1, without `chr`: `7`, not `chr7`. |
 | `pos1` | The position of breakpoint 1, 1-based: the first base of the chromosome is 1. |
 | `str1` | The read strand at breakpoint 1: `0` for top (plus, reference), `1` for bottom (minus). |
-| `chr2` | The chromosome of breakpoint 2, with or without `chr`. |
+| `chr2` | The chromosome of breakpoint 2, without `chr`. |
 | `pos2` | The position of breakpoint 2, 1-based. |
 | `str2` | The read strand at breakpoint 2: `0` or `1`. |
+
+!!! warning
+
+    Write chromosomes without `chr`. On hg19, a `chr` prefix (`chr7`) leaves the repeat and DGV columns empty in
+    every row, and the run still exits 0. This is a defect: the repeat and DGV readers drop `chr` from the
+    chromosome names of their files, but the lookup uses the input value as written. The DGV lookup logs one warning
+    for each breakpoint it misses. The gene, transcript, site and fusion columns are the same with or without `chr`.
+    On hg18 and hg38 the repeat and DGV columns are empty in any case: those builds have no repeat or DGV file.
 
 ## Rules
 

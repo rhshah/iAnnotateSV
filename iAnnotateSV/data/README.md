@@ -3,6 +3,10 @@
 One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's header and git history do not
 record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths below are relative to this folder.
 
+Files marked sv_annotator come from andurill/sv_annotator at commit `de479f1`, under its MIT licence
+(`licenses/sv_annotator-LICENSE.txt` in the repo). `scripts/export_sv_annotator_data.py` writes them from a clone of
+that commit, reading `main/constants.py` with `ast`; dates are the ones its source comments give.
+
 | Path | Source | Version or date | LFS | How it was built |
 |---|---|---|---|---|
 | `references/hg19.sv.table.txt` | unknown | unknown | yes | unknown; genePred-style transcript table (`#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames`) |
@@ -18,5 +22,18 @@ record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths belo
 | `canonicalInfo/canonical_transcripts.txt` | unknown | unknown | no | unknown; columns `Gene`, `Transcripts` |
 | `canonicalInfo/canonical_transcripts_cv5.txt` | unknown | cv5 (added to git 2017-07-13) | no | unknown; same columns |
 | `canonicalInfo/canonical_transcripts_cv6.txt` | unknown | cv6 | no | unknown; same columns |
+| `profiles/msk/refseq_canonical_transcripts.tsv` | sv_annotator `data/REFERENCE_refseq_canonical_transcripts.txt` | `de479f1` (created 2018-10-28) | no | byte copy; columns `IsPanel Description Gene Lookup_Transcript Reported_Transcript`, 18,238 rows (cv6 genes and SV-targeted introns), kept as given, including repeated genes and names such as `1-Mar` |
+| `profiles/msk/hotspots.txt` | sv_annotator `main/constants.py` `IMPACT_Hotspots` | `de479f1` (updated 2019-02-25) | no | one gene per line, no header, source order; 27 genes |
+| `profiles/msk/tumour_suppressors.txt` | sv_annotator `main/constants.py` `IMPACT_TumourSuppressors` | `de479f1` (created 2018-10-28) | no | one gene per line, no header, source order; 259 genes |
+| `profiles/msk/kinase_domains_hg19_genomic.tsv` | sv_annotator `main/constants.py` `impact_468_kinase_domain_annotation` | `de479f1` (updated 2019-02-25) | no | hg19 genomic kinase-domain ranges, columns `Chr Start End Refseq_transcriptID HUGO`, values as given (`Start` > `End` on minus-strand genes); the 12 rows of the six genes sv_annotator marks with `#` to skip them (`#RPS6KA4`, `#LATS2`, `#JAK3`, `#JAK1`, `#LATS1`, `#JAK2`) are dropped; 77 rows |
+| `profiles/msk/oncokb_fusions_2019-01.tsv` | sv_annotator `main/constants.py` `OncoKb_known_fusions`, taken from the OncoKB API v1.19 (last updated 2019-01-24) | `de479f1` (created 2019-02-03) | no | one column `fusion`, `A:B` as in the source; 183 fusions (the source lists `EWSR1:ERG`, `EWSR1:ETV1`, `TMPRSS2:ETV1` and `ETV6:NTRK3` twice) |
+| `cytoband/cytoband_hg19.tsv` | sv_annotator `main/constants.py` `ideogram_9606_GCF_000001305_13_850_V1`; its `data/data_sources.txt` names NCBI MapView `BUILD.37.3/initial_release/ideogram_9606_GCF_000001305.13_850_V1` | `de479f1` (created 2018-10-28) | no | columns `chrom start end arm band` (`chrom` without `chr`), 862 bands, values unchanged: neighbouring bands share their boundary base (`1-2300000`, then `2300000-5400000`) |
 | `test/testData.txt` | written for this project | unknown | no | hand-made SV table, `chr1 pos1 str1 chr2 pos2 str2` |
 | `test/bigTestData.txt` | written for this project | unknown | no | hand-made SV table, same columns |
+
+Test-only files from sv_annotator (`de479f1`, MIT), under `tests/fixtures/sv_annotator/`:
+
+| Path | Source | How it was built |
+|---|---|---|
+| `oracle.tsv` | sv_annotator `test/test_data_with_results.xlsx` (157 SVs) | `scripts/import_sv_annotator_oracle.py`; its docstring defines `row` (sheet row counted from 0, so row 6 is BCR-ABL1) and `strands` (`type`, `inferred` by this repo's iAnnotateSV on the hg19 data with the cv6 list, or `none`) |
+| `refflat_summary_hg19.tsv` | sv_annotator `data/refFlat_summary.txt` | `scripts/export_sv_annotator_data.py`; the rows of six transcripts, columns as in the source: `Chrom Strand Gene Transcript`, `first_exon last_exon` (lowest and highest coding exon number), `pos1 pos2` (lowest and highest genomic base of the coding exons) |

@@ -10,6 +10,9 @@ Source code:   <http://github.com/rhshah/iAnnotateSV>
 
 License:   [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
+Data from [sv_annotator](https://github.com/andurill/sv_annotator) (commit `de479f1`; the MSK profile lists, the hg19
+cytobands and a test oracle) is under the MIT License, kept as `licenses/sv_annotator-LICENSE.txt`.
+
 [![image](https://img.shields.io/pypi/v/iAnnotateSV.svg)](https://pypi.python.org/pypi/iAnnotateSV)
 [![image](https://zenodo.org/badge/18929/rhshah/iAnnotateSV.svg)](https://zenodo.org/badge/latestdoi/18929/rhshah/iAnnotateSV)
 

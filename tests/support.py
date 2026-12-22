@@ -17,6 +17,8 @@ CV6 = PACKAGE / "data" / "canonicalInfo" / "canonical_transcripts_cv6.txt"
 TEST_DATA = PACKAGE / "data" / "test" / "testData.txt"
 BIG_TEST_DATA = PACKAGE / "data" / "test" / "bigTestData.txt"
 DGV_UCSC = FIXTURES / "dgv_ucsc_format.tsv"
+PROFILES = PACKAGE / "data" / "profiles"
+ORACLE = FIXTURES / "sv_annotator" / "oracle.tsv"
 # Files that the breakpoint-fix plan creates.
 RNA_V1 = FIXTURES / "rna_v1.sv.txt"
 RNA_IDS = FIXTURES / "rna_ids.sv.txt"
@@ -72,6 +74,11 @@ def run_cli(args):
 def read_tsv(path):
     """Read a table as strings, so a comparison sees exactly what was written."""
     return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+
+
+def read_list(path):
+    """A list file with one name per line and no header, as the profile's gene lists are written."""
+    return path.read_text().splitlines()
 
 
 def case_kw(row):

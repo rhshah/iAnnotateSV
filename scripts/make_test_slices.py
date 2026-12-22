@@ -100,15 +100,17 @@ def slice_by_points(lines, points):
 
 
 def slice_uniprot(lines, transcripts):
-    """Keep the header, then rows overlapping a kept transcript's [txStart, txEnd]."""
+    """Keep the header, then the `domain` rows (the only ones the kinase step reads) overlapping a kept transcript's
+    [txStart, txEnd]."""
     spans = defaultdict(list)
     for chrom, start, end in transcripts:
         spans[chrom].append((start, end))
+    kind = lines[0].rstrip(b"\r\n").split(b"\t").index(b"annotationType")
     out = lines[:1]
     for line in lines[1:]:
-        chrom, start, end = line.split(b"\t", 3)[:3]
-        start, end = int(start), int(end)
-        if any(s <= end and e >= start for s, e in spans.get(bare(chrom.decode()), [])):
+        fields = line.split(b"\t")
+        chrom, start, end = fields[0], int(fields[1]), int(fields[2])
+        if fields[kind] == b"domain" and any(s <= end and e >= start for s, e in spans.get(bare(chrom.decode()), [])):
             out.append(line)
     return out
 

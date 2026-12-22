@@ -54,3 +54,4 @@ RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3
 RS:Each release gets a GitHub Release, with its CHANGES.rst section as the notes.
 ## Unreleased
 RS:New module OncoKB: looks structural variants up in OncoKB (POST annotate/structuralVariants, 100 per request) with the token the host gives it; a failed request gives an empty result and one warning, and the token is never logged.
+RS:Data imported from sv_annotator (commit de479f1, MIT licence in licenses/sv_annotator-LICENSE.txt): the MSK profile files under iAnnotateSV/data/profiles/msk/ (canonical RefSeq transcripts, hotspot and tumour-suppressor genes, hg19 kinase-domain ranges, the OncoKB fusion list of January 2019) and the hg19 cytobands in iAnnotateSV/data/cytoband/cytoband_hg19.tsv. Its 157-SV test spreadsheet becomes the test oracle tests/fixtures/sv_annotator/oracle.tsv. The test slices of the UniProt table now keep only the domain rows the kinase step reads.

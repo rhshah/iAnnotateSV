@@ -16,7 +16,7 @@ fail, and the key number.
 | 3 | `python scripts/test_budget.py --junit report.xml` | exit 0; prints each measure next to its cap (60 s, test lines <= source lines, 40 functions, duplicated lines <= baseline, no banned file name) |
 | 4 | `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden` | no output: goldens unchanged. If rows changed, use the `golden-diff` skill |
 | 5 | `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q` | all pass |
-| 6 | `python scripts/make_test_slices.py --build hg19 --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt --out tests/fixtures/slices/hg19 --check` | exit 0, no path printed |
+| 6 | `python scripts/make_test_slices.py --build hg19 --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt tests/fixtures/sv_annotator/oracle.tsv --out tests/fixtures/slices/hg19 --check` | exit 0, no path printed |
 | 7 | `python scripts/check_data.py tree` | exit 0: every LFS file equals its pointer |
 
 Gates 4-7 need the four hg19 LFS files. Fetch only those, never everything:

@@ -32,9 +32,13 @@ if str(PACKAGE) not in sys.path:
     sys.path.insert(0, str(PACKAGE))
 
 import AnnotateEachBreakpoint as aeb  # noqa: E402
+import Cytoband  # noqa: E402
 import helper as hp  # noqa: E402
+import MskReport  # noqa: E402
 import PredictFunction as pf  # noqa: E402
-from Profile import read_list  # noqa: E402, F401
+from Profile import load_profile, read_list  # noqa: E402, F401
+
+MSK = load_profile("msk")
 
 
 def _load_cli():
@@ -101,6 +105,32 @@ def facts_tx(name):
     table = _facts_table()
     column, value = ("name2", name[len("gene:"):]) if name.startswith("gene:") else ("#name", name)
     return table[table[column] == value].iloc[0]
+
+
+@functools.cache
+def _oracle_hg19():
+    return read_tsv(ORACLE).set_index("row"), Cytoband.load("hg19")
+
+
+def oracle_event(row):
+    """The MskReport.Event of one oracle row on the hg19 facts fixture. Each breakpoint is on its gene's MSK canonical
+    transcript where that transcript covers it, its zone found by AnnotateEachBreakpoint on that one row (S1: one
+    transcript per breakpoint); elsewhere it has no transcript (sv_annotator's intergenic rule: zone 0, g. form).
+    `known_fusion` comes from the profile's fallback list."""
+    oracle, bands = _oracle_hg19()
+    o, table = oracle.loc[str(row)], _facts_table()
+    bkps = []
+    for chrom, pos, gene in ((o.chr1, int(o.pos1), o.gene1), (o.chr2, int(o.pos2), o.gene2)):
+        names = [hp.StripVersion(t) for t in MSK.canonical.get(gene, ())]  # the lookup and the reported id
+        rows = table[table["#name"].map(hp.StripVersion).isin(names) & (table["chrom"] == "chr" + chrom)
+                     & (table["txStart"] <= pos) & (table["txEnd"] >= pos)].reset_index(drop=True)
+        tx, zone = None, 0
+        if not rows.empty:
+            tx, zone = rows.iloc[0], annotate(hp.ExtendPromoterRegion(rows, 3000), chrom, pos)[3]
+        bkps.append(MskReport.breakpoint(chrom, pos, gene, tx, zone, bands, MSK))
+    partners = MskReport.fusion_partners(o.fusion)
+    known = partners is not None and "%s:%s" % partners in MSK.fallback_fusions
+    return MskReport.Event(o.svtype, *bkps, o.fusion, known)
 
 
 def refflat_summary_hg19():

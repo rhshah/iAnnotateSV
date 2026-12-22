@@ -6,11 +6,14 @@ Reads `profiles/msk/refseq_canonical_transcripts.tsv` and `canonicalInfo/canonic
 `iAnnotateSV/data/`, and writes next to the first:
 
 - `canonical_transcripts.tsv` (`Gene Transcripts Reported_Transcript IsPanel`): one row per gene, in the source's
-  order, `Transcripts` being sv_annotator's versioned `Lookup_Transcript`. A gene the source lists more than once
-  takes the row that agrees with cv6, else its first row.
+  order, `Transcripts` being sv_annotator's versioned `Lookup_Transcript`. The source's stray header row is skipped.
 - `canonical_differences.tsv` (`Gene cv6 sv_annotator`): the genes where the unversioned ids differ, and cv6 genes
   the source does not list (empty `sv_annotator`; off the panel). cv6 wins in both, so the existing output columns do
   not change until the open question in the spec, section 6, is decided.
+
+For a gene the source lists more than once, sv_annotator's transcript is its first row. ERG (NM_182918, then
+NM_004449, which sv_annotator's notes call non-canonical) therefore differs from cv6's NM_004449. CDKN2A (NM_058195,
+then NM_000077) has no cv6 entry and takes NM_058195.
 """
 import sys
 from pathlib import Path
@@ -34,12 +37,13 @@ def merge(source, cv6):
     merged, differences = [], []
     for gene, rows in by_gene.items():
         wanted = cv6.get(gene)
-        row = next((r for r in rows if hp.StripVersion(r["Lookup_Transcript"]) == wanted), rows[0])
-        ids = (row["Lookup_Transcript"], row["Reported_Transcript"])
+        first = rows[0]
+        ids = (first["Lookup_Transcript"], first["Reported_Transcript"])
         if wanted and hp.StripVersion(ids[0]) != wanted:
             differences.append((gene, wanted, hp.StripVersion(ids[0])))
-            ids = (wanted, wanted)
-        merged.append((gene, *ids, row["IsPanel"]))
+            match = next((r for r in rows if hp.StripVersion(r["Lookup_Transcript"]) == wanted), None)
+            ids = (match["Lookup_Transcript"], match["Reported_Transcript"]) if match else (wanted, wanted)
+        merged.append((gene, *ids, first["IsPanel"]))
     for gene in sorted(set(cv6) - set(by_gene)):
         place = next((i for i, row in enumerate(merged) if row[0] > gene), len(merged))
         merged.insert(place, (gene, cv6[gene], cv6[gene], "0"))
@@ -49,6 +53,7 @@ def merge(source, cv6):
 
 def main():
     source = pd.read_csv(MSK / "refseq_canonical_transcripts.tsv", sep="\t", dtype=str, keep_default_na=False)
+    source = source[source["Gene"] != "Gene"]  # a header row repeated inside the source
     # Split on any whitespace: two cv6 rows (the CDKN2A isoforms) are space-separated.
     cv6 = pd.read_csv(DATA / "canonicalInfo" / "canonical_transcripts_cv6.txt", sep=r"\s+", dtype=str)
     merged, differences = merge(source, dict(zip(cv6["Gene"], cv6["Transcripts"])))

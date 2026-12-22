@@ -1,7 +1,7 @@
 import helper as hp
 import pandas as pd
 import pytest
-from support import PROFILES
+from support import CV6, PROFILES
 
 import Profile
 
@@ -29,4 +29,7 @@ def test_canonical_list():
     assert mode == 'gene' and d['ABL1'] == ['NM_005157.4']
     diff = pd.read_csv(PROFILES / 'msk' / 'canonical_differences.tsv', sep='\t', dtype=str)
     p = Profile.load_profile('msk')
-    assert all(p.canonical[g][1] == cv6 and d[g] == [cv6] for g, cv6 in zip(diff.Gene, diff.cv6))
+    assert all(p.canonical[g][1] == cv6 and hp.StripVersion(d[g][0]) == cv6 for g, cv6 in zip(diff.Gene, diff.cv6))
+    listed = pd.read_csv(CV6, sep=r'\s+', dtype=str)
+    assert all(hp.StripVersion(p.canonical[g][0]) == hp.StripVersion(t)
+               for g, t in zip(listed.Gene, listed.Transcripts) if g in p.canonical)

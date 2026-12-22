@@ -52,3 +52,5 @@ RS:Plotting is removed: -p/--plotSV, the VisualizeSV module and the biopython, r
 RS:Installing on Python 3.12 no longer needs a C compiler or FreeType (reportlab 3.6.13 had no 3.12 wheel).
 RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3, certifi and idna to the versions their security advisories name.
 RS:Each release gets a GitHub Release, with its CHANGES.rst section as the notes.
+## Unreleased
+RS:New module OncoKB: looks structural variants up in OncoKB (POST annotate/structuralVariants, 100 per request) with the token the host gives it; a failed request gives an empty result and one warning, and the token is never logged.

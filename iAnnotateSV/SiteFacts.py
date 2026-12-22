@@ -5,6 +5,7 @@ Every `tx` is one row of a reference table already passed through `helper.ToOneB
 and closed. Exon, intron and c. numbers follow the transcript: on a `-` transcript they run against genomic order.
 Intron k lies between exons k and k+1.
 """
+import helper as hp
 
 SV_TYPES = {
     "DEL": "DELETION", "DUP": "DUPLICATION", "INV": "INVERSION", "TRA": "TRANSLOCATION", "BND": "TRANSLOCATION",
@@ -75,7 +76,7 @@ def cds_position(tx, position):
 
 def genomic(chrom, position):
     """`chr<chrom>:g.<position>`, the genomic form of a breakpoint (`chrom` with or without `chr`)."""
-    return "chr%s:g.%d" % (str(chrom).removeprefix("chr"), position)
+    return "chr%s:g.%d" % (hp.StripChr(chrom), position)
 
 
 def breakpoint_cdna(tx, chrom, position):
@@ -125,7 +126,7 @@ def sv_type(chr1, str1, chr2, str2, pos1, pos2, given=None):
         if given.upper() not in SV_TYPES:
             raise ValueError("unknown SV type %r; known: %s" % (given, " ".join(SV_TYPES)))
         return SV_TYPES[given.upper()]
-    if str(chr1).removeprefix("chr") != str(chr2).removeprefix("chr"):
+    if hp.StripChr(chr1) != hp.StripChr(chr2):
         return "TRANSLOCATION"
     if str1 == str2:
         return "INVERSION"

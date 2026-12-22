@@ -83,6 +83,16 @@ def StripVersion(transcript):
     return re.sub(r'\.\d+$', '', str(transcript))
 
 '''
+A chromosome name without its leading 'chr', so chr7 equals 7. The repeat, DGV, cytoband and MSK kinase-domain
+lookups compare names this way, so input written either way gets the same annotation (D15); the reference and
+UniProt lookups add 'chr' instead (AnnotateEachBreakpoint, AnnotationForKinaseDomain).
+'''
+
+
+def StripChr(chrom):
+    return str(chrom).removeprefix('chr')
+
+'''
 Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
 ('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
 A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message

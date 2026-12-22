@@ -33,7 +33,7 @@ def band(bands, chrom, position):
     """Arm and band (`q34.12`) of the one band of `bands` that holds `position` on `chrom` (with or without `chr`).
     Neighbouring bands share their boundary base, as in sv_annotator's table, so a boundary base, like a position no
     band holds, raises MissingCytoBand."""
-    chrom = str(chrom).removeprefix("chr")
+    chrom = hp.StripChr(chrom)
     hits = bands[(bands["chrom"] == chrom) & (bands["start"] <= position) & (bands["end"] >= position)]
     if len(hits) != 1:
         raise MissingCytoBand("chr%s:%s lies in %d cytobands, not one" % (chrom, position, len(hits)))

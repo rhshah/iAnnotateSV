@@ -1,6 +1,6 @@
 # SV annotation: iAnnotateSV fixes, sv_annotator merge, speed and a hostable API — findings and strategy
 
-Date: 2026-12-03, revised 2026-12-19 (new order agreed; Genome Nexus moved to later and optional) and 2026-12-20 (phase 0 added; data distribution and hg38 parity decided; D12, D13 added).
+Date: 2026-12-03, revised 2026-12-19 (new order agreed; Genome Nexus moved to later and optional), 2026-12-20 (phase 0 added; data distribution and hg38 parity decided; D12, D13 added) and 2026-12-22 (D15 added).
 Covers: iAnnotateSV (`develop`, `msk-target`, `feature/try_polars`), andurill/sv_annotator, and Genome Nexus as a later consumer.
 
 Plans that implement this, in order:
@@ -45,6 +45,7 @@ D1–D6 confirmed on 2026-12-03 by running the `msk-target` code (same breakpoin
 | D11 | Not usable as a library: modules import each other as top-level names (`import helper as hp`), which works only when `iAnnotateSV/` itself is on `sys.path`; the `igv` command in `pyproject.toml` points to `iAnnotateSV.iAnnotateSV:app`, which does not exist. | `iAnnotateSV/*.py`, `pyproject.toml` | Read from code. |
 | D12 | The 1.3.0 wheel and image ship Git LFS pointer files instead of the data, so an installed iAnnotateSV cannot read its own reference files. The release workflows check out without LFS. | `python-publish.yml`, `docker-publish.yml` | `hg19.sv.table.txt` in the 1.3.0 wheel begins `version https://git-lfs.github.com/spec/v1`. Fixed in phase 0 (1.3.1). |
 | D13 | The repeat reader skips the first line as a header, but `hg19_repeatRegion.tsv` has none, so its first repeat (`1 16777160 16777470 AluSp 2147 +`) is never reported. | `AnnotateForRepeatRegion.ReadRepeatFile` | Read from code and file. Fixed in roadmap L3. |
+| D15 | Input written with a `chr` prefix (`chr7`, not `7`) silently empties the repeat and DGV columns, and the run exits 0. The readers key their dictionaries without `chr`; the lookups use the chromosome as written, so a prefixed name never matches. Each DGV miss logs one warning per breakpoint; a repeat miss logs only at info. | `AnnotateForRepeatRegion.AnnotateRepeatRegion`, `AnnotateForDGv.AnnotateDGv` | `testData.txt` (30 SVs) on the hg19 slices, plain vs `chr`-prefixed: non-empty repeat site1/site2 12/15 vs 0/0, DGV 30/28 vs 0/0, with 60 extra DGV warnings; every other column identical. Fixed in plan 2 (1.6.0): the repeat and DGV lookups strip `chr` through `helper.StripChr`, as the cytoband and MSK kinase-domain lookups do. |
 
 Not defects, kept as is: the repeat columns are named `repName-repClass-repFamily` but hold the file's `repName-score-strand` (for example `AluSp-2147-+`); non-coding transcripts (`cdsStart == cdsEnd`) are described as UTR; IGR "before/after" is genomic orientation; `-d/--distance` has no effect because the promoter extension in `helper.ExtendPromoterRegion` is commented out, so zone 5 (promoter) never occurs and a transcript "overlaps" a breakpoint only within `txStart`–`txEnd`.
 

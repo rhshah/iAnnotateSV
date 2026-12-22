@@ -80,7 +80,7 @@ def make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases):
     not list, the breakpoint has no transcript model and its cDNA is the g. form; as in sv_annotator, its transcript is
     then the gene's reported canonical one (None for an unlisted gene). An RNA junction (zone 2 on an exon edge) gets
     the intron the edge faces."""
-    chrom = str(chrom).removeprefix("chr")
+    chrom = hp.StripChr(chrom)
     canonical, reported = profile.canonical.get(gene, ("", None))
     kinase = kinases.get((gene, chrom))
     if tx is None or reported is None:
@@ -164,7 +164,7 @@ def _place_kinase_domains(ref, kinase):
     placed = {}
     for _, tx in ref[names.isin(set(kinase["name"]))].iterrows():
         row = kinase[kinase["name"] == hp.StripVersion(tx["#name"])].iloc[0]
-        key = (row["gene"], str(tx["chrom"]).removeprefix("chr"))
+        key = (row["gene"], hp.StripChr(tx["chrom"]))
         if key in placed:
             continue
         try:

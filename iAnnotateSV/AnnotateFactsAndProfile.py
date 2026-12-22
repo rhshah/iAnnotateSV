@@ -7,6 +7,7 @@ from typing import NamedTuple
 import pandas as pd
 
 import Cytoband
+import helper as hp
 import MskReport
 import OncoKB
 import OutputColumns as oc
@@ -67,7 +68,7 @@ def _site(refDF, chrom, pos, ann):
     """The `_Site` of `annotateBreakpoint`'s result `ann` (gene, transcript, site, zone, ...): the row of its
     transcript on `chrom` that covers `pos`, or where no row covers it, the first row of that name on `chrom`: an
     intergenic site (its transcript is the nearest one) or a promoter site (zone 5, which never occurs today)."""
-    rows = refDF[(refDF["#name"] == ann[1]) & (refDF["chrom"] == "chr" + str(chrom).removeprefix("chr"))]
+    rows = refDF[(refDF["#name"] == ann[1]) & (refDF["chrom"] == "chr" + hp.StripChr(chrom))]
     covering = rows[(rows["geneStart"] <= pos) & (rows["geneEnd"] >= pos)]
     return _Site(chrom, pos, ann[0], (covering if len(covering) else rows).iloc[0], int(ann[3]))
 

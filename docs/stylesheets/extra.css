@@ -35,7 +35,9 @@
   width: 100%;
 }
 
-/* A wide Mermaid diagram scrolls sideways instead of overflowing the page. */
+/* By default the theme scales a Mermaid diagram down to the column width, and this rule does nothing. A diagram
+   whose frontmatter sets useMaxWidth: false keeps its natural width: this rule makes it scroll sideways instead of
+   widening the page. */
 .md-typeset .mermaid {
   overflow-x: auto;
 }

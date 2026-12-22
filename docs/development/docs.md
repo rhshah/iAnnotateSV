@@ -79,8 +79,19 @@ classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 
 A diagram has at most 12 nodes, an `accTitle` and an `accDescr` (the alt text), and a caption. It scales down to
-the column width, so keep a left-to-right chain to about five nodes and draw a longer one top to bottom
-(`flowchart TB`).
+the column width, so keep a left-to-right chain to about five nodes. Draw a longer chain top to bottom
+(`flowchart TB`), or start it with this frontmatter: the diagram then keeps its natural size and scrolls sideways.
+
+```text
+---
+config:
+  flowchart:
+    useMaxWidth: false
+---
+flowchart LR
+```
+
+The key under `config` is the diagram type: a sequence diagram uses `sequence`.
 
 <figure markdown>
 ```mermaid

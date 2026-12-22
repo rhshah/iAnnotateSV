@@ -66,7 +66,7 @@ Facts checked on 2026-12-22 (Context7, PyPI, GitHub):
 | `glightbox` | yes | yes | click a figure to zoom it |
 | `git-revision-date-localized` | yes | yes | "updated" and "created" dates on each page; CI checks out the full history |
 | `social` | yes | yes | a social card (link preview) per page; needs `site_url` |
-| `panzoom` | yes | no, unsupported | wide diagrams scroll sideways (CSS); one idea per diagram keeps them small |
+| `panzoom` | yes | no, unsupported | wide diagrams scroll sideways (frontmatter `useMaxWidth: false` and CSS); one idea per diagram keeps them small |
 | `mkdocs-pdf` | yes | no, unsupported | `llms-full.txt` (the whole site in one file) and the browser's print view |
 | `mike` | yes | yes (fork) | versions `dev`, `X.Y` and `stable`; `canonical_version: stable` |
 | `mkdocstrings` with `mkdocstrings-python` | no | yes | the Python API page from docstrings. Griffe reads the source without importing it, so D11 does not block it |

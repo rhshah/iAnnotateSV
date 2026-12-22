@@ -33,7 +33,8 @@ pages under `docs/`. The guide for people, with the palette and one of each page
 - **Mermaid diagram:** write it with the `markdown-mermaid-writing` skill. At most 12 nodes, an `accTitle` and an
   `accDescr` (the alt text), a caption, and the palette `classDef` lines copied from `docs/development/docs.md`.
   A diagram scales down to the column width, so a left-to-right chain of more than about five nodes goes
-  `flowchart TB`.
+  `flowchart TB`, or sets `useMaxWidth: false` in its frontmatter and scrolls sideways (the `.mermaid` rule in
+  `docs/stylesheets/extra.css`; the frontmatter is in `docs/development/docs.md`).
 - **SVG figure:** draw it with the `diagram-design` skill as a file in `docs/assets/figures/`: palette hex values
   only, dark text, a transparent background, under 50 KB, no external reference. Show it with the `sv-figure`
   pattern from `docs/development/docs.md` (a white card in both schemes), with alt text and a caption.

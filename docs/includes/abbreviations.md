@@ -12,7 +12,7 @@
 *[D3]: Off-by-one at each genePred start (0-based) vs 1-based input; fixed in 1.4.0
 *[D4]: Some UTR distances used cdsStart where cdsEnd is needed; fixed in 1.4.0
 *[D5]: Wrong intergenic distances and text, and a crash on pandas 2; fixed in 1.4.0
-*[D6]: With -c, an IGR or unsupported-chromosome breakpoint crashed; fixed in 1.4.0
+*[D6]: An unsupported or transcript-free chromosome crashed the run; fixed in 1.4.0
 *[D7]: Unsafe -c transcript lookup (regex substring, no gene check); fixed in 1.4.0
 *[D8]: Typos in FindAllTranscripts left stale distance values; fixed in 1.4.0
 *[D9]: The intron loop read exonStarts past the last exon; fixed in 1.4.0

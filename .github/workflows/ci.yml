@@ -33,6 +33,9 @@ jobs:
         run: poetry run python -m pytest tests -q -m "not full" --junitxml=report.xml
       - name: Test budget
         run: poetry run python scripts/test_budget.py --junit report.xml
+      - name: Docs match the CLI and the goldens
+        if: matrix.python-version == '3.10'
+        run: poetry run python scripts/docs_sync.py --check
 
   secrets-scan:
     runs-on: ubuntu-latest

@@ -195,7 +195,7 @@ Each fact lives in one place. The site includes or generates it from there, or a
 |---|---|---|---|
 | CLI options | argparse in `iAnnotateSV.py` and `AddExternalAnnotations.py` | a generated block in `reference/cli.md` | `scripts/docs_sync.py --check` in CI |
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md`, with the meaning and an example per column | the same script: names and order equal the golden headers |
-| Example rows | the goldens | an include when the site is built | none needed |
+| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes into the reference pages | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | a snippet include in `reference/data.md` | none needed |
 | Changes | `CHANGES.rst` | a snippet include in `changelog.md` | none needed |
 | API | docstrings | mkdocstrings in `reference/api.md` | the strict build |
@@ -205,8 +205,14 @@ Each fact lives in one place. The site includes or generates it from there, or a
 
 - **No identifiers.** No patient identifier on any page, figure or example. Use the placeholders `P-0000000` and
   `C-000000-L000`. No e-mail address: contact goes through GitHub issues.
-- **Real rows only.** An example row comes from a golden, included when the site is built. Never type or invent one.
-  No data-type file (`.tsv`, `.csv`, ...) goes under `docs/`: the pre-commit hook blocks it.
+- **Real rows only.** An example row comes from a golden. `scripts/docs_sync.py --write` copies the first three
+  rows of a golden into an `example-*` block, and `--check` in CI fails when the block differs from the golden. A
+  snippet line range shows a raw row instead, as in the example above. Never type or invent a row. No data-type
+  file (`.tsv`, `.csv`, ...) goes under `docs/`: the pre-commit hook blocks it.
+- **Generated blocks.** `scripts/docs_sync.py` owns the text between `<!-- docs_sync:begin NAME -->` and
+  `<!-- docs_sync:end NAME -->`. Do not edit it by hand: `--write` rewrites it. The column tables `functional` and
+  `annotated` in `reference/output.md` are the exception: they are written by hand, and `--check` compares their
+  columns with the golden headers.
 - **Links.** Link a page by its relative path, and only a page that exists: the strict build checks every link. Link
   a repo file that is not a page by its absolute GitHub URL, such as
   [`LICENSE.txt`](https://github.com/rhshah/iAnnotateSV/blob/develop/LICENSE.txt).

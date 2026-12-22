@@ -49,7 +49,7 @@ Facts checked on 2026-12-22 (Context7, PyPI, GitHub):
 - krewlyzer uses `mkdocs.yml`, so the owner's repos use one format.
 - The same file builds with Material 9.7 on MkDocs NG if Zensical blocks us. **Fallback steps:**
   1. In `requirements-docs.txt`, replace Zensical with `mkdocs-ng`, `mkdocs-material==9.7.*`, upstream `mike==2.2.0`
-     and the pip packages of the plugins (glightbox, git-revision-date-localized, llmstxt, table-reader).
+     and the pip packages of the plugins (glightbox, git-revision-date-localized, llmstxt).
   2. Change the two emoji lines from `zensical.extensions.emoji` to `material.extensions.emoji`.
   3. Remove any setting that only Zensical knows.
 
@@ -72,7 +72,7 @@ Facts checked on 2026-12-22 (Context7, PyPI, GitHub):
 | `mkdocstrings` with `mkdocstrings-python` | no | yes | the Python API page from docstrings. Griffe reads the source without importing it, so D11 does not block it |
 | `autorefs` | no | yes | links from guide text to API entries |
 | `llmstxt` | no | yes | `llms.txt` and `llms-full.txt` for agents, and a "Copy as Markdown" button (`content.action.copy`). Replaces krewlyzer's `build_all_docs.py` |
-| `table-reader` | no | yes | example output rows, read from the committed goldens when the site is built |
+| `table-reader` | no | no, needs pandas | it needs pandas and tabulate, which the docs environment does not have. `scripts/docs_sync.py --write` writes the example rows from the goldens instead, and `--check` keeps them current (section 7) |
 | `privacy` | no | yes | downloads external assets (fonts, scripts) during the build, so readers' browsers call no third party |
 | `minify` | no | yes | `minify_html: true` |
 | `tags`, `blog`, `rss`, `macros`, `markdown-exec`, `include-markdown`, `redirects`, `offline`, `optimize`, `git-authors` | no | not now | no use yet. Add `redirects` when a released page moves |
@@ -153,7 +153,7 @@ Specs and plans under `docs/superpowers/` stay in the repo and are excluded from
   - `warning` for data pitfalls (LFS pointer files, empty hg38 columns);
   - `example` for a worked SV.
 - **Tooltips.** Defect IDs (D1–D13) and acronyms show tooltips from `docs/includes/abbreviations.md`.
-- **Real rows.** Example rows come from the goldens (table-reader), never from made-up data.
+- **Real rows.** Example rows come from the goldens (`scripts/docs_sync.py`), never from made-up data.
 
 ## 7. One source per fact
 
@@ -161,7 +161,7 @@ Specs and plans under `docs/superpowers/` stay in the repo and are excluded from
 |---|---|---|---|
 | CLI options | argparse in `iAnnotateSV.py` and `AddExternalAnnotations.py` | a generated block in `reference/cli.md` | `scripts/docs_sync.py --check` in CI |
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md` (meaning and example per column) | the same script: names and order equal the golden headers |
-| Example rows | the goldens | table-reader during the build | none needed |
+| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | snippet include | none needed |
 | Changes | `CHANGES.rst` | snippet include | none needed |
 | API | docstrings | mkdocstrings | the strict build |

@@ -58,6 +58,7 @@ IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q    # needs t
 bash scripts/regen_golden.sh && git diff --stat tests/fixtures/golden  # regenerate goldens
 python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
 python scripts/check_data.py tree                         # LFS files match their pointers
+python scripts/docs_sync.py --write                       # after a CLI or column change; --check is a CI gate
 python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt   # docs env; any Python >= 3.11
 .venv-docs/bin/zensical serve                             # preview the site
 .venv-docs/bin/zensical build --strict                    # docs gate

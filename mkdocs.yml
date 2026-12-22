@@ -54,7 +54,6 @@ plugins:
         - unpkg.com/pyodide*
         - unpkg.com/ace-builds*
   - minify: {minify_html: true}
-  - table-reader
   - llmstxt:
       markdown_description: iAnnotateSV annotates structural variants (two breakpoints) with genes, transcripts, sites, fusions and frame.
       full_output: llms-full.txt
@@ -87,5 +86,10 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Reference:
+      - reference/index.md
+      - Command line: reference/cli.md
+      - Input: reference/input.md
+      - Output: reference/output.md
   - Development:
       - Writing docs: development/docs.md

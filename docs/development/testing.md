@@ -6,7 +6,7 @@ What a test may be, how large the suite may grow, and which checks a change pass
 ```mermaid
 flowchart TB
   accTitle: The gates in order
-  accDescr: Gate 0 is the pre-commit hook on the staged files. Then come gate 1, ruff, gate 2, the fast tests, and gate 3, the test budget, which CI runs on every pull request. Then come gate 4, the goldens, gate 5, the full-assets tier, and gate 6, the data checks.
+  accDescr: Gate 0 is the pre-commit hook on the staged files. Then come gate 1, ruff, gate 2, the fast tests, and gate 3, the test budget, which CI runs on every pull request. Then come gate 4, the goldens, gate 5, the full-assets tier, and gate 6, the data checks. Last come gate 7, the docs sync check, which CI runs in the test job on Python 3.10, and gate 8, the strict docs build, which the Docs workflow runs on every pull request.
   hook["0. pre-commit hook"]
   lint["1. ruff"]:::exon
   fast["2. fast tests"]:::exon
@@ -14,11 +14,14 @@ flowchart TB
   golden["4. goldens"]
   full["5. full-assets tier"]
   data["6. data checks"]
-  hook --> lint --> fast --> budget --> golden --> full --> data
+  sync["7. docs sync"]:::exon
+  build["8. docs build"]:::exon
+  hook --> lint --> fast --> budget --> golden --> full --> data --> sync --> build
   classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
 ```
-<figcaption>The gates, in the order to run them. CI runs the blue ones in its <code>test</code> job, on Python 3.10,
-3.11 and 3.12.</figcaption>
+<figcaption>The gates, in the order to run them. CI runs the blue ones. Gates 1, 2 and 3 run in its <code>test</code>
+job, on Python 3.10, 3.11 and 3.12. Gate 7 runs in that job on Python 3.10 only. Gate 8 runs in the Docs workflow, on
+a pull request.</figcaption>
 </figure>
 
 ## The gates in order

@@ -68,6 +68,9 @@ The Docs workflow publishes this site with mike:
 
 The site root opens `stable`, or `dev` while there is no `stable`.
 
+Run or re-run the newest release tag only, because a run on a tag moves `stable` and the default to its version; a run
+by hand needs the workflow on `master`, so until 1.6.0 "Re-run jobs" or another push to `develop` repairs `dev`.
+
 ## After the tag
 
 The owner checks that the release shipped:

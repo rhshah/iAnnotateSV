@@ -3,6 +3,8 @@
 # Deploys are serialised and a running one is never cancelled, because each one commits to gh-pages. GitHub keeps only
 # one waiting run per group, so a newer deploy can replace a waiting one.
 # A manual run on a tag repairs a dropped release deploy; a manual run on develop repairs a dropped dev deploy.
+# Run or re-run the newest release tag only: a run on a tag moves stable and the default to that tag's version.
+# A manual run needs this file on master; until 1.6.0, repair dev with "Re-run jobs" or another push to develop.
 # A release deploys X.Y, not X.Y.Z: a hotfix updates its minor version.
 # The cache key is new on each run, so the .cache folder is saved again; restore-keys loads the latest one.
 name: Docs

@@ -54,6 +54,28 @@ plugins:
         - unpkg.com/pyodide*
         - unpkg.com/ace-builds*
   - minify: {minify_html: true}
+  - autorefs
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [iAnnotateSV]
+          options:
+            docstring_style: google
+            members_order: source
+            filters: ["!^_"]
+            heading_level: 2
+            show_root_heading: true
+            show_root_full_path: false
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            # The flat modules have few docstrings: without this, most functions are not listed.
+            show_if_no_docstring: true
+            # Annotations as the source writes them, such as pd.Series.
+            annotations_path: source
   - llmstxt:
       markdown_description: iAnnotateSV annotates structural variants (two breakpoints) with genes, transcripts, sites, fusions and frame.
       full_output: llms-full.txt
@@ -91,5 +113,7 @@ nav:
       - Command line: reference/cli.md
       - Input: reference/input.md
       - Output: reference/output.md
+      - Python API: reference/api.md
+      - Glossary: reference/glossary.md
   - Development:
       - Writing docs: development/docs.md

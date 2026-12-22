@@ -1,6 +1,6 @@
 # Reference
 
-Exact facts about the command line, the input file and the output files.
+Exact facts about the command line, the input file, the output files, the Python modules and the terms.
 
 <div class="grid cards" markdown>
 
@@ -27,5 +27,21 @@ Exact facts about the command line, the input file and the output files.
     The files a run writes, and every column in order, with its meaning and an example.
 
     [:lucide-arrow-right: Output](output.md)
+
+-   :lucide-braces:{ .lg .middle } __Python API__
+
+    ---
+
+    The modules in run order, with their functions and classes.
+
+    [:lucide-arrow-right: Python API](api.md)
+
+-   :lucide-book-open:{ .lg .middle } __Glossary__
+
+    ---
+
+    The terms that the pages, the output files and the rules use.
+
+    [:lucide-arrow-right: Glossary](glossary.md)
 
 </div>

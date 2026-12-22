@@ -58,16 +58,18 @@ Its distances to the two exons are `pos - exonEnds[k]` and `exonStarts[k+1] - po
 
 ## Before 1.4.0
 
-Before 1.4.0, the code compared positions with the 0-based starts as they are in the file. Two defects followed.
+Before 1.4.0, the code compared positions with the 0-based starts as they are in the file (D3). The intron loop had
+a second defect (D9).
 
-- **D3.** Each start was one base too early. A breakpoint on the last intron base before an exon was called exonic:
-  position 42301240, the last intron base before EML4 exon 14, gave `Exon 14 of EML4(+)`. An intron distance to the
-  next exon was 1bp short: sv_annotator's reference output has `Intron of ETV1(-):547bp after exon 4`, where VEP gives
+- **D3.** Each start was one base too early. A breakpoint on the last intron base before an exon was called exonic.
+  On hg38, position 42301240 is the last intron base before exon 14 of EML4 `ENST00000318522` (the Ensembl table).
+  It gave `Exon 14 of EML4(+)`; 1.4.0 gives `Intron of EML4(+):1bp before exon 14`. An intron distance to the next
+  exon was 1bp short: sv_annotator's reference output has `Intron of ETV1(-):547bp after exon 4`, where VEP gives
   `c.181+548`.
 - **D9.** The intron loop read `exonStarts[k+1]` past the last exon.
 
-1.4.0 fixed both: `main` converts the starts at load. The intron distance in the site text is now the HGVS intron
-offset, as VEP writes it.
+1.4.0 fixed both: `main` converts the starts at load (D3), and the intron loop stops at the last intron (D9). The
+intron distance in the site text is now the HGVS intron offset, as VEP writes it.
 
 ## Example
 

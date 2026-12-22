@@ -22,7 +22,7 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
    Details: `output-contract.md`.
 2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
    **0-based in the file** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based); `main` converts the starts with
-   `helper.ToOneBased` at load (D3, D9, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
+   `helper.ToOneBased` at load (D3, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
    again by hand. Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.

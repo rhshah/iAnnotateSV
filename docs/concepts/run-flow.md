@@ -124,7 +124,7 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 | NM_013986 | Intron of EWSR1(+):131bp after exon 11 | NM_004449 | Intron of ERG(-):394bp after exon 6 | Protein Fusion: in frame  \{EWSR1:ERG\} |
 <!-- docs_sync:end example-pick-cv6 -->
 
-- Five EWSR1 transcripts hold the first breakpoint. Auto mode takes the first of them in the table, `NM_001163285`.
+- Four EWSR1 transcripts hold the first breakpoint. Auto mode takes the first of them in the table, `NM_001163285`.
   The cv6 list names `NM_013986`.
 - The two transcripts number their exons differently, so the site text says `exon 10` in one run and `exon 11` in
   the other. The distance, `131bp`, is the same.

@@ -11,8 +11,9 @@ For people: `docs/concepts/coordinates.md`, `sites-and-zones.md`, `strands.md`.
 - Reference tables are genePred: in the file `txStart`, `cdsStart` and each value of `exonStarts` are **0-based**;
   `txEnd`, `cdsEnd` and `exonEnds` are 1-based.
 - `main` converts the file at load with `helper.ToOneBased(df)`: `txStart`, `cdsStart` and every `exonStarts` value
-  get +1 (idempotent), so in code every interval is 1-based closed (spec section 3, decision 3; D3 and D9, fixed in
-  1.4.0). Never add or subtract 1 again by hand. `AnnotationForKinaseDomain` reads its own copy of the file.
+  get +1 (idempotent), so in code every interval is 1-based closed (spec section 3, decision 3; D3, fixed in 1.4.0).
+  The intron loop stops at the last intron (D9, fixed in 1.4.0). Never add or subtract 1 again by hand.
+  `AnnotationForKinaseDomain` reads its own copy of the file.
 - A chromosome is accepted with or without `chr`; only `chr1-22`, `chrX`, `chrY` are annotated, anything else is a
   `ChrError` (a `-` row, never a crash, with or without `-c`; D6 fixed in 1.4.0).
 

@@ -1,0 +1,41 @@
+/* Site palette: one value per role. Each value has a contrast of at least 3:1 on the light page (#ffffff), the dark
+   page (slate, #0b0c0f) and the white figure card, and passes the colour-vision checks of the dataviz validator.
+   docs/development/docs.md repeats the values in its swatch table and its Mermaid classDef block: change all three
+   in one commit, and rerun the validator first. */
+:root {
+  --sv-exon: #3054d8;
+  --sv-utr: #219fbd;
+  --sv-intron: #9078ff;
+  --sv-promoter: #007248;
+  --sv-intergenic: #998400;
+  --sv-breakpoint: #e76975;
+  --sv-read-top: #ae3c03;
+  --sv-read-bottom: #b10099;
+}
+
+/* Figure card. An SVG figure has dark text on a transparent background, so it sits on white in both schemes. */
+.md-typeset .sv-figure img {
+  padding: 0.8rem;
+  background-color: #ffffff;
+  border-radius: 0.4rem;
+  box-shadow: 0 0 0 0.05rem var(--md-default-fg-color--lightest);
+}
+
+/* Colour chip for the palette table of the style guide. The page sets its colour inline. */
+.md-typeset .sv-swatch {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  border-radius: 0.2em;
+}
+
+/* A figure that holds a Mermaid diagram takes the full column; the theme would size it to its caption. */
+.md-typeset figure:has(> .mermaid) {
+  width: 100%;
+}
+
+/* A wide Mermaid diagram scrolls sideways instead of overflowing the page. */
+.md-typeset .mermaid {
+  overflow-x: auto;
+}

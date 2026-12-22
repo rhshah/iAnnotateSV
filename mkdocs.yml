@@ -35,6 +35,8 @@ extra:
     - {icon: fontawesome/brands/github, link: "https://github.com/rhshah/iAnnotateSV"}
     - {icon: fontawesome/brands/python, link: "https://pypi.org/project/iAnnotateSV/"}
 
+extra_css: [stylesheets/extra.css]
+
 plugins:
   - search
   - mike: {canonical_version: stable}
@@ -76,7 +78,7 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.keys
   - pymdownx.mark
-  - pymdownx.snippets: {base_path: ["."], check_paths: true}
+  - pymdownx.snippets: {base_path: ["."], check_paths: true, auto_append: [docs/includes/abbreviations.md]}
   - pymdownx.superfences:
       custom_fences:
         - {name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
@@ -85,3 +87,5 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Development:
+      - Writing docs: development/docs.md

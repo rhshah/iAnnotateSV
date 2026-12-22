@@ -58,6 +58,9 @@ IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q    # needs t
 bash scripts/regen_golden.sh && git diff --stat tests/fixtures/golden  # regenerate goldens
 python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
 python scripts/check_data.py tree                         # LFS files match their pointers
+python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt   # docs env; any Python >= 3.11
+.venv-docs/bin/zensical serve                             # preview the site
+.venv-docs/bin/zensical build --strict                    # docs gate
 ```
 
 `core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit hook and git-lfs's four shims
@@ -92,5 +95,6 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
 - `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
+- `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

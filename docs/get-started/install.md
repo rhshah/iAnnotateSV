@@ -1,0 +1,92 @@
+# Install
+
+Install iAnnotateSV with pip, as a Docker image or from a clone of the repository, then check that the command line
+runs.
+
+## Get the package
+
+=== "pip"
+
+    ```bash
+    pip install iAnnotateSV
+    ```
+
+    - The package needs Python 3.10, 3.11 or 3.12. `pyproject.toml` allows Python 3.10 and later, but the pinned
+      pandas 2.2.2 has wheels for Python 3.12 at most. CI tests Python 3.10, 3.11 and 3.12.
+    - The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and
+      UniProt files, the transcript lists and the test SVs. A run downloads nothing.
+    - The release workflow checks that the wheel is at most 90,000,000 bytes.
+
+=== "Docker"
+
+    ```bash
+    docker pull ghcr.io/rhshah/iannotatesv:latest
+    ```
+
+    - `latest` is the last release. Each release is also tagged with its version: `ghcr.io/rhshah/iannotatesv:X.Y.Z`.
+    - The image installs the wheel of the release, so it holds the same data folder.
+    - The image is built for `linux/amd64`, on Python 3.10.
+
+=== "Source"
+
+    ```bash
+    GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rhshah/iAnnotateSV.git  # (1)!
+    cd iAnnotateSV
+    pip install poetry && poetry install  # (2)!
+    git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"  # (3)!
+    ```
+
+    1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading
+       them: each one stays a small pointer file.
+    2. Installs the package, its dependencies and the development tools in a Poetry environment.
+    3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files.
+       [Builds](../guides/builds.md) lists the files of each build. Never run a full `git lfs pull`: the free LFS
+       bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+
+    !!! warning
+
+        A file that is still a pointer starts with `version https://git-lfs.github.com/spec/v1`. A run stops when a
+        data file of its build, or a file given on the command line, is a pointer. The error names the file and the
+        `git lfs pull --include` command that fetches it (D12).
+
+## Call the command line
+
+The command line is the script `iAnnotateSV.py` in the installed package. Find the package folder with Python, then
+run the script:
+
+=== "pip"
+
+    ```bash
+    pkg=$(python -c "import os, iAnnotateSV; print(os.path.dirname(iAnnotateSV.__file__))")  # (1)!
+    python "$pkg/iAnnotateSV.py" -h  # (2)!
+    ```
+
+    1. The folder of the installed package. Its `data/` folder holds the data files and the test SVs.
+    2. Prints every option. [Command line](../reference/cli.md) lists them, with notes.
+
+=== "Docker"
+
+    ```bash
+    docker run --rm ghcr.io/rhshah/iannotatesv:latest sh -c \
+      'pkg=$(python -c "import os,iAnnotateSV;print(os.path.dirname(iAnnotateSV.__file__))") &&
+       python "$pkg/iAnnotateSV.py" -h'
+    ```
+
+    The release workflow calls the image the same way in its smoke test. [First run](first-run.md) mounts a folder
+    for the output.
+
+=== "Source"
+
+    ```bash
+    pkg=$(poetry run python -c "import os, iAnnotateSV; print(os.path.dirname(iAnnotateSV.__file__))")
+    poetry run python "$pkg/iAnnotateSV.py" -h
+    ```
+
+    In a clone, `$pkg` is the folder `iAnnotateSV/` of the clone. Start each `python` command with `poetry run`.
+
+!!! warning
+
+    The `igv` command that the package installs does not work (D11). Call the script as above
+    ([Command line](../reference/cli.md#call-the-cli)).
+
+Next: [First run](first-run.md).

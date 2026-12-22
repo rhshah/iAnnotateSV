@@ -1,0 +1,144 @@
+# Fusions and frame
+
+How `PredictFunctionForSV` writes the `fusion` text of a pair, and when the text gives a frame.
+
+<figure markdown>
+```mermaid
+flowchart TB
+  accTitle: How the fusion text is decided
+  accDescr: A breakpoint is active when it is in an exon, an intron or a 5-prime UTR, and it matches when its read strand agrees with its transcript strand. If both breakpoints are active and match, the text is Antisense Fusion. If one does and the other is active, the text depends on whether the genes are the same and on the zones. Otherwise the text is a dash.
+  q1{"Active and<br/>matching?"}
+  antisense["Antisense Fusion"]
+  none["-"]
+  q2{"Same gene?"}
+  q3{"Both in an intron?"}:::intron
+  intragenic["One intron: TYPE within intron<br/>Two: TYPE of N exons, with frame"]
+  transcript["TYPE within transcript,<br/>: mid-exon if one is in an exon"]
+  q4{"Both in an intron?"}:::intron
+  protein["Protein Fusion: in frame<br/>or out of frame {A:B}"]
+  q5{"One in an exon?"}:::exon
+  midexon["Protein Fusion: mid-exon {A:B}"]
+  transcriptfusion["Transcript Fusion {A:B}"]
+  q1 -->|"both"| antisense
+  q1 -->|"one, other active"| q2
+  q1 -->|"otherwise"| none
+  q2 -->|"yes"| q3
+  q2 -->|"no"| q4
+  q3 -->|"yes"| intragenic
+  q3 -->|"no"| transcript
+  q4 -->|"yes"| protein
+  q4 -->|"no"| q5
+  q5 -->|"yes"| midexon
+  q5 -->|"no"| transcriptfusion
+  classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
+  classDef intron fill:#9078ff,stroke:#9078ff,color:#ffffff
+```
+<figcaption>The decision in <code>PredictFunctionForSV</code>. <code>TYPE</code> is Deletion, Duplication or
+Inversion, from the read strands. <code>{A:B}</code> names the 5′ partner first.</figcaption>
+</figure>
+
+`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the
+breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand
+([Strands](strands.md#match))? The answers, the gene names and the zones then pick the text. Only a pair of intron
+breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
+
+## Active and matching
+
+| Zone | Active |
+|---|---|
+| 1 exon, 2 intron, 4 5′-UTR | yes |
+| 3 3′-UTR, 0 intergenic | no |
+
+A breakpoint matches when its transcript is `+` and its read strand is `0`, or its transcript is `-` and its read
+strand is `1`. The matching gene keeps its 5′ part at the junction.
+
+- **Both breakpoints active and matching:** `Antisense Fusion`.
+- **One active and matching, the other active:** the text below.
+- **Anything else:** `-`. This covers a pair where one breakpoint is in a 3′-UTR or intergenic.
+
+## Same gene
+
+When the two genes have the same name, the read strands name the event `TYPE`:
+
+| `str1` | `str2` | `TYPE` |
+|---|---|---|
+| `0` | `1` | Deletion |
+| `1` | `0` | Duplication |
+| `0` | `0`, or `1` and `1` | Inversion |
+
+Then the zones pick the text:
+
+| Zones | Text |
+|---|---|
+| both intron, the same intron | `TYPE within intron ` (with a space at the end) |
+| both intron, different introns | `TYPE of N exon` or `TYPE of N exons`, then ` : in frame` or ` : out of frame` (no frame for an Inversion) |
+| any other pair | `TYPE within transcript`, then ` : mid-exon` when one breakpoint is in an exon |
+
+`N` is the number of exons between the two introns.
+
+!!! note "An inversion inside one gene"
+
+    The two breakpoints of an inversion have the same read strand, and the two transcripts of one gene have the same
+    strand. So both breakpoints match or neither does, and the text is `Antisense Fusion` or `-`. The `Inversion`
+    texts above are in the code, but no row in the goldens reaches them.
+
+## Different genes
+
+The genes are partners. The partner that matches is the 5′ partner; it comes first in `{A:B}`.
+
+| Zones | Text |
+|---|---|
+| both intron | `Protein Fusion: in frame  {A:B}` or `Protein Fusion: out of frame  {A:B}` |
+| one in an exon | `Protein Fusion: mid-exon  {A:B}` |
+| any other pair, such as an intron and a 5′-UTR | `Transcript Fusion {A:B}` |
+
+The `Protein Fusion` texts have two spaces before `{`. The code writes them that way, and the output keeps them.
+
+## Frame
+
+- The frame of an intron is a value of the transcript's `exonFrames` column: the frame of the exon that follows the
+  intron along the transcript. That is index `k+1` on a `+` transcript and index `k` on a `-` transcript, where the
+  intron lies between exons `k` and `k+1` in position order.
+- Two intron breakpoints are `in frame` when their two frames are equal, and `out of frame` when they differ.
+- A breakpoint in an exon has no frame. Its pair gets `mid-exon` instead.
+- With `--rna`, a junction takes the frame of its intron ([RNA junctions](sites-and-zones.md#rna-junctions)).
+
+Before 1.4.0, auto mode read the frame from the zone column, so every intron-to-intron call came out `in frame` (D1).
+1.4.0 reads it from the frame column in both modes.
+
+## Examples
+
+Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count from the first row under the header.
+
+<!-- docs_sync:begin example-fusions -->
+| `str1` | `site1` | `str2` | `site2` | `fusion` |
+|---|---|---|---|---|
+| 0 | Intron of EWSR1(+):131bp after exon 10 | 0 | Intron of ERG(-):394bp after exon 4 | Protein Fusion: in frame  \{EWSR1:ERG\} |
+| 1 | Intron of GLTSCR1L(+):7Kb before exon 6 | 0 | Intron of REL(+):47bp after exon 4 | Protein Fusion: out of frame  \{REL:GLTSCR1L\} |
+| 0 | Exon 28 of ROS1(-) | 0 | Intron of SLC35F1(+):104Kb after exon 1 | Protein Fusion: mid-exon  \{SLC35F1:ROS1\} |
+| 1 | Intron of PTPRD(-):4Kb after exon 10 | 1 | 5'-UTR of LINC00486(+):62Kb before coding start | Transcript Fusion \{PTPRD:LINC00486\} |
+| 0 | Intron of PIK3CD(+):86bp after exon 19 | 0 | Intron of PIK3CD(+):87bp after exon 20 | Antisense Fusion |
+| 0 | Intron of ETV6(+):4Kb after exon 5 | 1 | Intron of ETV6(+):4Kb after exon 5 | Deletion within intron |
+| 0 | Intron of RET(+):164bp before exon 18 | 1 | Intron of RET(+):464bp after exon 18 | Deletion of 1 exon : out of frame |
+| 0 | Intron of TNFAIP3(+):515bp before exon 3 | 1 | Exon 3 of TNFAIP3(+) | Deletion within transcript : mid-exon |
+| 1 | Intron of SDHC(+):953bp before exon 4 | 1 | Intron of SDHC(+):123bp before exon 4 | - |
+<!-- docs_sync:end example-fusions -->
+
+- **EWSR1 and ERG:** two introns with equal frames, so `in frame`. EWSR1 matches and comes first.
+- **GLTSCR1L and REL:** two introns with different frames. REL matches, so it comes first.
+- **ROS1 and SLC35F1:** ROS1 is in an exon, so `mid-exon`.
+- **PTPRD and LINC00486:** an intron and a 5′-UTR, so `Transcript Fusion`. LINC00486 is non-coding, so its
+  breakpoint is in the UTR ([Non-coding transcripts](sites-and-zones.md#non-coding-transcripts)).
+- **PIK3CD:** both breakpoints have `str 0` on a `+` gene. Both match, so `Antisense Fusion`.
+- **ETV6:** `str1 0`, `str2 1` in one intron: a deletion within it.
+- **RET:** a deletion from the intron before exon 18 to the intron after it: one exon, `out of frame`.
+- **TNFAIP3:** a deletion that ends in exon 3: `mid-exon`.
+- **SDHC:** both breakpoints have `str 1` on a `+` gene. Neither matches, so `-`.
+
+## For agents
+
+The rule file
+[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
+states the strand and frame rules for agents. In the API reference:
+[`PredictFunctionForSV`][PredictFunction.PredictFunctionForSV], [`describe_site`][SiteDescription.describe_site],
+[`SiteAnnotation`][SiteDescription.SiteAnnotation].

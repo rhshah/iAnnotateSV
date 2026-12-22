@@ -34,8 +34,7 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 | duplicated lines in `iAnnotateSV/**/*.py` | `scripts/test_budget.py` (symilar), capped at baseline | count of `duplicates=` on the TOTAL line of `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures <files>`; CI fails if it rises above the cap |
 | new copies under the cap, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
 
-- `docs/conf.py` is exempt from `ERA001` (Sphinx's template keeps its options as comments).
-- Baseline: 54 findings before Task 3b (ruff 0.6.3, outside `docs/conf.py`); `ruff check .` is clean after it.
+- Baseline: 54 findings before Task 3b (ruff 0.6.3); `ruff check .` is clean after it.
 - Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap (`MAX_DUPLICATE_LINES`) is the
   measured count: 72 after Task 3b's cleanup, then 61 (phase 0 ruling R47); plan 1 (1.4.0) left it at 61; removing
   plotting in 1.5.0 lowered it to 32. Lowering

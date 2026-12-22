@@ -2,6 +2,7 @@
 
 Source of truth: `iAnnotateSV/iAnnotateSV.py`. Modules import each other by flat name (`import helper as hp`)
 until the library refactor (spec D11, roadmap L1); do not add package-relative imports before then.
+For people: `docs/concepts/run-flow.md`.
 
 ## Run flow
 

@@ -49,7 +49,7 @@ Facts checked on 2026-12-22 (Context7, PyPI, GitHub):
 - krewlyzer uses `mkdocs.yml`, so the owner's repos use one format.
 - The same file builds with Material 9.7 on MkDocs NG if Zensical blocks us. **Fallback steps:**
   1. In `requirements-docs.txt`, replace Zensical with `mkdocs-ng`, `mkdocs-material==9.7.*`, upstream `mike==2.2.0`
-     and the pip packages of the plugins (glightbox, git-revision-date-localized, llmstxt, table-reader).
+     and the pip packages of the plugins (glightbox, git-revision-date-localized, llmstxt).
   2. Change the two emoji lines from `zensical.extensions.emoji` to `material.extensions.emoji`.
   3. Remove any setting that only Zensical knows.
 
@@ -66,13 +66,13 @@ Facts checked on 2026-12-22 (Context7, PyPI, GitHub):
 | `glightbox` | yes | yes | click a figure to zoom it |
 | `git-revision-date-localized` | yes | yes | "updated" and "created" dates on each page; CI checks out the full history |
 | `social` | yes | yes | a social card (link preview) per page; needs `site_url` |
-| `panzoom` | yes | no, unsupported | wide diagrams scroll sideways (CSS); one idea per diagram keeps them small |
+| `panzoom` | yes | no, unsupported | wide diagrams scroll sideways (frontmatter `useMaxWidth: false` and CSS); one idea per diagram keeps them small |
 | `mkdocs-pdf` | yes | no, unsupported | `llms-full.txt` (the whole site in one file) and the browser's print view |
 | `mike` | yes | yes (fork) | versions `dev`, `X.Y` and `stable`; `canonical_version: stable` |
 | `mkdocstrings` with `mkdocstrings-python` | no | yes | the Python API page from docstrings. Griffe reads the source without importing it, so D11 does not block it |
 | `autorefs` | no | yes | links from guide text to API entries |
 | `llmstxt` | no | yes | `llms.txt` and `llms-full.txt` for agents, and a "Copy as Markdown" button (`content.action.copy`). Replaces krewlyzer's `build_all_docs.py` |
-| `table-reader` | no | yes | example output rows, read from the committed goldens when the site is built |
+| `table-reader` | no | no, needs pandas | it needs pandas and tabulate, which the docs environment does not have. `scripts/docs_sync.py --write` writes the example rows from the goldens instead, and `--check` keeps them current (section 7) |
 | `privacy` | no | yes | downloads external assets (fonts, scripts) during the build, so readers' browsers call no third party |
 | `minify` | no | yes | `minify_html: true` |
 | `tags`, `blog`, `rss`, `macros`, `markdown-exec`, `include-markdown`, `redirects`, `offline`, `optimize`, `git-authors` | no | not now | no use yet. Add `redirects` when a released page moves |
@@ -127,7 +127,7 @@ No math.
 | | `development/testing.md` | The four kinds of test, the budget, the gates in order | flowchart |
 | | `development/releases.md` | Release, publish and docs deploy; who does what | flowchart |
 | | `development/docs.md` | How to write and preview pages; the living style guide | palette swatches; one of each element |
-| Changelog | `changelog.md` | Includes `CHANGES.rst` | — |
+| Changelog | `changelog.md` | Includes `CHANGES.md` | — |
 | About | `about.md` | Citation, acknowledgements, licences, contributors | — |
 
 Specs and plans under `docs/superpowers/` stay in the repo and are excluded from the site (`exclude_docs`).
@@ -153,7 +153,7 @@ Specs and plans under `docs/superpowers/` stay in the repo and are excluded from
   - `warning` for data pitfalls (LFS pointer files, empty hg38 columns);
   - `example` for a worked SV.
 - **Tooltips.** Defect IDs (D1–D13) and acronyms show tooltips from `docs/includes/abbreviations.md`.
-- **Real rows.** Example rows come from the goldens (table-reader), never from made-up data.
+- **Real rows.** Example rows come from the goldens (`scripts/docs_sync.py`), never from made-up data.
 
 ## 7. One source per fact
 
@@ -161,9 +161,9 @@ Specs and plans under `docs/superpowers/` stay in the repo and are excluded from
 |---|---|---|---|
 | CLI options | argparse in `iAnnotateSV.py` and `AddExternalAnnotations.py` | a generated block in `reference/cli.md` | `scripts/docs_sync.py --check` in CI |
 | Output columns and their order | the goldens | a hand-written table in `reference/output.md` (meaning and example per column) | the same script: names and order equal the golden headers |
-| Example rows | the goldens | table-reader during the build | none needed |
+| Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | snippet include | none needed |
-| Changes | `CHANGES.rst` | snippet include | none needed |
+| Changes | `CHANGES.md` | snippet include | none needed |
 | API | docstrings | mkdocstrings | the strict build |
 | Coordinates, sites, strands, frame | `.agents/rules/*.md` (for agents) | concept pages (for people) | rule `.agents/rules/docs.md`: a change to one updates the other in the same commit |
 
@@ -209,7 +209,9 @@ Other checks:
   - `poetry.lock`: Sphinx and its own dependencies leave. `requirements-dev.txt` loses its `sphinx` line.
   - `setup.cfg`: `long_description` points to `README.md`.
   - `.gitignore`: add `site/`, `.cache/` and `.venv-docs/`.
-  - `CHANGES.rst`: the old entries get `## vX.Y.Z` headings; no other text changes.
+  - `CHANGES.md`: the changelog moves from reStructuredText to Markdown (owner's decision, 2026-12-22, `git mv`). The
+    old entries get `## vX.Y.Z` headings. Other text changes only where Markdown would not show it, and where the
+    owner corrected the 1.4.0 entry's defect IDs.
   - `AGENTS.md`, and the rule files that name the removed files: `code-hygiene.md`, `git-flow.md`,
     `coordinates-and-sites.md`.
   - `validation-gates.md`, the `qa-check` skill and `ci.yml`.
@@ -222,7 +224,7 @@ Other checks:
   - `docs/README.md`: deleted here, but plan 2's Global Constraints and Task 7 Step 3 name it. This plan's Task 8
     moves those references to `docs/about.md` (licences) and the guide and reference pages. It also messages the plan
     2 session.
-  - `CHANGES.rst`: both add lines under `## Unreleased`; it merges normally.
+  - `CHANGES.md`: both add lines under `## Unreleased`; it merges normally.
   - `AGENTS.md` and `.agents/rules/*`: each plan changes different lines.
   - `iAnnotateSV/data/README.md`: plan 2 edits it; this plan only includes it.
 - **After this plan lands:** plan 2's new options and columns fail `docs_sync.py --check` until plan 2 updates

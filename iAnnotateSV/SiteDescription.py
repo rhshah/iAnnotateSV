@@ -29,7 +29,7 @@ def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
     3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons
     `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text
     `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number
-    and frame.
+    (along the transcript, as the exon numbers) and frame.
     """
     zone = int(coord['c'])
     gene = tx['name2']
@@ -50,7 +50,9 @@ def describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation:
             desc = f"Junction of {of_gene}: {side} exon {exon}"
         else:
             desc = f"Intron of {of_gene}:{hp.bp2str(dist, 2)} {side} exon {exon}"
-        intronnum = e1
+        # Intron k lies between exons k and k + 1 along the transcript; e1 is the higher of the two on - (D18). An
+        # RNA junction's number is that of the intron it faces.
+        intronnum = min(e1, e2)
         intronframe = int(coord['f'])
     elif zone == 3:
         desc = f"3'-UTR of {of_gene}:{hp.bp2str(int(coord['d']), 2)} after coding stop"

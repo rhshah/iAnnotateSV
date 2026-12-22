@@ -58,7 +58,10 @@ UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` 
 - Transcript strand `+`/`-` comes from the table. Read strand `str1`/`str2` is `0` (top/plus/reference) or `1`
   (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`).
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
-  order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side.
+  order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side. Intron i lies
+  between exons i and i + 1, so `describe_site`'s intron number is the smaller of its two exon numbers
+  (`exonCount - k` on `-` for the gap after genomic exon k; D18, fixed in 1.6.0, it was one higher on `-`). An
+  `--rna` junction has the number of the intron it faces. `SiteFacts.exon_intron` numbers introns the same way.
 - The frame belongs to the intron (zone 2) and comes from `exonFrames`: index `k+1` on `+`, `k` on `-`. A pair
   of intron breakpoints is `in frame` when the two frames are equal. Both modes read it from the frame column
   `f` through `SiteDescription.describe_site` (D1, fixed in 1.4.0: auto mode used to read the zone column, so

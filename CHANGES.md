@@ -73,7 +73,7 @@ RS:poetry.lock updates the dev-only packages jinja2, pygments, requests, urllib3
 
 RS:Each release gets a GitHub Release, with its CHANGES.md section as the notes.
 
-## Unreleased
+## v1.6.0
 RS:The docs are now a Zensical site on GitHub Pages (https://rhshah.github.io/iAnnotateSV/), versioned with mike (dev and stable). Read the Docs is retired.
 
 RS:Sphinx and its files are removed (this also removes docutils, the subject of two Dependabot alerts). README.md replaces README.rst and docs/README.md.

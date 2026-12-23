@@ -26,4 +26,4 @@ iAnnotateSV is under the Apache License 2.0: [LICENSE.txt](<https://github.com/r
 
 ## Third-party licences
 
-No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source of each data file.
+No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.

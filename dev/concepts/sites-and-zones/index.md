@@ -2,11 +2,11 @@
 
 Each breakpoint gets a zone code and a site text for the transcript that holds it.
 
-[![A plus-strand transcript with four exons, introns between them, a 5′-UTR at the start of exon 1 and a 3′-UTR at the end of exon 4. Four breakpoints are labelled with their site text: 5′-UTR of GENE(+):40bp before coding start, Exon 2 of GENE(+), Intron of GENE(+):300bp before exon 3, and 3′-UTR of GENE(+):80bp after coding stop. A legend lists the zone codes.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/transcript-zones.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/transcript-zones.svg>)
+[![A plus-strand transcript with four exons, introns between them, a 5′-UTR at the start of exon 1 and a 3′-UTR at the end of exon 4. Four breakpoints are labelled with their site text: 5′-UTR of GENE(+):40bp before coding start, Exon 2 of GENE(+), Intron of GENE(+):300bp before exon 3, and 3′-UTR of GENE(+):80bp after coding stop. A legend lists the zone codes.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/transcript-zones.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/transcript-zones.svg>)
 
 The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding exon. The short bars show the distance in each site text. The transcript is made up; the site texts are what the code prints for it.
 
-`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/stable/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/index.md>)).
+`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
 
 ## Zones
 
@@ -21,13 +21,13 @@ The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding
 
 The tests run in this order: promoter, UTR, exon, intron. So a breakpoint in an intron inside the UTR is in the UTR zone, and its site text gives no intron.
 
-The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)).
+The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
 > [!NOTE]
 >
 > **No promoter zone**
 >
-> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
+> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
 ## Site text
 
@@ -64,7 +64,7 @@ A breakpoint that no transcript holds gets zone 0. Its `gene` and `transcript` c
 
 ## RNA junctions
 
-With `--rna`, a breakpoint on the edge of a coding exon that faces an intron is a junction. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. The outer edges of the first and last exon face no intron, so they are never junctions. Without `--rna`, such a breakpoint is in the exon ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
+With `--rna`, a breakpoint on the edge of a coding exon that faces an intron is a junction. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. The outer edges of the first and last exon face no intron, so they are never junctions. Without `--rna`, such a breakpoint is in the exon ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
 ## Non-coding transcripts
 
@@ -94,4 +94,4 @@ Rows 24, 1, 16, 12, 99, 96, 15, 28 and 53 of `tests/fixtures/golden/hg19_auto_fu
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states zones, site text and distances for agents. In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states zones, site text and distances for agents. In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").

@@ -35,7 +35,7 @@ flowchart TB
 
 The decision in `PredictFunctionForSV`. `TYPE` is Deletion, Duplication or Inversion, from the read strands. `{A:B}` names the 5′ partner first.
 
-`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
+`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
 
 ## Active and matching
 
@@ -93,7 +93,7 @@ The `Protein Fusion` texts have two spaces before `{`. The code writes them that
 - The frame of an intron is a value of the transcript's `exonFrames` column: the frame of the exon that follows the intron along the transcript. That is index `k+1` on a `+` transcript and index `k` on a `-` transcript, where the intron lies between exons `k` and `k+1` in position order.
 - Two intron breakpoints are `in frame` when their two frames are equal, and `out of frame` when they differ.
 - A breakpoint in an exon has no frame. Its pair gets `mid-exon` instead.
-- With `--rna`, a junction takes the frame of its intron ([RNA junctions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>)).
+- With `--rna`, a junction takes the frame of its intron ([RNA junctions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>)).
 
 Before 1.4.0, auto mode read the frame from the zone column, so every intron-to-intron call came out `in frame` (D1). 1.4.0 reads it from the frame column in both modes.
 
@@ -116,7 +116,7 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 - **EWSR1 and ERG:** two introns with equal frames, so `in frame`. EWSR1 matches and comes first.
 - **GLTSCR1L and REL:** two introns with different frames. REL matches, so it comes first.
 - **ROS1 and SLC35F1:** ROS1 is in an exon, so `mid-exon`.
-- **PTPRD and LINC00486:** an intron and a 5′-UTR, so `Transcript Fusion`. LINC00486 is non-coding, so its breakpoint is in the UTR ([Non-coding transcripts](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#non-coding-transcripts>)).
+- **PTPRD and LINC00486:** an intron and a 5′-UTR, so `Transcript Fusion`. LINC00486 is non-coding, so its breakpoint is in the UTR ([Non-coding transcripts](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#non-coding-transcripts>)).
 - **PIK3CD:** both breakpoints have `str 0` on a `+` gene. Both match, so `Antisense Fusion`.
 - **ETV6:** `str1 0`, `str2 1` in one intron: a deletion within it.
 - **RET:** a deletion from the intron before exon 18 to the intron after it: one exon, `out of frame`.
@@ -125,4 +125,4 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand and frame rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand and frame rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").

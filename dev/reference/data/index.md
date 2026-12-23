@@ -22,4 +22,4 @@ One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's
 | `test/testData.txt` | written for this project | unknown | no | hand-made SV table, `chr1 pos1 str1 chr2 pos2 str2` |
 | `test/bigTestData.txt` | written for this project | unknown | no | hand-made SV table, same columns |
 
-[Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) says which files each build reads.
+[Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads.

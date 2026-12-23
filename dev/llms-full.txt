@@ -30,16 +30,16 @@ What a run reads and writes. Files are parallelograms. The data of the build are
 
 ## What you give
 
-- An SV table: one structural variant per row, as two breakpoints, `chr1 pos1 str1 chr2 pos2 str2` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md>)).
-- A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package holds ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
-- Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)).
+- An SV table: one structural variant per row, as two breakpoints, `chr1 pos1 str1 chr2 pos2 str2` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
+- A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package holds ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
+- Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)).
 
 ## What you get
 
 - `PREFIX_functional.txt`: for each breakpoint, the gene, the transcript and the site; for each SV, the `fusion` text.
-- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC files ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md>)).
+- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC files ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)).
 
-[Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>) lists every column.
+[Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 ## Example
 
@@ -53,7 +53,7 @@ Rows 41 and 43 of `tests/fixtures/golden/hg19_auto_functional.tsv`, the golden o
 - **EWSR1 and ERG.** Both breakpoints are in introns, and the two introns have the same frame. The SV joins EWSR1 to ERG in frame.
 - **RET.** Both breakpoints are in RET, one before exon 18 and one after it. The SV deletes exon 18, and the frames of the two introns differ.
 
-[How to read a row](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md#read-one-row>) explains each column.
+[How to read a row](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md#read-one-row>) explains each column.
 
 ## Find your way
 
@@ -125,15 +125,15 @@ poetry run python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/te
     -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o out
 ```
 
-Fetch the four hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md>)).
+Fetch the four hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)).
 
 The options:
 
 | Option | Value | Meaning |
 | --- | --- | --- |
-| `-r` | `hg19` | The build. It picks the transcript table and the repeat, DGV and UniProt files ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)). |
-| `-i` | `data/test/testData.txt` | The SV table: 30 SVs, two breakpoints per row ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md>)). |
-| `-c` | `canonical_transcripts_cv6.txt` | The cv6 list: the transcript to use for each listed gene ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)). |
+| `-r` | `hg19` | The build. It picks the transcript table and the repeat, DGV and UniProt files ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). |
+| `-i` | `data/test/testData.txt` | The SV table: 30 SVs, two breakpoints per row ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)). |
+| `-c` | `canonical_transcripts_cv6.txt` | The cv6 list: the transcript to use for each listed gene ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
 | `-ofp` | `cv6` | The prefix of each output file name. |
 | `-o` | `out` | The output folder. It must exist. |
 
@@ -141,7 +141,7 @@ The release workflow then checks that `cv6_Annotated.txt` equals the golden `tes
 
 > [!WARNING]
 >
-> A data file that is a Git LFS pointer, not data, stops the run (D12). The error names the file and the command that fetches it, as in `git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt"`. A pip or Docker install holds the data, so this happens only in a clone ([LFS pointer file](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#lfs-pointer-file>)).
+> A data file that is a Git LFS pointer, not data, stops the run (D12). The error names the file and the command that fetches it, as in `git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt"`. A pip or Docker install holds the data, so this happens only in a clone ([LFS pointer file](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#lfs-pointer-file>)).
 
 ## Files
 
@@ -171,7 +171,7 @@ The five files in `out/`. With `-c`, the functional file has 15 columns and the 
 | `cv6_Annotated.json` | The same table, as JSON. |
 | `cv6_iAnnotateSV.log` | The log of the run. |
 
-[Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>) lists every column.
+[Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 ## Read one row
 
@@ -181,12 +181,12 @@ Row 30 of `cv6_functional.txt`, with its gene, transcript, site and fusion colum
 | --- | --- | --- | --- | --- | --- | --- |
 | EWSR1 | NM\_013986 | Intron of EWSR1(+):131bp after exon 11 | ERG | NM\_004449 | Intron of ERG(-):394bp after exon 6 | Protein Fusion: in frame {EWSR1:ERG} |
 
-- `gene1` and `transcript1`: breakpoint 1 is in EWSR1. The cv6 list gives the transcript `NM_013986` ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)).
-- `site1`: `Intron of EWSR1(+):131bp after exon 11`. The breakpoint is in the intron after exon 11, 131 bases after the exon. `(+)` is the transcript strand ([Sites and zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>), [Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#transcript-strands>)).
+- `gene1` and `transcript1`: breakpoint 1 is in EWSR1. The cv6 list gives the transcript `NM_013986` ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)).
+- `site1`: `Intron of EWSR1(+):131bp after exon 11`. The breakpoint is in the intron after exon 11, 131 bases after the exon. `(+)` is the transcript strand ([Sites and zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>), [Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#transcript-strands>)).
 - `site2`: `Intron of ERG(-):394bp after exon 6`. ERG is on the minus strand, so exon numbers and `after` follow the transcript, not the chromosome.
-- `fusion`: `Protein Fusion: in frame  {EWSR1:ERG}`. Both breakpoints are in introns of different genes, and the two introns have the same frame. EWSR1 is the 5′ partner, so it comes first ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)).
+- `fusion`: `Protein Fusion: in frame  {EWSR1:ERG}`. Both breakpoints are in introns of different genes, and the two introns have the same frame. EWSR1 is the 5′ partner, so it comes first ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
-The same row of `cv6_Annotated.txt` adds the external columns. `Cosmic_Fusion_Counts` is the count that the COSMIC fusion counts file gives for the two genes ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md>)):
+The same row of `cv6_Annotated.txt` adds the external columns. `Cosmic_Fusion_Counts` is the count that the COSMIC fusion counts file gives for the two genes ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)):
 
 | `gene1` | `gene2` | `Cosmic_Fusion_Counts` |
 | --- | --- | --- |
@@ -238,7 +238,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading them: each one stays a small pointer file.
 2. Installs the package, its dependencies and the development tools in a Poetry environment.
-3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
 
 > [!WARNING]
 >
@@ -254,7 +254,7 @@ python "$pkg/iAnnotateSV.py" -h  # (2)!
 ```
 
 1. The folder of the installed package. Its `data/` folder holds the data files and the test SVs.
-2. Prints every option. [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md>) lists them, with notes.
+2. Prints every option. [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md>) lists them, with notes.
 
 ```bash
 docker run --rm ghcr.io/rhshah/iannotatesv:latest sh -c \
@@ -262,7 +262,7 @@ docker run --rm ghcr.io/rhshah/iannotatesv:latest sh -c \
    python "$pkg/iAnnotateSV.py" -h'
 ```
 
-The release workflow calls the image the same way in its smoke test. [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md>) mounts a folder for the output.
+The release workflow calls the image the same way in its smoke test. [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>) mounts a folder for the output.
 
 ```bash
 pkg=$(poetry run python -c "import os, iAnnotateSV; print(os.path.dirname(iAnnotateSV.__file__))")
@@ -273,9 +273,9 @@ In a clone, `$pkg` is the folder `iAnnotateSV/` of the clone. Start each `python
 
 > [!WARNING]
 >
-> The `igv` command that the package installs does not work (D11). Call the script as above ([Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#call-the-cli>)).
+> The `igv` command that the package installs does not work (D11). Call the script as above ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#call-the-cli>)).
 
-Next: [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md>).
+Next: [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>).
 
 # Guides
 
@@ -291,7 +291,7 @@ Next: [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first
 | UniProt file, read with `-c` | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | LFS |
 
 - Every external column can be filled.
-- Write chromosomes without `chr`, as `12`: with `chr`, the repeat and DGV columns are empty ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- Write chromosomes without `chr`, as `12`: with `chr`, the repeat and DGV columns are empty ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 In a clone, fetch the four LFS files:
 
@@ -307,7 +307,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 - The repeat and DGV columns are empty, and with `-c` the kinase-domain columns are empty. The run logs one warning for each missing file. hg38 gets these files in roadmap L4.
 - The COSMIC columns are filled: they do not depend on the build.
-- The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>)).
+- The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)).
 
 In a clone, `-r hg38` needs no LFS file. For the Ensembl table, fetch one file:
 
@@ -331,7 +331,7 @@ These files are in plain git, so a clone has them without an LFS download:
 - the transcript lists in `canonicalInfo/`;
 - the test SVs in `test/`.
 
-A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source and version of each file.
+A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
 
 > [!WARNING]
 >
@@ -350,8 +350,8 @@ chr1    pos1    str1    chr2    pos2    str2
 12  12026474    0   12  12027168    1
 ```
 
-- Positions are 1-based. Write chromosomes without `chr` on hg19 ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
-- `str1` and `str2` are [read strands](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#read-strand>): `0` top (plus, reference), `1` bottom (minus). They decide which gene is the 5′ partner of a fusion ([Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md>)).
+- Positions are 1-based. Write chromosomes without `chr` on hg19 ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
+- `str1` and `str2` are [read strands](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#read-strand>): `0` top (plus, reference), `1` bottom (minus). They decide which gene is the 5′ partner of a fusion ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md>)).
 
 ## Run
 
@@ -359,22 +359,22 @@ chr1    pos1    str1    chr2    pos2    str2
 python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/canonicalInfo/canonical_transcripts_cv6.txt" -ofp sample -o out  # (1)!
 ```
 
-1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md#call-the-command-line>)). The folder `out` must exist.
+1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#call-the-command-line>)). The folder `out` must exist.
 
 The options of a DNA run:
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-r` | required | The build: `hg19`, `hg38` or `hg18` ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)). |
+| `-r` | required | The build: `hg19`, `hg38` or `hg18` ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). |
 | `-i` | required | The SV table. |
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
-| `-c` | none: auto mode | A transcript list. Without it, the run takes the first transcript that covers each breakpoint ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)). |
+| `-c` | none: auto mode | A transcript list. Without it, the run takes the first transcript that covers each breakpoint ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
 | `-rf` | `data/references/BUILD.sv.table.txt` | Another transcript table. |
-| `-d` | `3000` | Has no effect: the promoter extension is switched off ([Promoter region](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#promoter-region>)). |
+| `-d` | `3000` | Has no effect: the promoter extension is switched off ([Promoter region](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#promoter-region>)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 
-[Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md>) lists every option.
+[Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md>) lists every option.
 
 ## Variants of the run
 
@@ -388,17 +388,17 @@ python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -ofp sample -o out  # (1)!
 python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c my_transcripts.txt -ofp sample -o out  # (1)!
 ```
 
-1. A gene list or a breakpoint transcript file ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)). The run stops when the file is malformed.
+1. A gene list or a breakpoint transcript file ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). The run stops when the file is malformed.
 
 ```bash
 python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/canonicalInfo/canonical_transcripts_cv6.txt" -ofp sample -o out --no-external  # (1)!
 ```
 
-1. Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `sample_functional.txt` and its log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md#skip-them>)).
+1. Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `sample_functional.txt` and its log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)).
 
 ## Read the output
 
-`sample_functional.txt` has the gene, transcript and site of each breakpoint, and the `fusion` text of each SV. `sample_Annotated.txt` adds the 10 external columns. [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md#read-one-row>) reads one row; [Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>) lists every column.
+`sample_functional.txt` has the gene, transcript and site of each breakpoint, and the `fusion` text of each SV. `sample_Annotated.txt` adds the 10 external columns. [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md#read-one-row>) reads one row; [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 # External annotations
 
@@ -414,12 +414,12 @@ A run adds 10 columns from repeat, DGV and COSMIC files after the functional col
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
 | `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
 
-- `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
+- `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
-- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
-[External columns](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source and version of each file.
+[External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
 
 ## Kinase domains
 
@@ -449,7 +449,7 @@ python "$pkg/AddExternalAnnotations.py" \
 - `--missing-ok` reads a missing repeat or DGV file as empty. `iAnnotateSV.py` passes it, so a build without those files still runs.
 - It does not add the kinase-domain columns: `iAnnotateSV.py` adds those with `-c`.
 
-[AddExternalAnnotations.py](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#addexternalannotationspy>) lists every option.
+[AddExternalAnnotations.py](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#addexternalannotationspy>) lists every option.
 
 # Guides
 
@@ -485,7 +485,7 @@ Each guide shows one kind of run, with the commands and what to check in the out
 
 Annotate fusion calls from RNA, such as those of STAR-Fusion or Arriba, on the Ensembl hg38 transcripts.
 
-[![Two exon edges and the fusion RNA. EML4 is on the plus strand: breakpoint 2:42295516 is the last base of exon 13, before the intron that leads to exon 14. With --rna its site text is Junction of EML4(+): after exon 13; without --rna it is Exon 13 of EML4(+). ALK is on the minus strand: breakpoint 2:29223528 is the highest base of exon 20, which is its first base along the transcript, after the intron that comes from exon 19. With --rna its site text is Junction of ALK(-): before exon 20; without --rna it is Exon 20 of ALK(-). Below, the fusion RNA joins EML4 exon 13 to ALK exon 20, and the fusion column reads Protein Fusion: in frame {EML4:ALK}.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/rna-edge.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/rna-edge.svg>)
+[![Two exon edges and the fusion RNA. EML4 is on the plus strand: breakpoint 2:42295516 is the last base of exon 13, before the intron that leads to exon 14. With --rna its site text is Junction of EML4(+): after exon 13; without --rna it is Exon 13 of EML4(+). ALK is on the minus strand: breakpoint 2:29223528 is the highest base of exon 20, which is its first base along the transcript, after the intron that comes from exon 19. With --rna its site text is Junction of ALK(-): before exon 20; without --rna it is Exon 20 of ALK(-). Below, the fusion RNA joins EML4 exon 13 to ALK exon 20, and the fusion column reads Protein Fusion: in frame {EML4:ALK}.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/rna-edge.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/rna-edge.svg>)
 
 An RNA fusion call names the last base of the 5′ exon and the first base of the 3′ exon. With `--rna`, both are junctions, and the fusion takes the frame of the introns next to them.
 
@@ -498,7 +498,7 @@ An RNA caller reports each breakpoint on the edge of an exon:
 
 On a `-` gene, the first base along the transcript is the highest position of the exon. So the ALK breakpoint above is the end of exon 20 on the chromosome, not its start.
 
-Write the read strands as [RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#rna-fusions>) says: the 5′ partner matches its transcript strand and the 3′ partner does not. For EML4 (`+`, 5′) and ALK (`-`, 3′), both are `0`. The header and the EML4 to ALK row of the test file `tests/fixtures/rna_ids.sv.txt`:
+Write the read strands as [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>) says: the 5′ partner matches its transcript strand and the 3′ partner does not. For EML4 (`+`, 5′) and ALK (`-`, 3′), both are `0`. The header and the EML4 to ALK row of the test file `tests/fixtures/rna_ids.sv.txt`:
 
 ```text
 chr1    pos1    str1    chr2    pos2    str2    id1 id2
@@ -513,12 +513,12 @@ chr1    pos1    str1    chr2    pos2    str2    id1 id2
 python "$pkg/iAnnotateSV.py" --rna --no-external -r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz" -i fusions.txt -c transcripts.txt -ofp rna -o out  # (1)!
 ```
 
-1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md#call-the-command-line>)). Each option:
+1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#call-the-command-line>)). Each option:
 
-   - `--rna` describes a breakpoint on an exon edge that faces an intron as a [junction](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#junction>).
+   - `--rna` describes a breakpoint on an exon edge that faces an intron as a [junction](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#junction>).
    - `--no-external` skips the repeat, DGV, COSMIC and kinase-domain annotations.
    - `-r hg38` names the build, and `-rf` the Ensembl hg38 transcript table that the package holds. Its ids are Ensembl ids without a version, such as `ENST00000318522`.
-   - `-c transcripts.txt` is a breakpoint transcript file: one transcript per breakpoint id ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md#one-transcript-per-breakpoint>)).
+   - `-c transcripts.txt` is a breakpoint transcript file: one transcript per breakpoint id ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#one-transcript-per-breakpoint>)).
 
 `transcripts.txt` for the SV above, the first lines of `tests/fixtures/rna_ids.transcripts.txt`:
 
@@ -549,16 +549,16 @@ With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. With
 
 > [!WARNING]
 >
-> Without `-c`, the run takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#transcript-pick>)). The Ensembl table lists many transcripts per gene. The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
+> Without `-c`, the run takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). The Ensembl table lists many transcripts per gene. The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
 
 ## Junctions
 
-- A junction is in zone 2, the intron zone, and takes the frame of the intron next to it. So two junctions give a frame, as two intron breakpoints do ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md#frame>)).
+- A junction is in zone 2, the intron zone, and takes the frame of the intron next to it. So two junctions give a frame, as two intron breakpoints do ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#frame>)).
 - The edge of a UTR exon keeps its UTR text.
 - The outer edges of the first and the last exon face no intron, so they are never junctions.
 - Without `--rna`, a breakpoint on an exon edge is in the exon, and a fusion with it is `mid-exon`.
 
-[RNA junctions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>) gives the rule.
+[RNA junctions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>) gives the rule.
 
 ## Without `--no-external`
 
@@ -568,7 +568,7 @@ Without `--no-external`, an hg38 run also writes `rna_Annotated.txt`, `.xlsx` an
 - `DGv_Name-DGv_VarType-site1` and `-site2`;
 - with `-c`, `kinase_domain1` and `kinase_domain2`.
 
-The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
+The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 
 # Transcripts
 
@@ -602,12 +602,12 @@ flowchart TB
 The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR and 4 5′-UTR, so the lowest code prefers an exon.
 
 - A transcript covers a breakpoint when the breakpoint lies between its start and its end.
-- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR. Among transcripts with the same code, the first one in the table wins.
-- A breakpoint outside every transcript is [intergenic](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
+- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR. Among transcripts with the same code, the first one in the table wins.
+- A breakpoint outside every transcript is [intergenic](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
 
 ## Auto mode
 
-Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#transcript-pick>)). The rule that should take the one with the smallest distance fails, which is an open defect.
+Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). The rule that should take the one with the smallest distance fails, which is an open defect.
 
 The same SV gives different transcripts in the two goldens. Without `-c`, row 41 of `tests/fixtures/golden/hg19_auto_functional.tsv`:
 
@@ -651,7 +651,7 @@ ACVR1   NM_001111067
 
 ## One transcript per breakpoint
 
-A breakpoint transcript file names the transcript of each breakpoint by an id. Use it when two calls on one gene need different transcripts, as RNA calls often do ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>)). The first lines of the test file `tests/fixtures/rna_ids.transcripts.txt`:
+A breakpoint transcript file names the transcript of each breakpoint by an id. Use it when two calls on one gene need different transcripts, as RNA calls often do ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)). The first lines of the test file `tests/fixtures/rna_ids.transcripts.txt`:
 
 ```text
 gene    transcript  id
@@ -660,7 +660,7 @@ ALK ENST00000389048 fusion_1B
 ```
 
 - The file has the columns `gene`, `transcript` and `id`, in any order and any case.
-- The SV table then needs the columns `id1` and `id2`, which name the two breakpoints of each row ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#rules>)).
+- The SV table then needs the columns `id1` and `id2`, which name the two breakpoints of each row ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#rules>)).
 - Ids are read as text: `001` and `1` are different ids.
 - A breakpoint whose id the file does not list, or whose listed transcript does not cover it, gets the covering transcript with the lowest zone code. The run logs a warning that names the id or the transcript.
 
@@ -687,7 +687,7 @@ The last message goes to the log, and the run exits with status 1.
 
 Input positions are 1-based. In the transcript table, the starts are 0-based and the ends are 1-based.
 
-[![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/coordinate-ruler.svg>)
+[![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)
 
 One exon on a ruler. A 1-based position names a base. A 0-based start names the edge before a base. The file stores the exon start as 3; in code it is 4.
 
@@ -695,13 +695,13 @@ A position in the SV file names one base, and the first base of a chromosome is 
 
 ## Input positions
 
-- `pos1` and `pos2` are 1-based ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- `pos1` and `pos2` are 1-based ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 - A position is a base, not an edge. Position 3 is the third base of the chromosome.
 - The code never converts a position.
 
 ## genePred starts
 
-The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#genepred>)). Its columns have two conventions:
+The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#genepred>)). Its columns have two conventions:
 
 | Column | In the file | In code |
 | --- | --- | --- |
@@ -732,7 +732,7 @@ Both ends count. A position between two exons is in the intron:
 exonEnds[k] < pos < exonStarts[k+1]
 ```
 
-Its distances to the two exons are `pos - exonEnds[k]` and `exonStarts[k+1] - pos` ([Distances](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#distances>)).
+Its distances to the two exons are `pos - exonEnds[k]` and `exonStarts[k+1] - pos` ([Distances](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>)).
 
 ## Before 1.4.0
 
@@ -757,7 +757,7 @@ Row 16 of `tests/fixtures/golden/hg19_auto_functional.tsv`, an SV with both brea
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states these conventions for agents. In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states these conventions for agents. In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
 
 # Fusions and frame
 
@@ -796,7 +796,7 @@ flowchart TB
 
 The decision in `PredictFunctionForSV`. `TYPE` is Deletion, Duplication or Inversion, from the read strands. `{A:B}` names the 5′ partner first.
 
-`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
+`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
 
 ## Active and matching
 
@@ -854,7 +854,7 @@ The `Protein Fusion` texts have two spaces before `{`. The code writes them that
 - The frame of an intron is a value of the transcript's `exonFrames` column: the frame of the exon that follows the intron along the transcript. That is index `k+1` on a `+` transcript and index `k` on a `-` transcript, where the intron lies between exons `k` and `k+1` in position order.
 - Two intron breakpoints are `in frame` when their two frames are equal, and `out of frame` when they differ.
 - A breakpoint in an exon has no frame. Its pair gets `mid-exon` instead.
-- With `--rna`, a junction takes the frame of its intron ([RNA junctions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>)).
+- With `--rna`, a junction takes the frame of its intron ([RNA junctions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>)).
 
 Before 1.4.0, auto mode read the frame from the zone column, so every intron-to-intron call came out `in frame` (D1). 1.4.0 reads it from the frame column in both modes.
 
@@ -877,7 +877,7 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 - **EWSR1 and ERG:** two introns with equal frames, so `in frame`. EWSR1 matches and comes first.
 - **GLTSCR1L and REL:** two introns with different frames. REL matches, so it comes first.
 - **ROS1 and SLC35F1:** ROS1 is in an exon, so `mid-exon`.
-- **PTPRD and LINC00486:** an intron and a 5′-UTR, so `Transcript Fusion`. LINC00486 is non-coding, so its breakpoint is in the UTR ([Non-coding transcripts](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#non-coding-transcripts>)).
+- **PTPRD and LINC00486:** an intron and a 5′-UTR, so `Transcript Fusion`. LINC00486 is non-coding, so its breakpoint is in the UTR ([Non-coding transcripts](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#non-coding-transcripts>)).
 - **PIK3CD:** both breakpoints have `str 0` on a `+` gene. Both match, so `Antisense Fusion`.
 - **ETV6:** `str1 0`, `str2 1` in one intron: a deletion within it.
 - **RET:** a deletion from the intron before exon 18 to the intron after it: one exon, `out of frame`.
@@ -886,7 +886,7 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand and frame rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand and frame rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").
 
 # How it works
 
@@ -962,23 +962,23 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 2. It opens the log, `DIR/PREFIX_iAnnotateSV.log`.
 3. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
 4. It fills each data path that is not given with a package file. The transcript table and the repeat, DGV and UniProt files follow the build that `-r` names. The COSMIC files are the same for every build. A missing default repeat, DGV or UniProt file logs one warning, and its columns are written empty. The UniProt warning needs `-c`. With `--no-external`, there are no such warnings.
-5. It reads the transcript table and adds 1 to every start with `helper.ToOneBased` ([Coordinates](<https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/index.md#genepred-starts>)).
-6. It calls `helper.ExtendPromoterRegion`. The function copies `txStart` and `txEnd` into `geneStart` and `geneEnd`, and does nothing else. So `-d` has no effect, and no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>)).
-7. It reads the SV file ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md>)).
+5. It reads the transcript table and adds 1 to every start with `helper.ToOneBased` ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#genepred-starts>)).
+6. It calls `helper.ExtendPromoterRegion`. The function copies `txStart` and `txEnd` into `geneStart` and `geneEnd`, and does nothing else. So `-d` has no effect, and no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
+7. It reads the SV file ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
 
 ## Each breakpoint
 
 `processSV` annotates the two breakpoints of a row one after the other. With `-c`, it reads the `-c` file first.
 
-1. `AnnotateEachBreakpoint` keeps the transcripts whose `txStart` to `txEnd` holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>)).
+1. `AnnotateEachBreakpoint` keeps the transcripts whose `txStart` to `txEnd` holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
 
-   - A position that no transcript holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#intergenic>)).
+   - A position that no transcript holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>)).
    - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The breakpoint gets `-` as its gene, transcript and site (D6).
 2. One transcript is picked:
 
    - Without `-c` (auto mode), `FindATranscript` takes the first transcript that holds the position, in the order of the transcript table, and describes it.
-   - With `-c`, `FindAllTranscripts` describes every transcript that holds the position. `FindCT` then picks the transcript that the file lists for the breakpoint id or for the gene. When the file lists none that holds the position, it picks the transcript with the lowest zone code ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
-3. `describe_site` writes the site text, the intron number and the intron frame of the transcript ([Site text](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>)).
+   - With `-c`, `FindAllTranscripts` describes every transcript that holds the position. `FindCT` then picks the transcript that the file lists for the breakpoint id or for the gene. When the file lists none that holds the position, it picks the transcript with the lowest zone code ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
+3. `describe_site` writes the site text, the intron number and the intron frame of the transcript ([Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>)).
 
 > [!WARNING]
 >
@@ -986,7 +986,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 
 ## The pair
 
-- `PredictFunctionForSV` turns the two annotated breakpoints into the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)). A row with a `-` breakpoint gets `-`.
+- `PredictFunctionForSV` turns the two annotated breakpoints into the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)). A row with a `-` breakpoint gets `-`.
 - With `-c`, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` before `main` writes the file. With `--no-external` as well, the two columns are present and empty.
 
 ## Files
@@ -997,7 +997,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 | `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with `-c` |
 | `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with `-c` |
 
-`AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>) lists every column.
+`AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 ## Example
 
@@ -1021,17 +1021,17 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 
 ## For agents
 
-The rule file [`architecture.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md>) states this flow for agents. The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
+The rule file [`architecture.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md>) states this flow for agents. The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
 
 # Sites and zones
 
 Each breakpoint gets a zone code and a site text for the transcript that holds it.
 
-[![A plus-strand transcript with four exons, introns between them, a 5′-UTR at the start of exon 1 and a 3′-UTR at the end of exon 4. Four breakpoints are labelled with their site text: 5′-UTR of GENE(+):40bp before coding start, Exon 2 of GENE(+), Intron of GENE(+):300bp before exon 3, and 3′-UTR of GENE(+):80bp after coding stop. A legend lists the zone codes.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/transcript-zones.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/transcript-zones.svg>)
+[![A plus-strand transcript with four exons, introns between them, a 5′-UTR at the start of exon 1 and a 3′-UTR at the end of exon 4. Four breakpoints are labelled with their site text: 5′-UTR of GENE(+):40bp before coding start, Exon 2 of GENE(+), Intron of GENE(+):300bp before exon 3, and 3′-UTR of GENE(+):80bp after coding stop. A legend lists the zone codes.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/transcript-zones.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/transcript-zones.svg>)
 
 The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding exon. The short bars show the distance in each site text. The transcript is made up; the site texts are what the code prints for it.
 
-`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/stable/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/index.md>)).
+`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
 
 ## Zones
 
@@ -1046,13 +1046,13 @@ The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding
 
 The tests run in this order: promoter, UTR, exon, intron. So a breakpoint in an intron inside the UTR is in the UTR zone, and its site text gives no intron.
 
-The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)).
+The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
 > [!NOTE]
 >
 > **No promoter zone**
 >
-> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
+> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
 ## Site text
 
@@ -1089,7 +1089,7 @@ A breakpoint that no transcript holds gets zone 0. Its `gene` and `transcript` c
 
 ## RNA junctions
 
-With `--rna`, a breakpoint on the edge of a coding exon that faces an intron is a junction. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. The outer edges of the first and last exon face no intron, so they are never junctions. Without `--rna`, such a breakpoint is in the exon ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
+With `--rna`, a breakpoint on the edge of a coding exon that faces an intron is a junction. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. The outer edges of the first and last exon face no intron, so they are never junctions. Without `--rna`, such a breakpoint is in the exon ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
 ## Non-coding transcripts
 
@@ -1119,13 +1119,13 @@ Rows 24, 1, 16, 12, 99, 96, 15, 28 and 53 of `tests/fixtures/golden/hg19_auto_fu
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states zones, site text and distances for agents. In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states zones, site text and distances for agents. In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").
 
 # Strands
 
 iAnnotateSV uses two kinds of strand. A read strand is `0` or `1`. A transcript strand is `+` or `-`.
 
-[![Gene A on the plus strand and gene B on the minus strand, with breakpoint bp1 in A and bp2 in B. Reads with str 0 are on the top strand, left of each breakpoint, and point right to it. Reads with str 1 are on the bottom strand, right of each breakpoint, and point left to it. Below, the str 0 reads give the junction A:B, exons A1 and A2 joined to B3, with A as the 5′ partner. The str 1 reads give the junction B:A, exons B1 and B2 joined to A3, with B as the 5′ partner.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/read-strands.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/read-strands.svg>)
+[![Gene A on the plus strand and gene B on the minus strand, with breakpoint bp1 in A and bp2 in B. Reads with str 0 are on the top strand, left of each breakpoint, and point right to it. Reads with str 1 are on the bottom strand, right of each breakpoint, and point left to it. Below, the str 0 reads give the junction A:B, exons A1 and A2 joined to B3, with A as the 5′ partner. The str 1 reads give the junction B:A, exons B1 and B2 joined to A3, with B as the 5′ partner.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/read-strands.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/read-strands.svg>)
 
 Read strands at the two junctions of an inversion between gene A (+) and gene B (−). The 5′ partner is the gene whose read strand matches its transcript strand: `+` with `0`, or `-` with `1`.
 
@@ -1133,7 +1133,7 @@ Read strands at the two junctions of an inversion between gene A (+) and gene B 
 
 ## Read strands
 
-- `str1` is the read strand at breakpoint 1, and `str2` at breakpoint 2 ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- `str1` is the read strand at breakpoint 1, and `str2` at breakpoint 2 ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 - `0`: the reads are on the top strand. They lie before the breakpoint, at lower positions, and point to it.
 - `1`: the reads are on the bottom strand. They lie after the breakpoint, at higher positions, and point to it.
 - So `0` keeps the sequence before a breakpoint at the junction, and `1` keeps the sequence after it. A deletion inside one gene is `str1 0, str2 1`: the junction joins the sequence before breakpoint 1 to the sequence after breakpoint 2.
@@ -1144,7 +1144,7 @@ This is the convention that `PredictFunctionForSV` assumes. A caller that writes
 
 - Each transcript in the table has a strand, `+` or `-`.
 - The site text shows it after the gene: `ETV6(+)`, `BRAF(-)`.
-- Exon numbers and the words `before` and `after` in an intron text follow the transcript strand ([Site text](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>)).
+- Exon numbers and the words `before` and `after` in an intron text follow the transcript strand ([Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>)).
 - `before` and `after` in an intergenic text do not: they follow position order.
 
 ## Match
@@ -1156,7 +1156,7 @@ A breakpoint matches when its read strand and its transcript strand agree:
 | `+` | `0` |
 | `-` | `1` |
 
-For a `+` gene, the 5′ part lies before the breakpoint; for a `-` gene, after it. So a matching breakpoint keeps the 5′ part of its gene, and that gene is the 5′ partner. The `fusion` text names the 5′ partner first, whichever breakpoint it is ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)).
+For a `+` gene, the 5′ part lies before the breakpoint; for a `-` gene, after it. So a matching breakpoint keeps the 5′ part of its gene, and that gene is the 5′ partner. The `fusion` text names the 5′ partner first, whichever breakpoint it is ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
 ## RNA fusions
 
@@ -1165,7 +1165,7 @@ For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strand
 - the 5′ partner has `str = 0` if its gene is on `+`, else `1`;
 - the 3′ partner has `str = 1` if its gene is on `+`, else `0`.
 
-The 5′ partner then matches and the 3′ partner does not. Use `--rna` for these calls ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>)).
+The 5′ partner then matches and the 3′ partner does not. Use `--rna` for these calls ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
 ## Examples
 
@@ -1181,7 +1181,7 @@ Rows 41 and 23 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count f
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
 
 # Reference
 
@@ -1679,11 +1679,11 @@ Notes on the options of `iAnnotateSV.py` whose help text is not enough:
 
 | Option | Note |
 | --- | --- |
-| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Without `-rf`, the run reads the transcript table `data/references/BUILD.sv.table.txt` of the package. `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV and UniProt files still follow `-r`; the COSMIC files are the same for every build. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with `-c`; no warnings with `--no-external`). [Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) says which files each build reads. |
-| `-d` | Has no effect. The promoter extension in `helper.ExtendPromoterRegion` is switched off, so no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>)). |
-| `-c` | Switches auto mode off: the run uses the transcripts that the file lists. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4); the run logs a warning for a listed transcript that does not cover it. A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>) shows both kinds of file. |
-| `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>) shows a run. |
-| `--no-external` | Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `_functional.txt` and its log only. With `-c`, the two kinase-domain columns are present and empty. [External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md#add-them-later>) adds them later. |
+| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Without `-rf`, the run reads the transcript table `data/references/BUILD.sv.table.txt` of the package. `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV and UniProt files still follow `-r`; the COSMIC files are the same for every build. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with `-c`; no warnings with `--no-external`). [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads. |
+| `-d` | Has no effect. The promoter extension in `helper.ExtendPromoterRegion` is switched off, so no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)). |
+| `-c` | Switches auto mode off: the run uses the transcripts that the file lists. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4); the run logs a warning for a listed transcript that does not cover it. A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>) shows both kinds of file. |
+| `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) shows a run. |
+| `--no-external` | Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `_functional.txt` and its log only. With `-c`, the two kinase-domain columns are present and empty. [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#add-them-later>) adds them later. |
 
 # Data files
 
@@ -1709,7 +1709,7 @@ One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's
 | `test/testData.txt` | written for this project | unknown | no | hand-made SV table, `chr1 pos1 str1 chr2 pos2 str2` |
 | `test/bigTestData.txt` | written for this project | unknown | no | hand-made SV table, same columns |
 
-[Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) says which files each build reads.
+[Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads.
 
 # Glossary
 
@@ -1719,59 +1719,59 @@ The terms that the pages, the output files and the rules use.
 
 **Breakpoint**
 
-One of the two ends of an SV: a chromosome, a 1-based position and a read strand. See [Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>).
+One of the two ends of an SV: a chromosome, a 1-based position and a read strand. See [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>).
 
 **Site**
 
-Where a breakpoint falls: in an exon, an intron, a UTR or a promoter of a transcript, or in an intergenic region. See [Sites and zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md>).
+Where a breakpoint falls: in an exon, an intron, a UTR or a promoter of a transcript, or in an intergenic region. See [Sites and zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md>).
 
 **Site text**
 
-The text in `site1` and `site2` that states the site, with the gene, the transcript strand, and an exon number, a distance or both, as in `Intron of ETV6(+):4Kb after exon 5`. See [Site text](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>) and [`describe_site`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>").
+The text in `site1` and `site2` that states the site, with the gene, the transcript strand, and an exon number, a distance or both, as in `Intron of ETV6(+):4Kb after exon 5`. See [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>) and [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>").
 
 **Zone**
 
-The code of the region that holds a breakpoint. `describe_site` uses 1 exon, 2 intron, 3 3′-UTR, 4 5′-UTR and 5 promoter; 0 is intergenic. See [Zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>).
+The code of the region that holds a breakpoint. `describe_site` uses 1 exon, 2 intron, 3 3′-UTR, 4 5′-UTR and 5 promoter; 0 is intergenic. See [Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>).
 
 **Intergenic (IGR)**
 
-A breakpoint outside every transcript. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#intergenic>).
+A breakpoint outside every transcript. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>).
 
 **Promoter region (`-d`)**
 
-The region that `-d` is meant to add to a transcript as its promoter, 3000 bases by default. `-d` has no effect: the extension is switched off, so no breakpoint falls in a promoter. See [Zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>).
+The region that `-d` is meant to add to a transcript as its promoter, 3000 bases by default. `-d` has no effect: the extension is switched off, so no breakpoint falls in a promoter. See [Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>).
 
 **Junction (RNA)**
 
-With `--rna`, a breakpoint in the coding region, on the edge of an exon that faces an intron. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. See [RNA junctions](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#rna-junctions>) and the guide [RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>).
+With `--rna`, a breakpoint in the coding region, on the edge of an exon that faces an intron. It is in zone 2, takes the frame of that intron, and its site text starts with `Junction of`. See [RNA junctions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>) and the guide [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>).
 
 ## Transcripts and frame
 
 **Transcript pick (auto mode)**
 
-Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of them; the rule that should take the one with the smallest distance fails, which is an open defect. See [Run flow](<https://rhshah.github.io/iAnnotateSV/stable/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>).
+Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of them; the rule that should take the one with the smallest distance fails, which is an open defect. See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
 
 **Canonical list (`-c`, cv6)**
 
-A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>).
+A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
 
 **Frame (in frame, out of frame)**
 
-The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports it for a protein fusion, and for a deletion or duplication of exons. See [Frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md#frame>).
+The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports it for a protein fusion, and for a deletion or duplication of exons. See [Frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#frame>).
 
 ## Strands and coordinates
 
 **Read strand**
 
-`str1` or `str2`: the read direction at a breakpoint, `0` for top (plus, reference) or `1` for bottom (minus). See [Read strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#read-strands>).
+`str1` or `str2`: the read direction at a breakpoint, `0` for top (plus, reference) or `1` for bottom (minus). See [Read strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#read-strands>).
 
 **Transcript strand**
 
-The strand of a transcript, `+` or `-`, from the transcript table. The site text shows it, as in `ETV6(+)`. See [Transcript strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#transcript-strands>).
+The strand of a transcript, `+` or `-`, from the transcript table. The site text shows it, as in `ETV6(+)`. See [Transcript strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#transcript-strands>).
 
 **genePred**
 
-The column format of the transcript tables, one transcript per row. `txStart`, `cdsStart` and `exonStarts` are 0-based in the file, and `main` adds 1 to them at load. See [genePred starts](<https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/index.md#genepred-starts>).
+The column format of the transcript tables, one transcript per row. `txStart`, `cdsStart` and `exonStarts` are 0-based in the file, and `main` adds 1 to them at load. See [genePred starts](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#genepred-starts>).
 
 ## Development
 
@@ -1785,7 +1785,7 @@ A small plain-git copy of an hg19 LFS data file that holds only the rows the tes
 
 **LFS pointer file**
 
-The small text file that stands in for a Git LFS file that is not downloaded. It starts with `version https://git-lfs.github.com/spec/v1`. iAnnotateSV refuses it as data (D12). The guide [Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) lists the LFS files of each build.
+The small text file that stands in for a Git LFS file that is not downloaded. It starts with `version https://git-lfs.github.com/spec/v1`. iAnnotateSV refuses it as data (D12). The guide [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the LFS files of each build.
 
 **Defect ID**
 
@@ -1843,14 +1843,14 @@ The SV file that `-i` reads: a tab-separated table with one structural variant p
 
 > [!WARNING]
 >
-> Write chromosomes without `chr`. On hg19, a `chr` prefix (`chr7`) leaves the repeat and DGV columns empty in every row, and the run still exits 0. This is a defect: the repeat and DGV readers drop `chr` from the chromosome names of their files, but the lookup uses the input value as written. The DGV lookup logs one warning for each breakpoint it misses. The gene, transcript, site and fusion columns are the same with or without `chr`. On hg18 and hg38 the repeat and DGV columns are empty in any case: those builds have no repeat or DGV file ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
+> Write chromosomes without `chr`. On hg19, a `chr` prefix (`chr7`) leaves the repeat and DGV columns empty in every row, and the run still exits 0. This is a defect: the repeat and DGV readers drop `chr` from the chromosome names of their files, but the lookup uses the input value as written. The DGV lookup logs one warning for each breakpoint it misses. The gene, transcript, site and fusion columns are the same with or without `chr`. On hg18 and hg38 the repeat and DGV columns are empty in any case: those builds have no repeat or DGV file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 
 ## Rules
 
 - The first line is the header. The run reads the six columns by name, so their order in the file is free.
 - The output repeats the six columns as the input writes them. It does not copy any other column.
-- `id1` and `id2` are read only with a `-c` file that has an `id` column ([Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#notes>), [Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md#one-transcript-per-breakpoint>)). They name the breakpoints in that file.
-- `str1` and `str2` are read strands ([Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#read-strands>)). A read strand is not a transcript strand: a transcript strand is `+` or `-`, and the site text shows it, as in `Intron of ETV6(+)`.
+- `id1` and `id2` are read only with a `-c` file that has an `id` column ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>), [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#one-transcript-per-breakpoint>)). They name the breakpoints in that file.
+- `str1` and `str2` are read strands ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#read-strands>)). A read strand is not a transcript strand: a transcript strand is `+` or `-`, and the site text shows it, as in `Intron of ETV6(+)`.
 - The run annotates the chromosomes `1` to `22`, `X` and `Y`. A breakpoint on another chromosome, such as `MT`, or on a chromosome with no transcript in the reference, gets `-` as its gene, transcript and site. The row's `fusion` is then `-` (D6).
 
 ## Example
@@ -1879,7 +1879,7 @@ With `-ofp PREFIX -o DIR`, a run writes these files:
 | `DIR/PREFIX_Annotated.json` | The same table as `PREFIX_Annotated.txt`, as JSON. |
 | `DIR/PREFIX_iAnnotateSV.log` | The log of the run. |
 
-With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md#skip-them>)). With `-c` as well, the two kinase-domain columns are present and empty.
+With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). With `-c` as well, the two kinase-domain columns are present and empty.
 
 ## Functional columns
 
@@ -1889,19 +1889,19 @@ With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([
 | --- | --- | --- | --- |
 | `chr1` | always | The chromosome of breakpoint 1, as the input writes it. | `12` |
 | `pos1` | always | The position of breakpoint 1, 1-based. | `12026474` |
-| `str1` | always | The [read strand](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#read-strands>) at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
+| `str1` | always | The [read strand](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#read-strands>) at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
 | `chr2` | always | The chromosome of breakpoint 2, as the input writes it. | `12` |
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>). | `NM_001163285` |
-| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>). | `NM_001163285` |
+| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
 | `kinase_domain2` | `-c` only | Whether gene 2 keeps its kinase domain, as `kinase_domain1`. | `Kinase Domain Included` |
-| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
 
 A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its row's `fusion` is then `-` (D6).
 
@@ -1929,7 +1929,7 @@ A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` a
 
 > [!WARNING]
 >
-> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)). On hg19 the repeat and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). On hg19 the repeat and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 ## Examples
 
@@ -2221,7 +2221,7 @@ A change on `develop` adds its lines to `CHANGES.md` under `## Unreleased`, in t
 
 - `develop` and `master` change only through a pull request with passing checks. Nobody pushes to them.
 - Agents ask the owner before each merge, each manual workflow run and each branch deletion.
-- Only the owner creates and pushes a release tag. A tag push publishes a release ([Releases](<https://rhshah.github.io/iAnnotateSV/stable/development/releases/index.md>)).
+- Only the owner creates and pushes a release tag. A tag push publishes a release ([Releases](<https://rhshah.github.io/iAnnotateSV/dev/development/releases/index.md>)).
 - The owner checks that the release shipped.
 
 The rule [`git-flow.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/git-flow.md>) has the steps of a release and of a hotfix. The rule [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) says who may push, tag and publish.
@@ -2242,7 +2242,7 @@ git config core.hooksPath .githooks       # (2)!
 1. Installs the package and its development tools. Start each later `python` or `ruff` command with `poetry run`, or activate the environment first.
 2. Once per clone. `.githooks/` holds the pre-commit hook and the Git LFS hooks. The pre-commit hook needs `gitleaks` on the `PATH`, and `ruff` when a `.py` file is staged.
 
-The docs tools have their own environment. [Writing docs](<https://rhshah.github.io/iAnnotateSV/stable/development/docs/index.md#preview-a-page>) sets it up.
+The docs tools have their own environment. [Writing docs](<https://rhshah.github.io/iAnnotateSV/dev/development/docs/index.md#preview-a-page>) sets it up.
 
 The tests read small slices of the data, so they need no Git LFS download.
 
@@ -2257,9 +2257,9 @@ python scripts/test_budget.py --junit report.xml
 bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden
 ```
 
-The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
+The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
 
-The golden step prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/stable/development/testing/index.md#the-gates-in-order>) shows every gate.
+The golden step prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/dev/development/testing/index.md#the-gates-in-order>) shows every gate.
 
 ## Where the rules are
 
@@ -2376,7 +2376,7 @@ The owner checks that the release shipped:
 - The GitHub Releases page lists `X.Y.Z`.
 - The version menu of this site lists `X.Y.Z` as `stable`.
 
-Then `master` goes back into `develop` through a pull request ([Git flow](<https://rhshah.github.io/iAnnotateSV/stable/development/git-flow/index.md>)).
+Then `master` goes back into `develop` through a pull request ([Git flow](<https://rhshah.github.io/iAnnotateSV/dev/development/git-flow/index.md>)).
 
 # Testing
 
@@ -2587,4 +2587,4 @@ iAnnotateSV is under the Apache License 2.0: [LICENSE.txt](<https://github.com/r
 
 ## Third-party licences
 
-No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source of each data file.
+No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.

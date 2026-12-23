@@ -6,48 +6,48 @@ iAnnotateSV annotates structural variants (two breakpoints) with genes, transcri
 
 ## Start
 
-- [Home](<https://rhshah.github.io/iAnnotateSV/stable/index.md>)
-- [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md>)
-- [Get started](<https://rhshah.github.io/iAnnotateSV/stable/get-started/index.md>)
-- [Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md>)
+- [Home](<https://rhshah.github.io/iAnnotateSV/dev/index.md>)
+- [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>)
+- [Get started](<https://rhshah.github.io/iAnnotateSV/dev/get-started/index.md>)
+- [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)
 
 ## Guides
 
-- [Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)
-- [DNA SVs](<https://rhshah.github.io/iAnnotateSV/stable/guides/dna/index.md>)
-- [External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md>)
-- [Guides](<https://rhshah.github.io/iAnnotateSV/stable/guides/index.md>)
-- [RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>)
-- [Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)
+- [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)
+- [DNA SVs](<https://rhshah.github.io/iAnnotateSV/dev/guides/dna/index.md>)
+- [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)
+- [Guides](<https://rhshah.github.io/iAnnotateSV/dev/guides/index.md>)
+- [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)
+- [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)
 
 ## How it works
 
-- [Coordinates](<https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/index.md>)
-- [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>)
-- [How it works](<https://rhshah.github.io/iAnnotateSV/stable/concepts/index.md>)
-- [Run flow](<https://rhshah.github.io/iAnnotateSV/stable/concepts/run-flow/index.md>)
-- [Sites and zones](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md>)
-- [Strands](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md>)
+- [Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)
+- [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)
+- [How it works](<https://rhshah.github.io/iAnnotateSV/dev/concepts/index.md>)
+- [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md>)
+- [Sites and zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md>)
+- [Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md>)
 
 ## Reference
 
-- [Python API](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md>)
-- [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md>)
-- [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>)
-- [Glossary](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md>)
-- [Reference](<https://rhshah.github.io/iAnnotateSV/stable/reference/index.md>)
-- [Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md>)
-- [Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>)
+- [Python API](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md>)
+- [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md>)
+- [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>)
+- [Glossary](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md>)
+- [Reference](<https://rhshah.github.io/iAnnotateSV/dev/reference/index.md>)
+- [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)
+- [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)
 
 ## Development
 
-- [Writing docs](<https://rhshah.github.io/iAnnotateSV/stable/development/docs/index.md>)
-- [Git flow](<https://rhshah.github.io/iAnnotateSV/stable/development/git-flow/index.md>)
-- [Development](<https://rhshah.github.io/iAnnotateSV/stable/development/index.md>)
-- [Releases](<https://rhshah.github.io/iAnnotateSV/stable/development/releases/index.md>)
-- [Testing](<https://rhshah.github.io/iAnnotateSV/stable/development/testing/index.md>)
+- [Writing docs](<https://rhshah.github.io/iAnnotateSV/dev/development/docs/index.md>)
+- [Git flow](<https://rhshah.github.io/iAnnotateSV/dev/development/git-flow/index.md>)
+- [Development](<https://rhshah.github.io/iAnnotateSV/dev/development/index.md>)
+- [Releases](<https://rhshah.github.io/iAnnotateSV/dev/development/releases/index.md>)
+- [Testing](<https://rhshah.github.io/iAnnotateSV/dev/development/testing/index.md>)
 
 ## Project
 
-- [Changelog](<https://rhshah.github.io/iAnnotateSV/stable/changelog/index.md>)
-- [About](<https://rhshah.github.io/iAnnotateSV/stable/about/index.md>)
+- [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>)
+- [About](<https://rhshah.github.io/iAnnotateSV/dev/about/index.md>)

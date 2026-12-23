@@ -14,7 +14,7 @@ git config core.hooksPath .githooks       # (2)!
 1. Installs the package and its development tools. Start each later `python` or `ruff` command with `poetry run`, or activate the environment first.
 2. Once per clone. `.githooks/` holds the pre-commit hook and the Git LFS hooks. The pre-commit hook needs `gitleaks` on the `PATH`, and `ruff` when a `.py` file is staged.
 
-The docs tools have their own environment. [Writing docs](<https://rhshah.github.io/iAnnotateSV/stable/development/docs/index.md#preview-a-page>) sets it up.
+The docs tools have their own environment. [Writing docs](<https://rhshah.github.io/iAnnotateSV/dev/development/docs/index.md#preview-a-page>) sets it up.
 
 The tests read small slices of the data, so they need no Git LFS download.
 
@@ -29,9 +29,9 @@ python scripts/test_budget.py --junit report.xml
 bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden
 ```
 
-The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/stable/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
+The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
 
-The golden step prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/stable/development/testing/index.md#the-gates-in-order>) shows every gate.
+The golden step prints nothing, unless the change fixes a listed defect. If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/dev/development/testing/index.md#the-gates-in-order>) shows every gate.
 
 ## Where the rules are
 

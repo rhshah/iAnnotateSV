@@ -10,7 +10,7 @@
 | UniProt file, read with `-c` | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | LFS |
 
 - Every external column can be filled.
-- Write chromosomes without `chr`, as `12`: with `chr`, the repeat and DGV columns are empty ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- Write chromosomes without `chr`, as `12`: with `chr`, the repeat and DGV columns are empty ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 In a clone, fetch the four LFS files:
 
@@ -26,7 +26,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 - The repeat and DGV columns are empty, and with `-c` the kinase-domain columns are empty. The run logs one warning for each missing file. hg38 gets these files in roadmap L4.
 - The COSMIC columns are filled: they do not depend on the build.
-- The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>)).
+- The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)).
 
 In a clone, `-r hg38` needs no LFS file. For the Ensembl table, fetch one file:
 
@@ -50,7 +50,7 @@ These files are in plain git, so a clone has them without an LFS download:
 - the transcript lists in `canonicalInfo/`;
 - the test SVs in `test/`.
 
-A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source and version of each file.
+A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
 
 > [!WARNING]
 >

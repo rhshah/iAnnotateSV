@@ -72,4 +72,4 @@ The owner checks that the release shipped:
 - The GitHub Releases page lists `X.Y.Z`.
 - The version menu of this site lists `X.Y.Z` as `stable`.
 
-Then `master` goes back into `develop` through a pull request ([Git flow](<https://rhshah.github.io/iAnnotateSV/stable/development/git-flow/index.md>)).
+Then `master` goes back into `develop` through a pull request ([Git flow](<https://rhshah.github.io/iAnnotateSV/dev/development/git-flow/index.md>)).

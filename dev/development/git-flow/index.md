@@ -60,7 +60,7 @@ A change on `develop` adds its lines to `CHANGES.md` under `## Unreleased`, in t
 
 - `develop` and `master` change only through a pull request with passing checks. Nobody pushes to them.
 - Agents ask the owner before each merge, each manual workflow run and each branch deletion.
-- Only the owner creates and pushes a release tag. A tag push publishes a release ([Releases](<https://rhshah.github.io/iAnnotateSV/stable/development/releases/index.md>)).
+- Only the owner creates and pushes a release tag. A tag push publishes a release ([Releases](<https://rhshah.github.io/iAnnotateSV/dev/development/releases/index.md>)).
 - The owner checks that the release shipped.
 
 The rule [`git-flow.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/git-flow.md>) has the steps of a release and of a hotfix. The rule [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) says who may push, tag and publish.

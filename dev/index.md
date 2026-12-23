@@ -22,16 +22,16 @@ What a run reads and writes. Files are parallelograms. The data of the build are
 
 ## What you give
 
-- An SV table: one structural variant per row, as two breakpoints, `chr1 pos1 str1 chr2 pos2 str2` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md>)).
-- A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package holds ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
-- Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)).
+- An SV table: one structural variant per row, as two breakpoints, `chr1 pos1 str1 chr2 pos2 str2` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
+- A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package holds ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
+- Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)).
 
 ## What you get
 
 - `PREFIX_functional.txt`: for each breakpoint, the gene, the transcript and the site; for each SV, the `fusion` text.
-- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC files ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md>)).
+- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC files ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)).
 
-[Output](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md>) lists every column.
+[Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 ## Example
 
@@ -45,7 +45,7 @@ Rows 41 and 43 of `tests/fixtures/golden/hg19_auto_functional.tsv`, the golden o
 - **EWSR1 and ERG.** Both breakpoints are in introns, and the two introns have the same frame. The SV joins EWSR1 to ERG in frame.
 - **RET.** Both breakpoints are in RET, one before exon 18 and one after it. The SV deletes exon 18, and the frames of the two introns differ.
 
-[How to read a row](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md#read-one-row>) explains each column.
+[How to read a row](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md#read-one-row>) explains each column.
 
 ## Find your way
 

@@ -14,7 +14,7 @@ With `-ofp PREFIX -o DIR`, a run writes these files:
 | `DIR/PREFIX_Annotated.json` | The same table as `PREFIX_Annotated.txt`, as JSON. |
 | `DIR/PREFIX_iAnnotateSV.log` | The log of the run. |
 
-With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/stable/guides/external/index.md#skip-them>)). With `-c` as well, the two kinase-domain columns are present and empty.
+With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). With `-c` as well, the two kinase-domain columns are present and empty.
 
 ## Functional columns
 
@@ -24,19 +24,19 @@ With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([
 | --- | --- | --- | --- |
 | `chr1` | always | The chromosome of breakpoint 1, as the input writes it. | `12` |
 | `pos1` | always | The position of breakpoint 1, 1-based. | `12026474` |
-| `str1` | always | The [read strand](<https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/index.md#read-strands>) at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
+| `str1` | always | The [read strand](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#read-strands>) at breakpoint 1: `0` top (plus, reference), `1` bottom (minus). | `0` |
 | `chr2` | always | The chromosome of breakpoint 2, as the input writes it. | `12` |
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](<https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/index.md>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>). | `NM_001163285` |
-| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>). | `NM_001163285` |
+| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
 | `kinase_domain2` | `-c` only | Whether gene 2 keeps its kinase domain, as `kinase_domain1`. | `Kinase Domain Included` |
-| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
 
 A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its row's `fusion` is then `-` (D6).
 
@@ -64,7 +64,7 @@ A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` a
 
 > [!WARNING]
 >
-> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)). On hg19 the repeat and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). On hg19 the repeat and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 ## Examples
 

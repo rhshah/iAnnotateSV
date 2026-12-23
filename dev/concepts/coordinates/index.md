@@ -2,7 +2,7 @@
 
 Input positions are 1-based. In the transcript table, the starts are 0-based and the ends are 1-based.
 
-[![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/stable/assets/figures/coordinate-ruler.svg>)
+[![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)
 
 One exon on a ruler. A 1-based position names a base. A 0-based start names the edge before a base. The file stores the exon start as 3; in code it is 4.
 
@@ -10,13 +10,13 @@ A position in the SV file names one base, and the first base of a chromosome is 
 
 ## Input positions
 
-- `pos1` and `pos2` are 1-based ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- `pos1` and `pos2` are 1-based ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 - A position is a base, not an edge. Position 3 is the third base of the chromosome.
 - The code never converts a position.
 
 ## genePred starts
 
-The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#genepred>)). Its columns have two conventions:
+The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#genepred>)). Its columns have two conventions:
 
 | Column | In the file | In code |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Both ends count. A position between two exons is in the intron:
 exonEnds[k] < pos < exonStarts[k+1]
 ```
 
-Its distances to the two exons are `pos - exonEnds[k]` and `exonStarts[k+1] - pos` ([Distances](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#distances>)).
+Its distances to the two exons are `pos - exonEnds[k]` and `exonStarts[k+1] - pos` ([Distances](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>)).
 
 ## Before 1.4.0
 
@@ -72,4 +72,4 @@ Row 16 of `tests/fixtures/golden/hg19_auto_functional.tsv`, an SV with both brea
 
 ## For agents
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states these conventions for agents. In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/stable/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
+The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states these conventions for agents. In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").

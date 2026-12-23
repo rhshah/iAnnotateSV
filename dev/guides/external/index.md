@@ -12,12 +12,12 @@ A run adds 10 columns from repeat, DGV and COSMIC files after the functional col
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
 | `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
 
-- `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>)).
+- `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
-- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#columns>)).
+- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
-[External columns](<https://rhshah.github.io/iAnnotateSV/stable/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/stable/reference/data/index.md>) gives the source and version of each file.
+[External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
 
 ## Kinase domains
 
@@ -47,4 +47,4 @@ python "$pkg/AddExternalAnnotations.py" \
 - `--missing-ok` reads a missing repeat or DGV file as empty. `iAnnotateSV.py` passes it, so a build without those files still runs.
 - It does not add the kinase-domain columns: `iAnnotateSV.py` adds those with `-c`.
 
-[AddExternalAnnotations.py](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#addexternalannotationspy>) lists every option.
+[AddExternalAnnotations.py](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#addexternalannotationspy>) lists every option.

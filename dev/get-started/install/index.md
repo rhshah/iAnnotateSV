@@ -29,7 +29,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading them: each one stays a small pointer file.
 2. Installs the package, its dependencies and the development tools in a Poetry environment.
-3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/stable/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
 
 > [!WARNING]
 >
@@ -45,7 +45,7 @@ python "$pkg/iAnnotateSV.py" -h  # (2)!
 ```
 
 1. The folder of the installed package. Its `data/` folder holds the data files and the test SVs.
-2. Prints every option. [Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md>) lists them, with notes.
+2. Prints every option. [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md>) lists them, with notes.
 
 ```bash
 docker run --rm ghcr.io/rhshah/iannotatesv:latest sh -c \
@@ -53,7 +53,7 @@ docker run --rm ghcr.io/rhshah/iannotatesv:latest sh -c \
    python "$pkg/iAnnotateSV.py" -h'
 ```
 
-The release workflow calls the image the same way in its smoke test. [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md>) mounts a folder for the output.
+The release workflow calls the image the same way in its smoke test. [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>) mounts a folder for the output.
 
 ```bash
 pkg=$(poetry run python -c "import os, iAnnotateSV; print(os.path.dirname(iAnnotateSV.__file__))")
@@ -64,6 +64,6 @@ In a clone, `$pkg` is the folder `iAnnotateSV/` of the clone. Start each `python
 
 > [!WARNING]
 >
-> The `igv` command that the package installs does not work (D11). Call the script as above ([Command line](<https://rhshah.github.io/iAnnotateSV/stable/reference/cli/index.md#call-the-cli>)).
+> The `igv` command that the package installs does not work (D11). Call the script as above ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#call-the-cli>)).
 
-Next: [First run](<https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/index.md>).
+Next: [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>).

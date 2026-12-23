@@ -30,12 +30,12 @@ flowchart TB
 The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR and 4 5′-UTR, so the lowest code prefers an exon.
 
 - A transcript covers a breakpoint when the breakpoint lies between its start and its end.
-- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR. Among transcripts with the same code, the first one in the table wins.
-- A breakpoint outside every transcript is [intergenic](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
+- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR. Among transcripts with the same code, the first one in the table wins.
+- A breakpoint outside every transcript is [intergenic](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
 
 ## Auto mode
 
-Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/index.md#transcript-pick>)). The rule that should take the one with the smallest distance fails, which is an open defect.
+Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). The rule that should take the one with the smallest distance fails, which is an open defect.
 
 The same SV gives different transcripts in the two goldens. Without `-c`, row 41 of `tests/fixtures/golden/hg19_auto_functional.tsv`:
 
@@ -79,7 +79,7 @@ ACVR1   NM_001111067
 
 ## One transcript per breakpoint
 
-A breakpoint transcript file names the transcript of each breakpoint by an id. Use it when two calls on one gene need different transcripts, as RNA calls often do ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/stable/guides/rna/index.md>)). The first lines of the test file `tests/fixtures/rna_ids.transcripts.txt`:
+A breakpoint transcript file names the transcript of each breakpoint by an id. Use it when two calls on one gene need different transcripts, as RNA calls often do ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)). The first lines of the test file `tests/fixtures/rna_ids.transcripts.txt`:
 
 ```text
 gene    transcript  id
@@ -88,7 +88,7 @@ ALK ENST00000389048 fusion_1B
 ```
 
 - The file has the columns `gene`, `transcript` and `id`, in any order and any case.
-- The SV table then needs the columns `id1` and `id2`, which name the two breakpoints of each row ([Input](<https://rhshah.github.io/iAnnotateSV/stable/reference/input/index.md#rules>)).
+- The SV table then needs the columns `id1` and `id2`, which name the two breakpoints of each row ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#rules>)).
 - Ids are read as text: `001` and `1` are different ids.
 - A breakpoint whose id the file does not list, or whose listed transcript does not cover it, gets the covering transcript with the lowest zone code. The run logs a warning that names the id or the transcript.
 

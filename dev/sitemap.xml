@@ -1,93 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/about/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/about/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/changelog/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/changelog/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/coordinates/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/fusions-and-frame/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/run-flow/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/sites-and-zones/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/concepts/strands/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/development/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/development/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/development/docs/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/development/docs/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/development/git-flow/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/development/git-flow/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/development/releases/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/development/releases/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/development/testing/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/development/testing/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/get-started/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/get-started/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/get-started/first-run/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/get-started/install/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/get-started/install/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/builds/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/builds/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/dna/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/dna/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/external/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/external/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/rna/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/rna/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/guides/transcripts/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/api/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/api/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/cli/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/cli/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/data/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/data/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/glossary/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/input/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/input/</loc>
       </url>
       <url>
-        <loc>https://rhshah.github.io/iAnnotateSV/stable/reference/output/</loc>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/output/</loc>
       </url>
 </urlset>

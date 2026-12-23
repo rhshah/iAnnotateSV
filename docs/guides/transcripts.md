@@ -46,8 +46,8 @@ code, then the one with the smallest distance in that zone, then the first in th
 ([Transcript pick](../reference/glossary.md#transcript-pick)). An exon has no distance, so among exon hits the first
 in the table wins.
 
-- Each breakpoint is picked on its own. So the two breakpoints of an SV within one gene can fall on two transcripts of
-  that gene. The MSK profile columns of that SV are then empty, with one warning
+- Each breakpoint is picked on its own. So the two coding breakpoints of an SV within one gene can fall on two
+  transcripts of that gene. The MSK profile columns of that SV are then empty, with one warning
   ([MSK profile and OncoKB](msk-profile.md#match-sv_annotator)).
 - From 1.3.0 to 1.5.0, the distance rule failed on pandas 2, and every breakpoint took the first covering transcript
   in the table (D16). In `data/test/bigTestData.txt`, 13 of the 132 SVs now name another transcript. Runs with `-c` do

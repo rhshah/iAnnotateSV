@@ -77,9 +77,9 @@ transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `E
 `ENST00000389048`, and gets its MSK columns.
 
 - The MSK columns need no `-c` in an RNA run.
-- The MSK list, `data/profiles/msk/canonical_transcripts.tsv`, names RefSeq transcripts, which the Ensembl table
-  lacks. With it, each breakpoint falls back to its transcript with the lowest zone, and the run logs one warning for
-  each.
+- With `-c` and the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, each breakpoint falls back to its
+  transcript with the lowest zone, and the run logs one warning for each. The list names RefSeq transcripts, which
+  the Ensembl table lacks.
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one
   warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
 

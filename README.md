@@ -1,7 +1,7 @@
 # iAnnotateSV
 
 iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, fusions and frame. Each run also
-writes the SV type, c. positions, cytobands, OncoKB status and the MSK profile's report wording.
+writes the SV type, c. positions, cytobands and OncoKB status, and by default the MSK profile's report wording.
 
 [![PyPI](https://img.shields.io/pypi/v/iAnnotateSV.svg)](https://pypi.org/project/iAnnotateSV/)
 [![CI](https://github.com/rhshah/iAnnotateSV/actions/workflows/ci.yml/badge.svg)](https://github.com/rhshah/iAnnotateSV/actions/workflows/ci.yml)

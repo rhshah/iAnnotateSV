@@ -4,8 +4,8 @@ Add sv_annotator's report wording and OncoKB's answer to each SV, and match sv_a
 
 ## The appended columns
 
-Every run appends 13 columns after all the other columns, in `PREFIX_functional.txt` and in
-`PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
+A run appends 13 columns after all the other columns, 9 with `--profile none`, in `PREFIX_functional.txt` and
+in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
 
 | Columns | Written |
 |---|---|
@@ -47,9 +47,9 @@ python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canon
   cv6's.
 - Without `-c`, the run picks each transcript itself ([Auto mode](transcripts.md#auto-mode)). With the MSK profile,
   the log then has one warning that prints the installed path of the list.
-- In auto mode, the two breakpoints of an SV within one gene can fall on two transcripts of that gene. The four
-  profile columns of that SV are then empty, and one warning says to give `-c` with one transcript of the gene that
-  covers both (D16).
+- In auto mode, the two coding breakpoints of an SV within one gene can fall on two transcripts of that gene. The
+  four profile columns of that SV are then empty, and one warning says to give `-c` with one transcript of the gene
+  that covers both (D16).
 - With the list, a breakpoint that two listed genes cover takes the first gene with an exon, intron or UTR hit
   ([A gene list](transcripts.md#a-gene-list)). Where genes overlap, a gene and its site can differ from
   sv_annotator's: on its test SV 37, `gene2` is MAP1A here and RNU6-28P in sv_annotator's output.
@@ -97,6 +97,8 @@ Two more cases are new in iAnnotateSV:
   gene. So the kinase sentence of the `Note` works on hg19 and on hg38.
 - Where the transcript table in use lacks that transcript, as the Ensembl table of the [RNA workflow](rna.md) does,
   the run places the domain on the RefSeq table of the build, `references/BUILD.sv.table.txt`.
+- A RefSeq table that is missing, or a Git LFS pointer in a clone without LFS, is skipped with one warning that names
+  it. The run goes on.
 - Where neither table has the transcript, the domain is not placed. An SV with a coding site in that gene gets empty
   profile columns, and one warning says to give `-rf` a table that has the transcript.
 - These domains are not the `kinase_domain1` and `kinase_domain2` columns. Those come from the UniProt file, with `-c`

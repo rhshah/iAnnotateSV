@@ -9,21 +9,24 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P9**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P9 came later the same day,
-  passed on by the GenomeNexus integration session. They are not reopened here.
+- **P1-P10**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P10 came later the same
+  day, passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R66**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
-- **Q1-Q4**: questions for the owner (section 17). Q1 and Q3 are answered (P7, P9); Q2 and Q4 are open.
+- **Q1-Q4**: questions for the owner (section 17). Q1 to Q3 are answered (P7, P10, P9). Q4 is measured; its proposal
+  (R25) is confirmed at review.
 
-Pull requests, in order, each with its own step-level plan after this spec is approved (section 18):
+Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
 1. The polars port (its own spec, not this one).
 2. Profiles and reference-set plumbing on the 2015 tables.
-3. The table builder, the new tables, the `default` profile, the switch of the default, and their goldens.
-4. The `msk` profile and its golden, when the colleague's list arrives, before the release is cut (P7).
+3. Room in the wheel, if the size check needs it (roadmap L3).
+4. The table builder, the new tables, and `default` as an opt-in profile.
+5. The switch of the default, and of `--profile none`.
+6. The `msk` profile and its golden, when the colleague's list arrives (P7).
 
-`legacy` and `msk-legacy` output stays byte-for-byte identical through all of them (P1), so their goldens guard the port
-and the plumbing.
+**Proposed** (R52, P10): steps 1 to 4 ship in 1.x minor releases, as they leave every current golden byte-for-byte
+identical; steps 5 and 6 make 2.0.0. `legacy` and `msk-legacy` output stays byte-for-byte identical throughout (P1).
 
 ## 1. Why
 
@@ -36,7 +39,7 @@ and the plumbing.
 - A list passed with `-c` meets the table on gene names and accessions. Where the list is newer than the table, the
   pick falls back, often without a word (section 4).
 - A MANE-first auto rule was planned to fix the pick without a list. The owner chose instead to ship current tables
-  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P9).
+  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P10).
 
 ## 2. Decisions (owner, 2026-12-23)
 
@@ -48,9 +51,10 @@ and the plumbing.
 | P4 | The four MSK wording columns are MSK-only: `Note`, `Annotation`, `Position`, `oncokb_sv_type`. |
 | P5 | The kinase columns stay in the middle wherever a list applies, `default` included (owner: "makes it easy to interpret"). This is the layout `-c` already writes (`kinase_domain1` and `kinase_domain2` inserted at positions 9 and 13 by `AnnotationForKinaseDomain.run`), not a new one. So there are two layouts: with a list and without one. |
 | P6 | There is no MANE-first auto rule. D16 stays the rule when no list applies. |
-| P7 | Build everything now. The release ships all four profiles. The colleague's MSK list arrives before the release, and `msk` and its golden land when it does, before the release is cut. There is no stopgap: `--profile msk` never stops for a missing list (owner: "ship rest other than msk, we will have it before we make the 2.0.0 release"). |
+| P7 | Build everything now. 2.0.0 (P10) ships all four profiles. The colleague's MSK list arrives before 2.0.0, and `msk` and its golden land when it does, before 2.0.0 is cut. There is no stopgap: `--profile msk` never stops for a missing list (owner: "ship rest other than msk, we will have it before we make the 2.0.0 release"). |
 | P8 | `--profile none` stays, as another name for `default` (owner: "profile none is kept as another name for default"). |
 | P9 | hg19's new table comes from UCSC's `ncbiRefSeqCurated` (owner: "Yes, ncbiRefSeqCurated", after the measurement in section 5). UCSC's `refGene` is rejected: it has no versions, and it misses CIC, MGA and PBRM1. |
+| P10 | 2.0.0 is the target, reached in steps (owner: "It will be but we can grow towards it, we can do the 1.6 as planned"). 1.6.0 ships as already planned and is outside this spec. R52 proposes the split between 1.x and 2.0.0. |
 
 The four profiles (P3):
 
@@ -133,6 +137,24 @@ file's pins are in R25):
 - Today's MSK list against it: 477 of the 478 panel accessions are present (ARID1B NM_020732 is gone), 8 of them at the
   list's version. That has no effect on `msk-legacy` either.
 
+**hg38, and the Ensembl side** (downloaded and measured 2026-12-23 with the owner's OK; the pins are in R25 and R64):
+
+- UCSC's hg38 `ncbiRefSeqCurated` (105,019 rows, 93,442 on chr1-22, X and Y) holds all 19,363 MANE Select transcripts
+  at MANE's version, all 446 panel genes included; 46 of them sit only on alt or fix contigs. On the main chromosomes,
+  every MANE transcript's span equals MANE's GRCh38 coordinates (19,299 rows).
+- GENCODE V50, from UCSC in the same genePredExt format, holds MANE's Ensembl transcripts at their exact version on
+  the main chromosomes: hg38 (`wgEncodeGencodeCompV50`) 19,299 (99.7%); hg19 (`wgEncodeGencodeCompV50lift37`,
+  GENCODE's mapping to GRCh37, whose IDs carry a `_N` liftover suffix) 19,154 (98.9%). Each build has 445 of the 446
+  panel genes: RYBP's MANE Ensembl transcript sits only on a fix patch.
+- MANE pairs (`NM_` and `ENST`): on hg38 all 19,299 have identical exons and coding regions. On hg19
+  (`ncbiRefSeqCurated` against lift37), 19,108 pairs are both present; 18,891 have identical exons, UTRs included, and
+  18,940 (99.1%) identical coding exons. Among panel genes 443 of 445 are identical; MAP3K14 and CRLF2 differ. So
+  Ensembl rows add nothing for MANE genes; they matter only for the working group's picks that are not MANE.
+- Ensembl's own GRCh37 annotation (release 87, frozen in 2017) holds 17,285 (89.3%) of MANE's Ensembl transcripts by
+  ID but only 447 (2.3%) at their version, and lacks the MANE transcripts of 41 panel genes, among them BRAF, ATM, MYC,
+  NOTCH1, AKT1, RUNX1, KDM6A, PBRM1, ARID1B and CIC. GRCh37 tools built on release 87 therefore often use transcripts
+  other than MANE's.
+
 **COSMIC gene names.** MANE v1.5 Select symbols stand in for current RefSeq names here:
 
 | File | Symbols | Found in the 2015 hg19 table | Of those, not a MANE symbol |
@@ -157,9 +179,9 @@ On a table with current names, an SV in one of those genes would lose its COSMIC
 
 **Wheel size.** A zip of the tracked files under `iAnnotateSV/`, packed as a wheel packs them, is 86,461,070 bytes
 today (an estimate; the release's `check_data.py dist` is the gate). The limit is 90,000,000. Today's tables take
-3.2 MB (hg19, 52,475 rows) and 3.4 MB (hg38, 56,835 rows) of it. UCSC's hg19 `ncbiRefSeqCurated` has 90,444 rows on
-chr1-22, X, Y and M (above), so a new table has about 1.7 times today's rows, and two more columns: both new tables
-together add an estimated 10 to 13 MB. That is over the limit (R57).
+3.2 MB (hg19, 52,475 rows) and 3.4 MB (hg38, 56,835 rows) of it. UCSC's `ncbiRefSeqCurated` has 90,444 rows on
+hg19's chr1-22, X, Y and M and 93,442 on hg38's chr1-22, X and Y (above), so a new table has about 1.7 times today's
+rows, and two more columns: both new tables together add an estimated 10 to 13 MB. That is over the limit (R57).
 
 **Tests.** Fast suite today: 154 passed. Budget: 14.4 s of 60; 750 test lines for 2,418 source lines; 33 test functions
 of 40; 32 duplicated source lines of 32 (at the cap).
@@ -350,9 +372,12 @@ Two of the four manifests, as they would read:
     bytes, `Last-Modified` 2024-09-18, sha256 `daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062`. It is
     UCSC's conversion of NCBI's GRCh37 RefSeq release `GCF_000001405.25-RS_2024_09` (evidence freeze 2024-09-02), the
     latest RefSeq annotation of GRCh37 (section 17).
-  - hg38, **to measure** (Q4): UCSC `goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz`, the same table for GRCh38.
-    Research of 2026-12-23 found it built from `RS_2025_08`, the RefSeq release MANE v1.5 was built on; the measurement
-    confirms that. UCSC's hg38 `ncbiRefSeq` also holds `XM_` and `XR_` models, so it is not the source.
+  - hg38, **Proposed** (Q4), the same table as hg19's, for parity between builds: UCSC
+    `https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz`, 4,801,131 bytes,
+    `Last-Modified` 2025-08-13, sha256 `67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca`. It holds
+    every MANE v1.5 Select transcript at MANE's version and span (section 5), which fits research of 2026-12-23 that
+    found it built from `RS_2025_08`, the RefSeq release MANE v1.5 was built on. UCSC's hg38 `ncbiRefSeq` also holds
+    `XM_` and `XR_` models, so it is not the source.
   - MANE: `MANE.GRCh38.v1.5.summary.txt.gz`, sha256 in section 5. UCSC also has a MANE track on hg38 (`mane.bb`,
     v1.5); hg19 has none.
 - R26. Rows: `NM_` and `NR_` accessions only, as in the 2015 tables. `ncbiRefSeqCurated` holds no `XM_` or `XR_`
@@ -385,8 +410,9 @@ Two of the four manifests, as they would read:
 - R31. The build fails (exit 1, naming each transcript and build) when a transcript that must be there is missing from
   the build's table (on chr1-22, X or Y), matched without version. Differing versions are counted, not fatal.
   - Both builds: every transcript of the MSK list (when given) and of the MSK kinase table.
-  - hg38: every MANE Select transcript. Q4's measurement confirms that UCSC's curated table holds them all; if it
-    does not, the hg19 rule below applies to hg38 too.
+  - hg38: every MANE Select transcript that the hg38 source places on chr1-22, X or Y. The source holds all 19,363,
+    but 46 only on alt or fix contigs, whose rows R26 drops; those are left out of the hg38 default list and named, as
+    on hg19.
   - hg19 (**Proposed**): every MANE Select transcript that the hg19 source places on chr1-22, X or Y. MANE has no
     GRCh37 placement, so some are expected to be missing: the hg19 source lacks 60 MANE genes and places 44 MANE
     transcripts only on other contigs (section 5). Those are left out of the hg19 default list and named in the build
@@ -462,27 +488,33 @@ Two of the four manifests, as they would read:
 
 ## 13. Migration
 
-- R47. The default changes from `msk` to `default`. A run without `--profile` then changes: other tables and
-  transcripts (MANE), site text on newer transcript models, the kinase columns inserted at positions 9 and 13 (later
+- R47. In 2.0.0 (R52) the default changes from `msk` to `default`. A run without `--profile` then changes: other tables
+  and transcripts (MANE), site text on newer transcript models, the kinase columns inserted at positions 9 and 13 (later
   columns move), no wording, and `oncokb_source` empty. A pipeline that must keep its 1.6.0 output pins
   `--profile msk-legacy` (MSK runs, with their own `-c` if they pass one) or `--profile legacy` before it upgrades. The
   release notes say this first.
-- R48. `--profile msk` changes meaning: the new set and the new MSK list. Until the list lands (pull request 4, before
-  the release; P7), `msk` keeps its 1.6.0 meaning on `develop`: the 2015 tables, no list (the D16 pick, with 1.6.0's
-  warning) and the wording, which is what `--profile msk-legacy -a` gives. In the release, each `msk` run writes one
-  warning: "`--profile msk` now uses reference set NAME and the MSK list of DATE; `--profile msk-legacy` gives the
+- R48. `--profile msk` changes meaning in 2.0.0: the new set and the new MSK list (P7, R52). Until then `msk` keeps its
+  1.6.0 meaning, in the 1.x releases and on `develop`: the 2015 tables, no list (the D16 pick, with 1.6.0's warning)
+  and the wording, which is what `--profile msk-legacy -a` gives. In 2.0.0, each `msk` run writes one warning:
+  "`--profile msk` now uses reference set NAME and the MSK list of DATE; `--profile msk-legacy` gives the
   1.6.0 MSK output".
 - R49. `--profile none` stays, as another name for `default` (P8). It keeps its 1.6.0 meaning until `default` becomes
-  the default (pull request 3). 1.6.0's `--profile none` without `-c` gives exactly what `legacy` gives (measured), so
+  the default in 2.0.0 (R52). 1.6.0's `--profile none` without `-c` gives exactly what `legacy` gives (measured), so
   callers that pass it get the new tables, the MANE list and the kinase columns from the switch on. **Proposed:** the
-  release notes say so next to R47 and name `--profile legacy` as the way to keep 1.6.0's output, and in the release
-  each `none` run writes one warning: "`--profile none` is now another name for `default`; `--profile legacy` gives
+  release notes say so next to R47 and name `--profile legacy` as the way to keep 1.6.0's output, and in 2.0.0 each
+  `none` run writes one warning: "`--profile none` is now another name for `default`; `--profile legacy` gives
   the 1.6.0 output".
 - R50. hg18 runs pass `--profile legacy` (R23).
 - R51. RNA runs (`-rf references/ensembl_hg38.sv.table.txt.gz --rna`) pass `--profile legacy`, or
   `--profile msk-legacy -a` for 1.6.0's wording (R16). `docs/guides/rna.md` says so; the fit check warns about any other
   choice.
-- R52. The version number: Q2.
+- R52. The version (P10). **Proposed:** the work reaches 2.0.0 in steps.
+  - 1.x minor releases carry the pieces that leave every current golden byte-for-byte identical: the polars port, the
+    profile plumbing, and the new tables with `default` as an opt-in profile (`--profile default`). Until 2.0.0 the
+    package default stays `msk` with its 1.6.0 meaning.
+  - 2.0.0 switches the default to `default` (R47) and `none` with it (R49), and gives `msk` its new meaning with the
+    colleague's list (R48, P7).
+  - 1.6.0 ships as already planned, outside this spec.
 - R53. `CHANGES.md`, under `## Unreleased`, in the commits that make the changes: profiles and sets; the default change
   and how to keep 1.6.0's output; `--profile msk`; `--profile none`; `-a`; the builder; each new data file with its
   sources and licences.
@@ -497,7 +529,7 @@ Two of the four manifests, as they would read:
   - Rules: `AGENTS.md` (layout, invariant 4 on canonical lists), `architecture.md` (step 1 resolves the profile),
     `output-contract.md`, `data-and-lfs.md`, `validation-gates.md` (the golden list), `docs.md` (manifests as the
     source of the profile facts); then the rules check in `.agents/evals/rules-qa.md`.
-  - Decision records in `.agents/memory/decisions/`: P1-P9, and each **Proposed** item the owner accepts.
+  - Decision records in `.agents/memory/decisions/`: P1-P10, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -529,8 +561,8 @@ Two of the four manifests, as they would read:
   UCSC, whose `ncbiRefSeqCurated` tables are the source (P9): almost all of its data is free for any use, and a few
   datasets carry their source's restrictions (https://genome.ucsc.edu/conditions.html); these tables are NCBI's
   RefSeq. MANE's README states no terms; it is NCBI and EMBL-EBI data. Ensembl and GENCODE terms are checked the same
-  way if their rows join the `msk` set (R64). The translated COSMIC copies are COSMIC data with the same status as the 2014 files beside
-  them, and the README says so.
+  way if their rows join the `msk` set (R64). The translated COSMIC copies are COSMIC data with the same status as the
+  2014 files beside them, and the README says so.
 - R62. MSK-internal data is never shipped (`data-and-lfs.md` rule 7). The colleague's list goes into the public wheel and
   image only if it may be published (section 15).
 
@@ -551,21 +583,33 @@ What the code allows (read from `develop`):
 - A listed transcript must still be a row of the table: an `ENST` ID matches nothing in a RefSeq table.
 - `MskReport` writes RefSeq IDs into its rules: the ERG note fires on `NM_004449`, the EGFR rule reads the annotation
   `EGFR (NM_005228) rearrangement:`, and the CDKN2A sentences name `NM_058195` and `NM_000077`. If the list gives one
-  of those genes an Ensembl ID, its rule needs that ID too. That is a code change outside R22, made in pull request 4.
+  of those genes an Ensembl ID, its rule needs that ID too. That is a code change outside R22, made with `msk`
+  (section 18, step 6).
 
 Proposals, from the integration session, to settle when the list arrives:
 
-- R63. **Proposed.** The twin check. A MANE pair (RefSeq and Ensembl) has identical exons on GRCh38, so for MANE genes
-  either ID works. For each listed transcript that is not in a build's RefSeq table, the builder looks for a RefSeq row
-  with the same chromosome, strand, exons and coding bounds: a twin. If every pick has a twin on both builds, `msk`
-  points at `default`'s set, with the list's IDs mapped to their twins, and needs no Ensembl rows.
+- R63. **Proposed.** The twin check. For each listed transcript that is not in a build's RefSeq table, the builder looks
+  for a RefSeq row with the same chromosome, strand, exons (UTRs included, since zones depend on them) and coding
+  bounds: a twin. If every pick has a twin on both builds, `msk` points at `default`'s set, with the list's IDs mapped
+  to their twins, and needs no Ensembl rows. Measured on MANE pairs (section 5): every pair is a twin on hg38; on hg19,
+  18,891 of 19,108 are, and among panel genes MAP3K14 and CRLF2 are not. So the check matters for the working group's
+  picks that are not MANE, and on hg19 also for the MANE pairs that differ.
 - R64. **Proposed.** Otherwise the `msk` set is `default`'s RefSeq table plus the Ensembl or GENCODE rows of the picks
   that have no twin, in the same 14 columns, from the releases the working group used (R65).
   - Adding only those rows keeps one row per transcript. A whole Ensembl table would duplicate every MANE gene: harmless
     with a list, which `msk` always has, but not with `-a` (R16).
   - `default` stays RefSeq-only.
-  - GENCODE publishes GRCh37 mappings of its releases (not checked here); the hg19 rows would come from there. Any
-    Ensembl or GENCODE download needs the owner's OK.
+  - The rows come from UCSC's GENCODE tables, in the same genePredExt format as the RefSeq source. Measured release
+    V50 (both files dated 2026-04-24; R65 picks the working group's release instead):
+    - hg38 `goldenPath/hg38/database/wgEncodeGencodeCompV50.txt.gz`, 20,005,982 bytes, sha256
+      `acbd23955a7c042c1d4dd047996e7f49487fd19759ae209bcd7072cf58feac59`;
+    - hg19 `goldenPath/hg19/database/wgEncodeGencodeCompV50lift37.txt.gz`, GENCODE's mapping of the same release to
+      GRCh37, 19,412,379 bytes, sha256 `5b68bb890aa2509be331e8b1fd0c6e8f6f7b6e8e3a444991a1b24edb79d63a4f`. Its IDs carry
+      a `_N` liftover suffix, which the builder strips.
+  - **Proposed:** no hg19 rows from Ensembl's own GRCh37 annotation (release 87, frozen in 2017). It holds 2.3% of
+    MANE's Ensembl transcripts at their version and lacks the MANE transcripts of 41 panel genes (section 5). Which of
+    the two the list's GRCh37 IDs come from is the first question for the colleague.
+  - Any further Ensembl or GENCODE download needs the owner's OK.
 - R65. **Proposed.** Matching releases, and a list kept elsewhere:
   - The `msk` set's own rows come from the releases the working group used (the Ensembl or GENCODE release, the MANE
     version), so exon numbers match what OncoKB and Genome Nexus show. If those differ from `default`'s, `msk` gets
@@ -586,21 +630,25 @@ Deployments: a Genome Nexus deployment that wants `msk` passes `--profile msk`, 
 
 Ask the colleague, or the working group, for:
 
-1. **IDs**: per gene, `ENST`, `NM_` or both, with versions, for each build (hg19 and hg38), or one list for both.
-2. **Genes that are not MANE**: which genes differ from MANE Select, and why.
-3. **Source releases**: the Ensembl or GENCODE release, the MANE version and the RefSeq release the group used.
-4. **Home and versions**: the list's official location, how it is versioned, who keeps it and how often it changes.
-5. **Use**: whether it is the list OncoKB and Genome Nexus use for small variants. The integration session recalls that
+1. **GRCh37 Ensembl IDs, first**: are the list's GRCh37 Ensembl IDs from GENCODE's lift37 mapping of a current release,
+   or from Ensembl's GRCh37 release 87, which tools built on GRCh37 Ensembl use? The answer decides the `msk` set's
+   Ensembl source on hg19 (R64), and may explain why some genes differ from MANE: release 87 lacks most MANE versions
+   (section 5).
+2. **IDs**: per gene, `ENST`, `NM_` or both, with versions, for each build (hg19 and hg38), or one list for both.
+3. **Genes that are not MANE**: which genes differ from MANE Select, and why.
+4. **Source releases**: the Ensembl or GENCODE release, the MANE version and the RefSeq release the group used.
+5. **Home and versions**: the list's official location, how it is versioned, who keeps it and how often it changes.
+6. **Use**: whether it is the list OncoKB and Genome Nexus use for small variants. The integration session recalls that
    OncoKB's cancer gene list gives an Ensembl and a RefSeq ID per build; not checked.
-6. **Today's columns**: `Gene`, `Transcripts`, `Reported_Transcript`, `IsPanel` (as in
+7. **Today's columns**: `Gene`, `Transcripts`, `Reported_Transcript`, `IsPanel` (as in
    `profiles/msk/canonical_transcripts.tsv`), with gene symbols as of a stated date, or how its own columns map to
    them.
-7. **Coverage**: the panel genes only (about 500), or genome-wide like sv_annotator's (18,238 rows).
-8. **The other MSK files**: whether the hotspots, tumour suppressors, kinase domains and the OncoKB fallback fusion list
+8. **Coverage**: the panel genes only (about 500), or genome-wide like sv_annotator's (18,238 rows).
+9. **The other MSK files**: whether the hotspots, tumour suppressors, kinase domains and the OncoKB fallback fusion list
    change too. `kinase_domains_cds.tsv` was built from the hg19 genomic ranges by `scripts/kinase_to_cds.py`; it needs
    rebuilding for every changed kinase transcript, and a changed transcript may need its hg19 range curated again. The
    ERG, EGFR and CDKN2A rules above name today's RefSeq IDs.
-9. **Publication**: whether it may ship in the public PyPI wheel and GHCR image (R62).
+10. **Publication**: whether it may ship in the public PyPI wheel and GHCR image (R62).
 
 For scale: today's list has 477 of its 478 panel accessions in UCSC's hg19 `ncbiRefSeqCurated` (ARID1B NM_020732 is
 gone), 8 of them at the list's version (section 5). The builder checks the new list against the new tables (R31, R63),
@@ -615,20 +663,21 @@ and the fit check reports what it does not reach (R17).
 | R7 | `refseq-2015` points at the tables where they are | keeps `-rf` paths, LFS lines and the plain-git exception |
 | R16 | `-a` drops the profile's list | keeps `hg19_auto` and 1.6.0's RNA wording reachable; the flag does nothing today |
 | R24 | the builder downloads (`fetch`, with the owner's OK) and builds (`build`, offline) in two steps | the Table Browser route as a script; UCSC replaces tables in place, so each download is pinned |
+| R25 | hg38 from UCSC's `ncbiRefSeqCurated`, like hg19 | parity between builds; it holds every MANE Select at MANE's version and span |
 | R26 | chr1-22, X, Y only; "reviewed" read as `NM_`/`NR_` | the other contigs are never annotated |
 | R28 | rows sorted by position | table order decides ties and the gene rule |
-| R31 | hg19: MANE transcripts that GRCh37 does not place on chr1-22, X, Y are left out of the list and named | MANE has no GRCh37 placement; those contigs are never annotated |
+| R31 | MANE transcripts placed only off chr1-22, X, Y (hg19 also: not placed) are left out of the list and named | MANE has no GRCh37 placement; those contigs are never annotated |
 | R36 | no versioned output column until roadmap N1 | keeps three column sets; N1 owns versioned output |
 | R49 | release notes and a one-release warning for `--profile none` | its output changes at the switch (P8) |
-| R63, R64 | the twin check; Ensembl or GENCODE rows only for picks without a RefSeq twin; `default` RefSeq-only | one row per transcript |
+| R52 | 1.x minor releases for the pieces that keep every golden; 2.0.0 for the switch and `msk` | the owner's "grow towards it" (P10) |
+| R63, R64 | the twin check; GENCODE rows (lift37 on hg19, not Ensembl release 87) only for picks without a RefSeq twin; `default` RefSeq-only | one row per transcript; release 87 lacks most MANE versions |
 | R65 | the `msk` set from the working group's releases; the list pinned and logged; each update a small data release | exon numbers as OncoKB and Genome Nexus show them; the list is kept elsewhere and changes |
 | R66 | `mane_pair1`, `mane_pair2` at the end of `default` and `msk` | mixed IDs under `msk`; Genome Nexus works in Ensembl IDs |
 
 ## 17. Questions for the owner
 
-- **Q1.** Answered (P7): the release waits for the colleague's list, and there is no stopgap.
-- **Q2.** Open. Is this 2.0.0? Both the default profile and the default output change (R47, R49). The owner's words so
-  far ("if we are doing 2.0.0") make it likely, not decided.
+- **Q1.** Answered (P7): 2.0.0 waits for the colleague's list, and there is no stopgap.
+- **Q2.** Answered (P10): 2.0.0 is the target, reached in steps. R52 proposes which steps go into 1.x minor releases.
 - **Q3.** Answered (P9): hg19's new table comes from UCSC's `ncbiRefSeqCurated`. What was weighed (pages and server
   headers read 2026-12-23; the measurement is in section 5):
 
@@ -648,26 +697,26 @@ Select transcripts that differ in sequence from GRCh37, flagged by a note on the
 hg19 some genes now sit off the main chromosomes (https://genome.ucsc.edu/FAQ/FAQgenes.html). NCBI does not say what
 happens to a transcript that does not place.
 
-- **Q4.** Open. hg38's source: UCSC's hg38 `ncbiRefSeqCurated` is proposed (R25), to be measured against MANE v1.5 as
-  hg19 was. The download needs the owner's OK; the integration session asks for it.
+- **Q4.** Measured (section 5), with the files downloaded on the owner's OK. The proposal, hg38 from UCSC's
+  `ncbiRefSeqCurated` like hg19 (R25), is confirmed at review.
 
 ## 18. Order of work
 
-Each step is its own pull request into `develop`, with its own step-level plan. Through steps 1 to 3, `hg19_cv6` and
-`hg19_auto` keep their bytes, and `hg19_legacy` too from step 2 on, so they guard the port and the plumbing.
+Each step is its own pull request into `develop`, with its own step-level plan. Through steps 1 to 4 every current
+golden keeps its bytes (`hg19_cv6`, `hg19_auto`, and `hg19_legacy` from step 2 on), so they guard the port, the plumbing
+and the new data. **Proposed** (R52): steps 1 to 4 ship in 1.x minor releases; steps 5 and 6 make 2.0.0.
 
-1. **The polars port.** Its own spec, not this one; the owner wants polars considered for speed in the release.
+1. **The polars port.** Its own spec, not this one; the owner wants polars considered for speed.
 2. **Profiles and reference-set plumbing.** Manifests for `refseq-2015`, `legacy` and `msk-legacy`; resolution, `-a`,
    the fit check and the provenance log; `--profile msk` and `none` keep their 1.6.0 meaning (R48, R49);
    `MskReport._shipped_table` takes its path; the `hg19_legacy` golden. No existing command's output changes.
 3. **Room in the wheel**, if the size check needs it: roadmap L3's compact repeat file, or the per-build split (R57).
    Its own pull request, before step 4.
-4. **The new tables and `default`.** `scripts/build_reference_set.py`; the hg19 table from UCSC's `ncbiRefSeqCurated`
-   (P9) and the hg38 table (after Q4 and the owner's OK for each download); the translated COSMIC files; the `default`
-   profile; the switch of the default (R47) and of `none` (P8, R49); the `hg19_default` golden; slices, data README,
-   licences, docs and release notes. It may split into two pull requests: `default` as an opt-in first, then the
-   switch.
-5. **`msk`**, when the colleague's list arrives, before the release is cut (P7): the list and its pins (R65), the twin
-   check (R63), Ensembl or GENCODE rows if needed (R64), the wording files and any `MskReport` ID rules (section 15),
-   the `hg19_msk` golden, and the warning of R48.
-6. **The release**: all four profiles; the version per Q2.
+4. **The new tables and `default` as an opt-in.** `scripts/build_reference_set.py`; the hg19 and hg38 tables from
+   UCSC's `ncbiRefSeqCurated` (P9, R25); the translated COSMIC files; the `default` profile, reached with
+   `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
+5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
+6. **`msk`** (2.0.0), when the colleague's list arrives, before 2.0.0 is cut (P7): the list and its pins (R65), the
+   twin check (R63), GENCODE rows if needed (R64), the wording files and any `MskReport` ID rules (section 15), the
+   `hg19_msk` golden, and the warning of R48.
+7. **2.0.0**: all four profiles.

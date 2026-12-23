@@ -9,13 +9,13 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P12**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P12 came later the same
+- **P1-P13**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P13 came later the same
   day, passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R73**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
-- **Q1-Q8**: questions for the owner (section 17). Q1 to Q3 are answered (P7, P10, P9). Q4 is measured; its proposal
-  (R25) is confirmed at review. Q5 to Q8 are open: they came with the working group's lists and the rule for other
-  genes (section 15).
+- **Q1-Q8**: questions for the owner (section 17). Q1 to Q3 and Q5 are answered (P7, P10, P9, P13). Q4 is measured;
+  its proposal (R25) is confirmed at review. Q6 to Q8 are open: they came with the working group's list and the rule
+  for other genes (section 15).
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
@@ -24,8 +24,8 @@ Steps, in order, each a pull request with its own step-level plan after this spe
 3. Room in the wheel, if the size check needs it (roadmap L3).
 4. The table builder, the new tables, and `default` as an opt-in profile.
 5. The switch of the default, and of `--profile none`.
-6. The `msk` profile and its golden, with the colleague's list (P7), assumed to be the working group's list in
-   `genome-nexus/transcripts` (Q5).
+6. The `msk` profile and its golden, with the colleague's list (P7): the `mskcc_canonical_transcript` column of
+   Genome Nexus's importer file (P13).
 
 **Proposed** (R52, P10, P11): steps 1 to 4 ship as the minor releases 1.7.0 to 1.9.0, as they add only opt-in features
 and leave the defaults and every current golden byte-for-byte identical; steps 5 and 6 make 2.0.0. `legacy` and
@@ -42,7 +42,7 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 - A list passed with `-c` meets the table on gene names and accessions. Where the list is newer than the table, the
   pick falls back, often without a word (section 4).
 - A MANE-first auto rule was planned to fix the pick without a list. The owner chose instead to ship current tables
-  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P12).
+  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P13).
 
 ## 2. Decisions (owner, 2026-12-23)
 
@@ -60,13 +60,14 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 | P10 | 2.0.0 is the target, reached in steps (owner: "It will be but we can grow towards it, we can do the 1.6 as planned"). 1.6.0 ships as already planned and is outside this spec. R52 proposes the split between 1.x and 2.0.0. |
 | P11 | Every version after 1.6.0 carries semver meaning (owner: "after 1.6.0 to any in between version till 2.0.0 make sure the version bumps are meaningfull"). A patch carries fixes only: output unchanged, or changed only by a listed defect fix. A minor adds opt-in features, with the defaults and the current goldens unchanged. 2.0.0 is the release that makes `default` the default. No release for docs or CI changes alone, and no skipped numbers. Each planned release says in one line why it is a patch, a minor or a major (R52). |
 | P12 | For genes the MSK override list does not name, `msk` uses MANE Select where there is one, then the Ensembl canonical or the longest transcript (owner: "For other genes we use MANE if possible, and then fall back to ensembl canonical / longest transcript"). This is the rule Genome Nexus uses (section 15). Whether `default` follows it too is Q8. |
+| P13 | The colleague's list is the `mskcc_canonical_transcript` column of Genome Nexus's importer file, `genome-nexus/genome-nexus-importer` `data/grch38_ensembl111/export/ensembl_biomart_canonical_transcripts_per_hgnc.txt`, with its version and explanation columns (owner: "This file has all genes and their transcripts across different isoforms, the transcript list we worked on is in column mskcc_canonical_transcript (transcript id), mskcc_canonical_transcript_version (transcript id version e.g. ".3" ".5"), mskcc_canonical_transcript_explanation (comments for this transcript)"). This answers Q5: `genome-nexus/transcripts` holds the overrides that the column carries (section 15). |
 
 The four profiles (P3):
 
 | Profile | Reference set | Transcript list | Kinase columns | MSK wording | What it matches today |
 |---|---|---|---|---|---|
 | `default` (the default) | new | MANE Select | yes | no | nothing |
-| `msk` | new | a new MSK transcript list (section 15): the working group's picks, and for other genes MANE, then Ensembl canonical or longest (P12) | yes | yes | nothing |
+| `msk` | new | the working group's list, Genome Nexus's `mskcc_canonical_transcript` column (P13): its overrides, then MANE, then Ensembl's longest or only transcript (P12), mapped to RefSeq (section 15) | yes | yes | nothing |
 | `msk-legacy` | 2015 | `profiles/msk/canonical_transcripts.tsv` (sv_annotator's list, cv6 winning) | yes | yes | `--profile msk -c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`: sv_annotator parity |
 | `legacy` | 2015 | none: the D16 pick | no | no | `--profile none` without `-c` |
 
@@ -549,7 +550,7 @@ Two of the four manifests, as they would read:
   - Rules: `AGENTS.md` (layout, invariant 4 on canonical lists), `architecture.md` (step 1 resolves the profile),
     `output-contract.md`, `data-and-lfs.md`, `validation-gates.md` (the golden list), `docs.md` (manifests as the
     source of the profile facts); then the rules check in `.agents/evals/rules-qa.md`.
-  - Decision records in `.agents/memory/decisions/`: P1-P12, and each **Proposed** item the owner accepts.
+  - Decision records in `.agents/memory/decisions/`: P1-P13, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -557,7 +558,7 @@ Two of the four manifests, as they would read:
   `iAnnotateSV/data/reference_sets/refseq-YYYY-MM/hg19.sv.table.txt.gz`, and `data-and-lfs.md` rule 2 lists them. The
   lists (about 0.5 MB each), the manifests and the translated COSMIC files stay plain git. The 2015 tables neither move
   nor change (R7), so their LFS line and the plain-git exception stay as they are.
-- R56. The source files (UCSC tables, the MANE summary, any Ensembl or GENCODE file, the working group's list as
+- R56. The source files (UCSC tables, the MANE summary, any Ensembl or GENCODE file, the importer file as
   downloaded) are never committed. Only the builder's outputs and the profiles' own files are.
 - R57. Size: every file in `dist/` is at most 90,000,000 bytes. Today's estimated 86.5 MB plus the new tables (an
   estimated 10 to 13 MB, section 5) passes that. Following the rules of 2026-12-19 and 2026-12-20, room is made first
@@ -583,41 +584,89 @@ Two of the four manifests, as they would read:
   RefSeq. MANE's README states no terms; it is NCBI and EMBL-EBI data. Ensembl and GENCODE terms are checked the same
   way if their rows join the `msk` set (R64). The translated COSMIC copies are COSMIC data with the same status as the
   2014 files beside them, and the README says so.
-- R62. MSK-internal data is never shipped (`data-and-lfs.md` rule 7). The colleague's list goes into the public wheel and
-  image only if it may be published (section 15). The `genome-nexus/transcripts` repo has no licence file (Q6).
+- R62. MSK-internal data is never shipped (`data-and-lfs.md` rule 7). The colleague's list comes from Genome Nexus's
+  public importer, which has an MIT licence; a converted copy ships once the owner agrees (Q6, R73). The
+  `genome-nexus/transcripts` repo, which holds the overrides, has no licence file, and nothing ships from it.
 
 ## 15. The new MSK list and the `msk` set
 
-**Assumption, for the owner to confirm (Q5):** the colleague's list is the working group's list in
-`https://github.com/genome-nexus/transcripts`, which the owner pointed to on 2026-12-23. The integration session read
-the repo at commit 3966935 and measured both of its lists; the numbers below come from its research note (not in the
-repo).
+**The list** (P13, which answers Q5). The colleague's list is the `mskcc_canonical_transcript` column of Genome
+Nexus's importer file, with its version, explanation and additional-transcript columns. The `genome-nexus/transcripts`
+repo, which the owner pointed to first, holds only the working group's overrides; the importer's column carries them
+and fills every other gene by P12's rule. The integration session downloaded the file and measured it. This spec
+rechecked the file's sha256, its rows, the column's kinds, the overrides against MANE, and the panel's symbols.
 
 What the owner said about the list (2026-12-23):
 
 - It was built from Ensembl and MANE together: mostly MANE, with some genes that differ.
 - It comes from a working group of OncoKB, Genome Nexus and MSK members, so it is the transcript standard those tools
   share.
+- It is the importer file's `mskcc_canonical_transcript` column, with its version and explanation (P13).
 
-The repo's two lists, under `transcript_list/` (the repo has no licence file: Q6):
+The file:
+
+| Item | Value |
+|---|---|
+| Repo, path | `genome-nexus/genome-nexus-importer`, `data/grch38_ensembl111/export/ensembl_biomart_canonical_transcripts_per_hgnc.txt` |
+| Commit | abe8208b639954987d28837f7d97af4daa9ad64d, 2026-12-23, "Change RAD51B transcript to clinical". The file's previous commit, 3082369 of 2026-11-28, is "Use MANE as default for genes not manually curated". |
+| Size, sha256 | 24,851,673 bytes, `8a0cd9ef14fef4be89ac6a41f54000724f13e611e28d0aa167dc432ce4fe593d` |
+| Rows | 44,537, one per HGNC symbol, none repeated; 69 tab-separated columns |
+| Basis | GRCh38, Ensembl 111, HGNC symbols of 2025-10-07, MANE v1.2 (`default` uses v1.5, R25) |
+| Licence | MIT (the repo's licence file) |
+| Columns the builder reads | `hgnc_symbol`, `mskcc_canonical_transcript`, `mskcc_canonical_transcript_version`, `mskcc_canonical_transcript_explanation`, `mskcc_canonical_transcript_additional`, `mskcc_canonical_transcript_additional_version`, `mane_select` (for example `ENST00000263100.8, NM_130786.4`), `previous_symbols`, `locus_group` |
+
+The MSK column, by the first part of its explanation:
+
+| Kind | Explanation starts | Rows | Protein-coding |
+|---|---|---|---|
+| Override | "mskcc isoform override;", then the transcripts repo's note | 881 | 880 |
+| MANE | "MANE Select (MANE v1.2)" | 18,324 | 18,258 |
+| Longest | "ensembl longest" | 3,615 | 40 |
+| Only one | "ensembl only one transcript" | 18,983 | 80 |
+| HemePACT | as longest or only one, then a note that the gene is in HemePACT_v3 (MIR17HG, RMRP, TMSB4XP8) | 3 | 0 |
+| Empty | no transcript; none of these rows has an Ensembl gene | 2,731 | 39 |
+| All | | 44,537 | 19,297 |
+
+- So 19,138 of the 19,297 protein-coding genes (99.2%) get an override or MANE. The longest and only-one rules reach
+  120 of them.
+- 852 of the 881 overrides are the file's own MANE Select (`mane_select`) at the same version. 27 are another
+  transcript (CDKN2A, MITF, NTHL1, RAD51B, RYBP, SMARCA4, TMPRSS2, ...), and 2 are genes without a MANE Select.
+- CDKN2A is the one row with an additional transcript: the pick is ENST00000579755.2 (p14ARF, the default), and
+  `mskcc_canonical_transcript_additional` holds ENST00000304494.10 (p16INK4A).
+- Against MANE v1.5, of the 18,324 MANE picks: 18,302 are the same transcript and version, 3 have a newer version in
+  v1.5, 14 have another v1.5 Select (ACYP2, GP6, IL36B, NLRP5, NLRP8, NOBOX, RGS20, SELENON, TGFBR3L, TMEM230, TXNDC8,
+  UFSP1, CCL4L2, CTBP2), and 5 have none (PRY, PRY2, SLC22A10, SMIM2, TSTD3). 110 genes picked as longest or only one
+  (58 and 52) have a v1.5 Select. Of the 879 override genes with a v1.5 Select, 852 pick its transcript (any version).
+
+**The panel's 478 genes** (today's `IsPanel`) in the file: 446 are there under the panel's symbol, 444 as overrides
+and 2 as MANE picks (KCNAB2: ENST00000378083.8 and NM_001199862.2; SZT2: ENST00000634258.3 and NM_001365999.1). 30 are
+2015 names that `previous_symbols` maps one-to-one (H3F3A to H3-3A, HIST1H3B to H3C2, WHSC1 to NSD2, STK19 to WHR1,
+PARK2 to PRKN, ...). The last 2 are CDKN2A's isoform names, CDKN2Ap14ARF and CDKN2Ap16INK4A.
+
+**The overrides' home, `genome-nexus/transcripts`** (no licence file: Q6). The integration session read the repo at
+commit 3966935. Its two lists, under `transcript_list/`:
 
 | File | Rows, genes | Columns, in order | Basis |
 |---|---|---|---|
 | `isoform_overrides_at_mskcc_grch37.txt` | 521, 519 | `gene_name`, `entrez_id`, `hgnc_id`, `refseq_id`, `enst_id`, `note` | Ensembl release 75 and HGNC symbols of October 2025 (its README); RefSeq IDs at older versions |
 | `isoform_overrides_at_mskcc_grch38.txt` | 889, 888 | `gene_name`, `refseq_id`, `enst_id`, `hgnc_id`, `note` | MANE first: 854 MANE Select and 4 MANE Plus Clinical at the exact version, 2 MANE accessions at an older version (NTHL1, RYBP), 20 deliberate picks that are not MANE (each with a note), 9 genes without a RefSeq ID (TR loci, MIR17HG, ...) |
 
-What was measured:
+- The importer's 881 overrides are the GRCh38 list's picks, all with the same Ensembl ID and version. The list's other
+  7 genes are the 3 HemePACT rows above and TRA, TRB, TRD and TRG, which are empty in the importer. So the importer
+  file alone gives the list (R65).
 
-- **The GRCh38 list on the new tables** (UCSC `ncbiRefSeqCurated`), the same on hg38 and hg19: 863 RefSeq IDs at the
-  exact version, 17 only at a newer version, none absent. Gene names equal the table's, except on hg19, where the
-  list's WHR1 is still STK19. For 18 of the 21 rows not at an exact version, the table's newer RefSeq version has the
-  same coding exons as the newer Ensembl version, not MANE's, so the table still carries the group's pick. A row's
-  two IDs have identical coding exons in 859 rows (30 cannot be tested).
-- **Three GRCh38 rows do not work in a RefSeq run.** RAD51B: the RefSeq ID (NM_133510.4) is MANE, but the Ensembl ID
-  is the clinical pick, whose RefSeq twin is NM_133509.5; likely a list error. NTHL1 and RYBP: the Ensembl pick has no
-  RefSeq twin, so a RefSeq run gets MANE's exons. The importer's latest commit, "Change RAD51B transcript to
-  clinical" (below), suggests the group means RAD51B's clinical transcript; if so, the list's RefSeq cell should be
-  NM_133509.5.
+What was measured on the repo's lists before P13 (still true; the GRCh37 list bears on Q7):
+
+- **The GRCh38 list's RefSeq cells on the new tables** (UCSC `ncbiRefSeqCurated`), the same on hg38 and hg19: 863
+  RefSeq IDs at the exact version, 17 only at a newer version, none absent. Gene names equal the table's, except on
+  hg19, where the list's WHR1 is still STK19. For 18 of the 21 rows not at an exact version, the table's newer RefSeq
+  version has the same coding exons as the newer Ensembl version, not MANE's, so the table still carries the group's
+  pick. A row's two IDs have identical coding exons in 859 rows (30 cannot be tested).
+- **Three GRCh38 RefSeq cells do not fit their Ensembl picks.** RAD51B: the cell (NM_133510.4) is MANE, but the
+  Ensembl pick is the clinical transcript, ENST00000487270.5, which matches NM_133509.5 on coding exons; the importer's
+  commit abe8208 makes the same clinical pick, so the cell is likely an error. NTHL1 and RYBP: the Ensembl pick has no
+  RefSeq twin, so a RefSeq run gets MANE's exons. The builder maps the importer's Ensembl picks itself (R72), so these
+  cells matter only as an upstream report.
 - **The GRCh37 list's Ensembl IDs are release 75's**: all 521 are in Ensembl's GRCh37 release 87 at the exact version,
   and 3 in GENCODE V50lift37. That answers the earlier question to the colleague. Its RefSeq accessions are all in the
   2015 hg19 table; in hg19 `ncbiRefSeqCurated` 9 are at the exact version, 510 only at a newer one, and ARID1B
@@ -633,41 +682,49 @@ What was measured:
 - **GRCh37 against GRCh38**: of 511 shared genes, 58 change accession, mostly to MANE (AKT1, ARID1B, BRD4, CIC, PBRM1,
   ROS1, NF1, MEN1, FBXW7, ...). 8 genes are only in the GRCh37 list and 377 only in the GRCh38 list (the heme panels).
 - **CDKN2A** has two rows in both lists. The note says row order sets the default: p14ARF (NM_058195) first, and
-  p16INK4A (NM_000077) as an additional canonical.
+  p16INK4A (NM_000077) as an additional canonical. The importer gives the same picks on one row (above).
 - **Data errors to report upstream**: the TMPRSS2 RefSeq cell ends in a space; BCL2L11 appears twice in the GRCh37
-  list; the RAD51B row above.
+  list; RAD51B's RefSeq cell (above). In the importer, RAD51B's explanation keeps the "MANE Select (MANE v1.2)" label
+  beside the clinical pick, and records a germline-sheet comment asking for MANE.
+
+**The importer's GRCh37 file** (Q7): `data/grch37_ensembl111/export/ensembl_biomart_canonical_transcripts_per_hgnc.txt`,
+23,111,582 bytes, last changed in 3082369, with the same columns. Only its header and first rows were read; the file is
+not downloaded. There, picks that are not overrides read "ensembl longest" (A1BG ENST00000263100.3; A1CF
+ENST00000373995.3, where MANE's is ENST00000373997), so the GRCh37 column has no MANE step. Whether its overrides are
+the GRCh37 list's 519 genes is not measured.
 
 What the code allows (read from `develop`):
 
 - `-c` reads a gene list by position (`helper.ReadTranscriptFile`): the first column is the gene, and every other
   column becomes one of the gene's listed transcripts, unless the header names `Reported_Transcript` (then only the
   second column is read). With more than one listed transcript, `FindCT` takes the lowest zone ("several listed
-  transcripts"). So either upstream file passed with `-c` as it is would never pick a listed transcript; the GRCh37
-  file's second column is `entrez_id`.
-- A gene on several rows keeps its last row, so CDKN2A would get p16INK4A, against the note. Cells are not trimmed,
-  so TMPRSS2's trailing space defeats the version strip and the row never matches. No list shipped today repeats a
-  gene.
+  transcripts"). So no upstream file passed with `-c` as it is gives the working group's pick: the importer's other 68
+  columns would all become listed transcripts, and the GRCh37 list's second column is `entrez_id`.
+- A gene on several rows keeps its last row, and cells are not trimmed. The transcripts repo's lists would meet both:
+  CDKN2A would get p16INK4A, against the note, and TMPRSS2's trailing space defeats the version strip, so its row never
+  matches. No list shipped today repeats a gene.
 - `FindCT` and the kinase step compare transcripts after `helper.StripVersion`, which drops a trailing `.N` from any
-  ID, `ENST` included (D7); the 17 rows at an older version depend on that. Nothing in the pick reads the ID's type.
-  Today's MSK profile already looks PRIM2 up by an Ensembl ID (`ENST00000607273.1`) and reports the RefSeq one
-  (`MskReport`).
+  ID, `ENST` included (D7); matching an accession across versions (R72) depends on that. Nothing in the pick reads the
+  ID's type. Today's MSK profile already looks PRIM2 up by an Ensembl ID (`ENST00000607273.1`) and reports the RefSeq
+  one (`MskReport`).
 - A listed transcript must still be a row of the table: an `ENST` ID matches nothing in a RefSeq table.
 - `MskReport` writes RefSeq IDs into its rules: the ERG note fires on `NM_004449`, the EGFR rule reads the annotation
-  `EGFR (NM_005228) rearrangement:`, and the CDKN2A sentences name `NM_058195` and `NM_000077`. Under the GRCh37 list,
-  ERG's pick is NM_182918, so the ERG rule would never fire (R70).
+  `EGFR (NM_005228) rearrangement:`, and the CDKN2A sentences name `NM_058195` and `NM_000077`. The importer's ERG pick
+  is its MANE Select, ENST00000288319.12 (NM_182918.4), so the ERG rule would never fire (R70).
 
 Requirements for `msk`, all from the integration session's proposals:
 
-- R63. **Proposed.** The twin check. For each listed transcript that is not in a build's RefSeq table, the builder looks
-  for a RefSeq row with the same chromosome, strand, exons (UTRs included, since zones depend on them) and coding
-  bounds: a twin. It also checks that a row's RefSeq and Ensembl IDs are twins of each other. Measured on MANE pairs
-  (section 5): every pair is a twin on hg38; on hg19, 18,891 of 19,108 are, and among panel genes MAP3K14 and CRLF2 are
-  not. For the GRCh38 list the outcome is known: `msk` can point at `default`'s set and use the list's RefSeq IDs on
-  both builds, except for RAD51B, NTHL1 and RYBP. The builder names such rows on every list update, in its report and
-  in `profile.json`, and every run that uses the profile logs them once (R17).
-- R64. **Proposed.** Where a pick has no twin, the `msk` set is `default`'s RefSeq table plus the Ensembl or GENCODE
-  rows of those picks, in the same 14 columns, from the releases the working group used (R65). For the GRCh38 list
-  that means at most NTHL1 and RYBP, if the working group wants their Ensembl picks in a RefSeq run (question below).
+- R63. **Proposed.** The twin check. For each pick that has no `NM_` or `NR_` partner in a build's RefSeq table, the
+  builder looks for a RefSeq row with the same chromosome, strand, exons (UTRs included, since zones depend on them) and
+  coding bounds: a twin. Measured on MANE pairs (section 5): every pair is a twin on hg38; on hg19, 18,891 of 19,108
+  are, and among panel genes MAP3K14 and CRLF2 are not. R72 says which picks need the check. The builder names the
+  picks without a twin on every list update, in its report and in `profile.json`, and every run that uses the profile
+  logs them once (R17).
+- R64. **Proposed.** Where an override has no twin, the `msk` set is `default`'s RefSeq table plus the Ensembl or
+  GENCODE rows of those picks, in the same 14 columns, from the Ensembl release the importer used (111). Known so far:
+  NTHL1 and RYBP, if the working group wants their Ensembl picks in a RefSeq run (question below), and RAD51B, unless
+  a coding-exon match is accepted (R72). The other 26 overrides that are not the file's MANE Select are checked when
+  the builder runs.
   - Adding only those rows keeps one row per transcript. A whole Ensembl table would duplicate every MANE gene: harmless
     with a list, which `msk` always has, but not with `-a` (R16).
   - `default` stays RefSeq-only.
@@ -678,127 +735,138 @@ Requirements for `msk`, all from the integration session's proposals:
     - hg19 `goldenPath/hg19/database/wgEncodeGencodeCompV50lift37.txt.gz`, GENCODE's mapping of the same release to
       GRCh37, 19,412,379 bytes, sha256 `5b68bb890aa2509be331e8b1fd0c6e8f6f7b6e8e3a444991a1b24edb79d63a4f`. Its IDs carry
       a `_N` liftover suffix, which the builder strips.
+  - V50 is a later release than the importer's: it lacks some of the importer's picks and holds other versions of
+    some (R72). The rows, and the exons for the twin check, come from the GENCODE release that matches Ensembl 111.
   - **Proposed:** no hg19 rows from Ensembl's own GRCh37 annotation (release 87, frozen in 2017). It holds 2.3% of
     MANE's Ensembl transcripts at their version and lacks the MANE transcripts of 41 panel genes (section 5). The
     GRCh37 list's release-75 IDs would need it, which is one more reason behind Q7.
   - Any further Ensembl or GENCODE download needs the owner's OK.
-- R65. **Proposed.** The list's source, pinned:
-  - `genome-nexus/transcripts` at commit 3966935: `transcript_list/isoform_overrides_at_mskcc_grch38.txt` (47,854 bytes,
-    sha256 `2c1846cdf511310e6118eb77718d151fe28a135d04fa745723865d9adea7f538`) and
-    `transcript_list/isoform_overrides_at_mskcc_grch37.txt` (28,557 bytes, sha256
-    `0f0cc3d345710943d109f70e54f284929b18fe86e7248a800e41123528fc2211`). A tag or release, if the group makes one,
-    replaces the commit.
+- R65. **Proposed.** One pinned source: the importer file at commit abe8208, with the path, size and sha256 above. A
+  tag or release, if the group makes one, replaces the commit. The builder does not read `genome-nexus/transcripts`:
+  the importer's column carries its overrides.
   - `profile.json` records the source, commit, file and sha256 (`transcript_list_source`, R13), and every run logs them
     (R18).
-  - The `msk` set's own rows, if any (R64), come from the releases the working group used, so exon numbers match what
-    OncoKB and Genome Nexus show. If those differ from `default`'s, `msk` gets its own set, named as in R5.
-  - Each update of the list is a small data release: the new pin, the converted list (R67), the twin check, a new
+  - The `msk` set's own rows, if any (R64), come from the importer's Ensembl release, so exon numbers match what OncoKB
+    and Genome Nexus show. If those differ from `default`'s, `msk` gets its own set, named as in R5.
+  - Each update of the column is a small data release: the new pin, the converted list (R67), the twin check, a new
     `hg19_msk` golden and a `CHANGES.md` line. It is a minor release if it changes `msk` output (P11).
 - R66. **Proposed.** Output. Under `msk` with Ensembl rows, `transcript1` and `transcript2` may hold `ENST` for some
   genes and `NM_` for others. Two end columns, `mane_pair1` and `mane_pair2`, in `default` and `msk`, give the matching
   ID from the other system where MANE gives one (the versioned `ENST` of a MANE `NM_`, the `NM_` of a MANE `ENST`),
-  else nothing; for `msk`, the list's own pair can fill them. Genome Nexus works in Ensembl IDs. The pair is an ID
-  only: on hg19 it does not claim that the two transcripts have the same exons. The cost: four column sets (R2), and
-  R36's reasoning is reopened for these two profiles. `legacy` and `msk-legacy` stay as they are (P1).
-- R67. **Proposed.** The list ships converted. The builder reads the pinned upstream file by its column names, not
-  their positions, and writes the `msk` profile's list in today's format, one row per gene: `Gene` (R68),
-  `Transcripts` (the row's `refseq_id`, or its `enst_id` where R64 adds Ensembl rows; versioned, trimmed),
-  `Reported_Transcript` (the same ID without its version) and `IsPanel` (from the panel list the wording uses:
-  today's `IsPanel` column until the working group answers), then `Additional_Transcripts` (R69). Nothing reads the
-  upstream format at run time, and the run-time loader does not change for it (R22). The builder reads the file that
-  Q7 picks for each build. A row with no RefSeq ID (the 9 GRCh38 genes above) is left out of a RefSeq-only set and
-  named in the build report, unless R64 adds its Ensembl row. R71 adds the rows of the genes the list does not name.
+  else nothing; for `msk`, the importer's `mane_select` pair can fill them. Genome Nexus works in Ensembl IDs. The pair
+  is an ID only: on hg19 it does not claim that the two transcripts have the same exons. The cost: four column sets
+  (R2), and R36's reasoning is reopened for these two profiles. `legacy` and `msk-legacy` stay as they are (P1).
+- R67. **Proposed.** The list ships converted. The builder reads the pinned file by its column names, not their
+  positions, and writes the `msk` profile's list in today's format, one row per gene:
+  - `Gene` (R68);
+  - `Transcripts`: the pick, mapped to the set (R72), versioned;
+  - `Reported_Transcript`: the same ID without its version;
+  - `IsPanel`: from the panel list the wording uses (today's `IsPanel` column until the working group answers). The
+    panel's symbols meet the file's `hgnc_symbol`, then its `previous_symbols` where that maps one-to-one (30 of the
+    478 today), and CDKN2A's two isoform names meet CDKN2A. A panel symbol that meets no row, or several, is named in
+    the build report and stops the build;
+  - `Additional_Transcripts` (R69).
+
+  Nothing reads the upstream format at run time, and the run-time loader does not change for it (R22). The builder
+  reads the file that Q7 picks for each build. A gene whose pick R72 cannot place, and each empty row, is left out and
+  counted in the build report.
 - R68. **Proposed.** The gene comes from the accession. The builder takes each row's `Gene` from the set's table: the
-  `name2` of the row whose accession matches the listed RefSeq ID, version stripped (D7), not the list's symbol. That
+  `name2` of the row whose accession matches the mapped RefSeq ID, version stripped (D7), not the file's symbol. That
   holds through renames (STK19 and WHR1 on the new hg19 table; 30 genes on the 2015 tables) and needs no HGNC table. A
   row whose accession is not in the table keeps its symbol and is named in the build report. A user's `-c` list keeps
   today's matching by gene name, and the fit check names its renamed genes (R17). Resolving every list this way at
   run time would also work, but it could change `msk-legacy`'s keys, so it is left out to keep P1 certain.
-- R69. **Proposed.** Several rows for one gene. The first row is the gene's pick; later rows are additional transcripts
-  that the wording may name (CDKN2A's p16INK4A). The converted list keeps them in `Additional_Transcripts`, which
-  `ReadTranscriptFile` does not read. For any `-c` list, the loader trims each cell and keeps the first row of a
-  repeated gene instead of the last, with one warning naming the repeated genes. No shipped list repeats a gene or
-  has padded cells, so no golden changes. It is a defect fix for users' own lists (today a repeated gene silently
-  keeps its last row, and a padded cell never matches), so its `CHANGES.md` line names a defect ID (P11). It ships
-  with the plumbing (section 18, step 2).
+- R69. **Proposed.** Additional transcripts and repeated genes. The column's additional transcripts
+  (`mskcc_canonical_transcript_additional`, with its version; today only CDKN2A's p16INK4A, ENST00000304494.10) are
+  mapped as R72 maps a pick and kept in `Additional_Transcripts`, which `ReadTranscriptFile` does not read; the
+  wording may name them. For any `-c` list, the loader trims each cell and keeps the first row of a repeated gene
+  instead of the last, with one warning naming the repeated genes. No shipped list repeats a gene or has padded cells,
+  so no golden changes. It is a defect fix for users' own lists (today a repeated gene silently keeps its last row,
+  and a padded cell never matches; the transcripts repo's lists show both), so its `CHANGES.md` line names a defect
+  ID (P11). It ships with the plumbing (section 18, step 2).
 - R70. **Proposed.** The wording's transcripts come from the profile. The transcripts that `MskReport`'s rules name
   (ERG `NM_004449`, EGFR `NM_005228`, CDKN2A `NM_058195` and `NM_000077`) move into the profile's wording entry
   (`special_transcripts`, R13). `msk-legacy` carries today's values, so its output stays as it is (P1); `msk` carries
-  values reviewed against its list. At run start each is checked against the profile's list: a rule whose transcript
-  is neither the pick nor an additional transcript of its gene gets one warning, since it would never fire. This is
-  a code change outside R22's run-start scope, made with `msk` (section 18, step 6); `msk-legacy`'s golden shows that
-  its output does not change.
+  values reviewed against its list, where ERG's pick is NM_182918.4. At run start each is checked against the
+  profile's list: a rule whose transcript is neither the pick nor an additional transcript of its gene gets one
+  warning, since it would never fire. This is a code change outside R22's run-start scope, made with `msk` (section
+  18, step 6); `msk-legacy`'s golden shows that its output does not change.
+- R71. **Proposed.** `msk`'s list covers every gene (P12), as `msk-legacy`'s list already does (18,233 rows): each
+  gene's pick is the importer's `mskcc_canonical_transcript`, mapped to the set (R72).
+  - Taking the column, rather than rebuilding the chain here, gives the transcripts Genome Nexus serves, MANE v1.2
+    included. The overrides are part of the column (P13), so there is nothing to merge.
+  - The build report counts the genes whose MANE Select differs between v1.2 and `default`'s v1.5 (22 of the MANE
+    picks today, and 110 longest or only-one genes that have a v1.5 Select), since `msk` and `default` pick
+    differently there.
+  - P6 stands: this is a list, not an auto rule. A gene the list cannot place, and each of the 2,731 empty rows (39 of
+    them protein-coding genes), gets `FindCT`'s fallback (the lowest zone, then the first candidate in table order;
+    section 3), as an unlisted gene does under any list today.
+- R72. **Proposed.** Mapping to a RefSeq set. The picks are Ensembl IDs; the set is RefSeq (R25). The counts below are
+  the integration session's, on hg38 `ncbiRefSeqCurated` on chr1-22, X and Y.
+  - A MANE pick, and an override that is the file's MANE Select (852 of 881), takes the `NM_` of its `mane_select`
+    pair, matched in the set by accession without its version (D7). Of the 18,324 MANE picks, 18,285 are in the table
+    at that version; 32 sit only on alt or fix contigs (GSTT1, HLA-DRB3, HLA-DRB4, the KIR genes, ...), which the set
+    leaves out (R26); 7 are not in the table at that version. The build report names the 39.
+  - Any other pick takes its RefSeq twin, found by R63's check. The file's `refseq_ids` may name candidates; the check
+    decides. That covers the other 29 overrides (R64) and the longest and only-one picks.
+  - The 120 protein-coding genes picked as longest or only one, checked against GENCODE V50:
 
-**The rule for other genes** (P12). The owner pointed to the file that carries it: `genome-nexus/genome-nexus-importer`,
-`data/grch38_ensembl111/export/ensembl_biomart_canonical_transcripts_per_hgnc.txt`. What the integration session saw on
-the repo's pages, without downloading the file (24,851,673 bytes; the download waits for the owner's OK):
+    | Pick | Genes | Full twin | Coding-exon twin only | No twin | Not in V50 |
+    |---|---|---|---|---|---|
+    | Longest | 40 | 11 | 6 | 19 | 4 |
+    | Only one | 80 | 20 | 4 | 28 | 28 |
+    | Both | 120 | 31 | 10 | 47 | 32 |
 
-- The repo has an MIT licence.
-- One row per HGNC gene, on GRCh38: Ensembl 111, HGNC symbols of 2025-10-07. Its columns include
-  `ensembl_canonical_transcript`, `genome_nexus_canonical_transcript`, `uniprot_canonical_transcript` and
-  `mskcc_canonical_transcript`, each with a version and an explanation (the MSK one also with additional transcripts
-  and their versions), then `canonical_transcript_alias`, `refseq_ids`, `mane_select` (for example
-  `ENST00000263100.8, NM_130786.4`), `hgnc_id` and `previous_symbols`.
-- The MSK column's explanation reads "MANE Select (MANE v1.2)" or "ensembl longest" (for a lncRNA such as A1BG-AS1).
-  Its MANE is v1.2; `default` uses v1.5 (R25).
-- The file last changed on 2026-12-23, in commit abe8208, "Change RAD51B transcript to clinical": the RAD51B row
-  above. The commit before, 3082369 of 2026-11-28, is "Use MANE as default for genes not manually curated".
-
-- R71. **Proposed.** `msk`'s list covers every gene (P12), as `msk-legacy`'s list already does (18,233 rows). For each
-  gene the builder writes the override list's pick where the override list names the gene (R67), and otherwise the
-  importer file's `mskcc_canonical_transcript`, mapped to the set (R72); that column's additional transcripts go to
-  `Additional_Transcripts` (R69).
-  - Taking that column, rather than rebuilding the chain here, gives the transcripts Genome Nexus serves, MANE v1.2
-    included.
-  - Where both sources name a gene, the override list wins, and the build report names each gene where they differ.
-  - The report also counts the genes whose MANE Select differs between v1.2 and `default`'s v1.5, since `msk` and
-    `default` pick differently there.
-  - P6 stands: this is a list, not an auto rule. A gene the list cannot place gets `FindCT`'s fallback
-    (the lowest zone, then the first candidate in table order; section 3), as an unlisted gene does under any list
-    today.
-- R72. **Proposed.** Mapping to a RefSeq set. The importer's picks are Ensembl IDs; the set is RefSeq (R25).
-  - A MANE pick takes the `NM_` of its `mane_select` pair, matched in the set by accession without its version (D7).
-  - A pick without a MANE pair (Ensembl canonical or longest) takes its RefSeq twin, found by R63's check (chromosome,
-    strand, exons with UTRs, coding bounds). The file's `refseq_ids` may name candidates; the check decides.
+    79 of the 120 have some `ncbiRefSeqCurated` transcript under the same symbol. 20 were checked at V50's version of
+    the transcript, not the importer's.
+  - Of the 22,478 picks in other locus groups (non-coding RNA, pseudogenes, other), 2,905 have a full twin (mostly
+    `NR_`) and 79 a coding-exon twin only. 10,652 are not in V50's comprehensive table (GENCODE keeps pseudogenes in
+    another table), so these counts understate the twins.
   - A pick with no twin is left out of the list, so its gene gets `FindCT`'s fallback (R71). The build report and
-    `profile.json` count these genes, and a run logs the count once (R17).
-  - R63 matches UTRs as well, since zones depend on them. The integration session matched RAD51B by coding exons
-    alone; the report counts separately the genes that only such a match would add, so the owner can see what a
-    looser rule gains.
-  - GENCODE rows (R64) stay limited to the override list's picks: adding them for every fallback gene would put
-    Ensembl rows into the set for many genes and mix IDs widely (R66).
-  - How many genes fall into each case is measured after the download, with the owner's OK.
-- R73. **Proposed.** The importer file is the `msk` set's second pinned source (R65):
-  `genome-nexus/genome-nexus-importer` at commit abe8208, or the commit current when the builder is written, with the
-  file's path, size and sha256 recorded when it is downloaded.
-  - `transcript_list_source` holds one entry per source (R13).
-  - The importer's MIT licence allows a converted copy to ship with its notice in `iAnnotateSV/data/README.md`, after
-    R61's check. The transcripts repo has no licence file (Q6).
-  - The file covers GRCh38 only. The hg19 set takes the same accessions, and R63 runs on each build, unless the
-    working group has a GRCh37 file of its own (question 9 below, and Q7).
+    `profile.json` count these genes, and a run logs the count once (R17). With full twins only, 31 of the 120
+    protein-coding fallback genes are placed and 89 are left out.
+  - R63 matches UTRs as well, since zones depend on them. Accepting coding-exon twins would place 10 more of those
+    genes, and RAD51B's override; the report counts them separately, so the owner can see what the looser rule gains.
+  - The check needs each pick's exons at its own version. V50 lacks 32 of the 120 and holds another version of 20, so
+    the builder reads the GENCODE release that matches the importer's Ensembl 111 (R64): a download that needs the
+    owner's OK.
+  - GENCODE rows (R64) stay limited to the overrides: adding them for every fallback gene would put Ensembl rows into
+    the set for many genes and mix IDs widely (R66).
+- R73. **Proposed.** Licence and builds.
+  - The importer's MIT licence allows a converted copy to ship, with its notice in `iAnnotateSV/data/README.md`, after
+    R61's check and once the owner agrees (Q6). The shipped list holds IDs and the panel flag, not the column's
+    explanations.
+  - The file covers GRCh38. For hg19 (Q7), either the hg38 picks' accessions are used, with R63 run on each build, or
+    the importer's GRCh37 file is read the same way. Its picks that are not overrides are Ensembl's longest (above),
+    so they would reach the hg19 set through R63's twin check.
 
 Deployments: a Genome Nexus deployment that wants `msk` passes `--profile msk`, while the package default stays
 `default`. That needs no code.
 
-Answered by the repo: the IDs (both, on every row), the GRCh37 Ensembl source (release 75), the coverage (519 and 888
-genes), the columns and their basis. Still to ask the working group:
+Answered by the repos: the IDs, the GRCh37 Ensembl source of the override list (release 75), the coverage (every HGNC
+gene in the importer; 519 and 888 genes in the override lists), the columns and their basis, and that the importer's
+column carries the GRCh38 overrides, so one source is enough. Still to ask the working group:
 
-1. **Errors**: the TMPRSS2 trailing space, the repeated BCL2L11 row and the RAD51B pair (above): report them upstream.
-2. **NTHL1 and RYBP**: should a RefSeq run use their Ensembl picks (GENCODE rows, R64), or MANE's transcripts?
-3. **The 14 genes** where the GRCh37 list differs from today's MSK list: intended? KRAS and ERG change the wording.
-4. **Panel and reported names**: the lists have no `IsPanel` or `Reported_Transcript`. Which panel version and which
-   reported names should `msk`'s wording use?
+1. **Errors**: the TMPRSS2 trailing space and the repeated BCL2L11 row in the transcripts repo, and RAD51B's RefSeq
+   cell there (above). RAD51B's explanation in the importer keeps the MANE label and a germline comment asking for
+   MANE: which transcript does the group mean?
+2. **NTHL1, RYBP and RAD51B**: should a RefSeq run use their Ensembl picks (GENCODE rows, R64) or MANE's transcripts?
+   For RAD51B, is NM_133509.5, which matches on coding exons only, close enough?
+3. **The 14 genes** where the GRCh37 list differs from today's MSK list: intended? KRAS and ERG change the wording,
+   and the importer's GRCh38 column picks MANE for both.
+4. **Panel and reported names**: the importer has no `IsPanel` or `Reported_Transcript`. Which panel version and which
+   reported names should `msk`'s wording use? The panel's 2015 names map through `previous_symbols` (R67).
 5. **The other MSK files**: whether the hotspots, tumour suppressors, kinase domains and the OncoKB fallback fusion list
    change too. `kinase_domains_cds.tsv` was built from the hg19 genomic ranges by `scripts/kinase_to_cds.py`; it needs
    rebuilding for every changed kinase transcript, and a changed transcript may need its hg19 range curated again.
-6. **Versions and sources**: whether the group will tag releases of the repo, and how often the lists change; the MANE
-   version and the Ensembl release behind the GRCh38 list (R65); whether the importer will move past MANE v1.2.
-7. **Use**: whether OncoKB and Genome Nexus use these lists for small variants too.
-8. **Licence**: whether the group will add a licence file, so a copy may ship in the public wheel and image (Q6, R62).
-9. **GRCh37**: whether Genome Nexus has a GRCh37 counterpart of the importer file, and whether it follows the same rule
-   (R73).
-10. **One source or two**: whether the importer's `mskcc_canonical_transcript` column already carries the override
-    list's picks. If it does, `msk` could take its whole list from the importer (R71).
+6. **Versions and sources**: whether the group will tag releases of the importer, and how often the column changes;
+   whether it will move past MANE v1.2 (22 of its MANE picks differ from v1.5, and 110 longest or only-one genes have
+   a v1.5 Select).
+7. **Use**: whether OncoKB and Genome Nexus use the column for small variants too.
+8. **Licence**: whether the group is content for a converted copy of the column to ship in the public wheel and image
+   under the importer's MIT licence (Q6, R62); the transcripts repo has no licence file.
+9. **GRCh37**: whether the importer's GRCh37 file carries the GRCh37 list's overrides, why its other genes take
+   Ensembl's longest rather than MANE, and which source the group wants for hg19 (Q7, R73).
 
 The builder checks the converted list against the new tables (R31, R63), and the fit check reports what it does not
 reach (R17).
@@ -819,16 +887,16 @@ reach (R17).
 | R36 | no versioned output column until roadmap N1 | keeps three column sets; N1 owns versioned output |
 | R49 | release notes and a one-release warning for `--profile none` | its output changes at the switch (P8) |
 | R52 | 1.7.0 polars, 1.8.0 plumbing, 1.9.0 new tables with `default` as an opt-in, 2.0.0 the switch and `msk`; each with its reason | the owner's "grow towards it" (P10) and semver meaning (P11) |
-| R63, R64 | the twin check; GENCODE rows (lift37 on hg19, not Ensembl release 87) only for picks without a RefSeq twin (at most NTHL1 and RYBP for the GRCh38 list); `default` RefSeq-only | one row per transcript; release 87 lacks most MANE versions |
-| R65 | `genome-nexus/transcripts` pinned at commit 3966935 with each file's sha256, recorded and logged; the `msk` set from the working group's releases; each update a small data release | exon numbers as OncoKB and Genome Nexus show them; the list is kept elsewhere and changes |
+| R63, R64 | the twin check; GENCODE rows, from the release that matches Ensembl 111 (its lift37 on hg19, not Ensembl release 87), only for overrides without a RefSeq twin (NTHL1, RYBP, and RAD51B unless coding-exon twins count); `default` RefSeq-only | one row per transcript; release 87 lacks most MANE versions |
+| R65 | one source: the importer file pinned at commit abe8208 with its sha256, recorded and logged; `genome-nexus/transcripts` not read; the `msk` set from the importer's Ensembl release; each update a small data release | the column carries the overrides (P13); exon numbers as OncoKB and Genome Nexus show them; the list is kept elsewhere and changes |
 | R66 | `mane_pair1`, `mane_pair2` at the end of `default` and `msk` | mixed IDs under `msk`; Genome Nexus works in Ensembl IDs |
-| R67 | the builder converts the upstream list, by column name, to today's four columns plus `Additional_Transcripts` | either upstream file passed with `-c` as it is never picks a listed transcript |
+| R67 | the builder converts the importer's column, by column name, to today's four columns plus `Additional_Transcripts`; panel names meet the file through `previous_symbols` | the file passed with `-c` as it is never gives the column's pick; 30 panel names are 2015's |
 | R68 | each converted row's gene is the table's `name2` for its accession, not the list's symbol | 30 renamed genes on the 2015 tables, STK19 and WHR1 on the new hg19 table; no HGNC table needed |
-| R69 | first row of a repeated gene wins, later rows are additional; the loader trims cells and keeps the first row, as a listed defect fix | CDKN2A's note says row order sets the default; TMPRSS2's trailing space |
-| R70 | the transcripts the MSK rules test for come from the profile and are checked against its list | under the GRCh37 list ERG's pick is NM_182918, so today's ERG rule would never fire |
-| R71 | `msk`'s other genes from the importer's `mskcc_canonical_transcript`; the override list wins where both name a gene | the transcripts Genome Nexus serves (P12) |
-| R72 | MANE picks by their `NM_` pair; other Ensembl picks by an R63 twin, else left out (`FindCT`'s fallback) and counted; no GENCODE rows for them | the set is RefSeq; one row per transcript; zones depend on UTRs |
-| R73 | the importer file pinned by commit as the second source; a converted copy ships under its MIT licence; hg19 takes the same accessions | GRCh38 only; licence checked as R61 says |
+| R69 | additional transcripts from the column's additional field; for `-c` lists the loader trims cells and keeps a repeated gene's first row, as a listed defect fix | CDKN2A's p16INK4A; users' lists repeat genes and pad cells, as the transcripts repo's lists do |
+| R70 | the transcripts the MSK rules test for come from the profile and are checked against its list | under the importer's column ERG's pick is NM_182918, so today's ERG rule would never fire |
+| R71 | `msk`'s list is the importer's `mskcc_canonical_transcript` for every gene; empty rows and unplaced picks get `FindCT`'s fallback | the transcripts Genome Nexus serves (P12, P13) |
+| R72 | MANE picks by their `NM_` pair; other picks by an R63 twin on exons from the importer's Ensembl release, else left out (`FindCT`'s fallback) and counted; no GENCODE rows for fallback genes | the set is RefSeq; one row per transcript; zones depend on UTRs; 31 of 120 protein-coding fallback genes have a full twin |
+| R73 | a converted copy ships under the importer's MIT licence once the owner agrees; hg19 per Q7 | licence checked as R61 says; the file covers GRCh38 |
 
 ## 17. Questions for the owner
 
@@ -855,26 +923,32 @@ happens to a transcript that does not place.
 
 - **Q4.** Measured (section 5), with the files downloaded on the owner's OK. The proposal, hg38 from UCSC's
   `ncbiRefSeqCurated` like hg19 (R25), is confirmed at review.
-- **Q5.** Open: is the colleague's list the working group's list in `genome-nexus/transcripts` (section 15)? The owner
-  pointed to it on 2026-12-23 as "this msk transcript list"; this spec assumes so until the owner confirms.
-- **Q6.** Open: the repo has no licence file. May a copy of its lists ship in the public PyPI wheel and GHCR image
-  (R62)? If not, the builder converts the list at build time and the release ships only what may be published.
-- **Q7.** Open: which list does `msk` use on hg19?
-  - The GRCh38 list's picks: the same transcripts on both builds. All 880 of its RefSeq IDs are in hg19
-    `ncbiRefSeqCurated` (863 at the exact version, 17 at a newer one), and only STK19's name differs (WHR1 in the
-    list).
-  - The GRCh37 list: what MSK reports on GRCh37 today. 519 genes; 9 of its RefSeq IDs are at the exact version in hg19
-    `ncbiRefSeqCurated`, 510 only at a newer one, and ARID1B NM_020732 is absent. 58 of the 511 genes it shares with
-    the GRCh38 list have another accession there, mostly MANE (AKT1, ARID1B, BRD4, CIC, PBRM1, ROS1, NF1, MEN1, FBXW7,
-    ...).
-  - Either way hg38 uses the GRCh38 list. This spec makes no proposal; the answer sets the `hg19_msk` golden.
+- **Q5.** Answered (P13): the colleague's list is the `mskcc_canonical_transcript` column of Genome Nexus's importer
+  file. `genome-nexus/transcripts` holds the overrides that the column carries (section 15).
+- **Q6.** Open: may a converted copy of the importer's column ship in the public PyPI wheel and GHCR image (R62,
+  R73)? The importer has an MIT licence. `genome-nexus/transcripts`, which holds the overrides, has none, and the
+  builder does not read it (R65). If not, the builder converts the list at build time and the release ships only
+  what may be published.
+- **Q7.** Open: which source does `msk` use on hg19?
+  - The hg38 picks' accessions: the same transcripts on both builds, with R63 run on hg19 (R73). The MANE `NM_`
+    accessions are those `default` uses on hg19 (R29, R31), except where v1.2 and v1.5 differ (22 genes, R71). All
+    880 RefSeq IDs of the transcripts repo's GRCh38 list are in hg19 `ncbiRefSeqCurated` (863 at the exact version,
+    17 at a newer one), and only STK19's name differs (WHR1 in the list).
+  - The importer's GRCh37 file: Genome Nexus's own GRCh37 column, from the same repo and licence. Its genes that are
+    not overrides take Ensembl's longest, with no MANE step, and its IDs are GRCh37 Ensembl IDs, so each pick reaches
+    hg19 through R63's twin check. Not downloaded; whether its overrides are the GRCh37 list's is not measured.
+  - The transcripts repo's GRCh37 list: what MSK reports on GRCh37 today, for its 519 genes only, from a repo without
+    a licence. 9 of its RefSeq IDs are at the exact version in hg19 `ncbiRefSeqCurated`, 510 only at a newer one, and
+    ARID1B NM_020732 is absent. 58 of the 511 genes it shares with the GRCh38 list have another accession there,
+    mostly MANE (AKT1, ARID1B, BRD4, CIC, PBRM1, ROS1, NF1, MEN1, FBXW7, ...).
+  - Either way hg38 uses the GRCh38 file. This spec makes no proposal; the answer sets the `hg19_msk` golden.
 - **Q8.** Open: should `default` follow the same rule as `msk`'s other genes (P12): MANE Select, then the Ensembl
   canonical or the longest transcript?
   - Today R30 makes `default`'s list MANE Select alone, and a gene without MANE gets `FindCT`'s fallback (the lowest
     zone, then the first candidate in table order; section 3).
   - Following the rule would give `default` a list for every gene, mapped to RefSeq as R72 maps `msk`'s. `default`
-    and `msk` would then differ by the override list, the wording, and the MANE version (v1.5 against the importer's
-    v1.2) unless both take the same one.
+    and `msk` would then differ by the overrides, the wording, and the MANE version (v1.5 against the importer's
+    v1.2: 22 MANE picks differ, and 110 longest or only-one genes have a v1.5 Select) unless both take the same one.
   - This spec makes no proposal.
 
 ## 18. Order of work
@@ -895,7 +969,8 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
    UCSC's `ncbiRefSeqCurated` (P9, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
 5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
-6. **`msk`** (2.0.0), with the colleague's list, before 2.0.0 is cut (P7, P12, Q5 to Q8): the list's pins (R65), its
-   conversion (R67 to R69), the other genes' rows (R71 to R73), the twin check (R63), GENCODE rows if needed (R64),
-   the wording files and the rules' transcripts from the profile (R70), the `hg19_msk` golden, and the warning of R48.
+6. **`msk`** (2.0.0), with the colleague's list, before 2.0.0 is cut (P7, P12, P13, Q6 to Q8): the importer's pin
+   (R65), its conversion and mapping (R67 to R69, R71, R72), the twin check (R63), GENCODE rows if needed (R64), the
+   licence notice (R73), the wording files and the rules' transcripts from the profile (R70), the `hg19_msk` golden,
+   and the warning of R48.
 7. **2.0.0**: all four profiles.

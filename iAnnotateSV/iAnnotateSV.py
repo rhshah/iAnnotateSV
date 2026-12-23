@@ -204,7 +204,7 @@ def main(command=None):
     else:
         args = parser.parse_args(command.split())
     if args.plotSV:
-        sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.rst")
+        sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.md")
     try:
         OncoKB.check_url(args.oncokbUrl)
     except ValueError as error:  # the message never quotes the URL or the token

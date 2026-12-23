@@ -22,6 +22,11 @@ Each guide shows one kind of run, with the commands and what to check in the out
   ---
 
   The repeat, DGV, COSMIC and kinase-domain columns, and how to skip or add them.
+- **MSK profile and OncoKB**
+
+  ---
+
+  sv\_annotator's report wording, the fact columns, and an OncoKB token.
 - **Builds**
 
   ---

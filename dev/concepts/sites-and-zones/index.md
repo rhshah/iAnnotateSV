@@ -6,7 +6,7 @@ Each breakpoint gets a zone code and a site text for the transcript that holds i
 
 The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding exon. The short bars show the distance in each site text. The transcript is made up; the site texts are what the code prints for it.
 
-`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
+`AnnotateEachBreakpoint` keeps every transcript that holds the breakpoint in its body, `txStart` to `txEnd`, or in its [promoter](<#promoters>). For each one, it finds the zone: exon, intron, 3′-UTR, 5′-UTR or promoter. A breakpoint that no transcript or promoter holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
 
 ## Zones
 
@@ -16,18 +16,12 @@ The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding
 | 2 | intron | between two exons, inside the coding region; also an RNA junction ([below](<#rna-junctions>)) |
 | 3 | 3′-UTR | after `cdsEnd` on a `+` transcript; before `cdsStart` on a `-` transcript |
 | 4 | 5′-UTR | before `cdsStart` on a `+` transcript; after `cdsEnd` on a `-` transcript |
-| 5 | promoter | never: a transcript is kept only when the breakpoint is between `txStart` and `txEnd` |
-| 0 | intergenic | no transcript holds the breakpoint |
+| 5 | promoter | within `-d` bases upstream of the transcription start: before `txStart` on a `+` transcript; after `txEnd` on a `-` transcript ([below](<#promoters>)) |
+| 0 | intergenic | no transcript or promoter holds the breakpoint |
 
 The tests run in this order: promoter, UTR, exon, intron. So a breakpoint in an intron inside the UTR is in the UTR zone, and its site text gives no intron.
 
-The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
-
-> [!NOTE]
->
-> **No promoter zone**
->
-> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
+The zone code is not an output column. It picks the transcript (the lowest code wins, [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
 ## Site text
 
@@ -40,7 +34,7 @@ Every form that `describe_site` and `AnnotateEachBreakpoint` write. `GENE(s)` is
 | 2 junction, with `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` |
 | 3 3′-UTR | `3'-UTR of GENE(s):D after coding stop` |
 | 4 5′-UTR | `5'-UTR of GENE(s):D before coding start` |
-| 5 promoter | `Promoter of GENE(s):D from tx start` (never written) |
+| 5 promoter | `Promoter of GENE(s):D from tx start` |
 | 0 intergenic | `IGR: D before GENE(s)` or `IGR: D after GENE(s)` |
 
 - Exon numbers follow the transcript, from its 5′ end. On a `-` transcript, exon 1 is the exon with the highest position.
@@ -53,14 +47,41 @@ The distance `D` is a count of bases.
 
 - **Intron.** Between exon `k` and exon `k+1` in position order, `d1 = pos - exonEnds[k]` and `d2 = exonStarts[k+1] - pos`. The nearer exon names the site. On a tie, the exon at `exonStarts[k+1]` names it. Below 1,000 bases the text gives the exact count, and it is the HGVS intron offset: `Intron of ERBB3(+):84bp before exon 24` is `c.N-84` in HGVS.
 - **3′-UTR and 5′-UTR.** The distance to the coding region: `pos - cdsEnd` after it, `cdsStart - pos` before it. It counts every base in between, intron bases too. So it is not the HGVS `c.-N` or `c.*N` number, which counts only transcript bases.
+- **Promoter.** The distance from the transcription start: `txStart - pos` on a `+` transcript and `pos - txEnd` on a `-` transcript. The base next to the transcription start is at distance 1.
 - **Intergenic.** `txStart - pos` to a transcript that starts after the breakpoint (`before`), and `pos - txEnd` to one that ends before it (`after`). `before` and `after` follow position order, not the transcript strand. The nearest transcript wins; on a tie, `before` wins.
 - **Exon and junction.** No distance.
 
 `helper.bp2str` writes the distance as whole numbers: in `bp` below 1,000 bases, in `Kb` from 1,000 bases and in `Mb` from 1,000,000 bases. It rounds to the nearest whole number, and an exact half goes to the even number: 1,500 bases is `2Kb` and 2,500 bases is `2Kb`.
 
+## Promoters
+
+A transcript's promoter is the `-d` bases upstream of its transcription start, 3000 by default ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)):
+
+| Transcript strand | Promoter, 1-based and closed |
+| --- | --- |
+| `+` | `txStart - d` to `txStart - 1` |
+| `-` | `txEnd + 1` to `txEnd + d` |
+
+- `helper.ExtendPromoterRegion` adds the promoter to each transcript's span, `geneStart` to `geneEnd`. `AnnotateEachBreakpoint` keeps a transcript when that span holds the breakpoint.
+- The downstream flank, past a transcript's 3′ end, is never a promoter. A breakpoint there is intergenic, or a site of another transcript.
+- A promoter has the highest zone code, 5. So an exon, intron or UTR of any transcript wins over another transcript's promoter in auto mode. With `-c`, a listed transcript wins even at its promoter ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)).
+- `-d 0` turns promoters off.
+- From 2017 to 1.5.0, `helper.ExtendPromoterRegion` copied `txStart` and `txEnd` and added nothing, so `-d` had no effect and zone 5 never occurred (D17).
+
+> [!NOTE]
+>
+> **Example**
+>
+> Row 4 of `tests/fixtures/golden/hg19_auto_functional.tsv`, with its header. C1orf229 is on the `-` strand, so its promoter lies after its `txEnd`. Breakpoint 2 is in that promoter, `Promoter of C1orf229(-):2Kb from tx start`. Before 1.6.0 the site was intergenic.
+>
+> ```text
+> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion  svtype  cdna1   cdna2   cytoband1   cytoband2   oncokb_known_fusion oncokb_oncogenic    oncokb_highest_level    oncokb_source   Note    Annotation  Position    oncokb_sv_type
+> 1   247249102   1   1   247277472   1   ZNF670-ZNF695   NR_037894   IGR: 7Kb after ZNF670-ZNF695(-) C1orf229    NM_207401   Promoter of C1orf229(-):2Kb from tx start   -   INVERSION   chr1:g.247249102    chr1:g.247277472    q44 q44             fallback-2019-01                
+> ```
+
 ## Intergenic
 
-A breakpoint that no transcript holds gets zone 0. Its `gene` and `transcript` columns name the nearest transcript on the chromosome, and its site text gives the distance to it, as in `IGR: 11Kb before ZNF37A(+)`.
+A breakpoint that no transcript or promoter holds gets zone 0. Its `gene` and `transcript` columns name the nearest transcript on the chromosome, and its site text gives the distance to it, as in `IGR: 11Kb before ZNF37A(+)`. The distance runs to `txStart` or `txEnd`, never to the end of a promoter.
 
 ## RNA junctions
 

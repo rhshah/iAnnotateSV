@@ -117,7 +117,7 @@ flowchart LR
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 
-The zones a breakpoint can fall in, with their codes in the internal `zone` column. Zone 5 never occurs today: the promoter extension is switched off.
+The zones a breakpoint can fall in, with their codes in the internal `zone` column. Zone 5 is the promoter, the `-d` bases upstream of a transcript's transcription start.
 
 ## Figures
 
@@ -165,8 +165,8 @@ Each kind has one meaning:
 > The header and the first row of `tests/fixtures/golden/hg19_auto_functional.tsv`, included when the site is built. Each breakpoint gets a gene, a transcript and a site. The last column describes the pair.
 >
 > ```text
-> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion
-> 12  12026474    0   12  12027168    1   ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  Deletion within intron 
+> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion  svtype  cdna1   cdna2   cytoband1   cytoband2   oncokb_known_fusion oncokb_oncogenic    oncokb_highest_level    oncokb_source   Note    Annotation  Position    oncokb_sv_type
+> 12  12026474    0   12  12027168    1   ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  Deletion within intron  DELETION    c.1009+3571 c.1009+4265 p13.2   p13.2               fallback-2019-01    Note: The ETV6 rearrangement is an intragenic deletion with breakpoints in intron 5. Functional significance is undetermined.   ETV6 (NM_001987) rearrangement: c.1009+3571_c.1009+4265del  intron 5    
 > ```
 
 ## Content tabs

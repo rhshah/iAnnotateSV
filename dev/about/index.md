@@ -26,4 +26,5 @@ iAnnotateSV is under the Apache License 2.0: [LICENSE.txt](<https://github.com/r
 
 ## Third-party licences
 
-No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.
+- The MSK profile's wording rules and data come from [sv\_annotator](<https://github.com/andurill/sv_annotator>), at commit `de479f1`: the rules that write `Note`, `Annotation`, `Position` and `oncokb_sv_type`, the MSK profile lists, the hg19 cytobands and a test oracle. They are under the MIT License, kept as [`licenses/sv_annotator-LICENSE.txt`](<https://github.com/rhshah/iAnnotateSV/blob/develop/licenses/sv_annotator-LICENSE.txt>). The wheel holds it as `iAnnotateSV/licenses/sv_annotator-LICENSE.txt`.
+- [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.

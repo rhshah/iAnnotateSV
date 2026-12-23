@@ -22,11 +22,11 @@ The code of the region that holds a breakpoint. `describe_site` uses 1 exon, 2 i
 
 **Intergenic (IGR)**
 
-A breakpoint outside every transcript. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>).
+A breakpoint outside every transcript and every promoter. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>).
 
-**Promoter region (`-d`)**
+**Promoter (`-d`)**
 
-The region that `-d` is meant to add to a transcript as its promoter, 3000 bases by default. `-d` has no effect: the extension is switched off, so no breakpoint falls in a promoter. See [Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>).
+The `-d` bases upstream of a transcript's transcription start, 3000 by default: before `txStart` on a `+` transcript, after `txEnd` on a `-` one. A breakpoint there is in zone 5, and its site text gives the distance from the transcription start. `-d 0` turns promoters off. See [Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>).
 
 **Junction (RNA)**
 
@@ -36,7 +36,7 @@ With `--rna`, a breakpoint in the coding region, on the edge of an exon that fac
 
 **Transcript pick (auto mode)**
 
-Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of them; the rule that should take the one with the smallest distance fails, which is an open defect. See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
+Without `-c`, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest zone code, then the smallest distance in that zone, then the first in the table (D16). See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>).
 
 **Canonical list (`-c`, cv6)**
 
@@ -45,6 +45,14 @@ A file, given with `-c`, that lists the transcript of each gene, or one transcri
 **Frame (in frame, out of frame)**
 
 The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports it for a protein fusion, and for a deletion or duplication of exons. See [Frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#frame>).
+
+**MSK profile (`--profile`)**
+
+sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`. It is on by default; `--profile none` leaves the four columns out. See the guide [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>).
+
+**OncoKB token**
+
+The API token that the OncoKB lookup needs, from `--oncokb-token` or `ONCOKB_TOKEN`. Without it, the OncoKB columns are empty. The run never logs it. See [Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>).
 
 ## Strands and coordinates
 
@@ -76,4 +84,4 @@ The small text file that stands in for a Git LFS file that is not downloaded. It
 
 **Defect ID**
 
-The label of a confirmed defect, D1 to D13. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.
+The label of a confirmed defect, D1 to D19; there is no D14. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.

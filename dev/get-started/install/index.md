@@ -9,7 +9,8 @@ pip install iAnnotateSV
 ```
 
 - The package needs Python 3.10, 3.11 or 3.12. `pyproject.toml` allows Python 3.10 and later, but the pinned pandas 2.2.2 has wheels for Python 3.12 at most. CI tests Python 3.10, 3.11 and 3.12.
-- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the transcript lists and the test SVs. A run downloads nothing.
+- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the cytobands, the MSK profile, the transcript lists and the test SVs. A run downloads no data. Its only network call is the OncoKB lookup, and only with a token ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)).
+- The wheel holds sv\_annotator's licence as `iAnnotateSV/licenses/sv_annotator-LICENSE.txt`.
 - The release workflow checks that the wheel is at most 90,000,000 bytes.
 
 ```bash

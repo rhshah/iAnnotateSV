@@ -13,31 +13,34 @@ iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, 
 ```
 flowchart TB
   accTitle: What a run reads and writes
-  accDescr: The SV table and the data of the build go into iAnnotateSV.py. The data are the transcript table, an optional transcript list given with -c, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
+  accDescr: The SV table and the data of the build go into iAnnotateSV.py, and with a token the run asks OncoKB. The data are the transcript table, an optional transcript list given with -c, the cytobands, the MSK profile, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, appends the fact and MSK profile columns, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
   sv[/"SV table"/]
-  data[/"Data of the build:<br/>transcripts, repeat, DGV,<br/>COSMIC, UniProt"/]
+  data[/"Data of the build:<br/>transcripts, cytobands, MSK profile,<br/>repeat, DGV, COSMIC, UniProt"/]
+  oncokb(["OncoKB, with a token"])
   run["iAnnotateSV.py"]:::breakpoint
   functional[/"PREFIX_functional.txt"/]
   annotated[/"PREFIX_Annotated.txt<br/>.xlsx and .json"/]
   sv --> run
   data --> run
+  oncokb --> run
   run --> functional
   functional -->|"10 external columns"| annotated
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 
-What a run reads and writes. Files are parallelograms. The data of the build are the transcript table (`-r`, `-rf`), the transcript list (`-c`, optional) and the repeat, DGV, COSMIC and UniProt files. `PREFIX` is the value of `-ofp`.
+What a run reads and writes. Files are parallelograms. The data of the build are the transcript table (`-r`, `-rf`), the transcript list (`-c`, optional), the cytobands, the MSK profile and the repeat, DGV, COSMIC and UniProt files. `PREFIX` is the value of `-ofp`.
 
 ## What you give
 
 - An SV table: one structural variant per row, as two breakpoints, `chr1 pos1 str1 chr2 pos2 str2` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
 - A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package holds ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)).
+- Optionally, an OncoKB token ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)).
 
 ## What you get
 
-- `PREFIX_functional.txt`: for each breakpoint, the gene, the transcript and the site; for each SV, the `fusion` text.
-- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC files ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)).
+- `PREFIX_functional.txt`: for each breakpoint, the gene, the transcript and the site; for each SV, the `fusion` text. Then 13 appended columns: the SV type, c. positions, cytobands, OncoKB status and the MSK profile's report wording ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)).
+- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, with 10 columns from the repeat, DGV and COSMIC files before the appended ones ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)).
 
 [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
@@ -66,7 +69,7 @@ Rows 41 and 43 of `tests/fixtures/golden/hg19_auto_functional.tsv`, the golden o
 
   ---
 
-  DNA SVs, RNA fusions, transcript lists, external annotations and builds.
+  DNA SVs, RNA fusions, transcript lists, external annotations, the MSK profile and builds.
 - **How it works**
 
   ---
@@ -137,7 +140,7 @@ The options:
 | `-ofp` | `cv6` | The prefix of each output file name. |
 | `-o` | `out` | The output folder. It must exist. |
 
-The release workflow then checks that `cv6_Annotated.txt` equals the golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`. Your run gives the same file.
+The release workflow then checks that `cv6_Annotated.txt` equals the golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`. Without an OncoKB token, your run gives the same file, and its log has one warning that the OncoKB columns are empty ([Without a token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#without-a-token>)).
 
 > [!WARNING]
 >
@@ -151,9 +154,9 @@ flowchart TB
   accDescr: The run writes cv6_iAnnotateSV.log first. After the last SV it writes cv6_functional.txt. The external step reads it back and writes cv6_Annotated.txt, cv6_Annotated.xlsx and cv6_Annotated.json.
   run["iAnnotateSV.py"]:::breakpoint
   log[/"cv6_iAnnotateSV.log<br/>the log"/]
-  functional[/"cv6_functional.txt<br/>15 columns"/]
+  functional[/"cv6_functional.txt<br/>28 columns"/]
   external["AddExternalAnnotations"]
-  annotated[/"cv6_Annotated.txt, .xlsx<br/>and .json, 25 columns"/]
+  annotated[/"cv6_Annotated.txt, .xlsx<br/>and .json, 38 columns"/]
   run --> log
   run --> functional
   functional --> external
@@ -161,12 +164,12 @@ flowchart TB
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 
-The five files in `out/`. With `-c`, the functional file has 15 columns and the annotated files 25.
+The five files in `out/`. With `-c`, the functional file has 28 columns and the annotated files 38.
 
 | File | Holds |
 | --- | --- |
-| `cv6_functional.txt` | For each breakpoint, the gene, the transcript, the site and the kinase domain; for each SV, the `fusion` text. |
-| `cv6_Annotated.txt` | The same columns, then the 10 external columns. |
+| `cv6_functional.txt` | For each breakpoint, the gene, the transcript, the site and the kinase domain; for each SV, the `fusion` text; then the 13 appended columns. |
+| `cv6_Annotated.txt` | The same columns, with the 10 external columns before the appended ones. |
 | `cv6_Annotated.xlsx` | The same table, on the sheet `Annotated_SVs`. |
 | `cv6_Annotated.json` | The same table, as JSON. |
 | `cv6_iAnnotateSV.log` | The log of the run. |
@@ -191,6 +194,8 @@ The same row of `cv6_Annotated.txt` adds the external columns. `Cosmic_Fusion_Co
 | `gene1` | `gene2` | `Cosmic_Fusion_Counts` |
 | --- | --- | --- |
 | EWSR1 | ERG | 121 |
+
+The row ends with the 13 appended columns: its SV type, the c. position and cytoband of each breakpoint, its OncoKB status, and the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type` ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)).
 
 # Get started
 
@@ -218,7 +223,8 @@ pip install iAnnotateSV
 ```
 
 - The package needs Python 3.10, 3.11 or 3.12. `pyproject.toml` allows Python 3.10 and later, but the pinned pandas 2.2.2 has wheels for Python 3.12 at most. CI tests Python 3.10, 3.11 and 3.12.
-- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the transcript lists and the test SVs. A run downloads nothing.
+- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the cytobands, the MSK profile, the transcript lists and the test SVs. A run downloads no data. Its only network call is the OncoKB lookup, and only with a token ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)).
+- The wheel holds sv\_annotator's licence as `iAnnotateSV/licenses/sv_annotator-LICENSE.txt`.
 - The release workflow checks that the wheel is at most 90,000,000 bytes.
 
 ```bash
@@ -281,7 +287,7 @@ Next: [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-ru
 
 # Builds
 
-`-r` names the genome build: `hg19`, `hg38` or `hg18`. The build picks the transcript table and the repeat, DGV and UniProt files. Only hg19 has all of them.
+`-r` names the genome build: `hg19`, `hg38` or `hg18`. The build picks the transcript table and the repeat, DGV, UniProt and cytoband files. Only hg19 has all of them.
 
 | Data | File in `data/` | In a clone |
 | --- | --- | --- |
@@ -289,9 +295,10 @@ Next: [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-ru
 | Repeat file | `repeat_region/hg19_repeatRegion.tsv` | LFS |
 | DGV file | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | LFS |
 | UniProt file, read with `-c` | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | LFS |
+| Cytoband file | `cytoband/cytoband_hg19.tsv` | plain git |
 
 - Every external column can be filled.
-- Write chromosomes without `chr`, as `12`: with `chr`, the repeat and DGV columns are empty ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
+- Chromosomes can be written with or without `chr`, as `12` or `chr12`. Before 1.6.0, `chr` left the repeat and DGV columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 In a clone, fetch the four LFS files:
 
@@ -303,10 +310,12 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 | --- | --- | --- |
 | Transcript table | `references/hg38.sv.table.txt` | plain git |
 | Ensembl transcript table, for `--rna` with `-rf` | `references/ensembl_hg38.sv.table.txt.gz` | LFS |
+| Cytoband file | `cytoband/cytoband_hg38.tsv` | plain git |
 | Repeat, DGV and UniProt files | none |  |
 
 - The repeat and DGV columns are empty, and with `-c` the kinase-domain columns are empty. The run logs one warning for each missing file. hg38 gets these files in roadmap L4.
 - The COSMIC columns are filled: they do not depend on the build.
+- `cytoband1` and `cytoband2` are filled. The MSK profile places its kinase domains on hg38, so its `Note` can say whether a fusion keeps a kinase domain ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#kinase-domains>)).
 - The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)).
 
 In a clone, `-r hg38` needs no LFS file. For the Ensembl table, fetch one file:
@@ -318,9 +327,10 @@ git lfs pull --include "iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz
 | Data | File in `data/` | In a clone |
 | --- | --- | --- |
 | Transcript table | `references/hg18.sv.table.txt` | plain git |
-| Repeat, DGV and UniProt files | none |  |
+| Repeat, DGV, UniProt and cytoband files | none |  |
 
 - The repeat and DGV columns are empty, and with `-c` the kinase-domain columns are empty, as on hg38.
+- `cytoband1` and `cytoband2` are empty, and the run logs one warning.
 - In a clone, `-r hg18` needs no LFS file.
 
 ## Files that every build uses
@@ -329,6 +339,7 @@ These files are in plain git, so a clone has them without an LFS download:
 
 - the COSMIC files, `cosmic/cancer_gene_census.tsv` and `cosmic/cosmic_fusion_counts.tsv`;
 - the transcript lists in `canonicalInfo/`;
+- the MSK profile in `profiles/msk/`;
 - the test SVs in `test/`.
 
 A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
@@ -350,7 +361,7 @@ chr1    pos1    str1    chr2    pos2    str2
 12  12026474    0   12  12027168    1
 ```
 
-- Positions are 1-based. Write chromosomes without `chr` on hg19 ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
+- Positions are 1-based. Chromosomes can be written with or without `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 - `str1` and `str2` are [read strands](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#read-strand>): `0` top (plus, reference), `1` bottom (minus). They decide which gene is the 5′ partner of a fusion ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md>)).
 
 ## Run
@@ -369,9 +380,11 @@ The options of a DNA run:
 | `-i` | required | The SV table. |
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
-| `-c` | none: auto mode | A transcript list. Without it, the run takes the first transcript that covers each breakpoint ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
+| `-c` | none: auto mode | A transcript list. Without it, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
 | `-rf` | `data/references/BUILD.sv.table.txt` | Another transcript table. |
-| `-d` | `3000` | Has no effect: the promoter extension is switched off ([Promoter region](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#promoter-region>)). |
+| `-d` | `3000` | The promoter length: the bases upstream of each transcript's transcription start that count as its promoter. `0` turns promoters off ([Promoter](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#promoter-region>)). |
+| `--profile` | `msk` | The MSK profile's four report columns. `none` leaves them out ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)). |
+| `--oncokb-token` | `ONCOKB_TOKEN` | The OncoKB token. Without one, the OncoKB columns are empty ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 
 [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md>) lists every option.
@@ -382,7 +395,7 @@ The options of a DNA run:
 python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -ofp sample -o out  # (1)!
 ```
 
-1. No `-c`: the run takes the first transcript that covers each breakpoint. `sample_functional.txt` has 13 columns: the kinase-domain columns are absent.
+1. No `-c`: the run picks the transcript of each breakpoint itself. `sample_functional.txt` has 26 columns: the kinase-domain columns are absent.
 
 ```bash
 python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c my_transcripts.txt -ofp sample -o out  # (1)!
@@ -396,13 +409,19 @@ python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/canonicalInfo/cano
 
 1. Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `sample_functional.txt` and its log only ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)).
 
+```bash
+python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out  # (1)!
+```
+
+1. The MSK profile's transcript list, so that the MSK columns use sv\_annotator's transcripts ([Match sv\_annotator](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#match-sv_annotator>)).
+
 ## Read the output
 
-`sample_functional.txt` has the gene, transcript and site of each breakpoint, and the `fusion` text of each SV. `sample_Annotated.txt` adds the 10 external columns. [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md#read-one-row>) reads one row; [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
+`sample_functional.txt` has the gene, transcript and site of each breakpoint, and the `fusion` text of each SV. Then come 13 appended columns: the SV type, c. positions, cytobands and OncoKB status, and the MSK profile's report wording ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)). `sample_Annotated.txt` puts the 10 external columns before the appended ones. [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md#read-one-row>) reads one row; [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 # External annotations
 
-A run adds 10 columns from repeat, DGV and COSMIC files after the functional columns. With `-c`, it also adds two kinase-domain columns from a UniProt file, right after `site1` and `site2`.
+A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before the appended columns. With `-c`, it also adds two kinase-domain columns from a UniProt file, right after `site1` and `site2`.
 
 ## Sources
 
@@ -417,13 +436,16 @@ A run adds 10 columns from repeat, DGV and COSMIC files after the functional col
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
-- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
+- The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
 
 ## Kinase domains
 
 With `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads `canonicalInfo/canonical_transcripts.txt`. Without `-c`, the two columns are absent.
+
+- Only a row whose `fusion` names partners in braces, `{A:B}`, can get a value. Every other row, a row with `fusion` `-` included, gets two empty cells.
+- These columns are not the kinase sentence of the MSK profile's `Note`. The profile places its own kinase domains on the build in use, with or without `-c` ([Kinase domains](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#kinase-domains>)).
 
 ## Skip them
 
@@ -475,11 +497,149 @@ Each guide shows one kind of run, with the commands and what to check in the out
   ---
 
   The repeat, DGV, COSMIC and kinase-domain columns, and how to skip or add them.
+- **MSK profile and OncoKB**
+
+  ---
+
+  sv\_annotator's report wording, the fact columns, and an OncoKB token.
 - **Builds**
 
   ---
 
   hg19, hg38 and hg18: their files, their empty columns, and the LFS files of each.
+
+# MSK profile and OncoKB
+
+Add sv\_annotator's report wording and OncoKB's answer to each SV, and match sv\_annotator's output.
+
+## The appended columns
+
+A run appends 13 columns after all the other columns, 9 with `--profile none`, in `PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
+
+| Columns | Written |
+| --- | --- |
+| `svtype`, `cdna1`, `cdna2`, `cytoband1`, `cytoband2` | always |
+| `oncokb_known_fusion`, `oncokb_oncogenic`, `oncokb_highest_level` | always; empty without an OncoKB token |
+| `oncokb_source` | always; empty with `--profile none` and no OncoKB answer |
+| `Note`, `Annotation`, `Position`, `oncokb_sv_type` | with the MSK profile, the default |
+
+- The run computes all 13 on the transcript that it chose for each site, the one that `site1` and `site2` describe.
+- A row with a `-` breakpoint, such as one on chromosome `MT`, has all 13 cells empty.
+- [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#functional-columns>) gives the meaning of each column, with an example.
+
+## Choose the profile
+
+`--profile` names the wording profile:
+
+| Value | Effect |
+| --- | --- |
+| `msk` | The default. The run writes `Note`, `Annotation`, `Position` and `oncokb_sv_type` in sv\_annotator's wording. |
+| `none` | The run leaves out these four columns. The 9 fact columns stay. |
+
+The MSK profile's files are in `data/profiles/msk/` of the package: the transcript list, the hotspot and tumour-suppressor genes, the kinase domains and the OncoKB fusion list of January 2019 ([Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>)).
+
+## Match sv\_annotator
+
+The MSK columns describe the transcripts that the run picked. To use sv\_annotator's transcripts, give its list with `-c`:
+
+```bash
+python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out  # (1)!
+```
+
+1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#call-the-command-line>)). In a clone, the list is `iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`.
+2. The list names sv\_annotator's RefSeq transcript for each gene. Where cv6 names another transcript, the list takes cv6's.
+3. Without `-c`, the run picks each transcript itself ([Auto mode](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>)). With the MSK profile, the log then has one warning that prints the installed path of the list.
+4. In auto mode, the two coding breakpoints of an SV within one gene can fall on two transcripts of that gene. The four profile columns of that SV are then empty, and one warning says to give `-c` with one transcript of the gene that covers both (D16).
+5. With the list, a breakpoint that two listed genes cover takes the first gene with an exon, intron or UTR hit ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)). Where genes overlap, a gene and its site can differ from sv\_annotator's: on its test SV 37, `gene2` is MAP1A here and RNU6-28P in sv\_annotator's output.
+6. [`tests/fixtures/sv_annotator/known_differences.tsv`](<https://github.com/rhshah/iAnnotateSV/blob/develop/tests/fixtures/sv_annotator/known_differences.tsv>) lists every difference from sv\_annotator's own output in `Note`, `Annotation` and `Position`, on its 157 test SVs.
+
+## Promoters differ from sv\_annotator
+
+- A promoter is the `-d` bases upstream of a transcript's transcription start, 3000 by default. The site text gives the distance from the transcription start (D17, [Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)).
+- sv\_annotator called both flanks of a transcript a promoter, and measured the distance from `txStart`. So its promoter site text can differ:
+
+  - a breakpoint past a gene's 3′ end is not a promoter here;
+  - a promoter of a `-` gene can read `Promoter of TERT(-):6bp from tx start` here, where sv\_annotator printed `42Kb`.
+- sv\_annotator counted every promoter as part of its gene in the `fusion` text. Here, between two genes, a promoter on the side that keeps the gene's 5′ end is no fusion partner, and the row's `fusion` is `-` (D19). The exception is a breakpoint that another transcript of the gene, on the same chromosome and strand, holds in its body ([A promoter on the 5′ side](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#promoter-on-the-5-side>)).
+- `Note`, `Annotation` and `Position` do not change with D19.
+
+## When the profile columns are empty
+
+The four profile columns are empty, and the log has one warning that names the SV, in each case where sv\_annotator stopped:
+
+- neither gene is on the MSK panel;
+- no breakpoint is both on the panel and coding;
+- a translocation site has no single cytoband;
+- a coding site has no transcript model, or no exon or intron number;
+- the `fusion` text names other genes;
+- the CDKN2A isoforms are not resolved.
+
+Two more cases are new in iAnnotateSV:
+
+- a coding site in a kinase gene whose kinase domain is not placed ([Kinase domains](<#kinase-domains>));
+- an SV with both breakpoints coding in one gene, but on two of its transcripts ([Match sv\_annotator](<#match-sv_annotator>)).
+
+## Kinase domains
+
+- The MSK profile holds the kinase domain of each kinase gene as coding c. numbers, in `profiles/msk/kinase_domains_cds.tsv`.
+- Once per run, the run places each domain on the build in use, on the transcript that the profile names for the gene. So the kinase sentence of the `Note` works on hg19 and on hg38.
+- Where the transcript table in use lacks that transcript, as the Ensembl table of the [RNA workflow](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) does, the run places the domain on the RefSeq table of the build, `references/BUILD.sv.table.txt`.
+- A RefSeq table that is missing, or a Git LFS pointer in a clone without LFS, is skipped with one warning that names it. The run goes on.
+- Where neither table has the transcript, the domain is not placed. An SV with a coding site in that gene gets empty profile columns, and one warning says to give `-rf` a table that has the transcript.
+- These domains are not the `kinase_domain1` and `kinase_domain2` columns. Those come from the UniProt file, with `-c` only ([Kinase domains](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#kinase-domains>)).
+
+## Give an OncoKB token
+
+The three OncoKB value columns need an OncoKB API token. Set it in the environment variable `ONCOKB_TOKEN`:
+
+```bash
+read -rs ONCOKB_TOKEN && export ONCOKB_TOKEN  # (1)!
+python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out
+```
+
+1. Reads the token without showing it, so it stays out of the terminal and the shell history.
+2. `--oncokb-token TOKEN` gives the token on the command line instead. Without it, the run reads `ONCOKB_TOKEN`.
+3. The run never logs the token, and no message quotes it.
+4. `--oncokb-url` names the OncoKB endpoint, `https://www.oncokb.org/api/v1/annotate/structuralVariants` by default. The URL must start with `https://`. Any other URL stops the run before it writes anything, and the message quotes neither the URL nor the token.
+5. One OncoKB lookup covers the run: the unique queries, 100 to a request.
+6. A failed request leaves the OncoKB columns of its rows empty, and the log has one warning.
+7. OncoKB is the only network call of a run.
+
+### What a query sends
+
+Each query holds only these four values:
+
+- the two gene names: the partners in `{A:B}` of the `fusion` text, else `gene1` and `gene2`;
+- the SV type, the value of `svtype`;
+- whether iAnnotateSV calls the SV a functional fusion: `fusion` starts with `Protein Fusion` or `Transcript Fusion`;
+- the query's index in its request, 0 to 99.
+
+A query holds no position and no sample or patient identifier.
+
+### Without a token
+
+- `oncokb_known_fusion`, `oncokb_oncogenic` and `oncokb_highest_level` are empty, and the log has one warning.
+- With the MSK profile, `oncokb_source` is `fallback-2019-01`. The MSK wording then reads the known fusions from the bundled OncoKB list of January 2019, `profiles/msk/oncokb_fusions_2019-01.tsv`.
+- The goldens and the [first run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-run/index.md>) are made without a token.
+
+## The SV type
+
+- `svtype` is `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`.
+- The run takes it from the SV table's `SV_Type` column, or else its `svtype` column, when the value is a known type ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#rules>)). Otherwise it infers the type from the chromosomes and the read strands.
+- The MSK wording and the OncoKB query use the same value.
+
+## Builds
+
+- hg19 and hg38 have a cytoband file, so `cytoband1` and `cytoband2` are filled on both. hg18 has none: the two columns are empty, and the log has one warning.
+- On hg38, the repeat, DGV and UniProt kinase-domain columns stay empty until roadmap L4 ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). The MSK profile's kinase domains are placed on hg38 as on hg19.
+
+## Credit
+
+The wording rules, the MSK profile lists and the hg19 cytobands come from [sv\_annotator](<https://github.com/andurill/sv_annotator>), commit `de479f1`, under the MIT License ([Third-party licences](<https://rhshah.github.io/iAnnotateSV/dev/about/index.md#third-party-licences>)).
+
+## For agents
+
+The rule file [`output-contract.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/output-contract.md>) states the appended columns, and [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) what an OncoKB query sends.
 
 # RNA fusions
 
@@ -528,13 +688,15 @@ EML4    ENST00000318522.14  fusion_1A
 ALK ENST00000389048 fusion_1B
 ```
 
-The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. The tests check the site and fusion texts of this SV on three Ensembl hg38 transcripts, in `tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column `rna` is `1` for a run with `--rna` and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
+The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. `rna_functional.txt` ends with the 13 appended columns, the MSK profile's included ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)).
+
+The tests check the site and fusion texts of this SV on three Ensembl hg38 transcripts, in `tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column `rna` is `1` for a run with `--rna` and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
 
 ```text
-chrom   pos rna match   expected    why
-2   42295516    1   exact   Junction of EML4(+): after exon 13  D2
-2   29223528    1   exact   Junction of ALK(-): before exon 20  D2
-2   42295516    0   exact   Exon 13 of EML4(+)  guard: DNA mode
+chrom   pos rna match   expected    intron  why
+2   42295516    1   exact   Junction of EML4(+): after exon 13  13  D2
+2   29223528    1   exact   Junction of ALK(-): before exon 20  19  D2; D18: a junction on a - transcript faces intron 19
+2   42295516    0   exact   Exon 13 of EML4(+)      guard: DNA mode
 ```
 
 The rows of `tests/cases/fusions.tsv`:
@@ -547,9 +709,17 @@ chrom1  pos1    str1    chrom2  pos2    str2    rna expected    why
 
 With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons, and the fusion is `mid-exon`.
 
+## Without `-c`
+
+Without `-c`, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). So a junction comes before an intron of another transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `ENST00000318522` and `ENST00000389048`, and gets its MSK columns.
+
+- The MSK columns need no `-c` in an RNA run.
+- With `-c` and the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, each breakpoint falls back to its transcript with the lowest zone, and the run logs one warning for each. The list names RefSeq transcripts, which the Ensembl table lacks.
+- An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
+
 > [!WARNING]
 >
-> Without `-c`, the run takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). The Ensembl table lists many transcripts per gene. The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
+> The Ensembl table lists many transcripts per gene. The transcript that auto mode picks can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file for RNA calls when the transcript matters.
 
 ## Junctions
 
@@ -568,7 +738,9 @@ Without `--no-external`, an hg38 run also writes `rna_Annotated.txt`, `.xlsx` an
 - `DGv_Name-DGv_VarType-site1` and `-site2`;
 - with `-c`, `kinase_domain1` and `kinase_domain2`.
 
-The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
+The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). hg38 gets these files in roadmap L4.
+
+The appended columns do not need those files. hg38 has a cytoband file, so `cytoband1` and `cytoband2` are filled. The MSK profile places its kinase domains from the RefSeq table of the build, so an EML4 to ALK call on the Ensembl table gets its `Note`, `Annotation` and `Position` ([Kinase domains](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#kinase-domains>)).
 
 # Transcripts
 
@@ -579,10 +751,10 @@ The run describes each breakpoint on one transcript. It picks that transcript in
 ```
 flowchart TB
   accTitle: How the run picks the transcript of a breakpoint
-  accDescr: Without -c, the run takes the first transcript that covers the breakpoint. With a breakpoint transcript file, it takes the transcript listed for the breakpoint id when that transcript covers the breakpoint. With a gene list, it takes the one transcript listed for the gene when it covers the breakpoint. In every other case it takes the covering transcript with the lowest zone code.
+  accDescr: Without -c, the run takes the covering transcript with the lowest zone code, then the nearest site, then the first in the table. With a breakpoint transcript file, it takes the transcript listed for the breakpoint id when that transcript covers the breakpoint. With a gene list, it takes the one transcript listed for the gene when it covers the breakpoint. In every other case it takes the covering transcript with the lowest zone code.
   bp(["Breakpoint and the<br/>transcripts that cover it"]):::breakpoint
   mode{"-c file?"}
-  auto["First covering transcript"]
+  auto["Lowest zone code,<br/>then nearest site"]
   id{"Its id is listed and<br/>the transcript covers it?"}
   gene{"Its gene lists one transcript<br/>and that transcript covers it?"}
   listed["The listed transcript"]:::exon
@@ -599,15 +771,18 @@ flowchart TB
   classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
 ```
 
-The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR and 4 5′-UTR, so the lowest code prefers an exon.
+The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR, 4 5′-UTR and 5 promoter, so the lowest code prefers an exon.
 
-- A transcript covers a breakpoint when the breakpoint lies between its start and its end.
-- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR. Among transcripts with the same code, the first one in the table wins.
-- A breakpoint outside every transcript is [intergenic](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
+- A transcript covers a breakpoint when the breakpoint lies in the transcript or in its [promoter](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>), the `-d` bases upstream of its transcription start.
+- The lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) prefers an exon, then an intron, then a 3′-UTR, then a 5′-UTR, then a promoter. With `-c`, among transcripts with the same code, the first one in the table wins.
+- A breakpoint outside every transcript and every promoter is [intergenic](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#intergenic>): its site names the nearest transcript, with or without `-c`.
 
 ## Auto mode
 
-Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). The rule that should take the one with the smallest distance fails, which is an open defect.
+Without `-c`, the run is in auto mode. For each breakpoint, it takes the covering transcript with the lowest zone code, then the one with the smallest distance in that zone, then the first in the table ([Transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>)). An exon has no distance, so among exon hits the first in the table wins.
+
+- Each breakpoint is picked on its own. So the two coding breakpoints of an SV within one gene can fall on two transcripts of that gene. The MSK profile columns of that SV are then empty, with one warning ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#match-sv_annotator>)).
+- From 1.3.0 to 1.5.0, the distance rule failed on pandas 2, and every breakpoint took the first covering transcript in the table (D16). In `data/test/bigTestData.txt`, 13 of the 132 SVs now name another transcript. Runs with `-c` do not change.
 
 The same SV gives different transcripts in the two goldens. Without `-c`, row 41 of `tests/fixtures/golden/hg19_auto_functional.tsv`:
 
@@ -620,6 +795,8 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 | `gene1` | `transcript1` | `site1` |
 | --- | --- | --- |
 | EWSR1 | NM\_013986 | Intron of EWSR1(+):131bp after exon 11 |
+
+All four EWSR1 transcripts that cover breakpoint 1 put it in an intron, 131 bases after an exon. On that tie, auto mode takes the first of them in the table, `NM_001163285`. The cv6 list names `NM_013986`.
 
 Give `-c` when the transcript matters, as it does for a report.
 
@@ -645,7 +822,8 @@ ACVR1   NM_001111067
 - The first line is read as a line of the list too. Its header must not have a column named `id`, or the file is read as a breakpoint transcript file.
 - A gene with more than one transcript on its line gets the covering transcript with the lowest zone code, as an unlisted gene does.
 - A listed transcript that does not cover the breakpoint gets the lowest zone code too, and the run logs a warning that names it.
-- A breakpoint that two listed genes cover takes the first of them in the table.
+- A breakpoint that two listed genes cover takes the first of them in the table that has an exon, intron or UTR hit. A listed gene whose only hit is a promoter is taken only when no candidate has such a hit (D17).
+- Within the chosen gene, its listed transcript wins over every other candidate, even where the breakpoint is in the listed transcript's promoter. With cv6, hg19 position 11:2163205 is `Promoter of IGF2(-):851bp from tx start`, where 1.5.0 gave a 3′-UTR of INS-IGF2.
 
 `-a` has no effect: auto mode is on without `-c` and off with it.
 
@@ -766,7 +944,7 @@ How `PredictFunctionForSV` writes the `fusion` text of a pair, and when the text
 ```
 flowchart TB
   accTitle: How the fusion text is decided
-  accDescr: A breakpoint is active when it is in an exon, an intron or a 5-prime UTR, and it matches when its read strand agrees with its transcript strand. If both breakpoints are active and match, the text is Antisense Fusion. If one does and the other is active, the text depends on whether the genes are the same and on the zones. Otherwise the text is a dash.
+  accDescr: A breakpoint is active when it is in an exon, an intron, a 5-prime UTR or a promoter, except a promoter on the matching side between two genes, and it matches when its read strand agrees with its transcript strand. If both breakpoints are active and match, the text is Antisense Fusion. If one does and the other is active, the text depends on whether the genes are the same and on the zones. Otherwise the text is a dash.
   q1{"Active and<br/>matching?"}
   antisense["Antisense Fusion"]
   none["-"]
@@ -796,20 +974,21 @@ flowchart TB
 
 The decision in `PredictFunctionForSV`. `TYPE` is Deletion, Duplication or Inversion, from the read strands. `{A:B}` names the 5′ partner first.
 
-`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
+`PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the breakpoint active: in an exon, an intron, a 5′-UTR or a promoter? Does its read strand match its transcript strand ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>))? The answers, the gene names and the zones then pick the text. Only a pair of intron breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
 
 ## Active and matching
 
 | Zone | Active |
 | --- | --- |
 | 1 exon, 2 intron, 4 5′-UTR | yes |
+| 5 promoter | yes, except between two genes on the matching side ([below](<#promoter-on-the-5-side>)) |
 | 3 3′-UTR, 0 intergenic | no |
 
 A breakpoint matches when its transcript is `+` and its read strand is `0`, or its transcript is `-` and its read strand is `1`. The matching gene keeps its 5′ part at the junction.
 
 - **Both breakpoints active and matching:** `Antisense Fusion`.
 - **One active and matching, the other active:** the text below.
-- **Anything else:** `-`. This covers a pair where one breakpoint is in a 3′-UTR or intergenic.
+- **Anything else:** `-`. This covers a pair where one breakpoint is in a 3′-UTR, is intergenic, or is a [promoter on the 5′ side](<#promoter-on-the-5-side>) between two genes.
 
 ## Same gene
 
@@ -831,6 +1010,8 @@ Then the zones pick the text:
 
 `N` is the number of exons between the two introns.
 
+The intron numbers follow the transcript: intron `i` lies between exons `i` and `i+1`. Before 1.6.0, the number was one too high on a `-` transcript (D18). It is not an output column, and the site text was right. For two breakpoints in transcripts of one strand the error cancelled, so only two introns of transcripts of opposite strands that share a gene name could get another text.
+
 > [!NOTE]
 >
 > **An inversion inside one gene**
@@ -848,6 +1029,29 @@ The genes are partners. The partner that matches is the 5′ partner; it comes f
 | any other pair, such as an intron and a 5′-UTR | `Transcript Fusion {A:B}` |
 
 The `Protein Fusion` texts have two spaces before `{`. The code writes them that way, and the output keeps them.
+
+## A promoter on the 5′ side
+
+Between two genes, a promoter breakpoint on the matching side is no fusion partner (D19). The read that matches its transcript keeps the gene's 5′ end ([Match](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>)). At a promoter, that piece holds only DNA upstream of the transcript. The transcription start and the exons go to the other piece. So that breakpoint is not active, and the row's `fusion` is `-`.
+
+- The exception: another transcript of the same gene, on the same chromosome and strand, holds the breakpoint between its `txStart` and `txEnd`. The side then counts as before. This happens only with `-c` or a breakpoint transcript file: without `-c`, a hit in a transcript's body is picked before a promoter.
+- A promoter on the other side, the 3′ partner, counts, as in a promoter swap.
+- A promoter within one gene counts: a deletion from a gene's promoter into its intron stays `Deletion within transcript`.
+- The gene, transcript and site columns still describe the chosen transcript.
+- With `-c`, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an OncoKB token, its query says that the SV is not a functional fusion.
+
+`processSV` finds the exception with `geneBodyHolds`, and passes it to `PredictFunctionForSV` as `isoformBody1` and `isoformBody2`. They matter only for a promoter site. A caller that leaves them `False` gets no fusion for a promoter on the 5′ side between two genes.
+
+> [!NOTE]
+>
+> **Example**
+>
+> Row 112 of `tests/fixtures/golden/hg19_auto_functional.tsv`, with its header. SNAR-E is on the `-` strand and `str1` is `1`, so breakpoint 1 matches. It is in SNAR-E's promoter, so that piece keeps only DNA upstream of SNAR-E. CASP8 is on `+` with `str2` `1`, so it does not match. The `fusion` is `-`. With promoters back (D17) and no D19 rule, the row read `Transcript Fusion {SNAR-E:CASP8}`.
+>
+> ```text
+> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion  svtype  cdna1   cdna2   cytoband1   cytoband2   oncokb_known_fusion oncokb_oncogenic    oncokb_highest_level    oncokb_source   Note    Annotation  Position    oncokb_sv_type
+> 19  47336724    1   2   202146650   1   SNAR-E  NR_024258   Promoter of SNAR-E(-):3Kb from tx start CASP8   NM_033355   Intron of CASP8(+):3Kb before exon 9    -   TRANSLOCATION   chr19:g.47336724    c.803-2889  q13.32  q33.1               fallback-2019-01    Note: The CASP8 rearrangement is a translocation with a breakpoint in intron 8. Functional significance is undetermined.    CASP8 (NM_033355) rearrangement: t(2;19)(q33.1;q13.32)(chr2:g.202146650::chr19:g.47336724)  intron 8    
+> ```
 
 ## Frame
 
@@ -867,7 +1071,7 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 | 0 | Intron of EWSR1(+):131bp after exon 10 | 0 | Intron of ERG(-):394bp after exon 4 | Protein Fusion: in frame {EWSR1:ERG} |
 | 1 | Intron of GLTSCR1L(+):7Kb before exon 6 | 0 | Intron of REL(+):47bp after exon 4 | Protein Fusion: out of frame {REL:GLTSCR1L} |
 | 0 | Exon 28 of ROS1(-) | 0 | Intron of SLC35F1(+):104Kb after exon 1 | Protein Fusion: mid-exon {SLC35F1:ROS1} |
-| 1 | Intron of PTPRD(-):4Kb after exon 10 | 1 | 5'-UTR of LINC00486(+):62Kb before coding start | Transcript Fusion {PTPRD:LINC00486} |
+| 1 | Intron of PTPRD(-):83bp after exon 24 | 1 | 5'-UTR of LINC00486(+):62Kb before coding start | Transcript Fusion {PTPRD:LINC00486} |
 | 0 | Intron of PIK3CD(+):86bp after exon 19 | 0 | Intron of PIK3CD(+):87bp after exon 20 | Antisense Fusion |
 | 0 | Intron of ETV6(+):4Kb after exon 5 | 1 | Intron of ETV6(+):4Kb after exon 5 | Deletion within intron |
 | 0 | Intron of RET(+):164bp before exon 18 | 1 | Intron of RET(+):464bp after exon 18 | Deletion of 1 exon : out of frame |
@@ -925,15 +1129,16 @@ The steps of one run, from the SV file to the output files, and what each step w
 ```
 flowchart TB
   accTitle: The steps of one run
-  accDescr: main reads the transcript table and the SV file. For each breakpoint, AnnotateEachBreakpoint finds the transcripts that hold it and their zones. Without -c, FindATranscript describes the first one; with -c, FindAllTranscripts describes each and FindCT picks one. PredictFunctionForSV writes the fusion text, and with -c AnnotationForKinaseDomain adds two columns. main writes PREFIX_functional.txt; unless --no-external is given, AddExternalAnnotations adds ten columns and writes the PREFIX_Annotated files.
+  accDescr: main reads the transcript table and the SV file. For each breakpoint, AnnotateEachBreakpoint finds the transcripts that hold it in their body or promoter, and their zones. Without -c, FindATranscript describes the one with the lowest zone, then the nearest site; with -c, FindAllTranscripts describes each and FindCT picks one. PredictFunctionForSV writes the fusion text, and with -c AnnotationForKinaseDomain adds two columns. AnnotateFactsAndProfile appends the fact and MSK profile columns. main writes PREFIX_functional.txt; unless --no-external is given, AddExternalAnnotations adds ten columns before the appended ones and writes the PREFIX_Annotated files.
   sv[/"SV file, -i"/]
-  ref[/"Transcript table, -r or -rf<br/>ToOneBased: starts + 1"/]
+  ref[/"Transcript table, -r or -rf<br/>ToOneBased: starts + 1<br/>ExtendPromoterRegion: + promoter"/]
   zones["AnnotateEachBreakpoint<br/>transcripts that hold the position, zone of each"]:::breakpoint
   mode{"-c given?"}
-  auto["FindATranscript<br/>first transcript, describe_site"]:::breakpoint
+  auto["FindATranscript<br/>lowest zone, nearest site, describe_site"]:::breakpoint
   listed["FindAllTranscripts: describe_site on each<br/>FindCT: the listed transcript, else the lowest zone"]:::breakpoint
   fusion["PredictFunctionForSV<br/>fusion text of the pair"]
   kinase["AnnotationForKinaseDomain<br/>kinase_domain1, kinase_domain2"]
+  facts["AnnotateFactsAndProfile<br/>fact, OncoKB and MSK columns"]
   functional[/"PREFIX_functional.txt"/]
   external["AddExternalAnnotations<br/>repeat, COSMIC and DGV columns"]
   annotated[/"PREFIX_Annotated.txt, .xlsx, .json"/]
@@ -944,9 +1149,10 @@ flowchart TB
   mode -->|"yes"| listed
   auto --> fusion
   listed --> fusion
-  fusion -->|"without -c"| functional
+  fusion -->|"without -c"| facts
   fusion -->|"with -c"| kinase
-  kinase --> functional
+  kinase --> facts
+  facts --> functional
   functional -->|"without --no-external"| external
   external --> annotated
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
@@ -954,50 +1160,49 @@ flowchart TB
 
 The steps of a run. The steps in the breakpoint colour run once for each breakpoint, twice for each SV row. Files are parallelograms. The log, `PREFIX_iAnnotateSV.log`, is opened first and is not shown.
 
-`main` reads the transcript table and the SV file. For each SV row it annotates the two breakpoints in the same way: it finds the transcripts that hold the position, gives each a zone, picks one transcript and writes its site text. `PredictFunctionForSV` then writes the `fusion` text of the pair. `main` writes `PREFIX_functional.txt`. `AddExternalAnnotations` adds ten columns and writes the three `PREFIX_Annotated` files, unless the run has `--no-external`.
+`main` reads the transcript table and the SV file. For each SV row it annotates the two breakpoints in the same way: it finds the transcripts that hold the position, gives each a zone, picks one transcript and writes its site text. `PredictFunctionForSV` then writes the `fusion` text of the pair. `AnnotateFactsAndProfile` appends the fact columns and the MSK profile's columns, and `main` writes `PREFIX_functional.txt`. `AddExternalAnnotations` adds ten columns before the appended ones and writes the three `PREFIX_Annotated` files, unless the run has `--no-external`.
 
 ## Before the first SV
 
-1. `main` parses the options. A run that passes `-p` stops here, before it writes anything: plotting was removed in 1.5.0.
+1. `main` parses the options. A run that passes `-p` stops here, before it writes anything: plotting was removed in 1.5.0. So does a run whose `--oncokb-url` does not start with `https://`, or whose `-d` is negative or not a whole number.
 2. It opens the log, `DIR/PREFIX_iAnnotateSV.log`.
-3. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
-4. It fills each data path that is not given with a package file. The transcript table and the repeat, DGV and UniProt files follow the build that `-r` names. The COSMIC files are the same for every build. A missing default repeat, DGV or UniProt file logs one warning, and its columns are written empty. The UniProt warning needs `-c`. With `--no-external`, there are no such warnings.
-5. It reads the transcript table and adds 1 to every start with `helper.ToOneBased` ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#genepred-starts>)).
-6. It calls `helper.ExtendPromoterRegion`. The function copies `txStart` and `txEnd` into `geneStart` and `geneEnd`, and does nothing else. So `-d` has no effect, and no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
-7. It reads the SV file ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
+3. It loads the profile that `--profile` names, `msk` by default, and takes the OncoKB token from `--oncokb-token`, else `ONCOKB_TOKEN`. It logs one warning when there is no token, and, with the MSK profile and no `-c`, one warning that prints the path of the MSK transcript list. It never logs the token.
+4. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
+5. It fills each data path that is not given with a package file. The transcript table and the repeat, DGV, UniProt and cytoband files follow the build that `-r` names. The COSMIC files are the same for every build. A missing default repeat, DGV or UniProt file logs one warning, and its columns are written empty. The UniProt warning needs `-c`. With `--no-external`, there are no such warnings. A build with no cytoband file, hg18, logs one warning.
+6. It reads the transcript table and adds 1 to every start with `helper.ToOneBased` ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#genepred-starts>)).
+7. It calls `helper.ExtendPromoterRegion`. The function sets each transcript's span, `geneStart` to `geneEnd`, to the transcript plus its promoter: the `-d` bases upstream of the transcription start, before `txStart` on `+` and after `txEnd` on `-`. `-d 0` adds none ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)).
+8. It reads the SV file ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
 
 ## Each breakpoint
 
 `processSV` annotates the two breakpoints of a row one after the other. With `-c`, it reads the `-c` file first.
 
-1. `AnnotateEachBreakpoint` keeps the transcripts whose `txStart` to `txEnd` holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
+1. `AnnotateEachBreakpoint` keeps the transcripts whose span, `geneStart` to `geneEnd`, holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
 
-   - A position that no transcript holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>)).
+   - A position that no transcript or promoter holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>)).
    - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The breakpoint gets `-` as its gene, transcript and site (D6).
 2. One transcript is picked:
 
-   - Without `-c` (auto mode), `FindATranscript` takes the first transcript that holds the position, in the order of the transcript table, and describes it.
+   - Without `-c` (auto mode), `FindATranscript` takes the transcript with the lowest zone code, then the smallest distance in that zone, then the first in the table, and describes it. From 1.3.0 to 1.5.0 the distance rule failed on pandas 2, and the first transcript was taken (D16).
    - With `-c`, `FindAllTranscripts` describes every transcript that holds the position. `FindCT` then picks the transcript that the file lists for the breakpoint id or for the gene. When the file lists none that holds the position, it picks the transcript with the lowest zone code ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
-3. `describe_site` writes the site text, the intron number and the intron frame of the transcript ([Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>)).
-
-> [!WARNING]
->
-> Auto mode is meant to pick the transcript with the smallest distance. That rule calls `Series.idxmin(axis=1)`, which raises an error on pandas 2, and the code then takes the first transcript. This is an open defect. It has no defect ID yet.
+3. `describe_site` writes the site text, the intron number and the intron frame of the transcript ([Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>)). It also returns the label of the transcript's row in the table. With `-c`, `FindCT` returns the label of the row it picked, from its `rowList`.
 
 ## The pair
 
+- `processSV` asks, for each breakpoint, whether another transcript of its gene, on the same chromosome and strand, holds it in its body (`geneBodyHolds`). It passes the answers to `PredictFunctionForSV` as `isoformBody1` and `isoformBody2`. They matter only for a promoter site ([A promoter on the 5′ side](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#promoter-on-the-5-side>)).
 - `PredictFunctionForSV` turns the two annotated breakpoints into the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)). A row with a `-` breakpoint gets `-`.
-- With `-c`, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2` before `main` writes the file. With `--no-external` as well, the two columns are present and empty.
+- With `-c`, `AnnotationForKinaseDomain.run` adds `kinase_domain1` and `kinase_domain2`. With `--no-external` as well, the two columns are present and empty.
+- `AnnotateFactsAndProfile.run` appends the 9 fact columns and, unless `--profile none`, the 4 MSK profile columns. It reads each site's transcript by the row label that step 3 returned, so the facts and the wording describe the same row as `site1` and `site2`. With a token, one OncoKB lookup covers the whole run ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)).
 
 ## Files
 
 | Step | Writes |
 | --- | --- |
 | `main`, first | `PREFIX_iAnnotateSV.log` |
-| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with `-c` |
-| `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with `-c` |
+| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with `-c`, then the 13 appended columns (9 with `--profile none`) |
+| `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with `-c`, then the same appended columns |
 
-`AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
+`AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns, before the appended ones. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
 
 ## Example
 
@@ -1015,13 +1220,13 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 | --- | --- | --- | --- | --- |
 | NM\_013986 | Intron of EWSR1(+):131bp after exon 11 | NM\_004449 | Intron of ERG(-):394bp after exon 6 | Protein Fusion: in frame {EWSR1:ERG} |
 
-- Four EWSR1 transcripts hold the first breakpoint. Auto mode takes the first of them in the table, `NM_001163285`. The cv6 list names `NM_013986`.
+- Four EWSR1 transcripts hold the first breakpoint. In all four it is in an intron, 131 bases after an exon. On that tie, auto mode takes the first of them in the table, `NM_001163285`. The cv6 list names `NM_013986`.
 - The two transcripts number their exons differently, so the site text says `exon 10` in one run and `exon 11` in the other. The distance, `131bp`, is the same.
 - The `fusion` text is the same in both runs.
 
 ## For agents
 
-The rule file [`architecture.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md>) states this flow for agents. The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
+The rule file [`architecture.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md>) states this flow for agents. The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AnnotateFactsAndProfile.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateFactsAndProfile.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
 
 # Sites and zones
 
@@ -1031,7 +1236,7 @@ Each breakpoint gets a zone code and a site text for the transcript that holds i
 
 The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding exon. The short bars show the distance in each site text. The transcript is made up; the site texts are what the code prints for it.
 
-`AnnotateEachBreakpoint` keeps every transcript whose `txStart` to `txEnd` holds the breakpoint. For each one, it finds the zone: exon, intron, 3′-UTR or 5′-UTR. A breakpoint that no transcript holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
+`AnnotateEachBreakpoint` keeps every transcript that holds the breakpoint in its body, `txStart` to `txEnd`, or in its [promoter](<#promoters>). For each one, it finds the zone: exon, intron, 3′-UTR, 5′-UTR or promoter. A breakpoint that no transcript or promoter holds is intergenic. After the run picks a transcript ([Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>)), `describe_site` writes the site text. The text names the gene, the transcript strand, and an exon number, a distance or both. All positions here are 1-based ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md>)).
 
 ## Zones
 
@@ -1041,18 +1246,12 @@ The zones of a plus-strand transcript. Thin boxes are UTR, tall boxes are coding
 | 2 | intron | between two exons, inside the coding region; also an RNA junction ([below](<#rna-junctions>)) |
 | 3 | 3′-UTR | after `cdsEnd` on a `+` transcript; before `cdsStart` on a `-` transcript |
 | 4 | 5′-UTR | before `cdsStart` on a `+` transcript; after `cdsEnd` on a `-` transcript |
-| 5 | promoter | never: a transcript is kept only when the breakpoint is between `txStart` and `txEnd` |
-| 0 | intergenic | no transcript holds the breakpoint |
+| 5 | promoter | within `-d` bases upstream of the transcription start: before `txStart` on a `+` transcript; after `txEnd` on a `-` transcript ([below](<#promoters>)) |
+| 0 | intergenic | no transcript or promoter holds the breakpoint |
 
 The tests run in this order: promoter, UTR, exon, intron. So a breakpoint in an intron inside the UTR is in the UTR zone, and its site text gives no intron.
 
-The zone code is not an output column. It picks the transcript with `-c` (the lowest code wins), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
-
-> [!NOTE]
->
-> **No promoter zone**
->
-> `-d` is meant to extend each transcript by a promoter region. `helper.ExtendPromoterRegion` does not extend it, so `-d` has no effect and zone 5 never occurs ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
+The zone code is not an output column. It picks the transcript (the lowest code wins, [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)), and it decides the `fusion` text ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
 ## Site text
 
@@ -1065,7 +1264,7 @@ Every form that `describe_site` and `AnnotateEachBreakpoint` write. `GENE(s)` is
 | 2 junction, with `--rna` | `Junction of GENE(s): after exon N` or `Junction of GENE(s): before exon N` |
 | 3 3′-UTR | `3'-UTR of GENE(s):D after coding stop` |
 | 4 5′-UTR | `5'-UTR of GENE(s):D before coding start` |
-| 5 promoter | `Promoter of GENE(s):D from tx start` (never written) |
+| 5 promoter | `Promoter of GENE(s):D from tx start` |
 | 0 intergenic | `IGR: D before GENE(s)` or `IGR: D after GENE(s)` |
 
 - Exon numbers follow the transcript, from its 5′ end. On a `-` transcript, exon 1 is the exon with the highest position.
@@ -1078,14 +1277,41 @@ The distance `D` is a count of bases.
 
 - **Intron.** Between exon `k` and exon `k+1` in position order, `d1 = pos - exonEnds[k]` and `d2 = exonStarts[k+1] - pos`. The nearer exon names the site. On a tie, the exon at `exonStarts[k+1]` names it. Below 1,000 bases the text gives the exact count, and it is the HGVS intron offset: `Intron of ERBB3(+):84bp before exon 24` is `c.N-84` in HGVS.
 - **3′-UTR and 5′-UTR.** The distance to the coding region: `pos - cdsEnd` after it, `cdsStart - pos` before it. It counts every base in between, intron bases too. So it is not the HGVS `c.-N` or `c.*N` number, which counts only transcript bases.
+- **Promoter.** The distance from the transcription start: `txStart - pos` on a `+` transcript and `pos - txEnd` on a `-` transcript. The base next to the transcription start is at distance 1.
 - **Intergenic.** `txStart - pos` to a transcript that starts after the breakpoint (`before`), and `pos - txEnd` to one that ends before it (`after`). `before` and `after` follow position order, not the transcript strand. The nearest transcript wins; on a tie, `before` wins.
 - **Exon and junction.** No distance.
 
 `helper.bp2str` writes the distance as whole numbers: in `bp` below 1,000 bases, in `Kb` from 1,000 bases and in `Mb` from 1,000,000 bases. It rounds to the nearest whole number, and an exact half goes to the even number: 1,500 bases is `2Kb` and 2,500 bases is `2Kb`.
 
+## Promoters
+
+A transcript's promoter is the `-d` bases upstream of its transcription start, 3000 by default ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)):
+
+| Transcript strand | Promoter, 1-based and closed |
+| --- | --- |
+| `+` | `txStart - d` to `txStart - 1` |
+| `-` | `txEnd + 1` to `txEnd + d` |
+
+- `helper.ExtendPromoterRegion` adds the promoter to each transcript's span, `geneStart` to `geneEnd`. `AnnotateEachBreakpoint` keeps a transcript when that span holds the breakpoint.
+- The downstream flank, past a transcript's 3′ end, is never a promoter. A breakpoint there is intergenic, or a site of another transcript.
+- A promoter has the highest zone code, 5. So an exon, intron or UTR of any transcript wins over another transcript's promoter in auto mode. With `-c`, a listed transcript wins even at its promoter ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)).
+- `-d 0` turns promoters off.
+- From 2017 to 1.5.0, `helper.ExtendPromoterRegion` copied `txStart` and `txEnd` and added nothing, so `-d` had no effect and zone 5 never occurred (D17).
+
+> [!NOTE]
+>
+> **Example**
+>
+> Row 4 of `tests/fixtures/golden/hg19_auto_functional.tsv`, with its header. C1orf229 is on the `-` strand, so its promoter lies after its `txEnd`. Breakpoint 2 is in that promoter, `Promoter of C1orf229(-):2Kb from tx start`. Before 1.6.0 the site was intergenic.
+>
+> ```text
+> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion  svtype  cdna1   cdna2   cytoband1   cytoband2   oncokb_known_fusion oncokb_oncogenic    oncokb_highest_level    oncokb_source   Note    Annotation  Position    oncokb_sv_type
+> 1   247249102   1   1   247277472   1   ZNF670-ZNF695   NR_037894   IGR: 7Kb after ZNF670-ZNF695(-) C1orf229    NM_207401   Promoter of C1orf229(-):2Kb from tx start   -   INVERSION   chr1:g.247249102    chr1:g.247277472    q44 q44             fallback-2019-01                
+> ```
+
 ## Intergenic
 
-A breakpoint that no transcript holds gets zone 0. Its `gene` and `transcript` columns name the nearest transcript on the chromosome, and its site text gives the distance to it, as in `IGR: 11Kb before ZNF37A(+)`.
+A breakpoint that no transcript or promoter holds gets zone 0. Its `gene` and `transcript` columns name the nearest transcript on the chromosome, and its site text gives the distance to it, as in `IGR: 11Kb before ZNF37A(+)`. The distance runs to `txStart` or `txEnd`, never to the end of a promoter.
 
 ## RNA junctions
 
@@ -1158,6 +1384,8 @@ A breakpoint matches when its read strand and its transcript strand agree:
 
 For a `+` gene, the 5′ part lies before the breakpoint; for a `-` gene, after it. So a matching breakpoint keeps the 5′ part of its gene, and that gene is the 5′ partner. The `fusion` text names the 5′ partner first, whichever breakpoint it is ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
+A matching breakpoint in a promoter keeps only DNA upstream of the transcript. Between two genes, that gene is no fusion partner (D19, [A promoter on the 5′ side](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#promoter-on-the-5-side>)).
+
 ## RNA fusions
 
 For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strands this way:
@@ -1207,6 +1435,14 @@ WarnIfMissing(path, used)
 
 One warning for a default data file this build does not ship; its columns are written empty.
 
+### promoterLength
+
+```python
+promoterLength(text)
+```
+
+The -d value as a whole number of bases, 0 or more (D17); anything else stops the run with argparse's usage error, before anything is written.
+
 ### main
 
 ```python
@@ -1225,10 +1461,16 @@ annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx)
 breakpointTranscript(bkpDict, svId)
 ```
 
+### geneBodyHolds
+
+```python
+geneBodyHolds(refDF, label, pos)
+```
+
 ### processSV
 
 ```python
-processSV(svDF, refDF, args)
+processSV(svDF, refDF, args, profile)
 ```
 
 ## helper
@@ -1279,6 +1521,12 @@ ReadTranscriptFile(infile)
 StripVersion(transcript)
 ```
 
+### StripChr
+
+```python
+StripChr(chrom)
+```
+
 ### ReadCanonicalFile
 
 ```python
@@ -1327,7 +1575,7 @@ Created on Mar 4, 2015
 FindATranscript(queryDF, refDF)
 ```
 
-Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation` 7-tuple.
+Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation`. `queryDF` has one row per candidate, labelled by its row in `refDF` (a default index, so label = position), with the zone `c` and the distance `d` from `AnnotateEachBreakpoint`.
 
 ### FindAllTranscripts
 
@@ -1335,7 +1583,7 @@ Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `Sit
 FindAllTranscripts(queryDF, refDF)
 ```
 
-Describe the breakpoint in every candidate transcript (`-c` mode): seven lists, one entry per candidate, for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string "Null".
+Describe the breakpoint in every candidate transcript (`-c` mode): eight lists, one entry per candidate (the `SiteAnnotation` fields), for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string "Null".
 
 ## SiteDescription
 
@@ -1389,6 +1637,12 @@ intronnum: int | None
 intronframe: int | None
 ```
 
+#### row
+
+```python
+row: int
+```
+
 ### describe\_site
 
 ```python
@@ -1397,7 +1651,7 @@ describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation
 
 Describe one breakpoint in one transcript.
 
-`coord` is the transcript's row of the table `AnnotateEachBreakpoint` builds: `c` zone (1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number and frame.
+`coord` is the transcript's row of the table `AnnotateEachBreakpoint` builds: `c` zone (1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number (along the transcript, as the exon numbers) and frame.
 
 ## FindCanonicalTranscript
 
@@ -1408,15 +1662,15 @@ Created on Mar 4, 2015
 ### ListedIndex
 
 ```python
-ListedIndex(transcriptList, transcript)
+ListedIndex(transcriptList, transcript, zoneList)
 ```
 
-Index of the first candidate that is this listed transcript (version ignored on both sides, exact otherwise), or None.
+Index of the candidate that is this listed transcript (version ignored on both sides, exact otherwise), or None. Where several rows share the name (a multicopy gene), the lowest zone, then the first: the copy whose body holds the breakpoint, not a neighbouring copy whose promoter does (D17).
 
 ### FindCT
 
 ```python
-FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, intronframeList, ctDict, bkpTx=None)
+FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, intronframeList, rowList, ctDict, bkpTx=None)
 ```
 
 ## PredictFunction
@@ -1428,7 +1682,7 @@ Created on Dec 30, 2014.
 ### PredictFunctionForSV
 
 ```python
-PredictFunctionForSV(ann1S, ann2S)
+PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False)
 ```
 
 ## AnnotationForKinaseDomain
@@ -1466,6 +1720,506 @@ getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF)
 ```python
 getValueOrDefault(value, index, default=None)
 ```
+
+## AnnotateFactsAndProfile
+
+The columns a run appends after the 1.3.0 ones (`OutputColumns`): the facts of every SV and, with a profile, its wording. Both are computed on the transcript iAnnotateSV chose for each site (spec section 4, "Three layers"); one OncoKB call covers the whole run.
+
+### LIVE
+
+```python
+LIVE = 'live'
+```
+
+### FALLBACK
+
+```python
+FALLBACK = 'fallback-2019-01'
+```
+
+### run
+
+```python
+run(annDF, sites, refDF, build, profile, token, url, given=None)
+```
+
+`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None. `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`), `build` names the cytoband file and the kinase domains' fallback table, and `token` and `url` go to `OncoKB.annotate`. `given` is the SV file's type column (`SV_Type` or `svtype`, indexed as `annDF`), or None; see `_given_types`. The profile's kinase domains are placed once (`MskReport.place_kinase_domains`).
+
+## OutputColumns
+
+The columns a run appends after the 1.3.0 columns of `_functional.txt` and `_Annotated.txt`, in this order (spec section 4, "Output rule"): the facts, always written, then the MSK profile's columns (sv\_annotator's names), written unless `--profile none`.
+
+### FACT
+
+```python
+FACT = ['svtype', 'cdna1', 'cdna2', 'cytoband1', 'cytoband2', 'oncokb_known_fusion', 'oncokb_oncogenic', 'oncokb_highest_level', 'oncokb_source']
+```
+
+### PROFILE
+
+```python
+PROFILE = ['Note', 'Annotation', 'Position', 'oncokb_sv_type']
+```
+
+## SiteFacts
+
+Facts about one breakpoint on one transcript (HGVS c. position, exon and intron number, coding bounds) and the SV type of a breakpoint pair.
+
+Every `tx` is one row of a reference table already passed through `helper.ToOneBased`, so every interval is 1-based and closed. Exon, intron and c. numbers follow the transcript: on a `-` transcript they run against genomic order. Intron k lies between exons k and k+1.
+
+### SV\_TYPES
+
+```python
+SV_TYPES = {'DEL': 'DELETION', 'DUP': 'DUPLICATION', 'INV': 'INVERSION', 'TRA': 'TRANSLOCATION', 'BND': 'TRANSLOCATION', 'DELETION': 'DELETION', 'DUPLICATION': 'DUPLICATION', 'INVERSION': 'INVERSION', 'TRANSLOCATION': 'TRANSLOCATION'}
+```
+
+### cds\_position
+
+```python
+cds_position(tx, position)
+```
+
+HGVS c. text of one base: `c.N` in a coding exon, `c.N+d` or `c.N-d` in an intron (from the nearer exon, `+` when both are equally near), `c.-N` or `c.*N` in a UTR exon, `c.-N+d` or `c.*N-d` style in a UTR intron. None outside txStart-txEnd or for a non-coding transcript (cdsStart == cdsEnd in the file).
+
+### genomic
+
+```python
+genomic(chrom, position)
+```
+
+`chr<chrom>:g.<position>`, the genomic form of a breakpoint (`chrom` with or without `chr`).
+
+### breakpoint\_cdna
+
+```python
+breakpoint_cdna(tx, chrom, position)
+```
+
+The c. position when it is coding (`c.N`, `c.N+d`, `c.N-d`), else `genomic`: sv\_annotator's rule, which keeps UTR (`c.-`, `c.*`), non-coding and out-of-transcript positions genomic.
+
+### exon\_intron
+
+```python
+exon_intron(tx, position)
+```
+
+(exon, intron) in transcript order: (k, None) when exon k holds `position`, (None, k) when it lies between exons k and k+1, (None, None) outside txStart-txEnd.
+
+### coding\_bounds
+
+```python
+coding_bounds(tx)
+```
+
+(number of the last exon holding coding bases, in transcript order; lowest coding base; highest coding base), the bases genomic and 1-based, so start \< end on either strand. This is the transcript's row of sv\_annotator's refFlat\_summary.txt (`last_exon pos1 pos2`). A non-coding transcript raises ValueError.
+
+### genomic\_from\_cds
+
+```python
+genomic_from_cds(tx, n)
+```
+
+Genomic position of coding base c.N: the inverse of `cds_position` on coding bases. An N outside 1 to the coding length, or a non-coding transcript, raises ValueError.
+
+### sv\_type
+
+```python
+sv_type(chr1, str1, chr2, str2, pos1, pos2, given=None)
+```
+
+DELETION, DUPLICATION, INVERSION or TRANSLOCATION. A `given` type (DEL DUP INV TRA BND or the full names, any case) wins; any other value raises ValueError. Otherwise different chromosomes are a TRANSLOCATION and equal read strands (0 = plus, 1 = minus) an INVERSION; with the breakpoints in position order, read strands (0, 1) are a DELETION and (1, 0) a DUPLICATION.
+
+## Cytoband
+
+Cytobands: load a build's band table and name the band that holds a breakpoint, as sv\_annotator does.
+
+### COLUMNS
+
+```python
+COLUMNS = ['chrom', 'start', 'end', 'arm', 'band']
+```
+
+### MissingCytoBand
+
+Bases: `Exception`
+
+No band, or more than one band, holds the position (sv\_annotator raises in both cases).
+
+### data\_path
+
+```python
+data_path(build)
+```
+
+The band file of `build`, `cytoband/cytoband_<build>.tsv` through `helper.DataPath`; it may not exist.
+
+### load
+
+```python
+load(build)
+```
+
+The bands of `build` (the file at `data_path(build)`), columns `chrom start end arm band`, chrom without `chr`, start and end 1-based closed, except that neighbouring bands share their boundary base (one band's `end` is the next one's `start`), so a boundary base lies in two bands and `band` raises for it. A build without the file gives an empty frame; the caller warns.
+
+### band
+
+```python
+band(bands, chrom, position)
+```
+
+Arm and band (`q34.12`) of the one band of `bands` that holds `position` on `chrom` (with or without `chr`). Neighbouring bands share their boundary base, as in sv\_annotator's table, so a boundary base, like a position no band holds, raises MissingCytoBand.
+
+### band\_or\_empty
+
+```python
+band_or_empty(bands, chrom, position)
+```
+
+`band`, or `''` where `band` raises MissingCytoBand.
+
+## OncoKB
+
+OncoKB structural-variant annotation: the only network call in iAnnotateSV.
+
+### DEFAULT\_URL
+
+```python
+DEFAULT_URL = 'https://www.oncokb.org/api/v1/annotate/structuralVariants'
+```
+
+### BATCH\_SIZE
+
+```python
+BATCH_SIZE = 100
+```
+
+### PLAIN\_TEXT
+
+```python
+PLAIN_TEXT = re.compile('[A-Za-z0-9 _-]*')
+```
+
+### Result
+
+Bases: `NamedTuple`
+
+OncoKB's answer for one query; `highest_level` is empty when there is no sensitive level.
+
+#### known\_fusion
+
+```python
+known_fusion: bool
+```
+
+#### oncogenic
+
+```python
+oncogenic: str
+```
+
+#### highest\_level
+
+```python
+highest_level: str
+```
+
+### check\_url
+
+```python
+check_url(url)
+```
+
+Refuse an endpoint that is not https, which would send the token in clear text. The message does not quote the URL, which could hold the token.
+
+### annotate
+
+```python
+annotate(queries, token, url=DEFAULT_URL, timeout=30)
+```
+
+Return `{query: Result}` for queries `(geneA, geneB, svtype, functional_fusion)`.
+
+`svtype` is DELETION, DUPLICATION, INVERSION or TRANSLOCATION, as OncoKB names them. Without a token nothing is sent; a `url` that is not https raises ValueError (`check_url`). If any batch fails the result is empty, with one warning, so a run never mixes live and missing answers because of a failure. An `oncogenic` or highest-level value that is not `PLAIN_TEXT` is written empty, with one warning for the run.
+
+## Profile
+
+The MSK profile: the gene lists and canonical transcripts that sv\_annotator's wording depends on.
+
+### PROFILE\_NAMES
+
+```python
+PROFILE_NAMES = ('msk', 'none')
+```
+
+### Profile
+
+Bases: `NamedTuple`
+
+One profile's data. `canonical` is gene -\> (transcript, reported transcript); `kinase_cds` holds the kinase domains in c. numbers (columns `gene transcript cds_from cds_to`, the numbers as ints, built from the hg19 ranges by scripts/kinase\_to\_cds.py); `fallback_fusions` holds `A:B` names.
+
+#### name
+
+```python
+name: str
+```
+
+#### canonical
+
+```python
+canonical: dict
+```
+
+#### panel
+
+```python
+panel: set
+```
+
+#### hotspots
+
+```python
+hotspots: set
+```
+
+#### tumour\_suppressors
+
+```python
+tumour_suppressors: set
+```
+
+#### kinase\_cds
+
+```python
+kinase_cds: pd.DataFrame
+```
+
+#### fallback\_fusions
+
+```python
+fallback_fusions: set
+```
+
+### read\_list
+
+```python
+read_list(path)
+```
+
+A list file with one name per line and no header, as the profile's gene lists are written.
+
+### load\_profile
+
+```python
+load_profile(name)
+```
+
+The named profile, None for `none`; an unknown name raises ValueError.
+
+## MskReport
+
+The MSK profile's wording for one SV: sv\_annotator's Note, Annotation, Position and oncokb\_sv\_type.
+
+Ported from andurill/sv\_annotator (commit de479f1, MIT, Copyright 2019 GowthamJ; the licence is in licenses/sv\_annotator-LICENSE.txt): `main/models.py` (`bkp.expand`, `sv.expand`), `main/annotation.py` and `main/notes.py`. The wording is copied exactly, odd spacing included. What changed (spec section 2): every fact of a breakpoint comes from one transcript and from fields, not from iAnnotateSV's site text (S1, S2); there is no VEP (S3); kinase status is computed in a plain loop (S4), on kinase domains placed on the build in use (S5); EGFR vIII, CTD and KDD come from the exon numbers (S6). Where sv\_annotator raises, `report` returns four empty strings and logs one warning.
+
+### EMPTY
+
+```python
+EMPTY = ('', '', '', '')
+```
+
+### SHORT\_TYPE
+
+```python
+SHORT_TYPE = {'DUPLICATION': 'dup', 'DELETION': 'del', 'INVERSION': 'inv'}
+```
+
+### ERG\_NON\_CANONICAL
+
+```python
+ERG_NON_CANONICAL = 'NM_004449'
+```
+
+### SPECIAL\_NOTES
+
+```python
+SPECIAL_NOTES = {'KDD': 'The EGFR rearrangement is a kinase domain duplication (KDD) alteration.', 'vIII': 'The EGFR rearrangement is a vIII alteration.', 'CTD': 'The EGFR rearrangement is a C-terminal domain (CTD) alteration.', 'ERG': 'The structural variant involves the ERG non-canonical transcript (NM_004449).'}
+```
+
+### CLINICAL\_WARNING
+
+```python
+CLINICAL_WARNING = ' Functional significance is undetermined and further testing to determine the presence or absence of a targetable oncogenic fusion involving %s is required. This sample has been nominated for further analysis using the Archer targeted RNAseq assay. Archer will be performed and reported under a separate accession number if additional material is available.'
+```
+
+### Breakpoint
+
+One breakpoint on one transcript (S1): exon and intron numbers, `cdna`, `last_exon` (the last exon holding coding bases) and the coding bounds `cds_start` \< `cds_end` (genomic) all come from that transcript; `kinase` is the gene's kinase domain (low, high) from `place_kinase_domains`, whatever the transcript (None: unknown, or not a kinase gene). `chrom` has no `chr`; `transcript` is the reported, unversioned name (None when the profile lists no transcript for the gene); `strand` is the transcript's (`''` without one); `zone` is iAnnotateSV's (0 intergenic, 1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter); `cytoband` is `''` when no single band holds the position.
+
+#### chrom
+
+```python
+chrom: str
+```
+
+#### pos
+
+```python
+pos: int
+```
+
+#### gene
+
+```python
+gene: str
+```
+
+#### transcript
+
+```python
+transcript: str | None
+```
+
+#### strand
+
+```python
+strand: str
+```
+
+#### zone
+
+```python
+zone: int
+```
+
+#### exon
+
+```python
+exon: int | None
+```
+
+#### intron
+
+```python
+intron: int | None
+```
+
+#### cdna
+
+```python
+cdna: str
+```
+
+#### cytoband
+
+```python
+cytoband: str
+```
+
+#### last\_exon
+
+```python
+last_exon: int | None
+```
+
+#### cds\_start
+
+```python
+cds_start: int | None
+```
+
+#### cds\_end
+
+```python
+cds_end: int | None
+```
+
+#### kinase
+
+```python
+kinase: tuple[int, int] | None
+```
+
+### Event
+
+One SV: `svtype` as `SiteFacts.sv_type` names it, `fusion` iAnnotateSV's fusion column text, `known_fusion` whether OncoKB (or the profile's fallback list) knows the `{A:B}` fusion.
+
+#### svtype
+
+```python
+svtype: str
+```
+
+#### bkp1
+
+```python
+bkp1: Breakpoint
+```
+
+#### bkp2
+
+```python
+bkp2: Breakpoint
+```
+
+#### fusion
+
+```python
+fusion: str
+```
+
+#### known\_fusion
+
+```python
+known_fusion: bool
+```
+
+### make\_breakpoint
+
+```python
+make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases)
+```
+
+The Breakpoint at `chrom`:`pos` named after `gene`, on `tx` (one row of a reference table passed through `helper.ToOneBased`) with iAnnotateSV's `zone` on it, `bands` from `Cytoband.load`, `kinases` from `place_kinase_domains` on the same reference. With no `tx` (an intergenic breakpoint) or a gene the profile does not list, the breakpoint has no transcript model and its cDNA is the g. form; as in sv\_annotator, its transcript is then the gene's reported canonical one (None for an unlisted gene). An RNA junction (zone 2 on an exon edge) gets the intron the edge faces.
+
+### functional\_fusion
+
+```python
+functional_fusion(fusion)
+```
+
+Whether iAnnotateSV's `fusion` text calls the SV a fusion (`Protein Fusion` or `Transcript Fusion`).
+
+### fusion\_partners
+
+```python
+fusion_partners(fusion)
+```
+
+(A, B) from the `{A:B}` of iAnnotateSV's fusion text, or None when it names no such pair.
+
+### known\_fusion
+
+```python
+known_fusion(fusion, profile, live=None)
+```
+
+Whether the `{A:B}` fusion of iAnnotateSV's `fusion` text counts as known for the wording: OncoKB's `live` answer when there is one, else whether `A:B` is in the profile's fallback list (False when the text names no pair).
+
+### report
+
+```python
+report(event, profile)
+```
+
+(Note, Annotation, Position, oncokb\_sv\_type) for `event` under `profile`, sv\_annotator's four columns; four empty strings, with one warning naming the SV, where sv\_annotator raises.
+
+### place\_kinase\_domains
+
+```python
+place_kinase_domains(ref, profile, build=None)
+```
+
+The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases, each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts (an Ensembl table), the domains are also placed on `build`'s shipped RefSeq table (`references/<build>.sv.table.txt` through `helper.DataPath`, read only then; `ref` wins where both place a gene): a genomic range depends only on the build. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown, and `report` leaves the profile columns empty for an SV that needs it. A shipped table that is missing or a Git LFS pointer (a clone without LFS) is skipped with one warning, never an error (`_shipped_table`). Called once per run.
 
 ## AddExternalAnnotations
 
@@ -1619,7 +2373,9 @@ options:
   -i svfile.txt, --svFile svfile.txt
                         Location of the structural variants file to annotate
   -d 3000, --distance 3000
-                        Distance used to extend the promoter region
+                        Promoter length: the bases upstream of each transcript's transcription
+                        start (before txStart on +, after txEnd on -) that count as its promoter;
+                        0 turns promoter sites off [3000]
   -a, --autoSelect      Auto Select which transcript to be used[default]
   -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                         Location of canonical transcript list for each gene. Use only if you want
@@ -1641,6 +2397,12 @@ options:
                         junction (use with an Ensembl reference)
   --no-external         Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the
                         _functional.txt file
+  --profile {msk,none}  Wording profile for the Note, Annotation, Position and oncokb_sv_type
+                        columns [msk]; none omits them
+  --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment
+                        variable]; never logged
+  --oncokb-url URL      OncoKB structural-variant annotation endpoint, https only
+                        [https://www.oncokb.org/api/v1/annotate/structuralVariants]
 ```
 
 ## AddExternalAnnotations.py
@@ -1679,17 +2441,22 @@ Notes on the options of `iAnnotateSV.py` whose help text is not enough:
 
 | Option | Note |
 | --- | --- |
-| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Without `-rf`, the run reads the transcript table `data/references/BUILD.sv.table.txt` of the package. `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV and UniProt files still follow `-r`; the COSMIC files are the same for every build. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with `-c`; no warnings with `--no-external`). [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads. |
-| `-d` | Has no effect. The promoter extension in `helper.ExtendPromoterRegion` is switched off, so no breakpoint falls in a promoter ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)). |
-| `-c` | Switches auto mode off: the run uses the transcripts that the file lists. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4); the run logs a warning for a listed transcript that does not cover it. A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>) shows both kinds of file. |
+| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Without `-rf`, the run reads the transcript table `data/references/BUILD.sv.table.txt` of the package. `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV, UniProt and cytoband files still follow `-r`; the COSMIC files are the same for every build. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with `-c`; no warnings with `--no-external`). hg18 has no cytoband file: `cytoband1` and `cytoband2` are empty, with one warning. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads. |
+| `-d` | The promoter length, in bases: the bases upstream of each transcript's transcription start, before `txStart` on a `+` transcript and after `txEnd` on a `-` one. A breakpoint there gets the site text `Promoter of GENE(s):X from tx start`, where `X` is the distance from the transcription start ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)). The downstream flank, past a transcript's 3′ end, is never a promoter. `-d 0` turns promoters off. A negative or fractional value stops the run with a usage error. From 2017 to 1.5.0, `-d` had no effect (D17). |
+| `-c` | Switches auto mode off: the run uses the transcripts that the file lists. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4, promoter 5); the run logs a warning for a listed transcript that does not cover it. A listed gene whose only hit is a promoter is taken only when no candidate has an exon, intron or UTR hit ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)). A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>) shows both kinds of file. |
 | `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) shows a run. |
 | `--no-external` | Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `_functional.txt` and its log only. With `-c`, the two kinase-domain columns are present and empty. [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#add-them-later>) adds them later. |
+| `--profile` | `msk`, the default, appends the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`. `none` leaves out these four columns; the 9 fact columns stay. To word the SVs on sv\_annotator's transcripts, give `-c "$pkg/data/profiles/msk/canonical_transcripts.tsv"` ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)). |
+| `--oncokb-token` | The OncoKB API token. Without it, the run reads the environment variable `ONCOKB_TOKEN`. The run never logs the token. Without a token, the three OncoKB value columns are empty, the log has one warning, and the MSK wording reads the OncoKB list of January 2019 ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
+| `--oncokb-url` | The OncoKB endpoint. It must start with `https://`: any other URL stops the run before it writes anything, and the message quotes neither the URL nor the token. Each query sends only the two gene names, the SV type, whether the SV is a functional fusion, and the query's index in its request ([What a query sends](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#what-a-query-sends>)). |
 
 # Data files
 
 The reference tables, annotation files, transcript lists and test SVs that the package holds, with the source and version of each. The paths are relative to `iAnnotateSV/data/`. This table is [`iAnnotateSV/data/README.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/iAnnotateSV/data/README.md>), included as is.
 
 One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's header and git history do not record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths below are relative to this folder.
+
+Files marked sv\_annotator come from andurill/sv\_annotator at commit `de479f1`, under its MIT licence (`licenses/sv_annotator-LICENSE.txt` in the repo, `iAnnotateSV/licenses/` in the wheel). `scripts/export_sv_annotator_data.py` writes them from a clone of that commit, reading `main/constants.py` with `ast`; dates are the ones its source comments give.
 
 | Path | Source | Version or date | LFS | How it was built |
 | --- | --- | --- | --- | --- |
@@ -1706,8 +2473,25 @@ One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's
 | `canonicalInfo/canonical_transcripts.txt` | unknown | unknown | no | unknown; columns `Gene`, `Transcripts` |
 | `canonicalInfo/canonical_transcripts_cv5.txt` | unknown | cv5 (added to git 2017-07-13) | no | unknown; same columns |
 | `canonicalInfo/canonical_transcripts_cv6.txt` | unknown | cv6 | no | unknown; same columns |
+| `profiles/msk/refseq_canonical_transcripts.tsv` | sv\_annotator `data/REFERENCE_refseq_canonical_transcripts.txt` | `de479f1` (created 2018-10-28) | no | byte copy; columns `IsPanel Description Gene Lookup_Transcript Reported_Transcript`, 18,238 rows (cv6 genes and SV-targeted introns), kept as given, including repeated genes and names such as `1-Mar` |
+| `profiles/msk/canonical_transcripts.tsv` | merged from `profiles/msk/refseq_canonical_transcripts.tsv` and `canonicalInfo/canonical_transcripts_cv6.txt` | the two inputs' versions | no | `scripts/build_msk_canonical.py`; columns `Gene Transcripts Reported_Transcript IsPanel`, one row per gene in the source's order; `Transcripts` is sv\_annotator's versioned id, except where cv6 disagrees: cv6 wins (spec section 6, open). For a gene sv\_annotator lists twice its transcript is the first row: ERG (NM\_182918, then NM\_004449, which its notes call non-canonical; cv6's NM\_004449 is kept) and CDKN2A (NM\_058195, then NM\_000077; no cv6 entry, so NM\_058195). The source's stray header row is skipped |
+| `profiles/msk/canonical_differences.tsv` | the same two inputs | the two inputs' versions | no | `scripts/build_msk_canonical.py`; columns `Gene cv6 sv_annotator`, the genes where the unversioned ids differ and cv6 won (an empty `sv_annotator`: a cv6 gene that list lacks), for the open question in spec section 6 |
+| `profiles/msk/hotspots.txt` | sv\_annotator `main/constants.py` `IMPACT_Hotspots` | `de479f1` (updated 2019-02-25) | no | one gene per line, no header, source order; 27 genes |
+| `profiles/msk/tumour_suppressors.txt` | sv\_annotator `main/constants.py` `IMPACT_TumourSuppressors` | `de479f1` (created 2018-10-28) | no | one gene per line, no header, source order; 259 genes |
+| `profiles/msk/kinase_domains_hg19_genomic.tsv` | sv\_annotator `main/constants.py` `impact_468_kinase_domain_annotation` | `de479f1` (updated 2019-02-25) | no | hg19 genomic kinase-domain ranges, columns `Chr Start End Refseq_transcriptID HUGO`, values as given (`Start` \> `End` on minus-strand genes); the 12 rows of the six genes sv\_annotator marks with `#` to skip them (`#RPS6KA4`, `#LATS2`, `#JAK3`, `#JAK1`, `#LATS1`, `#JAK2`) are dropped; 77 rows |
+| `profiles/msk/kinase_domains_cds.tsv` | built from `profiles/msk/kinase_domains_hg19_genomic.tsv` and `references/hg19.sv.table.txt` | the two inputs' versions | no | `scripts/kinase_to_cds.py`; columns `gene transcript cds_from cds_to` (`cds_from` \<= `cds_to`): each hg19 genomic range's two ends as coding c. numbers on its transcript in the hg19 table, matched without version; all 77 ranges converted, none skipped (a range whose transcript is missing or with an end outside the coding bases would be skipped and listed here); every range starts on the first base of a codon and ends on the last. `Profile.kinase_cds` reads it, and `SiteFacts.genomic_from_cds` maps it onto the build in use (spec S5) |
+| `profiles/msk/oncokb_fusions_2019-01.tsv` | sv\_annotator `main/constants.py` `OncoKb_known_fusions`, taken from the OncoKB API v1.19 (last updated 2019-01-24) | `de479f1` (created 2019-02-03) | no | one column `fusion`, `A:B` as in the source; 183 fusions (the source lists `EWSR1:ERG`, `EWSR1:ETV1`, `TMPRSS2:ETV1` and `ETV6:NTRK3` twice) |
+| `cytoband/cytoband_hg19.tsv` | sv\_annotator `main/constants.py` `ideogram_9606_GCF_000001305_13_850_V1`; its `data/data_sources.txt` names NCBI MapView `BUILD.37.3/initial_release/ideogram_9606_GCF_000001305.13_850_V1` | `de479f1` (created 2018-10-28) | no | columns `chrom start end arm band` (`chrom` without `chr`), 862 bands, values unchanged: neighbouring bands share their boundary base (`1-2300000`, then `2300000-5400000`) |
+| `cytoband/cytoband_hg38.tsv` | UCSC hg38 `database/cytoBand.txt.gz` (https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cytoBand.txt.gz), sha256 `e514e48b0a12a516fd5231b44241a20a282f290bdd6131cadcddc6276ee26082` | Last-Modified 2022-10-29 | no | `scripts/build_hg38_cytoband.py`; columns as `cytoband_hg19.tsv`, 862 bands on 1-22, X and Y (chrM and unplaced contigs left out), neighbouring bands sharing their boundary base as there |
 | `test/testData.txt` | written for this project | unknown | no | hand-made SV table, `chr1 pos1 str1 chr2 pos2 str2` |
 | `test/bigTestData.txt` | written for this project | unknown | no | hand-made SV table, same columns |
+
+Test-only files from sv\_annotator (`de479f1`, MIT), under `tests/fixtures/sv_annotator/`:
+
+| Path | Source | How it was built |
+| --- | --- | --- |
+| `oracle.tsv` | sv\_annotator `test/test_data_with_results.xlsx` (157 SVs) | `scripts/import_sv_annotator_oracle.py`; its docstring defines `row` (sheet row counted from 0, so row 6 is BCR-ABL1) and `strands` (`type`, `inferred` by this repo's iAnnotateSV on the hg19 data with the cv6 list, or `none`) |
+| `refflat_summary_hg19.tsv` | sv\_annotator `data/refFlat_summary.txt` | `scripts/export_sv_annotator_data.py`; the rows of six transcripts, columns as in the source: `Chrom Strand Gene Transcript`, `first_exon last_exon` (lowest and highest coding exon number), `pos1 pos2` (lowest and highest genomic base of the coding exons) |
 
 [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads.
 
@@ -1735,11 +2519,11 @@ The code of the region that holds a breakpoint. `describe_site` uses 1 exon, 2 i
 
 **Intergenic (IGR)**
 
-A breakpoint outside every transcript. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>).
+A breakpoint outside every transcript and every promoter. Its site text names the gene of the nearest transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See [Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>).
 
-**Promoter region (`-d`)**
+**Promoter (`-d`)**
 
-The region that `-d` is meant to add to a transcript as its promoter, 3000 bases by default. `-d` has no effect: the extension is switched off, so no breakpoint falls in a promoter. See [Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>).
+The `-d` bases upstream of a transcript's transcription start, 3000 by default: before `txStart` on a `+` transcript, after `txEnd` on a `-` one. A breakpoint there is in zone 5, and its site text gives the distance from the transcription start. `-d 0` turns promoters off. See [Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>).
 
 **Junction (RNA)**
 
@@ -1749,7 +2533,7 @@ With `--rna`, a breakpoint in the coding region, on the edge of an exon that fac
 
 **Transcript pick (auto mode)**
 
-Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of them; the rule that should take the one with the smallest distance fails, which is an open defect. See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
+Without `-c`, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest zone code, then the smallest distance in that zone, then the first in the table (D16). See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>).
 
 **Canonical list (`-c`, cv6)**
 
@@ -1758,6 +2542,14 @@ A file, given with `-c`, that lists the transcript of each gene, or one transcri
 **Frame (in frame, out of frame)**
 
 The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports it for a protein fusion, and for a deletion or duplication of exons. See [Frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#frame>).
+
+**MSK profile (`--profile`)**
+
+sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`. It is on by default; `--profile none` leaves the four columns out. See the guide [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>).
+
+**OncoKB token**
+
+The API token that the OncoKB lookup needs, from `--oncokb-token` or `ONCOKB_TOKEN`. Without it, the OncoKB columns are empty. The run never logs it. See [Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>).
 
 ## Strands and coordinates
 
@@ -1789,7 +2581,7 @@ The small text file that stands in for a Git LFS file that is not downloaded. It
 
 **Defect ID**
 
-The label of a confirmed defect, D1 to D13. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.
+The label of a confirmed defect, D1 to D19; there is no D14. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.
 
 # Reference
 
@@ -1804,7 +2596,7 @@ Exact facts about the command line, the input file, the output files, the data f
 
   ---
 
-  The six columns of the SV file that `-i` reads.
+  The columns of the SV file that `-i` reads.
 - **Output**
 
   ---
@@ -1834,21 +2626,22 @@ The SV file that `-i` reads: a tab-separated table with one structural variant p
 
 | Column | Meaning |
 | --- | --- |
-| `chr1` | The chromosome of breakpoint 1, without `chr`: `7`, not `chr7`. |
+| `chr1` | The chromosome of breakpoint 1, with or without `chr`: `7` or `chr7`. |
 | `pos1` | The position of breakpoint 1, 1-based: the first base of the chromosome is 1. |
 | `str1` | The read strand at breakpoint 1: `0` for top (plus, reference), `1` for bottom (minus). |
-| `chr2` | The chromosome of breakpoint 2, without `chr`. |
+| `chr2` | The chromosome of breakpoint 2, with or without `chr`. |
 | `pos2` | The position of breakpoint 2, 1-based. |
 | `str2` | The read strand at breakpoint 2: `0` or `1`. |
+| `SV_Type` | Optional. The SV type ([below](<#rules>)). Without `SV_Type`, the run reads a column `svtype`. |
 
-> [!WARNING]
->
-> Write chromosomes without `chr`. On hg19, a `chr` prefix (`chr7`) leaves the repeat and DGV columns empty in every row, and the run still exits 0. This is a defect: the repeat and DGV readers drop `chr` from the chromosome names of their files, but the lookup uses the input value as written. The DGV lookup logs one warning for each breakpoint it misses. The gene, transcript, site and fusion columns are the same with or without `chr`. On hg18 and hg38 the repeat and DGV columns are empty in any case: those builds have no repeat or DGV file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
+Input written with `chr` gives the same output as input without it, in every column but `chr1` and `chr2`. Before 1.6.0, on hg19, a `chr` prefix left the repeat and DGV columns empty in every row, and the run still exited 0 (D15).
 
 ## Rules
 
-- The first line is the header. The run reads the six columns by name, so their order in the file is free.
-- The output repeats the six columns as the input writes them. It does not copy any other column.
+- The first line is the header. The run reads the columns by name, so their order in the file is free.
+- The output repeats the six breakpoint columns as the input writes them. It does not copy any other column.
+- `SV_Type`, or else `svtype`, gives the type of each SV: `DEL`, `DUP`, `INV`, `TRA` or `BND`, or `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`, in any case. The run uses it as given for the output column `svtype`, the MSK wording and the OncoKB query ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#the-sv-type>)).
+- Without such a column, and for an empty or unknown value, the run infers the type from the chromosomes and the read strands. It logs one warning per run for the empty or unknown values.
 - `id1` and `id2` are read only with a `-c` file that has an `id` column ([Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>), [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#one-transcript-per-breakpoint>)). They name the breakpoints in that file.
 - `str1` and `str2` are read strands ([Strands](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#read-strands>)). A read strand is not a transcript strand: a transcript strand is `+` or `-`, and the site text shows it, as in `Intron of ETV6(+)`.
 - The run annotates the chromosomes `1` to `22`, `X` and `Y`. A breakpoint on another chromosome, such as `MT`, or on a chromosome with no transcript in the reference, gets `-` as its gene, transcript and site. The row's `fusion` is then `-` (D6).
@@ -1873,8 +2666,8 @@ With `-ofp PREFIX -o DIR`, a run writes these files:
 
 | File | Holds |
 | --- | --- |
-| `DIR/PREFIX_functional.txt` | The functional columns: the gene, transcript and site of each breakpoint, and the `fusion` text. Tab-separated. |
-| `DIR/PREFIX_Annotated.txt` | The functional columns, then the 10 external columns. Tab-separated. |
+| `DIR/PREFIX_functional.txt` | The functional columns: the gene, transcript and site of each breakpoint, the `fusion` text, then the appended columns. Tab-separated. |
+| `DIR/PREFIX_Annotated.txt` | The functional columns up to `fusion`, then the 10 external columns, then the appended columns. Tab-separated. |
 | `DIR/PREFIX_Annotated.xlsx` | The same table as `PREFIX_Annotated.txt`, on the sheet `Annotated_SVs`. |
 | `DIR/PREFIX_Annotated.json` | The same table as `PREFIX_Annotated.txt`, as JSON. |
 | `DIR/PREFIX_iAnnotateSV.log` | The log of the run. |
@@ -1883,7 +2676,9 @@ With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([
 
 ## Functional columns
 
-`PREFIX_functional.txt` has 13 columns without `-c` and 15 with `-c`. `PREFIX_Annotated.txt` starts with the same columns. The column "With" says when a column is present.
+`PREFIX_functional.txt` has 26 columns without `-c` and 28 with `-c`. The last 13 are the appended columns, from `svtype` on. `PREFIX_Annotated.txt` starts with the columns up to `fusion` and ends with the appended ones.
+
+The column "With" says when a column is present: `always`, or with `-c` only. `--profile none` leaves out the last four columns, the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`: `PREFIX_functional.txt` then has 22 columns, 24 with `-c`.
 
 | Column | With | Meaning | Example |
 | --- | --- | --- | --- |
@@ -1894,20 +2689,35 @@ With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>). | `NM_001163285` |
-| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks the one with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>), then the nearest site ([Auto mode](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest zone code. | `NM_001163285` |
+| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR, promoter or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
 | `kinase_domain2` | `-c` only | Whether gene 2 keeps its kinase domain, as `kinase_domain1`. | `Kinase Domain Included` |
-| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. Between two genes, a promoter on the side that keeps the gene's 5′ end is no partner ([A promoter on the 5′ side](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#promoter-on-the-5-side>), D19). See [Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `svtype` | always | The SV type: `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`. It is the SV table's `SV_Type` or `svtype` value when that is a known type ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#rules>)), and otherwise inferred from the chromosomes and the read strands. | `TRANSLOCATION` |
+| `cdna1` | always | The HGVS c. position of breakpoint 1 on `transcript1`. A UTR, non-coding, intergenic or out-of-transcript breakpoint is written `chrN:g.POS`, as `chr1:g.247249102`. | `c.1042+131` |
+| `cdna2` | always | The HGVS c. position of breakpoint 2 on `transcript2`. | `c.316+394` |
+| `cytoband1` | always | The cytoband of breakpoint 1: arm and band. Empty when no single band holds the breakpoint, and on hg18, which has no cytoband file. | `q12.2` |
+| `cytoband2` | always | The cytoband of breakpoint 2. | `q22.2` |
+| `oncokb_known_fusion` | always | `True` or `False`: whether OncoKB knows the queried SV (its `variantExist`). Empty without an OncoKB answer ([OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). | empty: the goldens are made without a token |
+| `oncokb_oncogenic` | always | OncoKB's oncogenic call, such as `Oncogenic`, `Likely Oncogenic` or `Unknown`. Empty without an answer, and when the text holds a character other than a letter, digit, space, underscore or hyphen: such a text could run as a formula in the XLSX. The run logs one warning for these. | empty |
+| `oncokb_highest_level` | always | OncoKB's highest sensitive level, such as `LEVEL_1`. Empty when OncoKB gives none, without an answer, and under the character rule of `oncokb_oncogenic`. | empty |
+| `oncokb_source` | always | `live` when OncoKB answered the row's query. Otherwise `fallback-2019-01` with the MSK profile, whose wording then reads the known fusions from the bundled OncoKB list of January 2019, and empty with `--profile none`. | `fallback-2019-01` |
+| `Note` | always | The MSK profile's note, in sv\_annotator's wording. It starts with `Note:`. Not written with `--profile none`. | `Note: The EWSR1 - ERG fusion involves EWSR1 exons 1 - 10 and ERG exons 5 - 9. The fusion is predicted to be in frame.` |
+| `Annotation` | always | The MSK profile's annotation: the genes with their transcripts, then the c. positions, or the karyotype for a translocation. Not written with `--profile none`. | `EWSR1 (NM_001163285) - ERG (NM_001243429) fusion: t(21;22)(q22.2;q12.2)(chr21:g.39775034::chr22:g.29688289)` |
+| `Position` | always | The MSK profile's position: the exons or introns at the breakpoints. Not written with `--profile none`. | `EWSR1 exon 10 to ERG exon 5` |
+| `oncokb_sv_type` | always | `FUSION` for a known fusion, `vIII`, `CTD` or `KDD` for those EGFR alterations, else empty. Not written with `--profile none`. | `FUSION` |
 
-A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its row's `fusion` is then `-` (D6).
+A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its row's `fusion` is then `-` (D6), and its 13 appended cells are empty.
+
+The run computes the appended columns on the transcript that it chose for each site. The four profile columns are empty, with one warning, for an SV that sv\_annotator's rules cannot word. [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>) explains these columns, the OncoKB token and the profile.
 
 ## External columns
 
-`PREFIX_Annotated.txt` adds these 10 columns after the functional ones: 23 columns without `-c`, 25 with `-c`.
+`PREFIX_Annotated.txt` puts these 10 columns after `fusion` and before the appended columns: 36 columns without `-c` and 38 with `-c`; with `--profile none`, 32 and 34.
 
 | Column | With | Meaning | Example |
 | --- | --- | --- | --- |
@@ -1929,7 +2739,7 @@ A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` a
 
 > [!WARNING]
 >
-> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). On hg19 the repeat and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
+> Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the kinase-domain columns, are present and empty. The run logs one warning for each missing file ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 
 ## Examples
 
@@ -2074,7 +2884,7 @@ flowchart LR
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 
-The zones a breakpoint can fall in, with their codes in the internal `zone` column. Zone 5 never occurs today: the promoter extension is switched off.
+The zones a breakpoint can fall in, with their codes in the internal `zone` column. Zone 5 is the promoter, the `-d` bases upstream of a transcript's transcription start.
 
 ## Figures
 
@@ -2122,8 +2932,8 @@ Each kind has one meaning:
 > The header and the first row of `tests/fixtures/golden/hg19_auto_functional.tsv`, included when the site is built. Each breakpoint gets a gene, a transcript and a site. The last column describes the pair.
 >
 > ```text
-> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion
-> 12  12026474    0   12  12027168    1   ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  Deletion within intron 
+> chr1    pos1    str1    chr2    pos2    str2    gene1   transcript1 site1   gene2   transcript2 site2   fusion  svtype  cdna1   cdna2   cytoband1   cytoband2   oncokb_known_fusion oncokb_oncogenic    oncokb_highest_level    oncokb_source   Note    Annotation  Position    oncokb_sv_type
+> 12  12026474    0   12  12027168    1   ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  ETV6    NM_001987   Intron of ETV6(+):4Kb after exon 5  Deletion within intron  DELETION    c.1009+3571 c.1009+4265 p13.2   p13.2               fallback-2019-01    Note: The ETV6 rearrangement is an intragenic deletion with breakpoints in intron 5. Functional significance is undetermined.   ETV6 (NM_001987) rearrangement: c.1009+3571_c.1009+4265del  intron 5    
 > ```
 
 ## Content tabs
@@ -2559,6 +3369,38 @@ RS:Sphinx and its files are removed (this also removes docutils, the subject of 
 
 RS:CHANGES.rst is now CHANGES.md.
 
+RS:sv\_annotator is merged into iAnnotateSV, and one run writes both tools' results, on hg19 and hg38. S1: every fact and every word about a breakpoint is on the one transcript iAnnotateSV chose for its site. S2: exon and intron numbers, c. positions, coding bounds and kinase ranges come from the transcript model and fields, never from re-parsed site text. S3: no VEP and no Ensembl REST; the only network call is OncoKB, with a token. S4: kinase status is computed in a plain loop, so the kinase sentence is no longer lost in Python 3. S5: cytobands for hg38 as well as hg19, and kinase domains placed on the reference in use from c. numbers. S6: EGFR vIII, CTD and KDD come from the exon numbers, not from a search of the finished Note.
+
+RS:New columns after all existing ones in \_functional.txt and \_Annotated.txt (existing columns unchanged): the facts svtype, cdna1, cdna2, cytoband1, cytoband2, oncokb\_known\_fusion, oncokb\_oncogenic, oncokb\_highest\_level, oncokb\_source, then the MSK profile's Note, Annotation, Position and oncokb\_sv\_type (module AnnotateFactsAndProfile). New options: --profile msk|none (default msk; none leaves out the four profile columns), --oncokb-token (else ONCOKB\_TOKEN) and --oncokb-url. Without a token the OncoKB columns are empty with one warning and the MSK wording reads the January 2019 list. The MSK kinase domains are placed on the build in use once per run, from the kinase table's own transcripts. Use -c iAnnotateSV/data/profiles/msk/canonical\_transcripts.tsv to match sv\_annotator; tests/fixtures/sv\_annotator/known\_differences.tsv lists every difference from its own output.
+
+RS:New modules SiteFacts and Cytoband: for a breakpoint on a transcript, the HGVS c. position, computed from the transcript model (as a breakpoint's cDNA, a UTR, non-coding or out-of-transcript position is written chrN:g.POS), the exon or intron number, the coding bounds, the SV type of a breakpoint pair, and the hg19 cytoband. The MSK profile's kinase domains are now in c. numbers, data/profiles/msk/kinase\_domains\_cds.tsv (scripts/kinase\_to\_cds.py).
+
+RS:New module MskReport: sv\_annotator's wording rules (main/models.py, main/annotation.py, main/notes.py at commit de479f1, MIT) ported to Python 3 as the MSK profile's Note, Annotation, Position and oncokb\_sv\_type for one SV, with the wording copied exactly. Where sv\_annotator raised (genes not on the panel, both breakpoints non-coding, no cytoband, no transcript model) the four values are empty and one warning names the SV.
+
+RS:New module Profile loads the MSK profile; its one canonical transcript list, data/profiles/msk/canonical\_transcripts.tsv (scripts/build\_msk\_canonical.py), takes cv6's transcript where cv6 and sv\_annotator's list disagree (canonical\_differences.tsv lists those genes).
+
+RS:Data imported from sv\_annotator (commit de479f1, MIT licence in licenses/sv\_annotator-LICENSE.txt): the MSK profile files under iAnnotateSV/data/profiles/msk/ (canonical RefSeq transcripts, hotspot and tumour-suppressor genes, hg19 kinase-domain ranges, the OncoKB fusion list of January 2019) and the hg19 cytobands in iAnnotateSV/data/cytoband/cytoband\_hg19.tsv. Its 157-SV test spreadsheet becomes the test oracle tests/fixtures/sv\_annotator/oracle.tsv. The test slices of the UniProt table now keep only the domain rows the kinase step reads.
+
+RS:New module OncoKB: looks structural variants up in OncoKB (POST annotate/structuralVariants, 100 per request) with the token the host gives it; a failed request gives an empty result and one warning, and the token is never logged.
+
+RS:hg38 cytobands, iAnnotateSV/data/cytoband/cytoband\_hg38.tsv, built from UCSC's cytoBand file by scripts/build\_hg38\_cytoband.py. On hg38 the repeat, DGV and kinase-domain external columns stay empty until roadmap Task L4. The wheel carries sv\_annotator's licence as iAnnotateSV/licenses/sv\_annotator-LICENSE.txt.
+
+RS:The input's SV type is honoured: an SV file with an SV\_Type column (else an svtype column) holding DEL, DUP, INV, TRA, BND or the full names, any case, gives that type to the svtype column, the MSK wording and the OncoKB query; without the column, or for an empty or unknown value (one warning per run, naming the values), the type is inferred from the chromosomes and read strands as before.
+
+RS:MSK kinase domains for Ensembl and RNA runs: when the reference in use lacks a kinase table transcript (an Ensembl -rf table, as in the --rna workflow), the domain is placed on the build's shipped RefSeq table (references/.sv.table.txt), so an EML4-ALK RNA fusion run gets its Note, Annotation and Position ("includes the kinase domain of ALK") instead of empty profile columns. Only when neither table places the domain are the profile columns empty, with a warning that says to pass -rf a table that has the transcript; a shipped table that is missing, or a Git LFS pointer in a clone without LFS, is skipped with one warning naming it instead of ending the run. The Note's opening words drop (ENST...) ids as they drop (NM\_...) ones.
+
+RS:OncoKB: --oncokb-url accepts only https:// URLs (the token is never sent in clear text; the error quotes neither the URL nor the token), and an OncoKB oncogenic or highest-level value holding anything other than letters, digits, space, underscore or hyphen is written empty with one warning, so it cannot run as a formula in the XLSX. The docs page docs/guides/msk-profile.md and the security rule now list exactly what a query sends: the two gene names, the SV type, the functional-fusion flag and the query's index in its batch.
+
+RS:Chromosomes written with a chr prefix (chr7 instead of 7) keep their repeat and DGV annotations; before, those four columns came out empty, with one DGV warning per breakpoint, and the run still exited 0 (D15). The repeat and DGV lookups now strip chr through helper.StripChr, as the cytoband and MSK kinase-domain lookups do, so input written either way gives the same output in every column but chr1 and chr2.
+
+RS:Auto mode (no -c) picks each breakpoint's transcript by the lowest zone (exon, intron, 3'-UTR, 5'-UTR, promoter), then the nearest site in that zone, then the first in the reference table (D16). From 1.3.0 to 1.5.0 the nearest-site rule failed on pandas 2 and every breakpoint with two or more transcripts took the first one in the table, so outputs without -c can change: 13 of the 132 SVs in bigTestData.txt name another transcript. Runs with -c do not change. An EML4-ALK RNA run on the Ensembl table without -c now names ENST00000318522 and ENST00000389048 and gets its MSK columns. Because each breakpoint is picked on its own, an SV whose two coding breakpoints land on two transcripts of one gene (3 of those 132) gets empty Note, Annotation, Position and oncokb\_sv\_type, with one warning saying to pass -c, instead of a Note that describes two isoforms ("includes the kinase domain of AXL and does not include the kinase domain of AXL"); the fact columns read the reference row the site was described on, even where two rows share a transcript name.
+
+RS:-d/--distance works again (D17): it is the promoter length, the bases upstream of each transcript's transcription start (before txStart on +, after txEnd on -; default 3000), so breakpoints there are described as "Promoter of GENE(s):X from tx start" (zone 5), with X the distance from the transcription start on both strands. From 2017 to 1.5.0 -d had no effect and no breakpoint was ever a promoter. The downstream flank (past a transcript's 3' end) is never a promoter; it stays intergenic or another transcript's site. -d 0 turns promoters off, and a negative or fractional -d stops the run with a usage error. A promoter is the last zone: without -c any exon, intron or UTR wins over another transcript's promoter, and with -c a gene whose only hits are promoters is taken only when no candidate gene has an exon, intron or UTR hit (the listed transcript of the chosen gene still wins, even at its promoter and over another gene's exon, intron or UTR: hg19 11:2163205 with cv6 lists IGF2 and is now "Promoter of IGF2(-):851bp from tx start", where 1.5.0 gave INS-IGF2's 3'-UTR; a -c breakpoint file's transcript applies first, before this gene rule, even where its hit is its promoter). Outputs can change: in the hg19 bigTestData run (with or without -c) 5 of 132 SVs move from IGR to Promoter of C1orf229 or SNAR-E, with their fusion text unchanged (D19); the testData (cv6) run does not change. Promoter text now differs from sv\_annotator's, whose iAnnotateSV called both flanks promoter and measured from txStart. Its oracle rows, run with -c the MSK list, compared on gene1, gene2, site1, site2, fusion, Note, Annotation and Position: row 31, site2 is "3'-UTR of PKD1(-):499bp after coding stop" (sv\_annotator "Promoter of TSC2(+):41Kb", past TSC2's 3' end), so gene2 and fusion (- here, "Deletion within transcript" there) differ too, site1 differs by 1 bp (D3), and gene1, Note, Annotation and Position match; row 37, site1 differs (TP53BP1 32bp here, 86Kb there), gene2 and site2 differ as before 1.6.0 (the -c gene rule names MAP1A, sv\_annotator RNU6-28P), and gene1, fusion, Note, Annotation and Position match; row 70, site2 differs (SOCS1 578bp here, 2Kb there), and gene1, gene2, site1, fusion, Note, Annotation and Position match; row 92, site1 differs (TERT 6bp here, 42Kb there) and site2 by 1 bp (D3), and gene1, gene2, fusion, Note, Annotation and Position match.
+
+RS:Intron numbers follow the transcript on minus-strand genes too (D18): the intron number kept for an intron breakpoint (and for an --rna junction, the intron it faces) was one higher on a - transcript, intron 20 for "Intron of ALK(-):1bp before exon 20", which lies in intron 19. The number is not an output column and the site text was already right; the fusion text uses it only to tell a deletion, duplication or inversion within one intron from one of N exons, and there the error cancelled unless the two breakpoints fell in introns of transcripts of opposite strands that share a gene name: only then can the fusion text change. The goldens and the MSK columns (which count introns themselves) do not change.
+
+RS:A promoter on the 5'-partner side is not part of a fusion unless another transcript of its gene holds the breakpoint in its body (D19): between two genes, a promoter breakpoint on the side whose read keeps the gene's 5' end (a + transcript with read strand 0, a - transcript with read strand 1) keeps only DNA upstream of that transcript, so where no other transcript of the gene (same chromosome and strand) has the breakpoint between its txStart and txEnd, that transcript's start and exons go to the other piece and the fusion column gives - for it instead of Transcript Fusion, Protein Fusion or Antisense Fusion. Where another transcript does, the side counts as before: that happens with -c or a breakpoint file, when the listed transcript has the breakpoint in its promoter and another transcript of the gene on the same chromosome and strand holds it in its body (without -c a body hit is picked before a promoter). The gene, transcript and site columns still describe the chosen transcript. A promoter on the other side (the 3' partner, as in a TERT promoter swap) and a promoter within one gene (a deletion from a gene's promoter into its intron stays Deletion within transcript) count as before. In the hg19 bigTestData run the two SNAR-E promoter rows keep fusion - (with D17 alone they read Transcript Fusion {SNAR-E:CASP8}); on sv\_annotator's oracle rows 44 and 57 (RTP5 and ABL1 promoters) the fusion is - where sv\_annotator wrote "Protein Fusion: mid-exon {RTP5:PDCD1}" and "Transcript Fusion {ABL1:BCR}". Note, Annotation and Position do not change; with an OncoKB token a row whose fusion this turns into - is queried as not a functional fusion, with gene1 and gene2 as its genes. With -c, its kinase\_domain1 and kinase\_domain2 are empty, as for any row with fusion - (oracle row 57: kinase\_domain2 was Kinase Domain Not Included).
+
 # About
 
 Who wrote iAnnotateSV, how to cite it, and its licence.
@@ -2587,4 +3429,5 @@ iAnnotateSV is under the Apache License 2.0: [LICENSE.txt](<https://github.com/r
 
 ## Third-party licences
 
-No third-party code is listed here yet. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.
+- The MSK profile's wording rules and data come from [sv\_annotator](<https://github.com/andurill/sv_annotator>), at commit `de479f1`: the rules that write `Note`, `Annotation`, `Position` and `oncokb_sv_type`, the MSK profile lists, the hg19 cytobands and a test oracle. They are under the MIT License, kept as [`licenses/sv_annotator-LICENSE.txt`](<https://github.com/rhshah/iAnnotateSV/blob/develop/licenses/sv_annotator-LICENSE.txt>). The wheel holds it as `iAnnotateSV/licenses/sv_annotator-LICENSE.txt`.
+- [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source of each data file.

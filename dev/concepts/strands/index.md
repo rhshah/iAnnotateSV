@@ -35,6 +35,8 @@ A breakpoint matches when its read strand and its transcript strand agree:
 
 For a `+` gene, the 5′ part lies before the breakpoint; for a `-` gene, after it. So a matching breakpoint keeps the 5′ part of its gene, and that gene is the 5′ partner. The `fusion` text names the 5′ partner first, whichever breakpoint it is ([Fusions and frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md>)).
 
+A matching breakpoint in a promoter keeps only DNA upstream of the transcript. Between two genes, that gene is no fusion partner (D19, [A promoter on the 5′ side](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#promoter-on-the-5-side>)).
+
 ## RNA fusions
 
 For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strands this way:

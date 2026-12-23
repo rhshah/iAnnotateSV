@@ -20,6 +20,14 @@ WarnIfMissing(path, used)
 
 One warning for a default data file this build does not ship; its columns are written empty.
 
+### promoterLength
+
+```python
+promoterLength(text)
+```
+
+The -d value as a whole number of bases, 0 or more (D17); anything else stops the run with argparse's usage error, before anything is written.
+
 ### main
 
 ```python
@@ -38,10 +46,16 @@ annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx)
 breakpointTranscript(bkpDict, svId)
 ```
 
+### geneBodyHolds
+
+```python
+geneBodyHolds(refDF, label, pos)
+```
+
 ### processSV
 
 ```python
-processSV(svDF, refDF, args)
+processSV(svDF, refDF, args, profile)
 ```
 
 ## helper
@@ -92,6 +106,12 @@ ReadTranscriptFile(infile)
 StripVersion(transcript)
 ```
 
+### StripChr
+
+```python
+StripChr(chrom)
+```
+
 ### ReadCanonicalFile
 
 ```python
@@ -140,7 +160,7 @@ Created on Mar 4, 2015
 FindATranscript(queryDF, refDF)
 ```
 
-Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation` 7-tuple.
+Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `SiteAnnotation`. `queryDF` has one row per candidate, labelled by its row in `refDF` (a default index, so label = position), with the zone `c` and the distance `d` from `AnnotateEachBreakpoint`.
 
 ### FindAllTranscripts
 
@@ -148,7 +168,7 @@ Describe the breakpoint in one candidate transcript (auto mode, no `-c`): a `Sit
 FindAllTranscripts(queryDF, refDF)
 ```
 
-Describe the breakpoint in every candidate transcript (`-c` mode): seven lists, one entry per candidate, for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string "Null".
+Describe the breakpoint in every candidate transcript (`-c` mode): eight lists, one entry per candidate (the `SiteAnnotation` fields), for `FindCanonicalTranscript.FindCT`. A missing intron number or frame is the string "Null".
 
 ## SiteDescription
 
@@ -202,6 +222,12 @@ intronnum: int | None
 intronframe: int | None
 ```
 
+#### row
+
+```python
+row: int
+```
+
 ### describe\_site
 
 ```python
@@ -210,7 +236,7 @@ describe_site(coord: pd.Series, tx: pd.Series) -> SiteAnnotation
 
 Describe one breakpoint in one transcript.
 
-`coord` is the transcript's row of the table `AnnotateEachBreakpoint` builds: `c` zone (1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number and frame.
+`coord` is the transcript's row of the table `AnnotateEachBreakpoint` builds: `c` zone (1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter), `d` distance, `e` exon, `d1`/`d2` distances to the flanking exons `e1`/`e2`, `f` intron frame from `exonFrames`, `j` true for an RNA junction (zone 2 at an exon edge, text `Junction of ...`). `tx` is the transcript's reference row. Only an intron (zone 2) has an intron number (along the transcript, as the exon numbers) and frame.
 
 ## FindCanonicalTranscript
 
@@ -221,15 +247,15 @@ Created on Mar 4, 2015
 ### ListedIndex
 
 ```python
-ListedIndex(transcriptList, transcript)
+ListedIndex(transcriptList, transcript, zoneList)
 ```
 
-Index of the first candidate that is this listed transcript (version ignored on both sides, exact otherwise), or None.
+Index of the candidate that is this listed transcript (version ignored on both sides, exact otherwise), or None. Where several rows share the name (a multicopy gene), the lowest zone, then the first: the copy whose body holds the breakpoint, not a neighbouring copy whose promoter does (D17).
 
 ### FindCT
 
 ```python
-FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, intronframeList, ctDict, bkpTx=None)
+FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, intronframeList, rowList, ctDict, bkpTx=None)
 ```
 
 ## PredictFunction
@@ -241,7 +267,7 @@ Created on Dec 30, 2014.
 ### PredictFunctionForSV
 
 ```python
-PredictFunctionForSV(ann1S, ann2S)
+PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False)
 ```
 
 ## AnnotationForKinaseDomain
@@ -279,6 +305,506 @@ getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF)
 ```python
 getValueOrDefault(value, index, default=None)
 ```
+
+## AnnotateFactsAndProfile
+
+The columns a run appends after the 1.3.0 ones (`OutputColumns`): the facts of every SV and, with a profile, its wording. Both are computed on the transcript iAnnotateSV chose for each site (spec section 4, "Three layers"); one OncoKB call covers the whole run.
+
+### LIVE
+
+```python
+LIVE = 'live'
+```
+
+### FALLBACK
+
+```python
+FALLBACK = 'fallback-2019-01'
+```
+
+### run
+
+```python
+run(annDF, sites, refDF, build, profile, token, url, given=None)
+```
+
+`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None. `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`), `build` names the cytoband file and the kinase domains' fallback table, and `token` and `url` go to `OncoKB.annotate`. `given` is the SV file's type column (`SV_Type` or `svtype`, indexed as `annDF`), or None; see `_given_types`. The profile's kinase domains are placed once (`MskReport.place_kinase_domains`).
+
+## OutputColumns
+
+The columns a run appends after the 1.3.0 columns of `_functional.txt` and `_Annotated.txt`, in this order (spec section 4, "Output rule"): the facts, always written, then the MSK profile's columns (sv\_annotator's names), written unless `--profile none`.
+
+### FACT
+
+```python
+FACT = ['svtype', 'cdna1', 'cdna2', 'cytoband1', 'cytoband2', 'oncokb_known_fusion', 'oncokb_oncogenic', 'oncokb_highest_level', 'oncokb_source']
+```
+
+### PROFILE
+
+```python
+PROFILE = ['Note', 'Annotation', 'Position', 'oncokb_sv_type']
+```
+
+## SiteFacts
+
+Facts about one breakpoint on one transcript (HGVS c. position, exon and intron number, coding bounds) and the SV type of a breakpoint pair.
+
+Every `tx` is one row of a reference table already passed through `helper.ToOneBased`, so every interval is 1-based and closed. Exon, intron and c. numbers follow the transcript: on a `-` transcript they run against genomic order. Intron k lies between exons k and k+1.
+
+### SV\_TYPES
+
+```python
+SV_TYPES = {'DEL': 'DELETION', 'DUP': 'DUPLICATION', 'INV': 'INVERSION', 'TRA': 'TRANSLOCATION', 'BND': 'TRANSLOCATION', 'DELETION': 'DELETION', 'DUPLICATION': 'DUPLICATION', 'INVERSION': 'INVERSION', 'TRANSLOCATION': 'TRANSLOCATION'}
+```
+
+### cds\_position
+
+```python
+cds_position(tx, position)
+```
+
+HGVS c. text of one base: `c.N` in a coding exon, `c.N+d` or `c.N-d` in an intron (from the nearer exon, `+` when both are equally near), `c.-N` or `c.*N` in a UTR exon, `c.-N+d` or `c.*N-d` style in a UTR intron. None outside txStart-txEnd or for a non-coding transcript (cdsStart == cdsEnd in the file).
+
+### genomic
+
+```python
+genomic(chrom, position)
+```
+
+`chr<chrom>:g.<position>`, the genomic form of a breakpoint (`chrom` with or without `chr`).
+
+### breakpoint\_cdna
+
+```python
+breakpoint_cdna(tx, chrom, position)
+```
+
+The c. position when it is coding (`c.N`, `c.N+d`, `c.N-d`), else `genomic`: sv\_annotator's rule, which keeps UTR (`c.-`, `c.*`), non-coding and out-of-transcript positions genomic.
+
+### exon\_intron
+
+```python
+exon_intron(tx, position)
+```
+
+(exon, intron) in transcript order: (k, None) when exon k holds `position`, (None, k) when it lies between exons k and k+1, (None, None) outside txStart-txEnd.
+
+### coding\_bounds
+
+```python
+coding_bounds(tx)
+```
+
+(number of the last exon holding coding bases, in transcript order; lowest coding base; highest coding base), the bases genomic and 1-based, so start \< end on either strand. This is the transcript's row of sv\_annotator's refFlat\_summary.txt (`last_exon pos1 pos2`). A non-coding transcript raises ValueError.
+
+### genomic\_from\_cds
+
+```python
+genomic_from_cds(tx, n)
+```
+
+Genomic position of coding base c.N: the inverse of `cds_position` on coding bases. An N outside 1 to the coding length, or a non-coding transcript, raises ValueError.
+
+### sv\_type
+
+```python
+sv_type(chr1, str1, chr2, str2, pos1, pos2, given=None)
+```
+
+DELETION, DUPLICATION, INVERSION or TRANSLOCATION. A `given` type (DEL DUP INV TRA BND or the full names, any case) wins; any other value raises ValueError. Otherwise different chromosomes are a TRANSLOCATION and equal read strands (0 = plus, 1 = minus) an INVERSION; with the breakpoints in position order, read strands (0, 1) are a DELETION and (1, 0) a DUPLICATION.
+
+## Cytoband
+
+Cytobands: load a build's band table and name the band that holds a breakpoint, as sv\_annotator does.
+
+### COLUMNS
+
+```python
+COLUMNS = ['chrom', 'start', 'end', 'arm', 'band']
+```
+
+### MissingCytoBand
+
+Bases: `Exception`
+
+No band, or more than one band, holds the position (sv\_annotator raises in both cases).
+
+### data\_path
+
+```python
+data_path(build)
+```
+
+The band file of `build`, `cytoband/cytoband_<build>.tsv` through `helper.DataPath`; it may not exist.
+
+### load
+
+```python
+load(build)
+```
+
+The bands of `build` (the file at `data_path(build)`), columns `chrom start end arm band`, chrom without `chr`, start and end 1-based closed, except that neighbouring bands share their boundary base (one band's `end` is the next one's `start`), so a boundary base lies in two bands and `band` raises for it. A build without the file gives an empty frame; the caller warns.
+
+### band
+
+```python
+band(bands, chrom, position)
+```
+
+Arm and band (`q34.12`) of the one band of `bands` that holds `position` on `chrom` (with or without `chr`). Neighbouring bands share their boundary base, as in sv\_annotator's table, so a boundary base, like a position no band holds, raises MissingCytoBand.
+
+### band\_or\_empty
+
+```python
+band_or_empty(bands, chrom, position)
+```
+
+`band`, or `''` where `band` raises MissingCytoBand.
+
+## OncoKB
+
+OncoKB structural-variant annotation: the only network call in iAnnotateSV.
+
+### DEFAULT\_URL
+
+```python
+DEFAULT_URL = 'https://www.oncokb.org/api/v1/annotate/structuralVariants'
+```
+
+### BATCH\_SIZE
+
+```python
+BATCH_SIZE = 100
+```
+
+### PLAIN\_TEXT
+
+```python
+PLAIN_TEXT = re.compile('[A-Za-z0-9 _-]*')
+```
+
+### Result
+
+Bases: `NamedTuple`
+
+OncoKB's answer for one query; `highest_level` is empty when there is no sensitive level.
+
+#### known\_fusion
+
+```python
+known_fusion: bool
+```
+
+#### oncogenic
+
+```python
+oncogenic: str
+```
+
+#### highest\_level
+
+```python
+highest_level: str
+```
+
+### check\_url
+
+```python
+check_url(url)
+```
+
+Refuse an endpoint that is not https, which would send the token in clear text. The message does not quote the URL, which could hold the token.
+
+### annotate
+
+```python
+annotate(queries, token, url=DEFAULT_URL, timeout=30)
+```
+
+Return `{query: Result}` for queries `(geneA, geneB, svtype, functional_fusion)`.
+
+`svtype` is DELETION, DUPLICATION, INVERSION or TRANSLOCATION, as OncoKB names them. Without a token nothing is sent; a `url` that is not https raises ValueError (`check_url`). If any batch fails the result is empty, with one warning, so a run never mixes live and missing answers because of a failure. An `oncogenic` or highest-level value that is not `PLAIN_TEXT` is written empty, with one warning for the run.
+
+## Profile
+
+The MSK profile: the gene lists and canonical transcripts that sv\_annotator's wording depends on.
+
+### PROFILE\_NAMES
+
+```python
+PROFILE_NAMES = ('msk', 'none')
+```
+
+### Profile
+
+Bases: `NamedTuple`
+
+One profile's data. `canonical` is gene -\> (transcript, reported transcript); `kinase_cds` holds the kinase domains in c. numbers (columns `gene transcript cds_from cds_to`, the numbers as ints, built from the hg19 ranges by scripts/kinase\_to\_cds.py); `fallback_fusions` holds `A:B` names.
+
+#### name
+
+```python
+name: str
+```
+
+#### canonical
+
+```python
+canonical: dict
+```
+
+#### panel
+
+```python
+panel: set
+```
+
+#### hotspots
+
+```python
+hotspots: set
+```
+
+#### tumour\_suppressors
+
+```python
+tumour_suppressors: set
+```
+
+#### kinase\_cds
+
+```python
+kinase_cds: pd.DataFrame
+```
+
+#### fallback\_fusions
+
+```python
+fallback_fusions: set
+```
+
+### read\_list
+
+```python
+read_list(path)
+```
+
+A list file with one name per line and no header, as the profile's gene lists are written.
+
+### load\_profile
+
+```python
+load_profile(name)
+```
+
+The named profile, None for `none`; an unknown name raises ValueError.
+
+## MskReport
+
+The MSK profile's wording for one SV: sv\_annotator's Note, Annotation, Position and oncokb\_sv\_type.
+
+Ported from andurill/sv\_annotator (commit de479f1, MIT, Copyright 2019 GowthamJ; the licence is in licenses/sv\_annotator-LICENSE.txt): `main/models.py` (`bkp.expand`, `sv.expand`), `main/annotation.py` and `main/notes.py`. The wording is copied exactly, odd spacing included. What changed (spec section 2): every fact of a breakpoint comes from one transcript and from fields, not from iAnnotateSV's site text (S1, S2); there is no VEP (S3); kinase status is computed in a plain loop (S4), on kinase domains placed on the build in use (S5); EGFR vIII, CTD and KDD come from the exon numbers (S6). Where sv\_annotator raises, `report` returns four empty strings and logs one warning.
+
+### EMPTY
+
+```python
+EMPTY = ('', '', '', '')
+```
+
+### SHORT\_TYPE
+
+```python
+SHORT_TYPE = {'DUPLICATION': 'dup', 'DELETION': 'del', 'INVERSION': 'inv'}
+```
+
+### ERG\_NON\_CANONICAL
+
+```python
+ERG_NON_CANONICAL = 'NM_004449'
+```
+
+### SPECIAL\_NOTES
+
+```python
+SPECIAL_NOTES = {'KDD': 'The EGFR rearrangement is a kinase domain duplication (KDD) alteration.', 'vIII': 'The EGFR rearrangement is a vIII alteration.', 'CTD': 'The EGFR rearrangement is a C-terminal domain (CTD) alteration.', 'ERG': 'The structural variant involves the ERG non-canonical transcript (NM_004449).'}
+```
+
+### CLINICAL\_WARNING
+
+```python
+CLINICAL_WARNING = ' Functional significance is undetermined and further testing to determine the presence or absence of a targetable oncogenic fusion involving %s is required. This sample has been nominated for further analysis using the Archer targeted RNAseq assay. Archer will be performed and reported under a separate accession number if additional material is available.'
+```
+
+### Breakpoint
+
+One breakpoint on one transcript (S1): exon and intron numbers, `cdna`, `last_exon` (the last exon holding coding bases) and the coding bounds `cds_start` \< `cds_end` (genomic) all come from that transcript; `kinase` is the gene's kinase domain (low, high) from `place_kinase_domains`, whatever the transcript (None: unknown, or not a kinase gene). `chrom` has no `chr`; `transcript` is the reported, unversioned name (None when the profile lists no transcript for the gene); `strand` is the transcript's (`''` without one); `zone` is iAnnotateSV's (0 intergenic, 1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter); `cytoband` is `''` when no single band holds the position.
+
+#### chrom
+
+```python
+chrom: str
+```
+
+#### pos
+
+```python
+pos: int
+```
+
+#### gene
+
+```python
+gene: str
+```
+
+#### transcript
+
+```python
+transcript: str | None
+```
+
+#### strand
+
+```python
+strand: str
+```
+
+#### zone
+
+```python
+zone: int
+```
+
+#### exon
+
+```python
+exon: int | None
+```
+
+#### intron
+
+```python
+intron: int | None
+```
+
+#### cdna
+
+```python
+cdna: str
+```
+
+#### cytoband
+
+```python
+cytoband: str
+```
+
+#### last\_exon
+
+```python
+last_exon: int | None
+```
+
+#### cds\_start
+
+```python
+cds_start: int | None
+```
+
+#### cds\_end
+
+```python
+cds_end: int | None
+```
+
+#### kinase
+
+```python
+kinase: tuple[int, int] | None
+```
+
+### Event
+
+One SV: `svtype` as `SiteFacts.sv_type` names it, `fusion` iAnnotateSV's fusion column text, `known_fusion` whether OncoKB (or the profile's fallback list) knows the `{A:B}` fusion.
+
+#### svtype
+
+```python
+svtype: str
+```
+
+#### bkp1
+
+```python
+bkp1: Breakpoint
+```
+
+#### bkp2
+
+```python
+bkp2: Breakpoint
+```
+
+#### fusion
+
+```python
+fusion: str
+```
+
+#### known\_fusion
+
+```python
+known_fusion: bool
+```
+
+### make\_breakpoint
+
+```python
+make_breakpoint(chrom, pos, gene, tx, zone, bands, profile, kinases)
+```
+
+The Breakpoint at `chrom`:`pos` named after `gene`, on `tx` (one row of a reference table passed through `helper.ToOneBased`) with iAnnotateSV's `zone` on it, `bands` from `Cytoband.load`, `kinases` from `place_kinase_domains` on the same reference. With no `tx` (an intergenic breakpoint) or a gene the profile does not list, the breakpoint has no transcript model and its cDNA is the g. form; as in sv\_annotator, its transcript is then the gene's reported canonical one (None for an unlisted gene). An RNA junction (zone 2 on an exon edge) gets the intron the edge faces.
+
+### functional\_fusion
+
+```python
+functional_fusion(fusion)
+```
+
+Whether iAnnotateSV's `fusion` text calls the SV a fusion (`Protein Fusion` or `Transcript Fusion`).
+
+### fusion\_partners
+
+```python
+fusion_partners(fusion)
+```
+
+(A, B) from the `{A:B}` of iAnnotateSV's fusion text, or None when it names no such pair.
+
+### known\_fusion
+
+```python
+known_fusion(fusion, profile, live=None)
+```
+
+Whether the `{A:B}` fusion of iAnnotateSV's `fusion` text counts as known for the wording: OncoKB's `live` answer when there is one, else whether `A:B` is in the profile's fallback list (False when the text names no pair).
+
+### report
+
+```python
+report(event, profile)
+```
+
+(Note, Annotation, Position, oncokb\_sv\_type) for `event` under `profile`, sv\_annotator's four columns; four empty strings, with one warning naming the SV, where sv\_annotator raises.
+
+### place\_kinase\_domains
+
+```python
+place_kinase_domains(ref, profile, build=None)
+```
+
+The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases, each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts (an Ensembl table), the domains are also placed on `build`'s shipped RefSeq table (`references/<build>.sv.table.txt` through `helper.DataPath`, read only then; `ref` wins where both place a gene): a genomic range depends only on the build. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown, and `report` leaves the profile columns empty for an SV that needs it. A shipped table that is missing or a Git LFS pointer (a clone without LFS) is skipped with one warning, never an error (`_shipped_table`). Called once per run.
 
 ## AddExternalAnnotations
 

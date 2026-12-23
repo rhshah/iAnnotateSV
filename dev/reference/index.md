@@ -11,7 +11,7 @@ Exact facts about the command line, the input file, the output files, the data f
 
   ---
 
-  The six columns of the SV file that `-i` reads.
+  The columns of the SV file that `-i` reads.
 - **Output**
 
   ---

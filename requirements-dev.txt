@@ -4,4 +4,3 @@ pandas==2.2.2
 coloredlogs==15.0.1
 flake8
 ruff
-sphinx

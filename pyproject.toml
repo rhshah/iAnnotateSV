@@ -3,7 +3,10 @@ name = "iAnnotateSV"
 version = "1.5.0"
 description = "iAnnotateSV is a Python library and command-line software toolkit to annotate structural variants detected from Next Generation DNA sequencing data."
 authors = ["Ronak Shah <shahr2@mskcc.org>"]
-readme = "docs/README.md"
+readme = "README.md"
+homepage = "https://rhshah.github.io/iAnnotateSV/"
+repository = "https://github.com/rhshah/iAnnotateSV"
+documentation = "https://rhshah.github.io/iAnnotateSV/"
 packages = [
     {include = "iAnnotateSV"},
     # sv_annotator's MIT notice goes where its data goes; a bare `include` would install a top-level `licenses/`.
@@ -25,7 +28,6 @@ coloredlogs = "15.0.1"
 [tool.poetry.group.dev.dependencies]
 flake8 = "*"
 ruff = "*"
-sphinx = "*"
 pytest = "*"
 pylint = "*"
 
@@ -33,7 +35,6 @@ pylint = "*"
 select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201"]
 
 [tool.ruff.lint.per-file-ignores]
-"docs/conf.py" = ["ERA001"]  # Sphinx's template keeps its options as comments
 "scripts/*" = ["T201"]  # the scripts are CLIs whose output is their job; package code never prints
 
 [tool.pytest.ini_options]

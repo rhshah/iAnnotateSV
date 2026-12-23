@@ -17,22 +17,26 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
 - Merges into `develop` and `master` are merge commits, never squash or rebase. Reason: the tag sits on that history,
   and a squash drops the commits that the merge back into `develop` relies on.
 
-## CHANGES.rst
+## CHANGES.md
 
 The file runs oldest first, one `## vX.Y.Z` heading per release. A change on `develop` adds its lines under a
 `## Unreleased` heading at the end of the file, in the same commit as the change. The release branch renames that
 heading to `## vX.Y.Z`. The GitHub Release takes its notes from the `## vX.Y.Z` section; its job fails when the section
 is missing, after GHCR and PyPI have already published, so check the heading before the tag.
 
+The file is Markdown, and the docs site includes it as its changelog page. Entries are separated by a blank line, so
+each one is its own paragraph on the page. Put a name in angle brackets, such as
+`<prefix>_iAnnotateSV.log`, in backticks: bare, Markdown reads it as an HTML tag and the page drops it.
+
 ## A release, step by step
 
 Agents do steps 1-3, 6 and 7, and ask the owner before each merge, each manual workflow run and each branch deletion.
 The owner does steps 4 and 5 (`security.md`).
 
-1. Cut the branch: `release/X.Y.Z` from `develop`, or `hotfix/X.Y.Z` from `master`. Set the version in all five places:
-   `pyproject.toml`, `iAnnotateSV/__init__.py`, `setup.cfg` (`current_version`), `docs/conf.py` (`version`, `release`)
-   and `setup.py` (`download_url`). The release workflow checks only `pyproject.toml` against the tag. Rename
-   `## Unreleased` to `## vX.Y.Z` (a hotfix writes its own section).
+1. Cut the branch: `release/X.Y.Z` from `develop`, or `hotfix/X.Y.Z` from `master`. Set the version in all four places:
+   `pyproject.toml`, `iAnnotateSV/__init__.py`, `setup.cfg` (`current_version`) and `setup.py` (`download_url`). The
+   release workflow checks only `pyproject.toml` against the tag. Rename `## Unreleased` to `## vX.Y.Z` (a hotfix
+   writes its own section).
 2. Open the PR to `master`. CI runs the gates (`validation-gates.md`). Merge it with a merge commit.
 3. Run `release.yml` on `master` with `publish` off. It builds, checks and smoke-tests the wheel, the sdist and the
    image, and publishes nothing.
@@ -41,6 +45,9 @@ The owner does steps 4 and 5 (`security.md`).
    uploads to PyPI, then creates the GitHub Release.
 5. Check that it shipped: PyPI shows X.Y.Z, `ghcr.io/rhshah/iannotatesv:X.Y.Z` exists, and the Releases page lists
    X.Y.Z.
+   Check the docs: the version menu at `https://rhshah.github.io/iAnnotateSV/` lists `X.Y.Z` as `stable`. If it does
+   not, ask the owner, then run the Docs workflow on the tag (`gh workflow run docs.yml --ref X.Y.Z`). The menu shows
+   the title `X.Y.Z`: after a hotfix, an older title means that the deploy did not run.
 6. Merge `master` back into `develop`: push a branch at the tagged commit
    (`git push origin <sha>:refs/heads/chore/back-merge-X.Y.Z`) and open its PR to `develop`. Once it is merged,
    `git merge-base --is-ancestor origin/master origin/develop` succeeds.

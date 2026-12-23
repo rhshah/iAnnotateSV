@@ -1,0 +1,150 @@
+site_name: iAnnotateSV
+site_description: Annotate structural variants from NGS with genes, transcripts, sites, fusions and frame.
+site_url: https://rhshah.github.io/iAnnotateSV/
+repo_url: https://github.com/rhshah/iAnnotateSV
+repo_name: rhshah/iAnnotateSV
+edit_uri: edit/develop/docs/
+copyright: Copyright &copy; Ronak H Shah and contributors, Apache License 2.0
+docs_dir: docs
+exclude_docs: |
+  /superpowers/
+  /includes/
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle: {icon: lucide/sun-moon, name: Switch to light mode}
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: lucide/sun, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: lucide/moon, name: Switch to system preference}
+  features: [navigation.instant, navigation.instant.prefetch, navigation.tracking, navigation.tabs,
+    navigation.sections, navigation.indexes, navigation.path, navigation.top, navigation.footer, toc.follow,
+    search.suggest, search.highlight, content.code.copy, content.code.annotate, content.tabs.link,
+    content.tooltips, content.action.edit, content.action.view, content.action.copy]
+
+extra:
+  version: {provider: mike, default: stable, alias: true}
+  social:
+    - {icon: fontawesome/brands/github, link: "https://github.com/rhshah/iAnnotateSV"}
+    - {icon: fontawesome/brands/python, link: "https://pypi.org/project/iAnnotateSV/"}
+
+extra_css: [stylesheets/extra.css]
+
+plugins:
+  - search
+  # No canonical_version: with one, every version is built with that version's URL, and a page loads the privacy
+  # plugin's copy of Mermaid from there, which 404s on dev while there is no stable.
+  - mike
+  - glightbox
+  - git-revision-date-localized: {type: date, enable_creation_date: true, fallback_to_build_date: true, strict: false}
+  - social
+  - privacy:
+      # Unused by the site: the theme bundle and plyr name these, so the build would publish copies of them.
+      assets_exclude:
+        - pagead2.googlesyndication.com/*
+        - imasdk.googleapis.com/*
+        - s0.2mdn.net/*
+        - player.vimeo.com/*
+        - cdn.plyr.io/*
+        - unpkg.com/pyodide*
+        - unpkg.com/ace-builds*
+  - minify: {minify_html: true}
+  - autorefs
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [iAnnotateSV]
+          options:
+            docstring_style: google
+            members_order: source
+            # The second pattern drops module globals: noise, and two that show the next function's description.
+            filters: ["!^_", "!^(logger|start_time|end_time|getVar|DATA_DIR_ENV)$"]
+            heading_level: 2
+            show_root_heading: true
+            show_root_full_path: false
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            # The flat modules have few docstrings: without this, most functions are not listed.
+            show_if_no_docstring: true
+            # Annotations as the source writes them, such as pd.Series.
+            annotations_path: source
+  - llmstxt:
+      markdown_description: iAnnotateSV annotates structural variants (two breakpoints) with genes, transcripts, sites, fusions and frame.
+      full_output: llms-full.txt
+      sections:
+        Start: [index.md, get-started/*.md]
+        Guides: [guides/*.md]
+        How it works: [concepts/*.md]
+        Reference: [reference/*.md]
+        Development: [development/*.md]
+        Project: [changelog.md, about.md]
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+  - pymdownx.highlight: {anchor_linenums: true, line_spans: __span, pygments_lang_class: true}
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.snippets: {base_path: ["."], check_paths: true, auto_append: [docs/includes/abbreviations.md]}
+  - pymdownx.superfences:
+      custom_fences:
+        - {name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+  - pymdownx.tabbed: {alternate_style: true, combine_header_slug: true}
+  - pymdownx.tasklist: {custom_checkbox: true}
+
+nav:
+  - Home: index.md
+  - Get started:
+      - get-started/index.md
+      - Install: get-started/install.md
+      - First run: get-started/first-run.md
+  - Guides:
+      - guides/index.md
+      - DNA SVs: guides/dna.md
+      - RNA fusions: guides/rna.md
+      - Transcripts: guides/transcripts.md
+      - External annotations: guides/external.md
+      - Builds: guides/builds.md
+  - How it works:
+      - concepts/index.md
+      - Run flow: concepts/run-flow.md
+      - Coordinates: concepts/coordinates.md
+      - Sites and zones: concepts/sites-and-zones.md
+      - Strands: concepts/strands.md
+      - Fusions and frame: concepts/fusions-and-frame.md
+  - Reference:
+      - reference/index.md
+      - Command line: reference/cli.md
+      - Input: reference/input.md
+      - Output: reference/output.md
+      - Data files: reference/data.md
+      - Python API: reference/api.md
+      - Glossary: reference/glossary.md
+  - Development:
+      - development/index.md
+      - Git flow: development/git-flow.md
+      - Testing: development/testing.md
+      - Releases: development/releases.md
+      - Writing docs: development/docs.md
+  - Changelog: changelog.md
+  - About: about.md

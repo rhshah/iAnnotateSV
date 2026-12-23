@@ -24,10 +24,10 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
    Details: `output-contract.md`.
 2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
    **0-based in the file** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based); `main` converts the starts with
-   `helper.ToOneBased` at load (D3, D9, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
+   `helper.ToOneBased` at load (D3, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
    again by hand. Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
-   (`docs/iAnnotateSV.rst`). A transcript strand is `+` or `-`; do not mix the two.
+   (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
 5. **MSK wording** (plan 2) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
 6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
@@ -60,6 +60,11 @@ IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q    # needs t
 bash scripts/regen_golden.sh && git diff --stat tests/fixtures/golden  # regenerate goldens
 python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
 python scripts/check_data.py tree                         # LFS files match their pointers
+python scripts/docs_sync.py --write                       # after a CLI or column change
+python scripts/docs_sync.py --check                       # docs sync gate (CI runs it)
+python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt   # docs env; any Python >= 3.11
+.venv-docs/bin/zensical serve                             # preview the site
+.venv-docs/bin/zensical build --strict                    # docs gate
 ```
 
 `core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit hook and git-lfs's four shims
@@ -72,6 +77,9 @@ python scripts/check_data.py tree                         # LFS files match thei
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
   fixes a listed defect.
 - `ruff check .`: clean.
+- `python scripts/docs_sync.py --check`: exits 0. After a CLI or column change, run `--write` first.
+- `.venv-docs/bin/zensical build --strict`: exits 0 with no warning, when `docs/`, `mkdocs.yml` or a docstring
+  changed.
 
 If a test or golden fails, fix the code, never the test or the golden.
 
@@ -94,5 +102,6 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
 - `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
+- `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

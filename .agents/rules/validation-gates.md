@@ -1,8 +1,9 @@
 # Validation gates
 
 Order matters: each gate is cheaper than the next, and a later gate assumes the earlier ones passed. CI runs gates
-1-3 (job `test`, Python 3.10-3.12) and the secrets scan on every push and pull request to `develop`/`master`;
-gate 5 runs only when data changes. Sources: phase 0 plan Tasks 2-4, spec section 3 decision 6, section 4 "Data".
+1-3 (job `test`, Python 3.10-3.12) and the secrets scan on every push and pull request to `develop`/`master`,
+gate 7 in the same job on Python 3.10, and gate 8 on every such pull request (`docs.yml`); gate 5 runs only when data
+changes. Sources: phase 0 plan Tasks 2-4, spec section 3 decision 6, section 4 "Data".
 
 Set the hook once per clone: `git config core.hooksPath .githooks`. `.githooks/` holds the pre-commit hook **and**
 git-lfs's four shims (post-checkout, post-commit, post-merge, pre-push), because `core.hooksPath` replaces
@@ -17,6 +18,8 @@ git-lfs's four shims (post-checkout, post-commit, post-merge, pre-push), because
 | 4 | goldens | `bash scripts/regen_golden.sh`, then `python scripts/golden_diff.py OLD NEW` | no change; or only `added column` lines, for columns `output-contract.md` lists in the same commit; or every changed cell has a defect ID in the commit; no `moved column`, `removed column` or `is not at the end` line, since the output rule fixes column order | whether a change is right: it only shows that output moved; SVs not in `testData.txt` (30 lines) and `bigTestData.txt` (133 lines) |
 | 5 | full-assets tier | `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q`; `python scripts/make_test_slices.py --build hg19 --svs ... --out tests/fixtures/slices/hg19 --check` | goldens identical on full data; slices byte-identical to a fresh build | anything outside hg19 data and the slicer's `--svs` files (`testData.txt`, `bigTestData.txt`, `tests/fixtures/sv_annotator/oracle.tsv`); it is not a required check |
 | 6 | data checks | `python scripts/check_data.py tree` (and `dist dist/*` at release) | every LFS file equals its pointer; every dist file <= 90,000,000 bytes, no pointer text, hashes match | whether data content is correct |
+| 7 | docs sync | `python scripts/docs_sync.py --check` | exit 0 | wording that is wrong but present |
+| 8 | docs build | `.venv-docs/bin/zensical build --strict` | exit 0 and no warning | a page that renders but reads wrong; a figure with wrong geometry |
 
 Rules around the gates:
 

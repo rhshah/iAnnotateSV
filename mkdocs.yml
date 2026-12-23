@@ -37,7 +37,9 @@ extra_css: [stylesheets/extra.css]
 
 plugins:
   - search
-  - mike: {canonical_version: stable}
+  # No canonical_version: with one, every version is built with that version's URL, and a page loads the privacy
+  # plugin's copy of Mermaid from there, which 404s on dev while there is no stable.
+  - mike
   - glightbox
   - git-revision-date-localized: {type: date, enable_creation_date: true, fallback_to_build_date: true, strict: false}
   - social

@@ -4,3 +4,8 @@ chrom1	pos1	str1	chrom2	pos2	str2	rna	expected	why
 2	42295516	0	2	29223528	0	1	Protein Fusion: in frame  {EML4:ALK}	D2
 2	42301392	0	2	29223528	0	1	Protein Fusion: out of frame  {EML4:ALK}	D2
 2	42295516	0	2	29223528	0	0	Protein Fusion: mid-exon  {EML4:ALK}	guard: DNA mode
+2	42169253	0	2	29223529	0	0	-	D19: an EML4(+) promoter with str 0 (5' side) is no fusion partner
+2	29921587	1	2	42295517	1	0	-	D19: an ALK(-) promoter with str 1 (5' side) is no fusion partner
+2	42295517	0	2	29921587	0	0	Transcript Fusion {EML4:ALK}	D19: a promoter on the 3' side stays a partner
+2	42169253	0	2	42295517	1	0	Deletion within transcript	D19: one gene, promoter to intron, still counts
+2	42169253	0	2	29223529	1	0	-	D19: was Antisense Fusion with a promoter on one 5' side

@@ -7,6 +7,7 @@ Created on 12/23/2015
 import os
 from collections import defaultdict
 import logging
+import helper as hp
 logger = logging.getLogger(__name__)
 # Names of the DGV columns that are read; the chromosome is always column 0.
 DGV_COLUMNS = ("chromStart", "chromEnd", "name", "varType")
@@ -34,7 +35,7 @@ def ReadDGvFile(filename, verbose):
             if not line.strip():
                 continue
             data = line.rstrip('\n').split('\t')
-            dataDict[data[0].replace('chr', '')].append((int(data[start]), int(data[end]), data[name], data[varType]))
+            dataDict[hp.StripChr(data[0])].append((int(data[start]), int(data[end]), data[name], data[varType]))
     return dataDict
 
 def AnnotateDGv (verbose, count, sv, dgvDict):
@@ -44,9 +45,9 @@ def AnnotateDGv (verbose, count, sv, dgvDict):
     list_svloc1 = []
     list_svloc2 = []
     # Read SV Data
-    sv_chr1 = str(sv.loc['chr1'])
+    sv_chr1 = hp.StripChr(sv.loc['chr1'])
     sv_pos1 = int(sv.loc['pos1'])
-    sv_chr2 = str(sv.loc['chr2'])
+    sv_chr2 = hp.StripChr(sv.loc['chr2'])
     sv_pos2 = int(sv.loc['pos2'])
     # Traverse through DGv Data Dict
     list_loc1 = dgvDict.get(sv_chr1, "None")  # Get the values for the chromosome

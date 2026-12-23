@@ -46,7 +46,8 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
         if((geneStart <= position) and (geneEnd >= position)):
             #print position,geneStart,geneEnd
             transcriptIndex.append(index)
-    geneName, transcript, desc, zone, strandDirection, intronnum, intronframe = (None,)*7
+    # row: the chosen transcript's label in df (the nearest one for an intergenic site), returned last
+    geneName, transcript, desc, zone, strandDirection, intronnum, intronframe, row = (None,)*8
     if(transcriptIndex):
         coordData = pd.DataFrame(index=np.asarray(transcriptIndex),columns=['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f'])
         coordData['j'] = False # True for an RNA exon-junction (zone 2 at an exon edge)
@@ -61,28 +62,17 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
             f = None #for introns: how many bases in the partially completed codon?
     
             #print df.iloc[tindex]['#name']
-            #in promoter region ?
-            if position < df.iloc[tindex]['txStart']:
+            #in promoter region ? geneStart-geneEnd adds only the upstream flank (helper.ExtendPromoterRegion, D17), so
+            #a position outside txStart-txEnd is before txStart on + or after txEnd on -: d is its distance from the TSS
+            txStart = df.iloc[tindex]['txStart']
+            txEnd = df.iloc[tindex]['txEnd']
+            if position < txStart or position > txEnd:
                 c = 5
-                d = df.iloc[tindex]['txStart'] - position
+                d = txStart - position if position < txStart else position - txEnd
                 apList = [c,d,e,d1,d2,e1,e2,f]
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                #print "In Promoter 1",position,df.iloc[tindex]['txStart'],"c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                 continue
-            else:
-                c = None
-                d = None
-            if position > df.iloc[tindex]['txEnd']:
-                c = 5 
-                d = position - df.iloc[tindex]['txEnd']
-                apList = [c,d,e,d1,d2,e1,e2,f]
-                coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                #print "In Promoter 2","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
-                continue
-            else:
-                c = None
-                d = None 
-            
+
             #in UTR region ?
             if(df.iloc[tindex]['strand'] == '+'):
                 if df.iloc[tindex]['cdsStart'] > position:
@@ -168,9 +158,9 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f','j']] = apList
             #print "In Intron","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
         if(autoSelect):
-            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindATranscript(coordData, df)
+            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindATranscript(coordData, df)
         else:
-            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe) = ft.FindAllTranscripts(coordData, df)
+            (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindAllTranscripts(coordData, df)
     #For Intergenic calls
     else:
         if not idxList:
@@ -179,6 +169,7 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
         geneName = df.loc[nearestIdx,'name2']
         strandDirection = df.loc[nearestIdx,'strand']
         transcript = df.loc[nearestIdx,'#name']
+        row = nearestIdx
         zone = 0
         desc = 'IGR: ' + hp.bp2str(dist,2) + ' ' + side + ' ' + str(geneName) + '(' + str(strandDirection) + ')'
-    return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe)   
+    return(geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row)

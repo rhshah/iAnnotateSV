@@ -1,0 +1,81 @@
+# The docs site. A pull request builds it strictly. A push to develop or a release tag X.Y.Z deploys it to gh-pages
+# with mike.
+# Deploys are serialised and a running one is never cancelled, because each one commits to gh-pages. GitHub keeps only
+# one waiting run per group, so a newer deploy can replace a waiting one.
+# A manual run on a tag repairs a dropped release deploy; a manual run on develop repairs a dropped dev deploy.
+# Run or re-run the newest release tag only: a run on a tag moves stable and the default to that tag's version.
+# A manual run needs this file on master; until 1.6.0, repair dev with "Re-run jobs" or another push to develop.
+# A release deploys X.Y, not X.Y.Z: a hotfix updates its minor version.
+# The cache key is new on each run, so the .cache folder is saved again; restore-keys loads the latest one.
+name: Docs
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop]
+    tags:
+      - "*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0, lfs: false}
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements-docs.txt}
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: docs-cache-${{ hashFiles('requirements-docs.txt') }}-${{ github.run_id }}
+          restore-keys: docs-cache-${{ hashFiles('requirements-docs.txt') }}-
+      - run: pip install -r requirements-docs.txt
+      - run: zensical build --strict
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: {group: docs-deploy, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0, lfs: false}
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: requirements-docs.txt}
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: docs-cache-${{ hashFiles('requirements-docs.txt') }}-${{ github.run_id }}
+          restore-keys: docs-cache-${{ hashFiles('requirements-docs.txt') }}-
+      - run: pip install -r requirements-docs.txt
+      # The build that `mike deploy` runs is not strict, so a manual run would otherwise skip the check.
+      - run: zensical build --strict
+      - name: Git identity for mike
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Deploy dev
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          mike deploy --push --title "dev (develop)" dev
+          if ! mike list --json | python -c 'import json, sys; sys.exit(0 if any("stable" in v["aliases"] for v in json.load(sys.stdin)) else 1)'; then
+            mike set-default --push dev
+          fi
+      - name: Deploy release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag $GITHUB_REF_NAME is not X.Y.Z" >&2; exit 1; }
+          mike deploy --push --update-aliases --title "$GITHUB_REF_NAME" "${GITHUB_REF_NAME%.*}" stable
+          mike set-default --push stable
+      - name: Neither develop nor a release tag
+        if: github.ref != 'refs/heads/develop' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "Run the Docs workflow on develop or on a release tag." >&2
+          exit 1

@@ -19,7 +19,7 @@ Goldens are `tests/fixtures/golden/hg19_{cv6,auto}_{functional,annotated}.tsv`. 
    existing column; cells of added columns are not listed), `removed column  NAME at POS`, `moved column  NAME OLDPOS
    NEWPOS` for a column whose order changed, and `row KEY: N fields, header has M` for a short row. A moved column,
    a mid-table insert or a removed column breaks the output rule: stop unless a listed defect says so.
-5. For **every line**, find its defect ID (D1-D13 in the spec) or the decision it follows. Group the lines by ID.
+5. For **every line**, find its defect ID (the spec's section 2 table) or the decision it follows. Group the lines by ID.
    **Stop if any changed cell has no defect ID.** Do not commit; the code change is a bug or the ID is missing. Fix
    the code and start over; never edit a golden by hand.
 6. Check the rules: a functional change repeats in the matching annotated golden; external columns change only in

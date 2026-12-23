@@ -1,6 +1,6 @@
 import pytest
 
-from support import CASES, annotate, case_kw, read_tsv, site
+from support import CASES, annotate, as_int, case_kw, read_tsv, site
 import models
 
 ROWS = read_tsv(CASES / 'sites.tsv').to_dict('records')
@@ -14,23 +14,27 @@ def case_id(row):
 
 @pytest.mark.parametrize('row', ROWS, ids=case_id)
 def test_site_cases(ref_mini, row):
-    """A breakpoint gets the wrong auto-mode site text, or does not raise its `!Name` exception (one row of
-    tests/cases/sites.tsv each)."""
+    """A breakpoint gets the wrong auto-mode site text or intron number, or does not raise its `!Name` exception
+    (one row of tests/cases/sites.tsv each). The intron number is counted along the transcript, so intron k lies
+    between exons k and k + 1; on a `-` transcript it came out one higher (D18)."""
     if row['expected'].startswith('!'):
         with pytest.raises(getattr(models, row['expected'][1:])):
             annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))
         return
-    desc = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))[2]
-    assert (desc[:len(row['expected'])] if row['match'] == 'prefix' else desc) == row['expected']
+    ann = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))
+    assert (ann[2][:len(row['expected'])] if row['match'] == 'prefix' else ann[2]) == row['expected']
+    assert ann[5] == as_int(row['intron'])
 
 
 @pytest.mark.parametrize('row', DESCRIBED, ids=case_id)
 def test_list_mode_matches_auto(ref_mini, row):
-    """The `-c` list mode and auto mode disagree on a site (text, zone, strand, intron number or frame): each
-    mode had its own copy of the code, and auto mode's copy read the frame from the zone column (D1)."""
-    auto = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))[2:]
-    lists = annotate(ref_mini, row['chrom'], int(row['pos']), auto=False, **case_kw(row))[2:]
-    assert auto == tuple(None if values[0] == 'Null' else values[0] for values in lists)
+    """The `-c` list mode and auto mode disagree on a site (text, zone, strand, intron number or frame) of the
+    reference row auto mode picks: each mode had its own copy of the code, and auto mode's copy read the frame from
+    the zone column (D1)."""
+    auto = annotate(ref_mini, row['chrom'], int(row['pos']), **case_kw(row))
+    lists = annotate(ref_mini, row['chrom'], int(row['pos']), auto=False, **case_kw(row))
+    i = lists[7].index(auto[7])
+    assert auto[2:] == tuple(None if values[i] == 'Null' else values[i] for values in lists[2:])
 
 
 def test_missing_gene_name(ref_mini):

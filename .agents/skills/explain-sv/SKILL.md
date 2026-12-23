@@ -38,14 +38,15 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
 
 `tests/support.py` provides `annotate(ref, chrom, pos, auto=True, strand=0, **kw)`, which calls
 `AnnotateEachBreakpoint(chrom, pos, strand, ref, auto, **kw)` and returns
-`(gene, transcript, site, zone, txstrand, intronnum, intronframe)`; `site(...)` returns the site text only, and
+`(gene, transcript, site, zone, txstrand, intronnum, intronframe, row)` (`row`: the transcript's label in `ref`);
+`site(...)` returns the site text only, and
 `fusion(ref, chrom1, pos1, str1, chrom2, pos2, str2, **kw)` returns the fusion text for a pair. With the slices:
 
 ```
 cd tests && IANNOTATESV_DATA_DIR=fixtures/slices/hg19 python - <<'PY'
 import sys; sys.path.insert(0, '../iAnnotateSV')
 import helper as hp, support as s
-ref = hp.ExtendPromoterRegion(hp.ReadFile(hp.DataPath('references/hg19.sv.table.txt')), 3000)
+ref = hp.ExtendPromoterRegion(hp.ToOneBased(hp.ReadFile(hp.DataPath('references/hg19.sv.table.txt'))), 3000)
 print(s.annotate(ref, 'chr7', 140488786))
 PY
 ```

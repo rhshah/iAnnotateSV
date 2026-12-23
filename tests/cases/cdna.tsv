@@ -1,0 +1,9 @@
+tx	chrom	pos	expected	why
+NM_019063	2	42493173	c.667+1302	oracle 4
+NM_004304	2	29447038	c.3173-644	oracle 4
+NM_005228	7	55134073	c.88+47015	oracle 79
+NM_005228	7	55222656	c.889+811	oracle 79
+NM_002168	15	90628575	c.1012	oracle 8
+NM_001163147	7	14025715	c.181+548	oracle 18
+gene:CDKN2B-AS1	9	22066617	chr9:g.22066617	non-coding falls back to g.
+NM_002168	15	90523585	chr15:g.90523585	outside the transcript (Review Focus 2)

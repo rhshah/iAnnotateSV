@@ -14,6 +14,10 @@ import PredictFunction as pf
 import FindCanonicalTranscript as fct
 import AddExternalAnnotations as aea
 import AnnotationForKinaseDomain as kda
+import AnnotateFactsAndProfile as afp
+import Cytoband
+import OncoKB
+import Profile
 from models import *
 import os
 import sys
@@ -30,6 +34,14 @@ def WarnIfMissing(path, used):
     """One warning for a default data file this build does not ship; its columns are written empty."""
     if used and not os.path.isfile(path):
         logger.warning("iAnnotateSV: %s does not exist for this build; its columns are written empty", path)
+
+
+def promoterLength(text):
+    """The -d value as a whole number of bases, 0 or more (D17); anything else stops the run with argparse's usage
+    error, before anything is written."""
+    if not text.isdigit():
+        raise argparse.ArgumentTypeError("must be a whole number of bases, 0 or more: %r" % text)
+    return int(text)
 
 
 def main(command=None):
@@ -89,10 +101,12 @@ def main(command=None):
         "--distance",
         action="store",
         dest="distance",
+        type=promoterLength,
         default=3000,
         required=False,
         metavar='3000',
-        help="Distance used to extend the promoter region")
+        help="Promoter length: the bases upstream of each transcript's transcription start (before txStart on +, "
+             "after txEnd on -) that count as its promoter; 0 turns promoter sites off [%(default)s]")
     parser.add_argument(
         "-a",
         "--autoSelect",
@@ -164,13 +178,37 @@ def main(command=None):
         action="store_true",
         dest="noExternal",
         help="Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the _functional.txt file")
+    parser.add_argument(
+        "--profile",
+        action="store",
+        dest="profile",
+        default="msk",
+        choices=Profile.PROFILE_NAMES,
+        help="Wording profile for the Note, Annotation, Position and oncokb_sv_type columns [msk]; none omits them")
+    parser.add_argument(
+        "--oncokb-token",
+        action="store",
+        dest="oncokbToken",
+        metavar='TOKEN',
+        help="OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment variable]; never logged")
+    parser.add_argument(
+        "--oncokb-url",
+        action="store",
+        dest="oncokbUrl",
+        default=OncoKB.DEFAULT_URL,
+        metavar='URL',
+        help="OncoKB structural-variant annotation endpoint, https only [%(default)s]")
     args = ""
     if(command is None):
         args = parser.parse_args()
     else:
         args = parser.parse_args(command.split())
     if args.plotSV:
-        sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.rst")
+        sys.exit("iAnnotateSV: -p/--plotSV was removed in 1.5.0; see CHANGES.md")
+    try:
+        OncoKB.check_url(args.oncokbUrl)
+    except ValueError as error:  # the message never quotes the URL or the token
+        sys.exit("iAnnotateSV: --oncokb-url: %s" % error)
 
     # Log to a file and to the console; this is the only place the package configures logging
     loggeroutput = args.outDir + "/" + args.outFilePrefix + "_iAnnotateSV.log"
@@ -182,10 +220,18 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
+    profile = Profile.load_profile(args.profile)  # here, so a broken install stops the run before any annotation
     # Check if file for canonical transcript is given or not
     if(args.canonicalTranscripts):
         args.autoSelect = False
-    
+    args.oncokbToken = args.oncokbToken or os.environ.get("ONCOKB_TOKEN")
+    if not args.oncokbToken:
+        logger.warning("iAnnotateSV: no OncoKB token (--oncokb-token or ONCOKB_TOKEN): the OncoKB columns are empty%s",
+                       "; the MSK wording reads known fusions from the January 2019 list" if args.profile == "msk" else "")
+    if args.profile == "msk" and not args.canonicalTranscripts:
+        logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass -c %s to match sv_annotator",
+                       hp.DataPath("profiles/msk/canonical_transcripts.tsv"))
+
     hp.CheckGivenPaths([
         ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),
         ("-cct", args.cctFilename), ("-u", args.uniprot), ("-c", args.canonicalTranscripts)])
@@ -205,6 +251,7 @@ def main(command=None):
         if not args.uniprot:
             args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
             WarnIfMissing(args.uniprot, args.canonicalTranscripts and not args.noExternal)
+        WarnIfMissing(Cytoband.data_path(args.refVersion), True)
         rrPath = args.rrFilename
         dgvPath = args.dgvFilename
         ccPath = args.ccFilename
@@ -218,7 +265,7 @@ def main(command=None):
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
-    annDF = processSV(svDF, NewRefDF, args)
+    annDF = processSV(svDF, NewRefDF, args, profile)
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -237,9 +284,9 @@ def main(command=None):
 
 '''
 Annotate one breakpoint, in both modes: auto picks the transcript; with -c, FindCT picks it from the candidates.
-Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe), or None when the breakpoint cannot be
-annotated (a chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and
-fusion '-' (D6).
+Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe, row), `row` being the chosen transcript's
+label in refDF (the nearest transcript's for an intergenic site), or None when the breakpoint cannot be annotated (a
+chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and fusion '-' (D6).
 '''
 
 
@@ -269,11 +316,27 @@ def breakpointTranscript(bkpDict, svId):
 
 
 '''
-Process Each Structural Variant
+Whether a transcript of the gene of refDF row `label`, on the same chromosome and strand, holds `pos` between its
+txStart and txEnd (not geneStart-geneEnd, which add the promoter): PredictFunctionForSV asks this where the chosen
+transcript has the breakpoint only in its promoter (D19).
 '''
 
 
-def processSV(svDF, refDF, args):
+def geneBodyHolds(refDF, label, pos):
+    chosen = refDF.loc[label]
+    sameGene = ((refDF['name2'] == chosen['name2']) & (refDF['chrom'] == chosen['chrom'])
+                & (refDF['strand'] == chosen['strand']))
+    return(bool((sameGene & (refDF['txStart'] <= pos) & (refDF['txEnd'] >= pos)).any()))
+
+
+'''
+Process Each Structural Variant: annotate both breakpoints, predict the fusion, add the kinase columns with -c, then
+append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site, with
+`profile` from Profile.load_profile and the SV file's own type column, SV_Type (or else svtype), when it has one.
+'''
+
+
+def processSV(svDF, refDF, args, profile):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
@@ -301,6 +364,7 @@ def processSV(svDF, refDF, args):
             'transcript2',
             'site2',
             'fusion'])
+    sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
     for count, row in svDF.iterrows():
         chr1 = str(row.loc['chr1'])
         chr2 = str(row.loc['chr2'])
@@ -312,13 +376,16 @@ def processSV(svDF, refDF, args):
         bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
         ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
         ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
-        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = ann1 or ("-",)*7
-        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = ann2 or ("-",)*7
+        sites[count] = (ann1, ann2)
+        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
+        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]
         fusionFunction = "-"
         if ann1 and ann2:
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
+            fusionFunction = pf.PredictFunctionForSV(
+                ann1S, ann2S, isoformBody1=zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
+                isoformBody2=zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
         annDF.loc[
             count,
             ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
@@ -326,11 +393,10 @@ def processSV(svDF, refDF, args):
             chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
             site2, fusionFunction]
     if(args.canonicalTranscripts):
-        (svDF) = kda.run(annDF, args.refFile, args.canonicalTranscripts,
+        annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
-        return(svDF)
-    else:
-        return(annDF)
+    given = next((svDF[name] for name in ('SV_Type', 'svtype') if name in svDF.columns), None)
+    return(afp.run(annDF, sites, refDF, args.refVersion, profile, args.oncokbToken, args.oncokbUrl, given))
 
 
 '''

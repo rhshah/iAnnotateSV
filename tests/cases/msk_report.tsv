@@ -1,0 +1,19 @@
+row	column	match	expected	why
+4	note	exact	Note: The EML4 - ALK fusion involves EML4 exons 1 - 6 and ALK exons 20 - 29. The fusion is predicted to be in frame and includes the kinase domain of ALK.	S1: oracle says EML4 exons 1 - 5, read from iAnnotateSV's NM_001145076 site; on NM_019063 (as in the oracle's Annotation, c.667+1302) the breakpoint is in intron 6; S4 kinase bug must not be ported
+4	annotation	exact	EML4 (NM_019063) - ALK (NM_004304) fusion: c.667+1302:EML4_c.3173-644:ALKinv	oracle
+4	position	exact	EML4 exon 6 to ALK exon 20	S1: oracle says EML4 exon 5 (NM_001145076); NM_019063 intron 6 keeps exon 6
+4	oncokb_sv_type	exact	FUSION	oracle
+6	note	exact	Note: The BCR - ABL1 fusion involves BCR exons 1 - 13 and ABL1 exons 3 - 11. The fusion is predicted to be in frame and includes the kinase domain of ABL1.	oracle
+6	annotation	exact	BCR (NM_004327) - ABL1 (NM_005157) fusion: t(9;22)(q34.12;q11.23)(chr9:g.133729722::chr22:g.23632014)	oracle; Review Focus 5
+6	position	exact	BCR exon 13 to ABL1 exon 3	oracle
+79	note	exact	Note: The EGFR rearrangement is a vIII alteration.	oracle; S6
+79	annotation	exact	EGFR (NM_005228) rearrangement: c.88+47015_c.889+811del	oracle
+79	position	exact	exons 2 - 7	oracle
+79	oncokb_sv_type	exact	vIII	oracle
+8	note	exact	Note: The IDH2 rearrangement is a deletion of exons 8 - 11. One of the breakpoints is within exon 8. Functional significance is undetermined.	oracle
+8	annotation	exact	IDH2 (NM_002168) rearrangement: c.1012:IDH2_chr15:g.90523585del	oracle
+8	oncokb_sv_type	exact		oracle (None in sv_annotator)
+18	note	exact	Note: The ETV1 rearrangement is a deletion of exons 5 - 12. Functional significance is undetermined.	oracle
+18	annotation	exact	ETV1 (NM_001163147) rearrangement: c.181+548:ETV1_chr7:g.6669540del	oracle
+36	note	contains	nominated for further analysis using the Archer targeted RNAseq assay	hotspot kinase rearrangement
+28	note	endswith	The structural variant involves the ERG non-canonical transcript (NM_004449).	ERG non-canonical

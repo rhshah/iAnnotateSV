@@ -60,9 +60,12 @@ UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` 
   (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`): that piece
   keeps the gene's 5' end, and its gene is the 5' partner, first in `{A:B}`.
 - In the `fusion` text a site is part of its transcript in zones 1, 2, 4 and 5, not in 0 or 3. Between two genes, a
-  promoter (zone 5) on the matching side is not: that piece keeps only DNA upstream of the TSS, and the gene's TSS and
-  exons go to the other piece (D19, fixed in 1.6.0; with promoters back (D17) it gave `Transcript Fusion`,
-  `Antisense Fusion` or `Protein Fusion`, as sv_annotator's iAnnotateSV did). A promoter on the other side (the 3'
+  promoter (zone 5) on the matching side is not, unless another transcript of the same gene (same `name2`, `chrom`
+  and `strand`) has the breakpoint between its `txStart` and `txEnd` (`geneBodyHolds` in `iAnnotateSV.py`; this can
+  happen with `-c` or a breakpoint file only). Without one, that piece keeps only DNA upstream of the gene, whose TSS
+  and exons go to the other piece (D19, fixed in 1.6.0; with promoters back (D17) it gave `Transcript Fusion`,
+  `Antisense Fusion` or `Protein Fusion`, as sv_annotator's iAnnotateSV did). The site and the other columns stay
+  those of the chosen transcript. A promoter on the other side (the 3'
   partner, as in a promoter swap) still counts, and so does a promoter within one gene (a deletion from a gene's
   promoter into its intron stays `Deletion within transcript`).
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic

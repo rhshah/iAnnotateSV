@@ -316,6 +316,20 @@ def breakpointTranscript(bkpDict, svId):
 
 
 '''
+Whether a transcript of the gene of refDF row `label`, on the same chromosome and strand, holds `pos` between its
+txStart and txEnd (not geneStart-geneEnd, which add the promoter): PredictFunctionForSV asks this where the chosen
+transcript has the breakpoint only in its promoter (D19).
+'''
+
+
+def geneBodyHolds(refDF, label, pos):
+    chosen = refDF.loc[label]
+    sameGene = ((refDF['name2'] == chosen['name2']) & (refDF['chrom'] == chosen['chrom'])
+                & (refDF['strand'] == chosen['strand']))
+    return(bool((sameGene & (refDF['txStart'] <= pos) & (refDF['txEnd'] >= pos)).any()))
+
+
+'''
 Process Each Structural Variant: annotate both breakpoints, predict the fusion, add the kinase columns with -c, then
 append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site, with
 `profile` from Profile.load_profile and the SV file's own type column, SV_Type (or else svtype), when it has one.
@@ -369,7 +383,9 @@ def processSV(svDF, refDF, args, profile):
         if ann1 and ann2:
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            fusionFunction = pf.PredictFunctionForSV(ann1S, ann2S)
+            fusionFunction = pf.PredictFunctionForSV(
+                ann1S, ann2S, zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
+                zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
         annDF.loc[
             count,
             ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',

@@ -139,7 +139,7 @@ as the header and where:
 * **transcript2** : Transcript used for the second breakpoint,
 * **site2** : Explanation of the site where the second breakpoint occurs [Example=>Intron of ERG(-):393bp after exon 4],
 * **kinase_domain2** (with ``-c`` only, after **site2**) : Explanation of the site where the second breapoint involves a Kinase Domain or not[Example=>Partial Kinase Domain Included]
-* **fusion** : Explanation if the event leads to fusion or not. [Example=>Protein Fusion: in frame  {EWSR1:ERG}]. A promoter site counts as part of its gene, except, between two genes, on the side that keeps the gene's 5' end (a ``+`` transcript with read strand 0, a ``-`` one with read strand 1): that piece holds only DNA upstream of the gene, so it is no fusion partner (D19)
+* **fusion** : Explanation if the event leads to fusion or not. [Example=>Protein Fusion: in frame  {EWSR1:ERG}]. A promoter site counts as part of its gene, except, between two genes, on the side that keeps the gene's 5' end (a ``+`` transcript with read strand 0, a ``-`` one with read strand 1): that piece holds only DNA upstream of the transcript, so it is no fusion partner, unless another transcript of the gene on the same chromosome and strand holds the breakpoint between its start and end, which can happen with ``-c`` (D19)
 * **Cosmic_Fusion_Counts** : Number of Counts for the Events from Cosmic Fusion Results
 * **repName-repClass-repFamily:-site1** : Repeat Region Annotation for site 1
 * **repName-repClass-repFamily:-site2** : Repeat Region Annotation for site 2

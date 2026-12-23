@@ -18,7 +18,7 @@ The 1.3.0 columns, then the appended columns below (9, or 13 with the MSK profil
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 gene2 transcript2 site2 fusion`
 
 15 columns with `-c` (`kinase_domain1` and `kinase_domain2` are inserted at positions 9 and 13 by
-`AnnotationForKinaseDomain.run`, and are empty unless `fusion` names an `{A:B}` pair, so also for a D19 row):
+`AnnotationForKinaseDomain.run`, and are empty unless `fusion` names an `{A:B}` pair, so also for a D19 row whose fusion is `-`):
 
 `chr1 pos1 str1 chr2 pos2 str2 gene1 transcript1 site1 kinase_domain1 gene2 transcript2 site2 kinase_domain2 fusion`
 
@@ -109,7 +109,8 @@ the `-d` bases upstream of the transcription start and measures from it. The ora
 either tool, run with `-c` the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp":
 sv_annotator's off-by-one exon and transcript starts, D3). Row 72 matches in all eight but the 1-bp items (site1, a
 `+` promoter, and site2). Rows 44 and 57 differ in fusion only, apart from site1 of row 57 (1 bp): their RTP5 and
-ABL1 promoters are on the 5'-partner side, so the fusion is `-` here (D19), where sv_annotator, which counted every
+ABL1 promoters are on the 5'-partner side and no RTP5 or ABL1 row's body holds the breakpoint (row 57's is upstream
+of both ABL1 first exons), so the fusion is `-` here (D19), where sv_annotator, which counted every
 promoter as part of its transcript, wrote `Protein Fusion: mid-exon  {RTP5:PDCD1}` and `Transcript Fusion
 {ABL1:BCR}`. Row 28's site1 and fusion differ because the list names ERG NM_004449 (an intron here), as before D17.
 The rows that differ because of D17:

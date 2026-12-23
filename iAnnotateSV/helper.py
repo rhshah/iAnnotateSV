@@ -61,16 +61,17 @@ def ReadFile(infile, dtype=None):
     return(dataDF)
 
 '''
-Read the Human Canonical Transcript Files and return a dictionary
+Read the Human Canonical Transcript Files and return a dictionary of gene -> the fields after it.
+A file with a Reported_Transcript column (the MSK profile's) gives only the transcript; its other columns are not
+transcripts.
 '''
 
 
 def ReadTranscriptFile(infile):
-    dataDict = None
     with open(infile) as fin:
-        rows = (line.strip("\n").split('\t') for line in fin)
-        dataDict = {row[0]: row[1:] for row in rows}
-    return(dataDict)
+        rows = [line.strip("\n").split('\t') for line in fin]
+    end = 2 if rows and 'Reported_Transcript' in rows[0] else None
+    return({row[0]: row[1:end] for row in rows})
 
 '''
 A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed
@@ -80,6 +81,16 @@ in a -c file is matched this way on both sides, by FindCT and by the kinase step
 
 def StripVersion(transcript):
     return re.sub(r'\.\d+$', '', str(transcript))
+
+'''
+A chromosome name without its leading 'chr', so chr7 equals 7. The repeat, DGV, cytoband and MSK kinase-domain
+lookups compare names this way, so input written either way gets the same annotation (D15); the reference and
+UniProt lookups add 'chr' instead (AnnotateEachBreakpoint, AnnotationForKinaseDomain).
+'''
+
+
+def StripChr(chrom):
+    return str(chrom).removeprefix('chr')
 
 '''
 Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
@@ -122,18 +133,16 @@ def ToOneBased(df):
     return(df)
 
 '''
-Using the txStart and txEnd extend the Promoter region
-and assign its value to geneStart and geneEnd
+Set geneStart-geneEnd, the span in which AnnotateEachBreakpoint finds a transcript: txStart-txEnd plus the promoter,
+the `distance` bases upstream of the transcription start (D17). On a + transcript that is txStart - distance to
+txStart - 1, on a - transcript txEnd + 1 to txEnd + distance; the downstream side is never a promoter. `df` is
+1-based (ToOneBased); `distance` is a whole number of bases, and 0 means no promoter.
 '''
 
 
 def ExtendPromoterRegion(df, distance):
-    if(distance):
-        distance = int(distance)
-    else:
-        distance = 3000
-    df['geneStart'] = df['txStart']
-    df['geneEnd'] = df['txEnd']
+    df['geneStart'] = df['txStart'].where(df['strand'] != '+', df['txStart'] - distance)
+    df['geneEnd'] = df['txEnd'].where(df['strand'] != '-', df['txEnd'] + distance)
     return(df)
 
 '''

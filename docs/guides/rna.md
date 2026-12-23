@@ -49,9 +49,12 @@ python "$pkg/iAnnotateSV.py" --rna --no-external -r hg38 -rf "$pkg/data/referenc
 --8<-- "tests/fixtures/rna_ids.transcripts.txt:1:3"
 ```
 
-The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. The tests check the site and fusion texts of this SV on
-three Ensembl hg38 transcripts, in `tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column
-`rna` is `1` for a run with `--rna` and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
+The run writes `rna_functional.txt` and `rna_iAnnotateSV.log`. `rna_functional.txt` ends with the 13 appended
+columns, the MSK profile's included ([MSK profile and OncoKB](msk-profile.md)).
+
+The tests check the site and fusion texts of this SV on three Ensembl hg38 transcripts, in
+`tests/fixtures/ensembl_hg38_mini.sv.table.txt`. In their case tables, the column `rna` is `1` for a run with `--rna`
+and `0` for a run without it. The rows of `tests/cases/sites.tsv`:
 
 ```text
 --8<-- "tests/cases/sites.tsv:1:1,20:21,25:25"
@@ -66,12 +69,25 @@ The rows of `tests/cases/fusions.tsv`:
 With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons,
 and the fusion is `mid-exon`.
 
+## Without `-c`
+
+Without `-c`, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site
+([Transcript pick](../reference/glossary.md#transcript-pick)). So a junction comes before an intron of another
+transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `ENST00000318522` and
+`ENST00000389048`, and gets its MSK columns.
+
+- The MSK columns need no `-c` in an RNA run.
+- With `-c` and the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, each breakpoint falls back to its
+  transcript with the lowest zone, and the run logs one warning for each. The list names RefSeq transcripts, which
+  the Ensembl table lacks.
+- An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one
+  warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
+
 !!! warning
 
-    Without `-c`, the run takes the first transcript that covers each breakpoint
-    ([Transcript pick](../reference/glossary.md#transcript-pick)). The Ensembl table lists many transcripts per gene.
-    The first one that covers a breakpoint can differ from the transcript of the call, and the site and fusion texts
-    then describe that other transcript. Give a breakpoint transcript file, or a gene list with `-c`, for RNA calls.
+    The Ensembl table lists many transcripts per gene. The transcript that auto mode picks can differ from the
+    transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint
+    transcript file for RNA calls when the transcript matters.
 
 ## Junctions
 
@@ -93,4 +109,8 @@ or UniProt file, so these columns are present and empty:
 - with `-c`, `kinase_domain1` and `kinase_domain2`.
 
 The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run
-logs one warning for each missing file ([Builds](builds.md)).
+logs one warning for each missing file ([Builds](builds.md)). hg38 gets these files in roadmap L4.
+
+The appended columns do not need those files. hg38 has a cytoband file, so `cytoband1` and `cytoband2` are filled.
+The MSK profile places its kinase domains from the RefSeq table of the build, so an EML4 to ALK call on the Ensembl
+table gets its `Note`, `Annotation` and `Position` ([Kinase domains](msk-profile.md#kinase-domains)).

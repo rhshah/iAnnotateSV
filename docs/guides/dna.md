@@ -11,7 +11,7 @@ Write one SV per row, tab-separated, with a header line. The header and the firs
 --8<-- "iAnnotateSV/data/test/bigTestData.txt:1:2"
 ```
 
-- Positions are 1-based. Write chromosomes without `chr` on hg19 ([Input](../reference/input.md#columns)).
+- Positions are 1-based. Chromosomes can be written with or without `chr` ([Input](../reference/input.md#columns)).
 - `str1` and `str2` are [read strands](../reference/glossary.md#read-strand): `0` top (plus, reference), `1`
   bottom (minus). They decide which gene is the 5′ partner of a fusion
   ([Strands](../concepts/strands.md)).
@@ -33,9 +33,11 @@ The options of a DNA run:
 | `-i` | required | The SV table. |
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
-| `-c` | none: auto mode | A transcript list. Without it, the run takes the first transcript that covers each breakpoint ([Transcripts](transcripts.md)). |
+| `-c` | none: auto mode | A transcript list. Without it, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](transcripts.md)). |
 | `-rf` | `data/references/BUILD.sv.table.txt` | Another transcript table. |
-| `-d` | `3000` | Has no effect: the promoter extension is switched off ([Promoter region](../reference/glossary.md#promoter-region)). |
+| `-d` | `3000` | The promoter length: the bases upstream of each transcript's transcription start that count as its promoter. `0` turns promoters off ([Promoter](../reference/glossary.md#promoter-region)). |
+| `--profile` | `msk` | The MSK profile's four report columns. `none` leaves them out ([MSK profile and OncoKB](msk-profile.md)). |
+| `--oncokb-token` | `ONCOKB_TOKEN` | The OncoKB token. Without one, the OncoKB columns are empty ([Give an OncoKB token](msk-profile.md#give-an-oncokb-token)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 
 [Command line](../reference/cli.md) lists every option.
@@ -48,8 +50,8 @@ The options of a DNA run:
     python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -ofp sample -o out  # (1)!
     ```
 
-    1. No `-c`: the run takes the first transcript that covers each breakpoint. `sample_functional.txt` has 13
-       columns: the kinase-domain columns are absent.
+    1. No `-c`: the run picks the transcript of each breakpoint itself. `sample_functional.txt` has 26 columns: the
+       kinase-domain columns are absent.
 
 === "Own transcript list"
 
@@ -69,8 +71,19 @@ The options of a DNA run:
     1. Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `sample_functional.txt` and its
        log only ([External annotations](external.md#skip-them)).
 
+=== "sv_annotator's transcripts"
+
+    ```bash
+    python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out  # (1)!
+    ```
+
+    1. The MSK profile's transcript list, so that the MSK columns use sv_annotator's transcripts
+       ([Match sv_annotator](msk-profile.md#match-sv_annotator)).
+
 ## Read the output
 
 `sample_functional.txt` has the gene, transcript and site of each breakpoint, and the `fusion` text of each SV.
-`sample_Annotated.txt` adds the 10 external columns. [First run](../get-started/first-run.md#read-one-row) reads one
+Then come 13 appended columns: the SV type, c. positions, cytobands and OncoKB status, and the MSK profile's report
+wording ([MSK profile and OncoKB](msk-profile.md)). `sample_Annotated.txt` puts the 10 external columns before the
+appended ones. [First run](../get-started/first-run.md#read-one-row) reads one
 row; [Output](../reference/output.md) lists every column.

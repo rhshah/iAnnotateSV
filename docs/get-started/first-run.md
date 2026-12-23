@@ -54,7 +54,8 @@ The options:
 | `-o` | `out` | The output folder. It must exist. |
 
 The release workflow then checks that `cv6_Annotated.txt` equals the golden
-`tests/fixtures/golden/hg19_cv6_annotated.tsv`. Your run gives the same file.
+`tests/fixtures/golden/hg19_cv6_annotated.tsv`. Without an OncoKB token, your run gives the same file, and its log
+has one warning that the OncoKB columns are empty ([Without a token](../guides/msk-profile.md#without-a-token)).
 
 !!! warning
 
@@ -71,23 +72,23 @@ flowchart TB
   accDescr: The run writes cv6_iAnnotateSV.log first. After the last SV it writes cv6_functional.txt. The external step reads it back and writes cv6_Annotated.txt, cv6_Annotated.xlsx and cv6_Annotated.json.
   run["iAnnotateSV.py"]:::breakpoint
   log[/"cv6_iAnnotateSV.log<br/>the log"/]
-  functional[/"cv6_functional.txt<br/>15 columns"/]
+  functional[/"cv6_functional.txt<br/>28 columns"/]
   external["AddExternalAnnotations"]
-  annotated[/"cv6_Annotated.txt, .xlsx<br/>and .json, 25 columns"/]
+  annotated[/"cv6_Annotated.txt, .xlsx<br/>and .json, 38 columns"/]
   run --> log
   run --> functional
   functional --> external
   external --> annotated
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
-<figcaption>The five files in <code>out/</code>. With <code>-c</code>, the functional file has 15 columns and the
-annotated files 25.</figcaption>
+<figcaption>The five files in <code>out/</code>. With <code>-c</code>, the functional file has 28 columns and the
+annotated files 38.</figcaption>
 </figure>
 
 | File | Holds |
 |---|---|
-| `cv6_functional.txt` | For each breakpoint, the gene, the transcript, the site and the kinase domain; for each SV, the `fusion` text. |
-| `cv6_Annotated.txt` | The same columns, then the 10 external columns. |
+| `cv6_functional.txt` | For each breakpoint, the gene, the transcript, the site and the kinase domain; for each SV, the `fusion` text; then the 13 appended columns. |
+| `cv6_Annotated.txt` | The same columns, with the 10 external columns before the appended ones. |
 | `cv6_Annotated.xlsx` | The same table, on the sheet `Annotated_SVs`. |
 | `cv6_Annotated.json` | The same table, as JSON. |
 | `cv6_iAnnotateSV.log` | The log of the run. |
@@ -123,3 +124,7 @@ fusion counts file gives for the two genes ([External annotations](../guides/ext
 |---|---|---|
 | EWSR1 | ERG | 121 |
 <!-- docs_sync:end example-first-run-external -->
+
+The row ends with the 13 appended columns: its SV type, the c. position and cytoband of each breakpoint, its OncoKB
+status, and the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`
+([MSK profile and OncoKB](../guides/msk-profile.md)).

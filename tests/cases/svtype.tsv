@@ -1,0 +1,6 @@
+chr1	str1	chr2	str2	pos1	pos2	given	expected	why
+2	0	2	1	100	200		DELETION	rule
+2	0	2	1	200	100		DUPLICATION	rule
+2	1	2	1	100	200		INVERSION	rule
+9	0	22	1	5	5		TRANSLOCATION	rule
+2	0	2	1	100	200	INV	INVERSION	given wins

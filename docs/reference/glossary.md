@@ -22,14 +22,14 @@ Zone { #zone }
     5 promoter; 0 is intergenic. See [Zones](../concepts/sites-and-zones.md#zones).
 
 Intergenic (IGR) { #intergenic }
-:   A breakpoint outside every transcript. Its site text names the gene of the nearest transcript, with `before`
-    when that transcript starts after the breakpoint and `after` when it ends before it. A tie gives `before`. See
-    [Intergenic](../concepts/sites-and-zones.md#intergenic).
+:   A breakpoint outside every transcript and every promoter. Its site text names the gene of the nearest
+    transcript, with `before` when that transcript starts after the breakpoint and `after` when it ends before it. A
+    tie gives `before`. See [Intergenic](../concepts/sites-and-zones.md#intergenic).
 
-Promoter region (`-d`) { #promoter-region }
-:   The region that `-d` is meant to add to a transcript as its promoter, 3000 bases by default. `-d` has no effect:
-    the extension is switched off, so no breakpoint falls in a promoter. See
-    [Zones](../concepts/sites-and-zones.md#zones).
+Promoter (`-d`) { #promoter-region }
+:   The `-d` bases upstream of a transcript's transcription start, 3000 by default: before `txStart` on a `+`
+    transcript, after `txEnd` on a `-` one. A breakpoint there is in zone 5, and its site text gives the distance from
+    the transcription start. `-d 0` turns promoters off. See [Promoters](../concepts/sites-and-zones.md#promoters).
 
 Junction (RNA) { #junction }
 :   With `--rna`, a breakpoint in the coding region, on the edge of an exon that faces an intron. It is in zone 2,
@@ -39,9 +39,9 @@ Junction (RNA) { #junction }
 ## Transcripts and frame
 
 Transcript pick (auto mode) { #transcript-pick }
-:   Without `-c`, the run describes each breakpoint on one of the transcripts that overlap it. It takes the first of
-    them; the rule that should take the one with the smallest distance fails, which is an open defect. See
-    [Run flow](../concepts/run-flow.md#each-breakpoint) and the guide [Transcripts](../guides/transcripts.md).
+:   Without `-c`, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest
+    zone code, then the smallest distance in that zone, then the first in the table (D16). See
+    [Run flow](../concepts/run-flow.md#each-breakpoint) and the guide [Transcripts](../guides/transcripts.md#auto-mode).
 
 Canonical list (`-c`, cv6) { #canonical-list }
 :   A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the
@@ -53,6 +53,15 @@ Frame (in frame, out of frame) { #frame }
     is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports
     it for a protein fusion, and for a deletion or duplication of exons. See
     [Frame](../concepts/fusions-and-frame.md#frame).
+
+MSK profile (`--profile`) { #msk-profile }
+:   sv_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`. It is
+    on by default; `--profile none` leaves the four columns out. See the guide
+    [MSK profile and OncoKB](../guides/msk-profile.md).
+
+OncoKB token { #oncokb-token }
+:   The API token that the OncoKB lookup needs, from `--oncokb-token` or `ONCOKB_TOKEN`. Without it, the OncoKB
+    columns are empty. The run never logs it. See [Give an OncoKB token](../guides/msk-profile.md#give-an-oncokb-token).
 
 ## Strands and coordinates
 
@@ -85,5 +94,5 @@ LFS pointer file { #lfs-pointer-file }
     [Builds](../guides/builds.md) lists the LFS files of each build.
 
 Defect ID { #defect-id }
-:   The label of a confirmed defect, D1 to D13. A commit that changes a golden names a defect ID, or the decision it
-    follows, for every changed row.
+:   The label of a confirmed defect, D1 to D19; there is no D14. A commit that changes a golden names a defect ID,
+    or the decision it follows, for every changed row.

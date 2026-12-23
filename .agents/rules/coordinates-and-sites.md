@@ -1,8 +1,9 @@
 # Coordinates, zones, site text, strand, frame, intergenic
 
-Sources: spec sections 2 (D1-D5, D9), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`, `SiteDescription.py`,
-`PredictFunction.py`; `docs/concepts/strands.md` (strands). The defects still open are named below and in the spec;
-D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0. Describe an open defect as a defect, never as intended behaviour.
+Sources: spec sections 2 (D1-D5, D9, D17-D19), 3 (decisions 3, 4, 5); `AnnotateEachBreakpoint.py`,
+`SiteDescription.py`, `PredictFunction.py`, `helper.ExtendPromoterRegion`; `docs/concepts/strands.md` (strands). The
+defects still open are named below and in the spec; D1, D2, D3, D4, D5, D8 and D9 are fixed in 1.4.0, D17-D19 in
+1.6.0. Describe an open defect as a defect, never as intended behaviour.
 For people: `docs/concepts/coordinates.md`, `sites-and-zones.md`, `strands.md`.
 
 ## Coordinates
@@ -19,9 +20,18 @@ For people: `docs/concepts/coordinates.md`, `sites-and-zones.md`, `strands.md`.
 
 ## Zones (`zone` column of the internal series)
 
-`0` intergenic, `1` exon, `2` intron, `3` 3'-UTR, `4` 5'-UTR, `5` promoter. Zone 5 never occurs today because the
-promoter extension is switched off (`-d` has no effect). A non-coding transcript (`cdsStart == cdsEnd`) is described
-as UTR; that is kept as is (spec section 2, "Not defects").
+`0` intergenic, `1` exon, `2` intron, `3` 3'-UTR, `4` 5'-UTR, `5` promoter. A non-coding transcript
+(`cdsStart == cdsEnd`) is described as UTR; that is kept as is (spec section 2, "Not defects").
+
+Promoter (zone 5, D17, fixed in 1.6.0; from 2017 to 1.5.0 `-d` had no effect and zone 5 never occurred): the `-d`
+bases (default 3000) upstream of the transcription start, by strand. In code (1-based closed) that is
+`txStart - d` to `txStart - 1` on a `+` transcript and `txEnd + 1` to `txEnd + d` on a `-` one;
+`helper.ExtendPromoterRegion` adds it to `geneStart`-`geneEnd`, the span in which `AnnotateEachBreakpoint` finds a
+transcript. The site's distance is from the TSS: `txStart - position` on `+`, `position - txEnd` on `-` (1 for the
+base next to the TSS). The downstream side (after `txEnd` on `+`, before `txStart` on `-`) is never a promoter: that
+position is intergenic or another transcript's site. `-d 0` turns promoters off; a negative or fractional `-d` stops
+the run with argparse's usage error. A promoter is the highest zone, so in auto mode any transcript's exon, intron or
+UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` step 4.
 
 ## Site text (the grammar does not change except the RNA junction)
 
@@ -49,9 +59,22 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 ## Strand and frame
 
 - Transcript strand `+`/`-` comes from the table. Read strand `str1`/`str2` is `0` (top/plus/reference) or `1`
-  (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`).
+  (bottom/minus). A read "matches" its transcript when `+` with 0 or `-` with 1 (`PredictFunction.py`): that piece
+  keeps the gene's 5' end, and its gene is the 5' partner, first in `{A:B}`.
+- In the `fusion` text a site is part of its transcript in zones 1, 2, 4 and 5, not in 0 or 3. Between two genes, a
+  promoter (zone 5) on the matching side is not: that piece keeps only DNA upstream of the chosen transcript's TSS,
+  and its TSS and exons go to the other piece (D19, fixed in 1.6.0; with promoters back (D17) it gave
+  `Transcript Fusion`, `Antisense Fusion` or `Protein Fusion`, as sv_annotator's iAnnotateSV did). The exception:
+  the side still counts when another transcript of the same gene (same `name2`, `chrom` and `strand`) has the
+  breakpoint between its `txStart` and `txEnd` (`geneBodyHolds` in `iAnnotateSV.py`; this can happen with `-c` or a
+  breakpoint file only). The site and the other columns stay those of the chosen transcript. A promoter on the other
+  side (the 3' partner, as in a promoter swap) still counts, and so does a promoter within one gene (a deletion from
+  a gene's promoter into its intron stays `Deletion within transcript`).
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
-  order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side.
+  order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side. Intron i lies
+  between exons i and i + 1, so `describe_site`'s intron number is the smaller of its two exon numbers
+  (`exonCount - k` on `-` for the gap after genomic exon k; D18, fixed in 1.6.0, it was one higher on `-`). An
+  `--rna` junction has the number of the intron it faces. `SiteFacts.exon_intron` numbers introns the same way.
 - The frame belongs to the intron (zone 2) and comes from `exonFrames`: index `k+1` on `+`, `k` on `-`. A pair
   of intron breakpoints is `in frame` when the two frames are equal. Both modes read it from the frame column
   `f` through `SiteDescription.describe_site` (D1, fixed in 1.4.0: auto mode used to read the zone column, so
@@ -59,7 +82,8 @@ as UTR; that is kept as is (spec section 2, "Not defects").
 
 ## Intergenic (spec section 3, decision 5)
 
-The breakpoint is "before" the nearest transcript that starts after it, or "after" the nearest transcript that
-ends before it, whichever is closer; ties go to "before". "Before/after" is genomic orientation, not transcript
+A breakpoint is intergenic when it is in no transcript and in no transcript's promoter (D17). It is "before" the
+nearest transcript that starts after it, or "after" the nearest transcript that ends before it, whichever is closer;
+ties go to "before". The distances are from `txStart`/`txEnd`, never from the promoter's end. "Before/after" is genomic orientation, not transcript
 orientation (spec section 2, "Not defects"). D5 (wrong distances, a "before" distance printed in the "after" text,
 and `idxmin(axis=1)` raising on pandas 2) is fixed in 1.4.0 by `AnnotateEachBreakpoint._nearest_transcript`.

@@ -132,8 +132,8 @@ flowchart LR
   classDef intergenic fill:#998400,stroke:#998400,color:#ffffff
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
-<figcaption>The zones a breakpoint can fall in, with their codes in the internal <code>zone</code> column. Zone 5 never
-occurs today: the promoter extension is switched off.</figcaption>
+<figcaption>The zones a breakpoint can fall in, with their codes in the internal <code>zone</code> column. Zone 5 is
+the promoter, the <code>-d</code> bases upstream of a transcript's transcription start.</figcaption>
 </figure>
 
 ## Figures

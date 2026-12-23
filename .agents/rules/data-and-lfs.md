@@ -41,6 +41,8 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
 | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | 27 MB | yes | UCSC UniProt annotation track (`annotationType` includes `domain`) |
 | `cosmic/CosmicConsensus_transFeb2014.tsv`, `cancer_gene_census.tsv`, `cosmic_fusion_counts.tsv` | under 1 MB | no (plain git) | 2014-era COSMIC releases |
 | `canonicalInfo/canonical_transcripts.txt`, `_cv5.txt`, `_cv6.txt` | under 1 MB | no (plain git) | `Gene` and `Transcripts` columns, tab-separated; cv6 wins over sv_annotator's list where they disagree (AGENTS.md invariant 4) |
+| `profiles/msk/*` (`canonical_transcripts.tsv`, `refseq_canonical_transcripts.tsv`, `canonical_differences.tsv`, `hotspots.txt`, `tumour_suppressors.txt`, `kinase_domains_hg19_genomic.tsv`, `kinase_domains_cds.tsv`, `oncokb_fusions_2019-01.tsv`) | under 1 MB each | no (plain git) | the MSK profile, read by `Profile.load_profile`: canonical transcripts (cv6 wins, also usable with `-c`), panel, hotspot and tumour-suppressor genes, kinase domains in c. numbers, the January 2019 OncoKB fusion list; from sv_annotator `de479f1` (MIT) or built by `scripts/build_msk_canonical.py` and `scripts/kinase_to_cds.py` |
+| `cytoband/cytoband_hg19.tsv`, `cytoband_hg38.tsv` | under 1 MB each | no (plain git) | cytobands read by `Cytoband.load`: hg19 from sv_annotator `de479f1` (NCBI ideogram), hg38 built from UCSC by `scripts/build_hg38_cytoband.py` |
 | `test/testData.txt`, `bigTestData.txt` | 30 and 133 lines | no | SV input files for the goldens |
 
 `iAnnotateSV/data/README.md` (Task 5) is the place for each file's source, version and build; where unknown it
@@ -49,7 +51,8 @@ says "unknown". Do not guess a source in a rule.
 ## Slices and `helper.DataPath`
 
 - Ordinary tests run on small plain-git slices of the four LFS files in `tests/fixtures/slices/hg19/`, at their
-  package-relative paths, built by `scripts/make_test_slices.py --build hg19 --svs FILE... --out DIR`. `--check`
+  package-relative paths, built by `scripts/make_test_slices.py --build hg19 --svs FILE... --out DIR` (today's
+  `--svs`: `testData.txt`, `bigTestData.txt` and `tests/fixtures/sv_annotator/oracle.tsv`). `--check`
   rebuilds from the full data and names every file that differs. Run it whenever a test SV or data file changes.
 - `helper.DataPath(rel)` is the one lookup for default data. If `IANNOTATESV_DATA_DIR` is set and `<dir>/<rel>`
   exists it is used, else `<package>/data/<rel>`. A file that begins with `version https://git-lfs.github.com/spec/v1`

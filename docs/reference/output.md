@@ -8,8 +8,8 @@ With `-ofp PREFIX -o DIR`, a run writes these files:
 
 | File | Holds |
 |---|---|
-| `DIR/PREFIX_functional.txt` | The functional columns: the gene, transcript and site of each breakpoint, and the `fusion` text. Tab-separated. |
-| `DIR/PREFIX_Annotated.txt` | The functional columns, then the 10 external columns. Tab-separated. |
+| `DIR/PREFIX_functional.txt` | The functional columns: the gene, transcript and site of each breakpoint, the `fusion` text, then the appended columns. Tab-separated. |
+| `DIR/PREFIX_Annotated.txt` | The functional columns up to `fusion`, then the 10 external columns, then the appended columns. Tab-separated. |
 | `DIR/PREFIX_Annotated.xlsx` | The same table as `PREFIX_Annotated.txt`, on the sheet `Annotated_SVs`. |
 | `DIR/PREFIX_Annotated.json` | The same table as `PREFIX_Annotated.txt`, as JSON. |
 | `DIR/PREFIX_iAnnotateSV.log` | The log of the run. |
@@ -20,8 +20,12 @@ kinase-domain columns are present and empty.
 
 ## Functional columns
 
-`PREFIX_functional.txt` has 13 columns without `-c` and 15 with `-c`. `PREFIX_Annotated.txt` starts with the same
-columns. The column "With" says when a column is present.
+`PREFIX_functional.txt` has 26 columns without `-c` and 28 with `-c`. The last 13 are the appended columns, from
+`svtype` on. `PREFIX_Annotated.txt` starts with the columns up to `fusion` and ends with the appended ones.
+
+The column "With" says when a column is present: `always`, or with `-c` only. `--profile none` leaves out the last
+four columns, the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`: `PREFIX_functional.txt` then
+has 22 columns, 24 with `-c`.
 
 <!-- docs_sync:begin functional -->
 | Column | With | Meaning | Example |
@@ -33,22 +37,40 @@ columns. The column "With" says when a column is present.
 | `pos2` | always | The position of breakpoint 2, 1-based. | `12027168` |
 | `str2` | always | The read strand at breakpoint 2. | `1` |
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
-| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks it ([Transcripts](../guides/transcripts.md)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest [zone code](../concepts/sites-and-zones.md#zones). | `NM_001163285` |
-| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](../concepts/sites-and-zones.md#distances). Every form is in [Site text](../concepts/sites-and-zones.md#site-text). | `Intron of EWSR1(+):131bp after exon 10` |
+| `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks the one with the lowest [zone code](../concepts/sites-and-zones.md#zones), then the nearest site ([Auto mode](../guides/transcripts.md#auto-mode)). With `-c`, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest zone code. | `NM_001163285` |
+| `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR, promoter or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](../concepts/sites-and-zones.md#distances). Every form is in [Site text](../concepts/sites-and-zones.md#site-text). | `Intron of EWSR1(+):131bp after exon 10` |
 | `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
 | `kinase_domain2` | `-c` only | Whether gene 2 keeps its kinase domain, as `kinase_domain1`. | `Kinase Domain Included` |
-| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. See [Fusions and frame](../concepts/fusions-and-frame.md). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `fusion` | always | What the SV does to the genes: a protein or transcript fusion with its frame and its partners in braces, 5′ gene first; a deletion, duplication or inversion within one gene; `Antisense Fusion`; or `-`. Between two genes, a promoter on the side that keeps the gene's 5′ end is no partner ([A promoter on the 5′ side](../concepts/fusions-and-frame.md#promoter-on-the-5-side), D19). See [Fusions and frame](../concepts/fusions-and-frame.md). | `Protein Fusion: in frame  {EWSR1:ERG}` |
+| `svtype` | always | The SV type: `DELETION`, `DUPLICATION`, `INVERSION` or `TRANSLOCATION`. It is the SV table's `SV_Type` or `svtype` value when that is a known type ([Input](input.md#rules)), and otherwise inferred from the chromosomes and the read strands. | `TRANSLOCATION` |
+| `cdna1` | always | The HGVS c. position of breakpoint 1 on `transcript1`. A UTR, non-coding, intergenic or out-of-transcript breakpoint is written `chrN:g.POS`, as `chr1:g.247249102`. | `c.1042+131` |
+| `cdna2` | always | The HGVS c. position of breakpoint 2 on `transcript2`. | `c.316+394` |
+| `cytoband1` | always | The cytoband of breakpoint 1: arm and band. Empty when no single band holds the breakpoint, and on hg18, which has no cytoband file. | `q12.2` |
+| `cytoband2` | always | The cytoband of breakpoint 2. | `q22.2` |
+| `oncokb_known_fusion` | always | `True` or `False`: whether OncoKB knows the queried SV (its `variantExist`). Empty without an OncoKB answer ([OncoKB token](../guides/msk-profile.md#give-an-oncokb-token)). | empty: the goldens are made without a token |
+| `oncokb_oncogenic` | always | OncoKB's oncogenic call, such as `Oncogenic`, `Likely Oncogenic` or `Unknown`. Empty without an answer, and when the text holds a character other than a letter, digit, space, underscore or hyphen: such a text could run as a formula in the XLSX. The run logs one warning for these. | empty |
+| `oncokb_highest_level` | always | OncoKB's highest sensitive level, such as `LEVEL_1`. Empty when OncoKB gives none, without an answer, and under the character rule of `oncokb_oncogenic`. | empty |
+| `oncokb_source` | always | `live` when OncoKB answered the row's query. Otherwise `fallback-2019-01` with the MSK profile, whose wording then reads the known fusions from the bundled OncoKB list of January 2019, and empty with `--profile none`. | `fallback-2019-01` |
+| `Note` | always | The MSK profile's note, in sv_annotator's wording. It starts with `Note: `. Not written with `--profile none`. | `Note: The EWSR1 - ERG fusion involves EWSR1 exons 1 - 10 and ERG exons 5 - 9. The fusion is predicted to be in frame.` |
+| `Annotation` | always | The MSK profile's annotation: the genes with their transcripts, then the c. positions, or the karyotype for a translocation. Not written with `--profile none`. | `EWSR1 (NM_001163285) - ERG (NM_001243429) fusion: t(21;22)(q22.2;q12.2)(chr21:g.39775034::chr22:g.29688289)` |
+| `Position` | always | The MSK profile's position: the exons or introns at the breakpoints. Not written with `--profile none`. | `EWSR1 exon 10 to ERG exon 5` |
+| `oncokb_sv_type` | always | `FUSION` for a known fusion, `vIII`, `CTD` or `KDD` for those EGFR alterations, else empty. Not written with `--profile none`. | `FUSION` |
 <!-- docs_sync:end functional -->
 
 A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its
-row's `fusion` is then `-` (D6).
+row's `fusion` is then `-` (D6), and its 13 appended cells are empty.
+
+The run computes the appended columns on the transcript that it chose for each site. The four profile columns are
+empty, with one warning, for an SV that sv_annotator's rules cannot word.
+[MSK profile and OncoKB](../guides/msk-profile.md) explains these columns, the OncoKB token and the profile.
 
 ## External columns
 
-`PREFIX_Annotated.txt` adds these 10 columns after the functional ones: 23 columns without `-c`, 25 with `-c`.
+`PREFIX_Annotated.txt` puts these 10 columns after `fusion` and before the appended columns: 36 columns without
+`-c` and 38 with `-c`; with `--profile none`, 32 and 34.
 
 <!-- docs_sync:begin annotated -->
 | Column | With | Meaning | Example |
@@ -76,8 +98,7 @@ row's `fusion` is then `-` (D6).
 
     Only hg19 has repeat, DGV and UniProt files. On hg18 and hg38 the repeat and DGV columns, and with `-c` the
     kinase-domain columns, are present and empty. The run logs one warning for each missing file
-    ([Builds](../guides/builds.md)). On hg19 the repeat
-    and DGV columns are also empty when the input writes chromosomes with `chr` ([Input](input.md#columns)).
+    ([Builds](../guides/builds.md)).
 
 ## Examples
 

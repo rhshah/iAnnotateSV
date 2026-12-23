@@ -124,6 +124,7 @@ nav:
       - RNA fusions: guides/rna.md
       - Transcripts: guides/transcripts.md
       - External annotations: guides/external.md
+      - MSK profile and OncoKB: guides/msk-profile.md
       - Builds: guides/builds.md
   - How it works:
       - concepts/index.md

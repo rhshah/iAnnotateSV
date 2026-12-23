@@ -1,25 +1,35 @@
-chrom	pos	rna	match	expected	why
-2	42295517	0	exact	Intron of EML4(+):1bp after exon 13	guard
-2	29223529	0	exact	Intron of ALK(-):1bp before exon 20	guard
-2	42301393	0	exact	Intron of EML4(+):1bp after exon 14	guard
-2	42301241	0	exact	Exon 14 of EML4(+)	guard
-2	42301240	0	exact	Intron of EML4(+):1bp before exon 14	D3
-2	29223342	0	exact	Exon 20 of ALK(-)	guard
-2	29223341	0	exact	Intron of ALK(-):1bp after exon 20	D3
-2	42169353	0	exact	5'-UTR of EML4(+):259bp before coding start	D3
-chr2	42301241	0	exact	Exon 14 of EML4(+)	guard: chr prefix
-1	183000	0	prefix	5'-UTR of DDX11L17(+)	guard: non-coding
-2	42330307	0	exact	3'-UTR of EML4(+):100bp after coding stop	D4
-2	29920759	0	exact	5'-UTR of ALK(-):100bp before coding start	D4
-2	42169512	0	exact	5'-UTR of EML4(+):100bp before coding start	guard
-2	29193124	0	exact	3'-UTR of ALK(-):100bp after coding stop	guard
-2	42333048	0	exact	IGR: 500bp after EML4(+)	D5
-2	42169253	0	exact	IGR: 100bp before EML4(+)	guard
-2	30000000	0	exact	IGR: 78Kb after ALK(-)	D5
-3	1000	0	exact	!IntergenicError	guard
-2	42295516	1	exact	Junction of EML4(+): after exon 13	D2
-2	29223528	1	exact	Junction of ALK(-): before exon 20	D2
-2	42301241	1	exact	Junction of EML4(+): before exon 14	D2
-2	42169353	1	prefix	5'-UTR of EML4(+)	guard: outer edge
-2	42332548	1	prefix	3'-UTR of EML4(+)	guard: outer edge
-2	42295516	0	exact	Exon 13 of EML4(+)	guard: DNA mode
+chrom	pos	rna	match	expected	intron	why
+2	42295517	0	exact	Intron of EML4(+):1bp after exon 13	13	guard
+2	29223529	0	exact	Intron of ALK(-):1bp before exon 20	19	guard; D18: intron 19 of a - transcript
+2	42301393	0	exact	Intron of EML4(+):1bp after exon 14	14	guard
+2	42301241	0	exact	Exon 14 of EML4(+)		guard
+2	42301240	0	exact	Intron of EML4(+):1bp before exon 14	13	D3
+2	29223342	0	exact	Exon 20 of ALK(-)		guard
+2	29223341	0	exact	Intron of ALK(-):1bp after exon 20	20	D3; D18: intron 20 of a - transcript
+2	42169353	0	exact	5'-UTR of EML4(+):259bp before coding start		D3
+chr2	42301241	0	exact	Exon 14 of EML4(+)		guard: chr prefix
+1	183000	0	prefix	5'-UTR of DDX11L17(+)		guard: non-coding
+2	42330307	0	exact	3'-UTR of EML4(+):100bp after coding stop		D4
+2	29920759	0	exact	5'-UTR of ALK(-):100bp before coding start		D4
+2	42169512	0	exact	5'-UTR of EML4(+):100bp before coding start		guard
+2	29193124	0	exact	3'-UTR of ALK(-):100bp after coding stop		guard
+2	42333048	0	exact	IGR: 500bp after EML4(+)		D5; D17: downstream of a + transcript
+2	42169253	0	exact	Promoter of EML4(+):100bp from tx start		D17: upstream of a + transcript
+2	30000000	0	exact	IGR: 78Kb after ALK(-)		D5
+3	1000	0	exact	!IntergenicError		guard
+2	42295516	1	exact	Junction of EML4(+): after exon 13	13	D2
+2	29223528	1	exact	Junction of ALK(-): before exon 20	19	D2; D18: a junction on a - transcript faces intron 19
+2	42301241	1	exact	Junction of EML4(+): before exon 14	13	D2
+2	42169353	1	prefix	5'-UTR of EML4(+)		guard: outer edge
+2	42332548	1	prefix	3'-UTR of EML4(+)		guard: outer edge
+2	42295516	0	exact	Exon 13 of EML4(+)		guard: DNA mode
+2	42264930	0	exact	Exon 7 of EML4(+)		D16: exon over the first candidate's intron
+2	42264900	0	exact	Intron of EML4(+):19bp before exon 7	6	D16: nearer intron of two
+2	42303200	0	exact	Exon 15 of EML4(+)		D16: exon over another isoform's 5'-UTR
+2	42166353	0	exact	Promoter of EML4(+):3Kb from tx start		D17: -d bases upstream of a + transcript
+2	42166352	0	exact	IGR: 3Kb before EML4(+)		D17: -d + 1 bases upstream of a + transcript
+2	29921587	0	exact	Promoter of ALK(-):1bp from tx start		D17: upstream of a - transcript
+2	29924586	0	exact	Promoter of ALK(-):3Kb from tx start		D17: -d bases upstream of a - transcript
+2	29924587	0	exact	IGR: 3Kb after ALK(-)		D17: -d + 1 bases upstream of a - transcript
+2	29192000	0	exact	IGR: 774bp before ALK(-)		D17: downstream of a - transcript
+2	42285922	0	exact	Intron of EML4(+):347bp before exon 10	9	D17: an intron over another transcript's promoter

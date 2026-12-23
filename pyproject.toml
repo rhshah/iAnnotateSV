@@ -7,9 +7,15 @@ readme = "README.md"
 homepage = "https://rhshah.github.io/iAnnotateSV/"
 repository = "https://github.com/rhshah/iAnnotateSV"
 documentation = "https://rhshah.github.io/iAnnotateSV/"
-packages = [{include = "iAnnotateSV"}]
+packages = [
+    {include = "iAnnotateSV"},
+    # sv_annotator's MIT notice goes where its data goes; a bare `include` would install a top-level `licenses/`.
+    {include = "sv_annotator-LICENSE.txt", from = "licenses", to = "iAnnotateSV/licenses"},
+]
 include = [
-    "iAnnotateSV/data/*"
+    "iAnnotateSV/data/*",
+    "iAnnotateSV/data/cytoband/*",
+    "iAnnotateSV/data/profiles/**",
 ]
 
 [tool.poetry.dependencies]

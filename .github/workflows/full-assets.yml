@@ -9,6 +9,7 @@ on:
     paths:
       - "iAnnotateSV/data/**"
       - "tests/fixtures/slices/**"
+      - "tests/fixtures/sv_annotator/oracle.tsv"
       - "tests/fixtures/golden/**"
       - "scripts/make_test_slices.py"
       - "scripts/regen_golden.sh"
@@ -16,6 +17,7 @@ on:
     paths:
       - "iAnnotateSV/data/**"
       - "tests/fixtures/slices/**"
+      - "tests/fixtures/sv_annotator/oracle.tsv"
       - "tests/fixtures/golden/**"
       - "scripts/make_test_slices.py"
       - "scripts/regen_golden.sh"
@@ -41,6 +43,7 @@ jobs:
         run: >
           poetry run python scripts/make_test_slices.py --build hg19
           --svs iAnnotateSV/data/test/testData.txt iAnnotateSV/data/test/bigTestData.txt
+          tests/fixtures/sv_annotator/oracle.tsv
           --out tests/fixtures/slices/hg19 --check
       - name: Goldens on the full data
         run: IANNOTATESV_TEST_DATA=full poetry run python -m pytest tests/test_golden.py -q

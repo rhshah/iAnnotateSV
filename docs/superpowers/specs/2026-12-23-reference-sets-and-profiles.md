@@ -9,7 +9,7 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P10**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P10 came later the same
+- **P1-P11**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P11 came later the same
   day, passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R66**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
@@ -25,8 +25,9 @@ Steps, in order, each a pull request with its own step-level plan after this spe
 5. The switch of the default, and of `--profile none`.
 6. The `msk` profile and its golden, when the colleague's list arrives (P7).
 
-**Proposed** (R52, P10): steps 1 to 4 ship in 1.x minor releases, as they leave every current golden byte-for-byte
-identical; steps 5 and 6 make 2.0.0. `legacy` and `msk-legacy` output stays byte-for-byte identical throughout (P1).
+**Proposed** (R52, P10, P11): steps 1 to 4 ship as the minor releases 1.7.0 to 1.9.0, as they add only opt-in features
+and leave the defaults and every current golden byte-for-byte identical; steps 5 and 6 make 2.0.0. `legacy` and
+`msk-legacy` output stays byte-for-byte identical throughout (P1).
 
 ## 1. Why
 
@@ -39,7 +40,7 @@ identical; steps 5 and 6 make 2.0.0. `legacy` and `msk-legacy` output stays byte
 - A list passed with `-c` meets the table on gene names and accessions. Where the list is newer than the table, the
   pick falls back, often without a word (section 4).
 - A MANE-first auto rule was planned to fix the pick without a list. The owner chose instead to ship current tables
-  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P10).
+  with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P11).
 
 ## 2. Decisions (owner, 2026-12-23)
 
@@ -55,6 +56,7 @@ identical; steps 5 and 6 make 2.0.0. `legacy` and `msk-legacy` output stays byte
 | P8 | `--profile none` stays, as another name for `default` (owner: "profile none is kept as another name for default"). |
 | P9 | hg19's new table comes from UCSC's `ncbiRefSeqCurated` (owner: "Yes, ncbiRefSeqCurated", after the measurement in section 5). UCSC's `refGene` is rejected: it has no versions, and it misses CIC, MGA and PBRM1. |
 | P10 | 2.0.0 is the target, reached in steps (owner: "It will be but we can grow towards it, we can do the 1.6 as planned"). 1.6.0 ships as already planned and is outside this spec. R52 proposes the split between 1.x and 2.0.0. |
+| P11 | Every version after 1.6.0 carries semver meaning (owner: "after 1.6.0 to any in between version till 2.0.0 make sure the version bumps are meaningfull"). A patch carries fixes only: output unchanged, or changed only by a listed defect fix. A minor adds opt-in features, with the defaults and the current goldens unchanged. 2.0.0 is the release that makes `default` the default. No release for docs or CI changes alone, and no skipped numbers. Each planned release says in one line why it is a patch, a minor or a major (R52). |
 
 The four profiles (P3):
 
@@ -508,13 +510,26 @@ Two of the four manifests, as they would read:
 - R51. RNA runs (`-rf references/ensembl_hg38.sv.table.txt.gz --rna`) pass `--profile legacy`, or
   `--profile msk-legacy -a` for 1.6.0's wording (R16). `docs/guides/rna.md` says so; the fit check warns about any other
   choice.
-- R52. The version (P10). **Proposed:** the work reaches 2.0.0 in steps.
-  - 1.x minor releases carry the pieces that leave every current golden byte-for-byte identical: the polars port, the
-    profile plumbing, and the new tables with `default` as an opt-in profile (`--profile default`). Until 2.0.0 the
-    package default stays `msk` with its 1.6.0 meaning.
-  - 2.0.0 switches the default to `default` (R47) and `none` with it (R49), and gives `msk` its new meaning with the
-    colleague's list (R48, P7).
-  - 1.6.0 ships as already planned, outside this spec.
+- R52. The versions (P10, P11). **Proposed:** the work reaches 2.0.0 in these releases, numbered in the order they are
+  cut. If a step slips, the next release takes the next number; none is skipped.
+
+| Release | Carries (section 18) | Why this bump |
+|---|---|---|
+| 1.6.0 | the sv_annotator merge (#79), cut now from `develop` at 80d786b | outside this spec |
+| 1.6.x, 1.7.x, ... | fixes to a released version, only if needed | patch: fixes only; output unchanged, or changed only by a listed defect fix |
+| 1.7.0 | the polars port (step 1) | minor: a new dependency and engine, with the defaults and every golden byte-for-byte identical; not a fix, so not a patch |
+| 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
+| 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |
+| 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns |
+
+  - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
+    goldens may be added. A patch carries only fixes, and each output change in it names its defect ID.
+  - Changes to docs or CI alone get no release; they ship with the next one. So does step 3 alone, which changes no
+    output (roadmap L3).
+  - Steps 5 and 6 merge into `develop` only after the last 1.x minor's `release/X.Y.Z` branch is cut, so `develop`
+    never holds 2.0.0 changes while a 1.x minor is still planned. A 1.x fix after that goes through
+    `hotfix/X.Y.Z` from `master` (`git-flow.md`).
+  - Until 2.0.0 the package default stays `msk` with its 1.6.0 meaning.
 - R53. `CHANGES.md`, under `## Unreleased`, in the commits that make the changes: profiles and sets; the default change
   and how to keep 1.6.0's output; `--profile msk`; `--profile none`; `-a`; the builder; each new data file with its
   sources and licences.
@@ -529,7 +544,7 @@ Two of the four manifests, as they would read:
   - Rules: `AGENTS.md` (layout, invariant 4 on canonical lists), `architecture.md` (step 1 resolves the profile),
     `output-contract.md`, `data-and-lfs.md`, `validation-gates.md` (the golden list), `docs.md` (manifests as the
     source of the profile facts); then the rules check in `.agents/evals/rules-qa.md`.
-  - Decision records in `.agents/memory/decisions/`: P1-P10, and each **Proposed** item the owner accepts.
+  - Decision records in `.agents/memory/decisions/`: P1-P11, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -669,7 +684,7 @@ and the fit check reports what it does not reach (R17).
 | R31 | MANE transcripts placed only off chr1-22, X, Y (hg19 also: not placed) are left out of the list and named | MANE has no GRCh37 placement; those contigs are never annotated |
 | R36 | no versioned output column until roadmap N1 | keeps three column sets; N1 owns versioned output |
 | R49 | release notes and a one-release warning for `--profile none` | its output changes at the switch (P8) |
-| R52 | 1.x minor releases for the pieces that keep every golden; 2.0.0 for the switch and `msk` | the owner's "grow towards it" (P10) |
+| R52 | 1.7.0 polars, 1.8.0 plumbing, 1.9.0 new tables with `default` as an opt-in, 2.0.0 the switch and `msk`; each with its reason | the owner's "grow towards it" (P10) and semver meaning (P11) |
 | R63, R64 | the twin check; GENCODE rows (lift37 on hg19, not Ensembl release 87) only for picks without a RefSeq twin; `default` RefSeq-only | one row per transcript; release 87 lacks most MANE versions |
 | R65 | the `msk` set from the working group's releases; the list pinned and logged; each update a small data release | exon numbers as OncoKB and Genome Nexus show them; the list is kept elsewhere and changes |
 | R66 | `mane_pair1`, `mane_pair2` at the end of `default` and `msk` | mixed IDs under `msk`; Genome Nexus works in Ensembl IDs |
@@ -704,7 +719,8 @@ happens to a transcript that does not place.
 
 Each step is its own pull request into `develop`, with its own step-level plan. Through steps 1 to 4 every current
 golden keeps its bytes (`hg19_cv6`, `hg19_auto`, and `hg19_legacy` from step 2 on), so they guard the port, the plumbing
-and the new data. **Proposed** (R52): steps 1 to 4 ship in 1.x minor releases; steps 5 and 6 make 2.0.0.
+and the new data. **Proposed** (R52): step 1 is 1.7.0, step 2 is 1.8.0, steps 3 and 4 are 1.9.0, and steps 5 and 6
+are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 
 1. **The polars port.** Its own spec, not this one; the owner wants polars considered for speed.
 2. **Profiles and reference-set plumbing.** Manifests for `refseq-2015`, `legacy` and `msk-legacy`; resolution, `-a`,

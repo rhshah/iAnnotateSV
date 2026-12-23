@@ -13,9 +13,9 @@ def PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False):
                     or(ann1S.txstrand1 == '-' and ann1S.readstrand1 == 1))
     strandmatch2 = ((ann2S.txstrand2 == '+' and ann2S.readstrand2 == 0)
                     or(ann2S.txstrand2 == '-' and ann2S.readstrand2 == 1))
-    # A promoter (zone 5) on the strandmatch side keeps only DNA upstream of the TSS: the gene's TSS and exons go to
-    # the other piece, so between two genes that side is no fusion partner (D19), unless another isoform's body holds
-    # the breakpoint. Within one gene it still counts.
+    # A promoter (zone 5) on the strandmatch side keeps only DNA upstream of that transcript's TSS: its TSS and exons
+    # go to the other piece, so between two genes that side is no fusion partner (D19), unless another isoform's body
+    # holds the breakpoint (isoformBody). Within one gene it still counts.
     twogenes = ann1S.gene1 != ann2S.gene2
     txactive1 = (ann1S.zone1 > 0 and ann1S.zone1 != 3 and not (
         twogenes and ann1S.zone1 == 5 and strandmatch1 and not isoformBody1))

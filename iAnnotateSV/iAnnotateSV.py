@@ -384,8 +384,8 @@ def processSV(svDF, refDF, args, profile):
             ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
             ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
             fusionFunction = pf.PredictFunctionForSV(
-                ann1S, ann2S, zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
-                zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
+                ann1S, ann2S, isoformBody1=zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
+                isoformBody2=zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
         annDF.loc[
             count,
             ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',

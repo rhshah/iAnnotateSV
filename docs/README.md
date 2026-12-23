@@ -89,7 +89,7 @@ describes each column.
   promoter reads, for example, `Promoter of TERT(-):6bp` where sv_annotator printed `42Kb`. sv_annotator also counted
   every promoter as part of its gene in the fusion text; between two genes, a promoter on the side that keeps the
   gene's 5' end is no fusion partner here (D19), and such a row's fusion is `-`, unless
-  another isoform of the gene holds the breakpoint in its body.
+  another isoform of the gene on the same chromosome and strand holds the breakpoint in its body.
 - OncoKB: pass `--oncokb-token TOKEN` or set `ONCOKB_TOKEN`; `--oncokb-url` must be `https://`. Each query sends only
   the two gene names, the SV type, whether iAnnotateSV calls the SV a functional fusion, and the query's index in its
   batch: no positions, no sample or patient data. With no token the OncoKB columns are empty and the MSK wording uses

@@ -334,7 +334,9 @@ Submodules
         
         So **ann1S** & **ann2S** are series that will go to PredictFunctionForSV()
         
-        ``PredictFunctionForSV(ann1S,ann2S)``
+        ``PredictFunctionForSV(ann1S,ann2S,isoformBody1=False,isoformBody2=False)``
+
+        The two optional flags say, for each breakpoint, whether a transcript of that side's gene (same chromosome and strand) holds it between its start and end. They matter only for a promoter site (D19). ``processSV`` computes them with ``geneBodyHolds``; a caller who leaves them ``False`` gets no fusion for a promoter on the 5' side between two genes, even where another transcript of the gene holds the breakpoint.
 
 ``AnnotationForKinaseDomain`` module
 ------------------------------------

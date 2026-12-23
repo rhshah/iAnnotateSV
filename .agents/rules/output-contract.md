@@ -104,15 +104,15 @@ with cv6: `Promoter of IGF2(-):851bp`, where 1.5.0 gave INS-IGF2's 3'-UTR). A tr
 (`bkpTx`) applies before the gene rule.
 
 Promoter sites differ from sv_annotator's (D17, D19). sv_annotator's iAnnotateSV extended both ends of every transcript
-by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`; 1.6.0 takes only
-the `-d` bases upstream of the transcription start and measures from it. The oracle rows with a promoter site in
-either tool, run with `-c` the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp":
-sv_annotator's off-by-one exon and transcript starts, D3). Row 72 matches in all eight but the 1-bp items (site1, a
-`+` promoter, and site2). Rows 44 and 57 differ in fusion only, apart from site1 of row 57 (1 bp): their RTP5 and
-ABL1 promoters are on the 5'-partner side and no RTP5 or ABL1 row's body holds the breakpoint (row 57's is upstream
-of both ABL1 first exons), so the fusion is `-` here (D19), where sv_annotator, which counted every
-promoter as part of its transcript, wrote `Protein Fusion: mid-exon  {RTP5:PDCD1}` and `Transcript Fusion
-{ABL1:BCR}`. Row 28's site1 and fusion differ because the list names ERG NM_004449 (an intron here), as before D17.
+by 3,000 bases, called both flanks promoter and measured the distance from the genomic `txStart`; 1.6.0 takes only the
+`-d` bases upstream of the transcription start and measures from it. The oracle rows with a promoter site in either
+tool, run with `-c` the MSK list, on gene1, gene2, site1, site2, fusion, Note, Annotation and Position ("1 bp":
+sv_annotator's off-by-one exon and transcript starts, D3). Row 72 matches in all eight but the 1-bp items (site1, a `+`
+promoter, and site2). Rows 44 and 57 differ in fusion only, apart from site1 of row 57 (1 bp): their RTP5 and ABL1
+promoters are on the 5'-partner side and no RTP5 or ABL1 row's body holds the breakpoint (row 57's is upstream of both
+ABL1 first exons), so the fusion is `-` here (D19), where sv_annotator, which counted every promoter as part of its
+transcript, wrote `Protein Fusion: mid-exon  {RTP5:PDCD1}` and `Transcript Fusion {ABL1:BCR}`. Row 28's site1 and fusion
+differ because the list names ERG NM_004449 (an intron here), as before D17.
 The rows that differ because of D17:
 - row 31: site2 is `3'-UTR of PKD1(-):499bp after coding stop` (sv_annotator `Promoter of TSC2(+):41Kb from tx
   start`, 516 bp past TSC2's 3' end), so gene2 (PKD1, not TSC2) and fusion (`-`, not `Deletion within transcript`)

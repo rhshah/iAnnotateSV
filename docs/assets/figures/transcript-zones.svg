@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="1080" height="540" role="img" aria-labelledby="transcript-zones-title transcript-zones-desc">
   <title id="transcript-zones-title">The zones of a plus-strand transcript, with four breakpoints</title>
-  <desc id="transcript-zones-desc">A transcript of GENE on the plus strand has four exons. Exon 1 starts with the 5'-UTR and exon 4 ends with the 3'-UTR; introns join the exons, and intergenic regions flank the transcript. Four breakpoints carry their site text: 5'-UTR of GENE(+):40bp before coding start; Exon 2 of GENE(+); Intron of GENE(+):300bp before exon 3; 3'-UTR of GENE(+):80bp after coding stop. A legend gives the zone codes: 1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter (never used), 0 intergenic.</desc>
+  <desc id="transcript-zones-desc">A transcript of GENE on the plus strand has four exons. Exon 1 starts with the 5'-UTR and exon 4 ends with the 3'-UTR; introns join the exons, and intergenic regions flank the transcript. Four breakpoints carry their site text: 5'-UTR of GENE(+):40bp before coding start; Exon 2 of GENE(+); Intron of GENE(+):300bp before exon 3; 3'-UTR of GENE(+):80bp after coding stop. A legend gives the zone codes: 1 exon, 2 intron, 3 3'-UTR, 4 5'-UTR, 5 promoter, 0 intergenic.</desc>
   <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919">
     <!-- intergenic flanks and introns -->
     <line x1="16" y1="184" x2="96" y2="184" stroke="#998400" stroke-width="2"/>
@@ -58,7 +58,7 @@
     <rect x="240" y="336" width="16" height="8" fill="#219fbd"/>
     <text x="264" y="344">3 3'-UTR, 4 5'-UTR</text>
     <rect x="408" y="334" width="16" height="12" fill="none" stroke="#007248" stroke-width="2" stroke-dasharray="3 2"/>
-    <text x="432" y="344">5 promoter (off)</text>
+    <text x="432" y="344">5 promoter</text>
     <line x1="568" y1="340" x2="584" y2="340" stroke="#998400" stroke-width="2"/>
     <text x="592" y="344">0 intergenic</text>
   </g>

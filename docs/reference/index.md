@@ -17,7 +17,7 @@ terms.
 
     ---
 
-    The six columns of the SV file that `-i` reads.
+    The columns of the SV file that `-i` reads.
 
     [:lucide-arrow-right: Input](input.md)
 

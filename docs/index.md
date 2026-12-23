@@ -6,21 +6,23 @@ iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, 
 ```mermaid
 flowchart TB
   accTitle: What a run reads and writes
-  accDescr: The SV table and the data of the build go into iAnnotateSV.py. The data are the transcript table, an optional transcript list given with -c, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
+  accDescr: The SV table and the data of the build go into iAnnotateSV.py, and with a token the run asks OncoKB. The data are the transcript table, an optional transcript list given with -c, the cytobands, the MSK profile, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, appends the fact and MSK profile columns, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
   sv[/"SV table"/]
-  data[/"Data of the build:<br/>transcripts, repeat, DGV,<br/>COSMIC, UniProt"/]
+  data[/"Data of the build:<br/>transcripts, cytobands, MSK profile,<br/>repeat, DGV, COSMIC, UniProt"/]
+  oncokb(["OncoKB, with a token"])
   run["iAnnotateSV.py"]:::breakpoint
   functional[/"PREFIX_functional.txt"/]
   annotated[/"PREFIX_Annotated.txt<br/>.xlsx and .json"/]
   sv --> run
   data --> run
+  oncokb --> run
   run --> functional
   functional -->|"10 external columns"| annotated
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 <figcaption>What a run reads and writes. Files are parallelograms. The data of the build are the transcript table
-(<code>-r</code>, <code>-rf</code>), the transcript list (<code>-c</code>, optional) and the repeat, DGV, COSMIC and
-UniProt files. <code>PREFIX</code> is the value of <code>-ofp</code>.</figcaption>
+(<code>-r</code>, <code>-rf</code>), the transcript list (<code>-c</code>, optional), the cytobands, the MSK profile
+and the repeat, DGV, COSMIC and UniProt files. <code>PREFIX</code> is the value of <code>-ofp</code>.</figcaption>
 </figure>
 
 ## What you give
@@ -30,13 +32,15 @@ UniProt files. <code>PREFIX</code> is the value of <code>-ofp</code>.</figcaptio
 - A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package
   holds ([Builds](guides/builds.md)).
 - Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](guides/transcripts.md)).
+- Optionally, an OncoKB token ([MSK profile and OncoKB](guides/msk-profile.md#give-an-oncokb-token)).
 
 ## What you get
 
 - `PREFIX_functional.txt`: for each breakpoint, the gene, the transcript and the site; for each SV, the `fusion`
-  text.
-- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, then 10 columns from the repeat, DGV and COSMIC
-  files ([External annotations](guides/external.md)).
+  text. Then 13 appended columns: the SV type, c. positions, cytobands, OncoKB status and the MSK profile's report
+  wording ([MSK profile and OncoKB](guides/msk-profile.md)).
+- `PREFIX_Annotated.txt`, `.xlsx` and `.json`: the same columns, with 10 columns from the repeat, DGV and COSMIC
+  files before the appended ones ([External annotations](guides/external.md)).
 
 [Output](reference/output.md) lists every column.
 
@@ -74,7 +78,7 @@ Rows 41 and 43 of `tests/fixtures/golden/hg19_auto_functional.tsv`, the golden o
 
     ---
 
-    DNA SVs, RNA fusions, transcript lists, external annotations and builds.
+    DNA SVs, RNA fusions, transcript lists, external annotations, the MSK profile and builds.
 
     [:lucide-arrow-right: Guides](guides/index.md)
 

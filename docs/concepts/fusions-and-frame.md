@@ -6,7 +6,7 @@ How `PredictFunctionForSV` writes the `fusion` text of a pair, and when the text
 ```mermaid
 flowchart TB
   accTitle: How the fusion text is decided
-  accDescr: A breakpoint is active when it is in an exon, an intron or a 5-prime UTR, and it matches when its read strand agrees with its transcript strand. If both breakpoints are active and match, the text is Antisense Fusion. If one does and the other is active, the text depends on whether the genes are the same and on the zones. Otherwise the text is a dash.
+  accDescr: A breakpoint is active when it is in an exon, an intron, a 5-prime UTR or a promoter, except a promoter on the matching side between two genes, and it matches when its read strand agrees with its transcript strand. If both breakpoints are active and match, the text is Antisense Fusion. If one does and the other is active, the text depends on whether the genes are the same and on the zones. Otherwise the text is a dash.
   q1{"Active and<br/>matching?"}
   antisense["Antisense Fusion"]
   none["-"]
@@ -38,7 +38,7 @@ Inversion, from the read strands. <code>{A:B}</code> names the 5′ partner firs
 </figure>
 
 `PredictFunctionForSV` looks at the two annotated breakpoints of a row. For each one it asks two things. Is the
-breakpoint active: in an exon, an intron or a 5′-UTR? Does its read strand match its transcript strand
+breakpoint active: in an exon, an intron, a 5′-UTR or a promoter? Does its read strand match its transcript strand
 ([Strands](strands.md#match))? The answers, the gene names and the zones then pick the text. Only a pair of intron
 breakpoints in different introns gets a frame. A row with a `-` breakpoint gets `-` without this step.
 
@@ -47,6 +47,7 @@ breakpoints in different introns gets a frame. A row with a `-` breakpoint gets 
 | Zone | Active |
 |---|---|
 | 1 exon, 2 intron, 4 5′-UTR | yes |
+| 5 promoter | yes, except between two genes on the matching side ([below](#promoter-on-the-5-side)) |
 | 3 3′-UTR, 0 intergenic | no |
 
 A breakpoint matches when its transcript is `+` and its read strand is `0`, or its transcript is `-` and its read
@@ -54,7 +55,8 @@ strand is `1`. The matching gene keeps its 5′ part at the junction.
 
 - **Both breakpoints active and matching:** `Antisense Fusion`.
 - **One active and matching, the other active:** the text below.
-- **Anything else:** `-`. This covers a pair where one breakpoint is in a 3′-UTR or intergenic.
+- **Anything else:** `-`. This covers a pair where one breakpoint is in a 3′-UTR, is intergenic, or is a
+  [promoter on the 5′ side](#promoter-on-the-5-side) between two genes.
 
 ## Same gene
 
@@ -76,6 +78,11 @@ Then the zones pick the text:
 
 `N` is the number of exons between the two introns.
 
+The intron numbers follow the transcript: intron `i` lies between exons `i` and `i+1`. Before 1.6.0, the number was
+one too high on a `-` transcript (D18). It is not an output column, and the site text was right. For two breakpoints
+in transcripts of one strand the error cancelled, so only two introns of transcripts of opposite strands that share a
+gene name could get another text.
+
 !!! note "An inversion inside one gene"
 
     The two breakpoints of an inversion have the same read strand, and the two transcripts of one gene have the same
@@ -93,6 +100,38 @@ The genes are partners. The partner that matches is the 5′ partner; it comes f
 | any other pair, such as an intron and a 5′-UTR | `Transcript Fusion {A:B}` |
 
 The `Protein Fusion` texts have two spaces before `{`. The code writes them that way, and the output keeps them.
+
+## A promoter on the 5′ side { #promoter-on-the-5-side }
+
+Between two genes, a promoter breakpoint on the matching side is no fusion partner (D19). The read that matches its
+transcript keeps the gene's 5′ end ([Match](strands.md#match)). At a promoter, that piece holds only DNA upstream of
+the transcript. The transcription start and the exons go to the other piece. So that breakpoint is not active, and the
+row's `fusion` is `-`.
+
+- The exception: another transcript of the same gene, on the same chromosome and strand, holds the breakpoint between
+  its `txStart` and `txEnd`. The side then counts as before. This happens only with `-c` or a breakpoint transcript
+  file: without `-c`, a hit in a transcript's body is picked before a promoter.
+- A promoter on the other side, the 3′ partner, counts, as in a promoter swap.
+- A promoter within one gene counts: a deletion from a gene's promoter into its intron stays
+  `Deletion within transcript`.
+- The gene, transcript and site columns still describe the chosen transcript.
+- With `-c`, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an
+  OncoKB token, its query says that the SV is not a functional fusion.
+
+`processSV` finds the exception with `geneBodyHolds`, and passes it to `PredictFunctionForSV` as `isoformBody1` and
+`isoformBody2`. They matter only for a promoter site. A caller that leaves them `False` gets no fusion for a promoter
+on the 5′ side between two genes.
+
+!!! example
+
+    Row 112 of `tests/fixtures/golden/hg19_auto_functional.tsv`, with its header. SNAR-E is on the `-` strand and
+    `str1` is `1`, so breakpoint 1 matches. It is in SNAR-E's promoter, so that piece keeps only DNA upstream of
+    SNAR-E. CASP8 is on `+` with `str2` `1`, so it does not match. The `fusion` is `-`. With promoters back (D17) and
+    no D19 rule, the row read `Transcript Fusion {SNAR-E:CASP8}`.
+
+    ```text
+    --8<-- "tests/fixtures/golden/hg19_auto_functional.tsv:1:1,113:113"
+    ```
 
 ## Frame
 
@@ -116,7 +155,7 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 | 0 | Intron of EWSR1(+):131bp after exon 10 | 0 | Intron of ERG(-):394bp after exon 4 | Protein Fusion: in frame  \{EWSR1:ERG\} |
 | 1 | Intron of GLTSCR1L(+):7Kb before exon 6 | 0 | Intron of REL(+):47bp after exon 4 | Protein Fusion: out of frame  \{REL:GLTSCR1L\} |
 | 0 | Exon 28 of ROS1(-) | 0 | Intron of SLC35F1(+):104Kb after exon 1 | Protein Fusion: mid-exon  \{SLC35F1:ROS1\} |
-| 1 | Intron of PTPRD(-):4Kb after exon 10 | 1 | 5'-UTR of LINC00486(+):62Kb before coding start | Transcript Fusion \{PTPRD:LINC00486\} |
+| 1 | Intron of PTPRD(-):83bp after exon 24 | 1 | 5'-UTR of LINC00486(+):62Kb before coding start | Transcript Fusion \{PTPRD:LINC00486\} |
 | 0 | Intron of PIK3CD(+):86bp after exon 19 | 0 | Intron of PIK3CD(+):87bp after exon 20 | Antisense Fusion |
 | 0 | Intron of ETV6(+):4Kb after exon 5 | 1 | Intron of ETV6(+):4Kb after exon 5 | Deletion within intron |
 | 0 | Intron of RET(+):164bp before exon 18 | 1 | Intron of RET(+):464bp after exon 18 | Deletion of 1 exon : out of frame |

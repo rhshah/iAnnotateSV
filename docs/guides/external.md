@@ -1,7 +1,7 @@
 # External annotations
 
-A run adds 10 columns from repeat, DGV and COSMIC files after the functional columns. With `-c`, it also adds two
-kinase-domain columns from a UniProt file, right after `site1` and `site2`.
+A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before the appended columns. With `-c`, it
+also adds two kinase-domain columns from a UniProt file, right after `site1` and `site2`.
 
 ## Sources
 
@@ -18,8 +18,8 @@ kinase-domain columns from a UniProt file, right after `site1` and `site2`.
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS
   pointer.
-- On hg19, the repeat and DGV columns are empty when the input writes chromosomes with `chr`
-  ([Input](../reference/input.md#columns)).
+- The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before
+  1.6.0, `chr` left these columns empty (D15, [Input](../reference/input.md#columns)).
 
 [External columns](../reference/output.md#external-columns) gives the meaning of each column, with examples.
 [Data files](../reference/data.md) gives the source and version of each file.
@@ -30,6 +30,11 @@ With `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` afte
 partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or
 `Kinase Domain Not Included`. The kinase step also reads `canonicalInfo/canonical_transcripts.txt`. Without `-c`, the
 two columns are absent.
+
+- Only a row whose `fusion` names partners in braces, `{A:B}`, can get a value. Every other row, a row with `fusion`
+  `-` included, gets two empty cells.
+- These columns are not the kinase sentence of the MSK profile's `Note`. The profile places its own kinase domains on
+  the build in use, with or without `-c` ([Kinase domains](msk-profile.md#kinase-domains)).
 
 ## Skip them
 

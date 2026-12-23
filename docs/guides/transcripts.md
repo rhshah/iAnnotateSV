@@ -9,10 +9,10 @@ The run describes each breakpoint on one transcript. It picks that transcript in
 ```mermaid
 flowchart TB
   accTitle: How the run picks the transcript of a breakpoint
-  accDescr: Without -c, the run takes the first transcript that covers the breakpoint. With a breakpoint transcript file, it takes the transcript listed for the breakpoint id when that transcript covers the breakpoint. With a gene list, it takes the one transcript listed for the gene when it covers the breakpoint. In every other case it takes the covering transcript with the lowest zone code.
+  accDescr: Without -c, the run takes the covering transcript with the lowest zone code, then the nearest site, then the first in the table. With a breakpoint transcript file, it takes the transcript listed for the breakpoint id when that transcript covers the breakpoint. With a gene list, it takes the one transcript listed for the gene when it covers the breakpoint. In every other case it takes the covering transcript with the lowest zone code.
   bp(["Breakpoint and the<br/>transcripts that cover it"]):::breakpoint
   mode{"-c file?"}
-  auto["First covering transcript"]
+  auto["Lowest zone code,<br/>then nearest site"]
   id{"Its id is listed and<br/>the transcript covers it?"}
   gene{"Its gene lists one transcript<br/>and that transcript covers it?"}
   listed["The listed transcript"]:::exon
@@ -28,21 +28,30 @@ flowchart TB
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
   classDef exon fill:#3054d8,stroke:#3054d8,color:#ffffff
 ```
-<figcaption>The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR and 4 5′-UTR, so the lowest
-code prefers an exon.</figcaption>
+<figcaption>The pick for one breakpoint. The zone codes are 1 exon, 2 intron, 3 3′-UTR, 4 5′-UTR and 5 promoter, so
+the lowest code prefers an exon.</figcaption>
 </figure>
 
-- A transcript covers a breakpoint when the breakpoint lies between its start and its end.
+- A transcript covers a breakpoint when the breakpoint lies in the transcript or in its
+  [promoter](../concepts/sites-and-zones.md#promoters), the `-d` bases upstream of its transcription start.
 - The lowest [zone code](../concepts/sites-and-zones.md#zones) prefers an exon, then an intron, then a 3′-UTR, then a
-  5′-UTR. Among transcripts with the same code, the first one in the table wins.
-- A breakpoint outside every transcript is [intergenic](../reference/glossary.md#intergenic): its site names the
-  nearest transcript, with or without `-c`.
+  5′-UTR, then a promoter. With `-c`, among transcripts with the same code, the first one in the table wins.
+- A breakpoint outside every transcript and every promoter is [intergenic](../reference/glossary.md#intergenic): its
+  site names the nearest transcript, with or without `-c`.
 
 ## Auto mode
 
-Without `-c`, the run is in auto mode. It takes the first transcript that covers each breakpoint
-([Transcript pick](../reference/glossary.md#transcript-pick)). The rule that should take the one with the smallest
-distance fails, which is an open defect.
+Without `-c`, the run is in auto mode. For each breakpoint, it takes the covering transcript with the lowest zone
+code, then the one with the smallest distance in that zone, then the first in the table
+([Transcript pick](../reference/glossary.md#transcript-pick)). An exon has no distance, so among exon hits the first
+in the table wins.
+
+- Each breakpoint is picked on its own. So the two breakpoints of an SV within one gene can fall on two transcripts of
+  that gene. The MSK profile columns of that SV are then empty, with one warning
+  ([MSK profile and OncoKB](msk-profile.md#match-sv_annotator)).
+- From 1.3.0 to 1.5.0, the distance rule failed on pandas 2, and every breakpoint took the first covering transcript
+  in the table (D16). In `data/test/bigTestData.txt`, 13 of the 132 SVs now name another transcript. Runs with `-c` do
+  not change.
 
 The same SV gives different transcripts in the two goldens. Without `-c`, row 41 of
 `tests/fixtures/golden/hg19_auto_functional.tsv`:
@@ -60,6 +69,9 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 |---|---|---|
 | EWSR1 | NM_013986 | Intron of EWSR1(+):131bp after exon 11 |
 <!-- docs_sync:end example-transcripts-cv6 -->
+
+All four EWSR1 transcripts that cover breakpoint 1 put it in an intron, 131 bases after an exon. On that tie, auto
+mode takes the first of them in the table, `NM_001163285`. The cv6 list names `NM_013986`.
 
 Give `-c` when the transcript matters, as it does for a report.
 
@@ -86,7 +98,11 @@ The format, as `helper.ReadTranscriptFile` reads it, in the first lines of `cano
   unlisted gene does.
 - A listed transcript that does not cover the breakpoint gets the lowest zone code too, and the run logs a warning
   that names it.
-- A breakpoint that two listed genes cover takes the first of them in the table.
+- A breakpoint that two listed genes cover takes the first of them in the table that has an exon, intron or UTR hit.
+  A listed gene whose only hit is a promoter is taken only when no candidate has such a hit (D17).
+- Within the chosen gene, its listed transcript wins over every other candidate, even where the breakpoint is in the
+  listed transcript's promoter. With cv6, hg19 position 11:2163205 is `Promoter of IGF2(-):851bp from tx start`,
+  where 1.5.0 gave a 3′-UTR of INS-IGF2.
 
 `-a` has no effect: auto mode is on without `-c` and off with it.
 

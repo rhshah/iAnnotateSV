@@ -1,6 +1,7 @@
 # iAnnotateSV
 
-iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, fusions and frame.
+iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, fusions and frame. Each run also
+writes the SV type, c. positions, cytobands, OncoKB status and the MSK profile's report wording.
 
 [![PyPI](https://img.shields.io/pypi/v/iAnnotateSV.svg)](https://pypi.org/project/iAnnotateSV/)
 [![CI](https://github.com/rhshah/iAnnotateSV/actions/workflows/ci.yml/badge.svg)](https://github.com/rhshah/iAnnotateSV/actions/workflows/ci.yml)
@@ -31,4 +32,6 @@ Guides, the column reference and how it works: [rhshah.github.io/iAnnotateSV](ht
 ## Citation and licence
 
 To cite iAnnotateSV, see [About](https://rhshah.github.io/iAnnotateSV/stable/about/). iAnnotateSV is under the
-[Apache License 2.0](https://github.com/rhshah/iAnnotateSV/blob/develop/LICENSE.txt).
+[Apache License 2.0](https://github.com/rhshah/iAnnotateSV/blob/develop/LICENSE.txt). The MSK profile's wording rules
+and data come from [sv_annotator](https://github.com/andurill/sv_annotator) (commit `de479f1`), under the
+[MIT License](https://github.com/rhshah/iAnnotateSV/blob/develop/licenses/sv_annotator-LICENSE.txt).

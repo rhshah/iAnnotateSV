@@ -36,6 +36,14 @@ Each guide shows one kind of run, with the commands and what to check in the out
 
     [:lucide-arrow-right: External annotations](external.md)
 
+-   :lucide-file-text:{ .lg .middle } __MSK profile and OncoKB__
+
+    ---
+
+    sv_annotator's report wording, the fact columns, and an OncoKB token.
+
+    [:lucide-arrow-right: MSK profile and OncoKB](msk-profile.md)
+
 -   :lucide-globe:{ .lg .middle } __Builds__
 
     ---

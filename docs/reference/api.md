@@ -23,6 +23,20 @@ The modules of iAnnotateSV in run order, with their functions and classes, read 
 
 ::: AnnotationForKinaseDomain
 
+::: AnnotateFactsAndProfile
+
+::: OutputColumns
+
+::: SiteFacts
+
+::: Cytoband
+
+::: OncoKB
+
+::: Profile
+
+::: MskReport
+
 ::: AddExternalAnnotations
 
 ::: AnnotateForRepeatRegion

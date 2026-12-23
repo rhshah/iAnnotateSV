@@ -20,3 +20,8 @@
 *[D11]: Not usable as a library; the igv command has no target; open (roadmap L1)
 *[D12]: The 1.3.0 wheel and image shipped LFS pointer files, not data; fixed in 1.3.1
 *[D13]: The repeat reader drops the first row of the hg19 repeat file; open (roadmap L3)
+*[D15]: A chr prefix in the input emptied the repeat and DGV columns; fixed in 1.6.0
+*[D16]: Auto mode took the first transcript, not the nearest site; fixed in 1.6.0
+*[D17]: -d had no effect, and no breakpoint was a promoter; fixed in 1.6.0
+*[D18]: Intron numbers on minus-strand transcripts were one too high; fixed in 1.6.0
+*[D19]: A promoter on the 5′ side counted as a fusion partner; fixed in 1.6.0

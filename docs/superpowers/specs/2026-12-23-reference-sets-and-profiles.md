@@ -9,12 +9,12 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P17**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P17 came later the same
+- **P1-P18**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P18 came later the same
   day, passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R73**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
-- **Q1-Q10**: questions for the owner (section 17). Q1 to Q8 are answered (P7, P10, P9, P15, P13, P16, P14, P17).
-  Q9 (how hg19 `msk`'s picks reach a run) and Q10 (P16 against the repo's data rule) are open.
+- **Q1-Q10**: questions for the owner (section 17). Q1 to Q8 and Q10 are answered (P7, P10, P9, P15, P13, P16, P14,
+  P17, P18). Q9, how hg19 `msk`'s picks reach a run, is open.
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
@@ -62,7 +62,8 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 | P13 | The colleague's list is the `mskcc_canonical_transcript` column of Genome Nexus's importer file, `genome-nexus/genome-nexus-importer` `data/grch38_ensembl111/export/ensembl_biomart_canonical_transcripts_per_hgnc.txt`, with its version and explanation columns (owner: "This file has all genes and their transcripts across different isoforms, the transcript list we worked on is in column mskcc_canonical_transcript (transcript id), mskcc_canonical_transcript_version (transcript id version e.g. ".3" ".5"), mskcc_canonical_transcript_explanation (comments for this transcript)"). This answers Q5: `genome-nexus/transcripts` holds the overrides that the column carries (section 15). |
 | P14 | On each build, `msk` follows Genome Nexus for that build: hg38 takes the GRCh38 importer file's column (P13), and hg19 takes the GRCh37 importer file's column, whose overrides go straight to Ensembl's longest or only transcript, with no MANE step (owner: "For grch37 keep what genome nexus does"). So `msk` has two lists, and genes whose GRCh37 and GRCh38 picks differ (25 overrides, and about 2,150 other protein-coding genes) differ between hg19 and hg38 output on purpose, as they do in Genome Nexus. The exchange, in order: the integration session asked "For the hg19 MSK list, which source should it use? GRCh38 picks: carry the GRCh38 list to hg19 by RefSeq ID, MANE-first, consistent with hg38. GRCh37 picks: use the GRCh37 list, which matches what Genome Nexus serves on GRCh37 today."; the owner answered "Yes agree"; the session read that as the first option and said so: "I took your "Yes agree" as choosing the first option, carrying the GRCh38 picks over to hg19. If you meant the GRCh37 list, tell me and I'll change it."; the owner then wrote "For grch37 keep what genome nexus does". The last answer decides. This answers Q7. How the hg19 picks reach a run is Q9. |
 | P15 | hg38's new table, like hg19's, is UCSC's `ncbiRefSeqCurated` (R25), for parity between builds (owner: "I am ok for Q4 unless there is reason not to"). No reason against it has come up. This answers Q4. |
-| P16 | A converted copy of the importer's lists ships in the public wheel and the GHCR image, and the docs need not mention a licence (owner: "Q5, its ok no need to mention any license the transcripts are all open source its upto an institution to decide how they use it"). The message numbers it Q5, which P13 had already answered; the integration session read it as Q6, the licence question, and told the owner so. This answers Q6. How it meets the repo's data rule is Q10. |
+| P16 | A converted copy of the importer's lists ships in the public wheel and the GHCR image, and the docs need not mention a licence (owner: "Q5, its ok no need to mention any license the transcripts are all open source its upto an institution to decide how they use it"). The message numbers it Q5, which P13 had already answered; the integration session read it as Q6, the licence question, and told the owner so. This answers Q6. P18 says how it meets the repo's data rule. |
+| P18 | The data README, `iAnnotateSV/data/README.md`, gets one line for the importer, for maintainers: the source repo, the pinned commits and its MIT licence. Rule 7 of `.agents/rules/data-and-lfs.md` stays as written, and the user docs say nothing of a licence (P16). Asked "For Q10, how should the importer's licence be handled?", with the choices "Line in data README" and "Exception in the rule" (rule 7 names the importer as an exception, and nothing records the licence), the owner answered "Line in data README". This answers Q10. |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
 
 The four profiles (P3):
@@ -589,7 +590,7 @@ Two of the four manifests, as they would read:
   datasets carry their source's restrictions (https://genome.ucsc.edu/conditions.html); these tables are NCBI's
   RefSeq. MANE's README states no terms; it is NCBI and EMBL-EBI data. Ensembl and GENCODE terms are checked the same
   way if their rows join the `msk` set (R64). The translated COSMIC copies are COSMIC data with the same status as the
-  2014 files beside them, and the README says so.
+  2014 files beside them, and the README says so. The importer's MIT licence gets its one line too (P18, R73).
 - R62. MSK-internal data is never shipped (`data-and-lfs.md` rule 7). The colleague's lists come from Genome Nexus's
   public importer, and a converted copy ships (P16, R73). The `genome-nexus/transcripts` repo, which holds the
   overrides, is not read, and nothing ships from it.
@@ -931,7 +932,8 @@ Requirements for `msk`, all from the integration session's proposals:
     the set for many genes and mix IDs widely (R66).
 - R73. What ships, and from which file.
   - A converted copy of each build's list ships in the wheel and the GHCR image (P16). The data README and the docs
-    name its source (R65) and need not mention a licence (P16); how that meets the repo's data rule is Q10.
+    name its source (R65). The data README adds one line for maintainers with the source repo, the pinned commits
+    and the MIT licence (P18); the user docs say nothing of a licence (P16).
   - **Proposed:** the shipped list holds IDs and the panel flag, not the column's explanations.
   - The GRCh38 file serves hg38 and the GRCh37 file serves hg19 (P14, R65). The transcripts repo's lists are not read;
     `msk-legacy` keeps the 2015 tables and today's list (P3).
@@ -1060,11 +1062,11 @@ happens to a transcript that does not place.
     GENCODE rows for hg38 overrides without a twin. The hg19 set then mixes `NM_` and `ENST` IDs (R66), and its
     Ensembl rows need B's download, keys and names.
   - This spec makes no proposal; the answer sets the `hg19_msk` golden.
-- **Q10.** Open: P16 and the repo's data rule disagree for the importer. Rule 7 of `.agents/rules/data-and-lfs.md`
-  says a new data source needs its licence checked and recorded in `iAnnotateSV/data/README.md` first; P16 says the
-  docs need not mention a licence. Two ways out: the rule names the importer as an exception, or the README records
-  the licence for maintainers while the user docs say nothing of it. The MIT licence itself asks that its notice go
-  with copies or substantial portions of the software. This spec makes no proposal.
+- **Q10.** Answered (P18): the data README gets one line for the importer (source repo, pinned commits, MIT
+  licence), and rule 7 of `.agents/rules/data-and-lfs.md` stays as written. What was weighed:
+  - A line in the data README, for maintainers: it keeps rule 7 as written, covers the MIT licence's condition that
+    its notice go with copies or substantial portions of the software, and leaves the user docs silent (P16).
+  - An exception in rule 7 for the importer: nothing would record the licence.
 
 ## 18. Order of work
 
@@ -1084,8 +1086,8 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
 5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
-6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16, P17, Q9, Q10): the
-   importer's pins (R65), their conversion and mapping (R67 to R69, R71, R72), the twin check (R63), GENCODE rows if
-   needed (R64), the data README's source entry (R73, Q10), the wording files and the rules' transcripts from the
-   profile (R70), the `hg19_msk` golden, and the warning of R48.
+6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P18, Q9): the importer's
+   pins (R65), their conversion and mapping (R67 to R69, R71, R72), the twin check (R63), GENCODE rows if needed (R64),
+   the data README's line for the importer (R73, P18), the wording files and the rules' transcripts from the profile
+   (R70), the `hg19_msk` golden, and the warning of R48.
 7. **2.0.0**: all four profiles.

@@ -9,9 +9,9 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P22**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
-  to P22 came on 2026-12-24. P7-P22 were passed on by the GenomeNexus integration session. They are not reopened here.
-- **R1-R78**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
+- **P1-P23**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
+  to P23 came on 2026-12-24. P7-P23 were passed on by the GenomeNexus integration session. They are not reopened here.
+- **R1-R80**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
 - **Q1-Q12**: questions for the owner (section 17). All are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19, P18,
   P21, P22).
@@ -22,13 +22,14 @@ Steps, in order, each a pull request with its own step-level plan after this spe
 2. Profiles and reference-set plumbing on the 2015 tables.
 3. Room in the wheel, if the size check needs it (roadmap L3).
 4. The table builder, the new tables, and `default` as an opt-in profile.
-5. The switch of the default, and of `--profile none`.
+5. The switch of the default, and of `--profile none`; the new separators inside cells, in every profile (P23).
 6. The `msk` profile and its golden, with the colleague's list (P7): the `mskcc_canonical_transcript` column of
    Genome Nexus's importer files, one per build (P13, P14).
 
 **Proposed** (R52, P10, P11): steps 1 to 4 ship as the minor releases 1.7.0 to 1.9.0, as they add only opt-in features
 and leave the defaults and every current golden byte-for-byte identical; steps 5 and 6 make 2.0.0. `legacy` and
-`msk-legacy` output stays byte-for-byte identical throughout (P1).
+`msk-legacy` output stays byte-for-byte identical throughout, except that from 2.0.0 every profile writes `|` and `:`
+inside cells (P1 as amended by P23; R79, R80).
 
 ## 1. Why
 
@@ -47,7 +48,7 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 
 | ID | Decision |
 |---|---|
-| P1 | New reference tables become the default. Today's 2015 tables (`references/hg19.sv.table.txt`, `references/hg38.sv.table.txt`) are kept unchanged, as legacy. |
+| P1 | New reference tables become the default. Today's 2015 tables (`references/hg19.sv.table.txt`, `references/hg38.sv.table.txt`) are kept unchanged, as legacy. Amended by P23 (2026-12-24): from 2.0.0 `legacy` and `msk-legacy` write the new separators like every profile, so their output keeps 1.6.0's bytes except the separators in R79's nine columns (R80). |
 | P2 | A profile bundles everything a run needs: the reference set, the transcript list and the wording. Reference sets are shared folders, named by release; profiles point at a set and never copy it. Each profile has a small manifest, in JSON: Python 3.10, which iAnnotateSV supports, has no `tomllib` (it came in 3.11). The manifest is resolved at run start; the annotation code does not change. |
 | P3 | Four profiles, in the table below. |
 | P4 | The four MSK wording columns are MSK-only: `Note`, `Annotation`, `Position`, `oncokb_sv_type`. |
@@ -68,6 +69,7 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 | P20 | The hg19 `msk` table holds every transcript of Ensembl's GRCh37 release 87, not only the picks, and the `msk` list (the GRCh37 column, passed as `-c`) picks one per gene: every other table works that way, the 2015 tables, `ncbiRefSeqCurated` and `ensembl_hg38.sv.table.txt.gz` (R74). Owner, 2026-12-24: "I feel the tables should have all the information people can choose what transcript they want discuss". Asked "Which table should the spec propose for hg19 msk?", with the choices "Full table" (all 196,354 transcripts in GTF 87) and "Basic subset" (the 99,778 tagged basic), the owner answered "Full table". The spec applies the builder's chromosome rule to it, so the 37 transcripts on `MT` are dropped (R26, R76). How the fallback treats non-coding models was not ruled on then (Q11, answered by P21). |
 | P21 | `FindCT`'s fallback stays as it is, the same rule on every table: no biotype or tag columns and no code change (Q11). Owner, 2026-12-24, through the integration session, which showed Q11 and Q12 with this spec's counts and options and then gave its leanings, quoted: "Q11: keep it as it is. The zone rule already handles the main case, and the rest is a few hundred genes, mostly non-coding." Asked "Do you agree with my leanings on Q11 and Q12?", with the choices "Agree with both" and "Discuss first", the owner answered "Yes I agree"; the integration session read that as agreeing with both. This answers Q11. |
 | P22 | Under `msk` the gene rule prefers a listed gene whose pick codes, as a profile setting (R77; `default` too is proposed there), and two end columns in `default` and `msk` name the other listed genes a breakpoint hits (R78): Q12's options 2 and 4 together. The integration session's leaning, quoted: "Q12: options 2 and 4 together. The coding gene's pick wins, and the end columns name any other listed genes the breakpoint hits, so nothing is hidden. Calling a CDKN2B or SOX2 breakpoint by its antisense gene would mislead people, and neither option changes msk-legacy or legacy output." The owner's answer is P21's. This answers Q12. |
+| P23 | From 2.0.0 every profile, `legacy` and `msk-legacy` included, writes `\|` between the values in a cell and `:` between the fields of one entry: one rule in the code, with no profile setting, while the 1.x releases keep `<=>` and `-` (R79). It amends P1 (R80). Owner, 2026-12-24, through the integration session: "We need to find a better separator within columns". The integration session showed today's separators (`<=>` between values; `-` inside a repeat or DGV entry, so that a minus-strand repeat reads `AluSp-2147--`) and which characters the data files hold, and proposed `\|` and `:` in `default` and `msk` only, with `legacy` and `msk-legacy` keeping `<=>` and `-`. The owner answered: "Yes use those, but we should make it consistent from 2.0.0 onwards for legacy as well, we don't need to Maintain two routes". The integration session read "legacy as well" with "no two routes" as covering `msk-legacy` too, and told the owner that reading. |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
 
 The four profiles (P3):
@@ -338,7 +340,7 @@ Two of the four manifests, as they would read:
   works today changes meaning. Two reasons:
 
   1. It keeps 1.6.0's default run (the wording on an auto pick) reachable as `--profile msk-legacy -a`, so the
-     `hg19_auto` golden keeps its bytes (R38).
+     `hg19_auto` golden keeps its bytes (R38) until 2.0.0's separators change its annotated file (R80).
   2. RNA runs on the Ensembl table keep 1.6.0's pick and wording (`--profile msk-legacy -a -rf ... --rna`). Without
      `-a`, a profile's RefSeq list meets an Ensembl table and matches nothing. Every breakpoint then falls back to
      `FindCT`'s lowest zone and first row, not D16, and the kinase columns appear.
@@ -478,7 +480,8 @@ Two of the four manifests, as they would read:
 | `hg19_msk` (new) | `bigTestData.txt` | `--profile msk` | new, when the MSK list ships; changes with the set or the list |
 
 - R37. The goldens of the 2015 set (`hg19_cv6`, `hg19_auto`, `hg19_legacy`) never change because of a set, a list or a
-  profile. Like every golden today, they change only for a listed defect fix in shared code, with its defect ID.
+  profile. Like every golden today, they change only for a listed defect fix in shared code, with its defect ID. The one
+  exception is 2.0.0's separators, which change their annotated goldens once (P23, R80).
 - R38. If R16's `-a` is not taken, no command writes `hg19_auto` any more. It is then replaced by `hg19_legacy` once:
   `golden_diff.py` shows the four `removed column` lines and the `oncokb_source` cells, nothing else. That is an
   exception to gate 4's rule against removed columns, recorded in a decision record.
@@ -506,28 +509,81 @@ Two of the four manifests, as they would read:
 - R45. The wording's four columns are written by `msk` and `msk-legacy` only (P4).
 - R46. Every profile keeps the existing columns' names and order. Between profiles, values differ only through the set
   and the list, never through the code, with one exception, the owner's: the profile's `gene_rule` (R77, P22).
+- R79. Separators from 2.0.0 (P23). In every profile, a cell with several values joins them with `|`, and an entry with
+  several fields joins them with `:`. One rule in the code, with no profile setting; 1.x keeps `<=>` and `-`, since a
+  minor changes no output (R52). `output-contract.md`'s rule that existing cells keep their values gains this one
+  exception, the owner's.
+  - The nine columns, all in `_Annotated.txt` and its `.xlsx` and `.json` (the functional file has none), as the code on
+    `develop` at 80d786b writes them:
+    - `repName-repClass-repFamily:-site1` and `-site2`: values joined with `<=>` at `AddExternalAnnotations.py:138-139`
+      and `:171-172`; each entry is the repeat file's name, score and strand joined with `-`
+      (`AnnotateForRepeatRegion.py:51`, `:64`). `ERVL-E-int-980--` becomes `ERVL-E-int:980:-`.
+    - `DGv_Name-DGv_VarType-site1` and `-site2`: values at `AddExternalAnnotations.py:159-160` and `:186-187`; each
+      entry is name and type joined with `-` (`AnnotateForDGv.py:57`, `:65`). `nsv871610-Gain<=>nsv832203-Loss` becomes
+      `nsv871610:Gain|nsv832203:Loss`.
+    - `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type` and
+      `CC_Translocation_Partner`: values at `AddExternalAnnotations.py:152-156` and `:181-185`. Each entry is already
+      `site1:` or `site2:` and the Census value (`AnnotateForCosmic.py:28`, `:39`), so only `<=>` changes:
+      `site1:7q34<=>site2:7q34` becomes `site1:7q34|site2:7q34`. An empty Census value stays one space (`:31`, `:42`),
+      and the `,` and `;` inside Census values stay.
+    - New columns of 2.0.0 with several values follow the rule: R78's `other_genes1` and `other_genes2`.
+  - Not changed: every column name (the output rule), including the `-` and `:` inside names such as
+    `repName-repClass-repFamily:-site1`; `Cosmic_Fusion_Counts`, one number (the `gene1-gene2` key at
+    `AnnotateForCosmic.py:53-61` is internal); and the text cells, which are not lists: `site1`, `site2`, `fusion` with
+    its `{A:B}`, `kinase_domain1` and `kinase_domain2`, the fact columns (`cdna1` as `chrN:g.POS`), and the MSK
+    wording's `Note`, `Annotation` and `Position`, copied from sv_annotator at de479f1. Input files (tables, lists, `-c`
+    files) keep their formats.
+  - Nothing in the package reads these cells back. The wording (`MskReport.py`) and the OncoKB query (`OncoKB.py`) run
+    in `processSV` (`AnnotateFactsAndProfile.run`, `iAnnotateSV.py:399`), before `AddExternalAnnotations.main` adds the
+    external columns to the written functional file (`iAnnotateSV.py:271`, `:279`); the OncoKB query reads `fusion`'s
+    `{A:B}`, and `Profile.py` reads no output. `scripts/golden_diff.py` compares cells as text, and
+    `scripts/docs_sync.py` copies the example cells of `docs/reference/output.md` from the goldens. What changes with
+    the code: `tests/test_dgv.py:16` (`['nsv467961-Gain']` becomes `['nsv467961:Gain']`), the annotated goldens (R80)
+    and the docs (R54).
+  - The shipped data hold neither character, measured 2026-12-24. The hg19 repeat file (5,298,130 rows) has no `|` or
+    `:` in name, score or strand, while 189,233 names (210 distinct, such as `GA-rich` and `ERVL-E-int`) and 2,256,029
+    strands hold `-`, so today's entries cannot be split back. The DGV file (202,430 rows) has no `|`, `:` or `-` in
+    name or type. The Census's five columns have no `|` or `:`. The gene names of the 2015 hg18, hg19 and hg38 tables,
+    `ensembl_hg38.sv.table.txt.gz`, hg38 `ncbiRefSeqCurated` and R74's table have no `|` or `:`. So every cell splits
+    exactly on `|`, then `:`. **Proposed:** the builder stops if a gene name of its tables or a value of its translated
+    COSMIC files holds either (R31); a file passed with `-rr`, `-dgv` or `-cc` is the user's and is not checked.
+  - A cell's first character does not change, so the XLSX formula rule (`output-contract.md`) is not affected.
+- R80. `legacy` and `msk-legacy` from 2.0.0 (P1 as amended by P23). Their output is 1.6.0's byte for byte except in
+  R79's nine columns, where only the separators differ.
+  - The check: map each cell of those columns back, `|` to `<=>` in all nine and `:` to `-` in the four repeat and DGV
+    columns only (the Census entries' `site1:` and `site2:` already used `:`). The files must then equal 1.6.0's byte
+    for byte, every other cell must match without mapping, and `golden_diff.py` may show nothing else. The mapping works
+    only in that direction: it is exact because no value holds `|` or `:` (R79), while 1.6.0's `-` cannot be split.
+    **Proposed:** `golden_diff.py` gets an option that applies it to NEW (for example `--map-separators`), used in the
+    commit that makes the change; after that commit the goldens hold the new separators and compare as usual.
+  - The goldens of the 2015 set change once, at 2.0.0, in those columns only: on today's goldens, every row of
+    `hg19_cv6_annotated.tsv` (30 rows, 145 cells) and 128 of `hg19_auto_annotated.tsv`'s 132 rows (500 cells), and
+    `hg19_legacy`'s annotated golden likewise once step 2 adds it. The functional goldens do not change. The commit
+    names P23 for each changed row, the decision it follows (`validation-gates.md`). This amends R37.
 
 ## 13. Migration
 
 - R47. In 2.0.0 (R52) the default changes from `msk` to `default`. A run without `--profile` then changes: other tables
   and transcripts (MANE), site text on newer transcript models, the kinase columns inserted at positions 9 and 13 (later
-  columns move), no wording, and `oncokb_source` empty. A pipeline that must keep its 1.6.0 output pins
-  `--profile msk-legacy` (MSK runs, with their own `-c` if they pass one) or `--profile legacy` before it upgrades. The
+  columns move), no wording, and `oncokb_source` empty. A pipeline that must keep its 1.6.0 output pins `--profile
+  msk-legacy` (MSK runs, with their own `-c` if they pass one) or `--profile legacy` before it upgrades. From 2.0.0
+  these keep 1.6.0's output except the separators inside nine external columns, which every profile changes: a pipeline
+  that splits those cells on `<=>`, or a repeat or DGV entry on `-`, splits on `|` and `:` instead (P23, R79, R80). The
   release notes say this first.
 - R48. `--profile msk` changes meaning in 2.0.0: the new set and the new MSK list (P7, R52). Until then `msk` keeps its
-  1.6.0 meaning, in the 1.x releases and on `develop`: the 2015 tables, no list (the D16 pick, with 1.6.0's warning)
-  and the wording, which is what `--profile msk-legacy -a` gives. In 2.0.0, each `msk` run writes one warning:
-  "`--profile msk` now uses reference set NAME and the MSK list of DATE; `--profile msk-legacy` gives the
-  1.6.0 MSK output". `msk` follows Genome Nexus on each build (P14), so hg19 and hg38 output name different
+  1.6.0 meaning, in the 1.x releases and on `develop`: the 2015 tables, no list (the D16 pick, with 1.6.0's warning) and
+  the wording, which is what `--profile msk-legacy -a` gives. In 2.0.0, each `msk` run writes one warning: "`--profile
+  msk` now uses reference set NAME and the MSK list of DATE; `--profile msk-legacy` gives the 1.6.0 MSK output, apart
+  from the cell separators". `msk` follows Genome Nexus on each build (P14), so hg19 and hg38 output name different
   transcripts for 2,177 protein-coding genes, 25 of them overrides (24 once RAD51B's list error is set aside: FGFR1,
-  NF1, ROS1, ...; section 15). On hg19 they are Ensembl transcripts (`ENST`), and on hg38 mostly RefSeq ones (P19).
-  The release notes say so and name the overrides.
+  NF1, ROS1, ...; section 15). On hg19 they are Ensembl transcripts (`ENST`), and on hg38 mostly RefSeq ones (P19). The
+  release notes say so and name the overrides.
 - R49. `--profile none` stays, as another name for `default` (P8). It keeps its 1.6.0 meaning until `default` becomes
   the default in 2.0.0 (R52). 1.6.0's `--profile none` without `-c` gives exactly what `legacy` gives (measured), so
   callers that pass it get the new tables, the MANE list and the kinase columns from the switch on. **Proposed:** the
   release notes say so next to R47 and name `--profile legacy` as the way to keep 1.6.0's output, and in 2.0.0 each
-  `none` run writes one warning: "`--profile none` is now another name for `default`; `--profile legacy` gives
-  the 1.6.0 output".
+  `none` run writes one warning: "`--profile none` is now another name for `default`; `--profile legacy` gives the 1.6.0
+  output, apart from the cell separators".
 - R50. hg18 runs pass `--profile legacy` (R23).
 - R51. RNA runs (`-rf references/ensembl_hg38.sv.table.txt.gz --rna`) pass `--profile legacy`, or
   `--profile msk-legacy -a` for 1.6.0's wording (R16). `docs/guides/rna.md` says so; the fit check warns about any other
@@ -542,7 +598,7 @@ Two of the four manifests, as they would read:
 | 1.7.0 | the polars port (step 1) | minor: a new dependency and engine, with the defaults and every golden byte-for-byte identical; not a fix, so not a patch |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
 | 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |
-| 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns |
+| 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
 
   - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
     goldens may be added. A patch carries only fixes, and each output change in it names its defect ID.
@@ -553,19 +609,22 @@ Two of the four manifests, as they would read:
     `hotfix/X.Y.Z` from `master` (`git-flow.md`).
   - Until 2.0.0 the package default stays `msk` with its 1.6.0 meaning.
 - R53. `CHANGES.md`, under `## Unreleased`, in the commits that make the changes: profiles and sets; the default change
-  and how to keep 1.6.0's output; `--profile msk`; `--profile none`; `-a`; the builder; each new data file with its
-  sources and licences (for the `msk` lists, the source only: P16).
+  and how to keep 1.6.0's output; `--profile msk`; `--profile none`; `-a`; the builder; at 2.0.0, the separators: `|`
+  between the values in a cell and `:` between an entry's fields, in every profile, naming the nine columns and saying
+  that a cell split on `<=>`, or a repeat or DGV entry split on `-`, is now split on `|` and `:` (R79, R80); each new
+  data file with its sources and licences (for the `msk` lists, the source only: P16).
 - R54. Docs, in the same commits:
   - New pages: `docs/guides/profiles.md` (choosing a profile, the four profiles, flags that override them, the column
     sets, moving from 1.6.0) and `docs/reference/reference-sets.md` (the folder layout, the manifest fields, the
     builder, the fit-check and provenance lines).
   - Updated pages: `docs/guides/msk-profile.md` ("Choose the profile", "Match sv_annotator"), `transcripts.md`,
-    `builds.md`, `rna.md`, `docs/reference/output.md`, `docs/concepts/run-flow.md`, `docs/includes/abbreviations.md`
-    (MANE). `docs/reference/cli.md` and the example tables through `scripts/docs_sync.py --write`;
-    `docs/reference/data.md` through `iAnnotateSV/data/README.md`.
-  - Rules: `AGENTS.md` (layout, invariant 4 on canonical lists), `architecture.md` (step 1 resolves the profile),
-    `output-contract.md`, `data-and-lfs.md`, `validation-gates.md` (the golden list), `docs.md` (manifests as the
-    source of the profile facts); then the rules check in `.agents/evals/rules-qa.md`.
+    `builds.md`, `rna.md`, `docs/reference/output.md` (at 2.0.0 also its notes on `<=>` and on `AluSx-2175-+`, R79),
+    `docs/concepts/run-flow.md`, `docs/includes/abbreviations.md` (MANE). `docs/reference/cli.md` and the example tables
+    through `scripts/docs_sync.py --write`; `docs/reference/data.md` through `iAnnotateSV/data/README.md`.
+  - Rules: `AGENTS.md` (layout, invariant 4 on canonical lists, and at 2.0.0 the repeat cells' `repName:score:strand`),
+    `architecture.md` (step 1 resolves the profile), `output-contract.md` (with R79's separators and their exception to
+    the rule), `data-and-lfs.md`, `validation-gates.md` (the golden list), `docs.md` (manifests as the source of the
+    profile facts); then the rules check in `.agents/evals/rules-qa.md`.
   - Decision records in `.agents/memory/decisions/`: P1-P14, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
@@ -1024,7 +1083,7 @@ Requirements for `msk`, all from the integration session's proposals:
 - R78. **Proposed** names and place. The other listed genes at each breakpoint (P22).
   - Two end columns, `other_genes1` and `other_genes2`, in `default` and `msk` only (R2). Each holds, for its
     breakpoint, the genes the gene rule weighed (R77) other than the one in `gene1` or `gene2`: each gene once, in table
-    order, joined with `<=>` as other cells with several values are (`output-contract.md`).
+    order, joined with `|`, the separator every profile uses from 2.0.0 (R79, P23).
   - Empty where no other listed gene is hit, at an intergenic or `-` site, and in a run without a gene list (`-a`, or a
     breakpoint file, which leaves the gene list empty: `iAnnotateSV.py:347-348`). Genes the list does not name are not
     listed, as the gene rule never weighs them.
@@ -1096,7 +1155,9 @@ reach (R17).
 | R75 | an `ENST`-keyed copy of the kinase-domain file for hg19 `msk`, its ranges carried over where coding exons match; wording transcripts per build | the kinase step and the rules look transcripts up by ID |
 | R76 | the 216 picks release 87 lacks and the 37 `MT` picks R26 drops are left out and named; no RefSeq label on hg19 `msk` | another source needs the owner's OK; hg19's `chrM` is not GRCh37's `MT`; `refseq_ids` could mislabel 2,724 picks |
 | R77 | `gene_rule` is `"coding-first"` for `default` as well as `msk` | `default`'s MANE list names protein-coding genes only, so nothing moves there, and a user's own `-c` list under `default` gets `msk`'s rule |
-| R78 | `other_genes1`, `other_genes2`: the genes the gene rule weighed other than the chosen one, in table order, joined with `<=>`; last in both files, after R66's columns if taken | the output rule puts new columns last; `<=>` already joins several values in one cell |
+| R78 | `other_genes1`, `other_genes2`: the genes the gene rule weighed other than the chosen one, in table order, joined with `\|` (R79); last in both files, after R66's columns if taken | the output rule puts new columns last; from 2.0.0 `\|` joins several values in every cell (P23) |
+| R79 | the builder stops if a gene name of its tables or a value of its translated COSMIC files holds `\|` or `:`; files passed with `-rr`, `-dgv` or `-cc` are not checked | the shipped data hold neither (measured), so every cell splits exactly |
+| R80 | `golden_diff.py` gets an option (for example `--map-separators`) that maps `\|` and `:` back, for the one commit that changes them | it shows that nothing but the separators moved in the 2015 set's goldens |
 
 ## 17. Questions for the owner
 
@@ -1268,7 +1329,9 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 4. **The new tables and `default` as an opt-in.** `scripts/build_reference_set.py`; the hg19 and hg38 tables from
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
-5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
+5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); the separators inside
+   cells, in every profile, with the 2015 set's annotated goldens and their mapped check (P23, R79, R80); release notes
+   and docs.
 6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P22): the importer's pins
    (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63, R64,
    R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the gene rule's `coding-first`

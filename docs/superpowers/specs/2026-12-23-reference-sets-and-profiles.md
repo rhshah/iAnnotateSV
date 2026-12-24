@@ -9,11 +9,12 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P19**: the owner's decisions of 2026-12-23 (section 2). P1-P6 came with the brief; P7-P19 came later the same
-  day, passed on by the GenomeNexus integration session. They are not reopened here.
+- **P1-P20**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
+  came on 2026-12-24. P7-P20 were passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R76**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
-- **Q1-Q10**: questions for the owner (section 17), all answered (P7, P10, P9, P15, P13, P16, P14, P17, P19, P18).
+- **Q1-Q11**: questions for the owner (section 17). Q1 to Q10 are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19,
+  P18). Q11, how the fallback treats non-coding models on hg19 `msk`, is open.
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
@@ -42,7 +43,7 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 - A MANE-first auto rule was planned to fix the pick without a list. The owner chose instead to ship current tables
   with a list, and to bundle the table, the list and the wording as a **profile** that a run selects (P1-P14).
 
-## 2. Decisions (owner, 2026-12-23)
+## 2. Decisions (owner, 2026-12-23 and 2026-12-24)
 
 | ID | Decision |
 |---|---|
@@ -64,6 +65,7 @@ and leave the defaults and every current golden byte-for-byte identical; steps 5
 | P16 | A converted copy of the importer's lists ships in the public wheel and the GHCR image, and the docs need not mention a licence (owner: "Q5, its ok no need to mention any license the transcripts are all open source its upto an institution to decide how they use it"). The message numbers it Q5, which P13 had already answered; the integration session read it as Q6, the licence question, and told the owner so. This answers Q6. P18 says how it meets the repo's data rule. |
 | P18 | The data README, `iAnnotateSV/data/README.md`, gets one line for the importer, for maintainers: the source repo, the pinned commits and its MIT licence. Rule 7 of `.agents/rules/data-and-lfs.md` stays as written, and the user docs say nothing of a licence (P16). Asked "For Q10, how should the importer's licence be handled?", with the choices "Line in data README" and "Exception in the rule" (rule 7 names the importer as an exception, and nothing records the licence), the owner answered "Line in data README". This answers Q10. |
 | P19 | On hg19, `msk` runs on Ensembl's GRCh37 release-87 models of the GRCh37 file's picks (Q9's option B, R74): `transcript1` and `transcript2` hold `ENST` IDs there, the keyed files take `ENST` keys or current names (R75), and hg19 has no twin step. hg38 `msk` keeps its plan: `default`'s RefSeq set, plus Ensembl rows where an override has no twin (R63, R64, R72). One transcript source per profile was weighed and declined (Q9). The exchange, in order: the owner asked "are we doing hybrid for msk-legacy? I am leaning towards B, but want to get your opinion"; the integration session answered that `msk-legacy` is untouched (P1) and recommended B; the owner asked "discuss what is this package doing : https://github.com/pzweuj/ManeSelectBed and if it even makes sense to have both Refseq and Ensemble togather?"; the integration session proposed one source per profile and offered "Yes, propose it" or "Keep current plan" (record B for hg19 only and keep the hg38 mix); the owner answered "Keep current plan". The integration session read that as recording B for hg19 and told the owner so. This answers Q9. |
+| P20 | The hg19 `msk` table holds every transcript of Ensembl's GRCh37 release 87, not only the picks, and the `msk` list (the GRCh37 column, passed as `-c`) picks one per gene: every other table works that way, the 2015 tables, `ncbiRefSeqCurated` and `ensembl_hg38.sv.table.txt.gz` (R74). Owner, 2026-12-24: "I feel the tables should have all the information people can choose what transcript they want discuss". Asked "Which table should the spec propose for hg19 msk?", with the choices "Full table" (all 196,354 transcripts in GTF 87) and "Basic subset" (the 99,778 tagged basic), the owner answered "Full table". The spec applies the builder's chromosome rule to it, so the 37 transcripts on `MT` are dropped (R26, R76). How the fallback treats non-coding models was not ruled on (Q11). |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
 
 The four profiles (P3):
@@ -71,7 +73,7 @@ The four profiles (P3):
 | Profile | Reference set | Transcript list | Kinase columns | MSK wording | What it matches today |
 |---|---|---|---|---|---|
 | `default` (the default) | new | MANE Select | yes | no | nothing |
-| `msk` | new | the working group's list, Genome Nexus's `mskcc_canonical_transcript` column (P13): its overrides, then MANE, then Ensembl's longest or only transcript (P12), mapped to RefSeq (section 15); on hg19, the GRCh37 file's column, on Ensembl's release-87 models (P14, P19) | yes | yes | nothing |
+| `msk` | new | the working group's list, Genome Nexus's `mskcc_canonical_transcript` column (P13): its overrides, then MANE, then Ensembl's longest or only transcript (P12), mapped to RefSeq (section 15); on hg19, the GRCh37 file's column, on Ensembl's release-87 table (P14, P19, P20) | yes | yes | nothing |
 | `msk-legacy` | 2015 | `profiles/msk/canonical_transcripts.tsv` (sv_annotator's list, cv6 winning) | yes | yes | `--profile msk -c iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`: sv_annotator parity |
 | `legacy` | 2015 | none: the D16 pick | no | no | `--profile none` without `-c` |
 
@@ -569,10 +571,11 @@ Two of the four manifests, as they would read:
 - R56. The source files (UCSC tables, the MANE summary, any Ensembl or GENCODE file, the importer file as
   downloaded) are never committed. Only the builder's outputs and the profiles' own files are.
 - R57. Size: every file in `dist/` is at most 90,000,000 bytes. Today's estimated 86.5 MB plus the new tables (an
-  estimated 10 to 13 MB, section 5) passes that. Following the rules of 2026-12-19 and 2026-12-20, room is made first
-  without changing output: roadmap L3's compact repeat file (the repeat file takes 59.0 MB of today's zip; L3's form
-  measured 59.1 to 36.0 MB) lands before the new set, or with it. If the check still fails after that, the per-build
-  split (`iannotatesv-data-hg19`, `iannotatesv-data-hg38`, decided 2026-12-20) comes first.
+  estimated 10 to 13 MB, section 5, and hg19 `msk`'s Ensembl table, 8.6 MB measured: R74, P20) passes that. Following
+  the rules of 2026-12-19 and 2026-12-20, room is made first without changing output: roadmap L3's compact repeat file
+  (the repeat file takes 59.0 MB of today's zip; L3's form measured 59.1 to 36.0 MB) lands before the new set, or with
+  it. If the check still fails after that, the per-build split (`iannotatesv-data-hg19`, `iannotatesv-data-hg38`,
+  decided 2026-12-20) comes first. With L3's saving, the estimate is about 82 to 85 MB.
 - R58. The new tables ship gzip-compressed, as `references/ensembl_hg38.sv.table.txt.gz` does. That does not help the
   size check: the wheel is a zip and already compresses each table (hg19: 13.7 MB plain, 3.2 MB in the zip, 3.2 MB as
   `.gz`). It cuts the LFS storage and download, and the installed size, about four times. pandas infers gzip from the
@@ -856,7 +859,7 @@ Requirements for `msk`, all from the integration session's proposals:
   row whose accession is not in the table keeps its symbol and is named in the build report. A user's `-c` list keeps
   today's matching by gene name, and the fit check names its renamed genes (R17). Resolving every list this way at run
   time would also work, but it could change `msk-legacy`'s keys, so it is left out to keep P1 certain. On hg19 `msk` the
-  set's `name2` is the file's own symbol (R74), so `Gene` is too.
+  table's `name2` already carries the importer's symbols (R74), so `Gene` is the same either way.
 - R69. **Proposed.** Additional transcripts and repeated genes. The column's additional transcripts
   (`mskcc_canonical_transcript_additional`, with its version; today only CDKN2A's p16INK4A, ENST00000304494.10, or
   ENST00000304494.5 on GRCh37) are mapped as R72 maps a pick (taken as they are on hg19, R74) and kept in
@@ -884,8 +887,8 @@ Requirements for `msk`, all from the integration session's proposals:
     MANE's transcript (2,073 protein-coding genes have a GRCh37 longest pick against a GRCh38 MANE pick).
   - P6 stands: this is a list, not an auto rule. A gene the list cannot place, and each empty row (2,731 on GRCh38, 39
     of them protein-coding genes; 3,944 on GRCh37, 176), gets `FindCT`'s fallback (the lowest zone, then the first
-    candidate in table order; section 3), as an unlisted gene does under any list today. On hg19 the set holds only
-    the picks (R74), so such a gene has no row there.
+    candidate in table order; section 3), as an unlisted gene does under any list today. On hg19 `msk` the table holds
+    all of release 87 (R74, P20), so the fallback runs among release 87's transcripts, which may not code (Q11).
 - R72. **Proposed.** Mapping to a RefSeq set, on hg38 (P19). The picks are Ensembl IDs; the set is RefSeq (R25). The
   counts below are the integration session's, on hg38 `ncbiRefSeqCurated` on chr1-22, X and Y.
   - A MANE pick, and an override that is the file's MANE Select (852 of 881), takes the `NM_` of its `mane_select`
@@ -935,42 +938,59 @@ Requirements for `msk`, all from the integration session's proposals:
   - **Proposed:** the shipped list holds IDs and the panel flag, not the column's explanations.
   - The GRCh38 file serves hg38 and the GRCh37 file serves hg19 (P14, R65). The transcripts repo's lists are not read;
     `msk-legacy` keeps the 2015 tables and today's list (P3).
-- R74. The hg19 `msk` set (P19).
-  - Its rows are Ensembl's GRCh37 release-87 models of the GRCh37 file's picks and of CDKN2A's additional transcript,
-    from the main-chromosome GTF `Homo_sapiens.GRCh37.87.chr.gtf.gz` (42,389,459 bytes, sha256
-    `12b852b93a7fdb35e0faa749caa50e0cc2408c6d299fb018b27bd0051f2e199d`, the copy the integration session measured), in
-    the set's 14 genePred columns: `name` the versioned `ENST`, exons from the `exon` lines, coding bounds from the
-    `CDS` and `stop_codon` lines. The builder pins it like R25's sources, with its URL and `Last-Modified`, and checks
-    its terms as R61 says. It is a set of its own, named as in R5, and `msk`'s hg19 entry points at it.
-  - One row per pick: 40,377 of the 40,593 picks (19,012 of the 19,121 protein-coding ones), each at the importer's
-    version, so exon numbers and zones are those of Genome Nexus's transcript, with none of section 15's shifts. The
-    other 216 are not in release 87 (R76). The set holds no other transcripts, so a gene without a pick there (one of
-    the 3,944 empty rows, which name no Ensembl gene, or one of the 216) has no row on hg19 `msk`.
-  - Two overrides are not coding transcripts in release 87: MAP3K14's ENST00000344686.2 is a `processed_transcript`,
-    with no coding region, and APLNR's ENST00000257254.3 is `nonsense_mediated_decay`. 327 longest or only-one picks of
-    protein-coding genes (204 and 123) have a biotype other than `protein_coding` there too. The build report names
-    them.
-  - **Proposed:** `name2` is the file's `hgnc_symbol` for the pick, not release 87's `gene_name`, so `Gene` (R68), the
-    wording's gene lists and the translated COSMIC files meet the same current symbols as `default`'s MANE names (R35).
-  - The set ships gzip-compressed (R58) and adds to the wheel (R57): the integration session estimates about 3 MB, which
-    step 3's room covers.
+- R74. The hg19 `msk` table (P19, P20).
+  - It holds every transcript of Ensembl's GRCh37 release 87 on chr1-22, X and Y, as every other table holds all of its
+    source (P20): 196,317 transcripts in 57,736 genes, of which 81,732 are `protein_coding`, 99,741 are tagged `basic`,
+    and 56,899 are both. The source is the main-chromosome GTF `Homo_sapiens.GRCh37.87.chr.gtf.gz` (42,389,459 bytes,
+    sha256 `12b852b93a7fdb35e0faa749caa50e0cc2408c6d299fb018b27bd0051f2e199d`, the copy the integration session
+    measured), with 196,354 transcripts in 57,773 genes; R26 drops the 37 on `MT` (R76). The builder pins the GTF like
+    R25's sources, with its URL and `Last-Modified`, and checks its terms as R61 says.
+  - The builder builds it as it builds every table (R26 to R28), in R27's 14 columns: the 12 of
+    `references/ensembl_hg38.sv.table.txt.gz`, with `#name` the unversioned `ENST` as there, then `accession`, the
+    versioned `ENST`, and `mane`, empty, since GRCh37 has no MANE. Exons come from the `exon` lines and coding bounds
+    from the `CDS` and `stop_codon` lines; a non-coding row has `cdsStart = cdsEnd = txEnd`. **Proposed** file name:
+    `references/ensembl_hg19.sv.table.txt.gz`, beside the hg38 one. It is a set of its own, named as in R5, and `msk`'s
+    hg19 entry points at it.
+  - Measured: built from that GTF in that form, the table is 42,848,061 bytes, and 8,568,190 bytes gzip-compressed at
+    the default level (8,544,292 at level 9). It ships compressed (R58) and adds about 8.6 MB to the wheel (R57).
+  - The `msk` list on hg19 is the GRCh37 file's `mskcc_canonical_transcript` column, converted as R67 says and passed as
+    any `-c` list is. 40,340 of its 40,593 picks are rows of the table at the importer's version (18,999 of the 19,121
+    picks of protein-coding genes), so their exon numbers and zones are those of Genome Nexus's transcript, with none of
+    section 15's shifts. The other 253 have no row (R76). The table's other transcripts are there for users' own lists
+    (P20); a gene without a pick, and a breakpoint that its gene's pick does not cover, get `FindCT`'s fallback among
+    them (R71, Q11).
+  - Two overrides are not coding transcripts in release 87: APLNR's ENST00000257254.3 is `nonsense_mediated_decay`, and
+    MAP3K14's ENST00000344686.2 is a `processed_transcript`. MAP3K14 has no coding transcript there at all: release 87
+    types the gene itself as `processed_transcript`, and its five transcripts are three `processed_transcript`s and two
+    `retained_intron`s, so the full table offers no coding model to move its pick to. 327 longest or only-one picks of
+    protein-coding genes (204 and 123) have a biotype other than `protein_coding` too. The build report names them.
+  - **Proposed:** `name2` is the importer's `hgnc_symbol` for every transcript of a gene the file names (by
+    `ensembl_canonical_gene`), and release 87's `gene_name` for the rest; 22,960 transcripts take a newer symbol that
+    way. So `Gene` (R68), the wording's gene lists and the translated COSMIC files meet the same current symbols as
+    `default`'s MANE names (R35), and a user's list by current symbol finds its genes. 86 Ensembl genes carry two or
+    more symbols in the file (179 rows, mostly microRNA, non-coding and pseudogene loci, MIR29A and MIR29B1 for one):
+    each of their transcripts takes the symbol of the row that picks it, else the first row's, and the build report
+    names the 86.
 - R75. **Proposed.** Files keyed by transcript, on hg19 `msk` (P19).
   - Kinase domains: the builder writes an hg19 `msk` copy of `kinase_domains_cds.tsv` keyed by the picks' `ENST` IDs. A
     kinase gene's c. ranges carry over where its pick has the same coding exons as the listed `NM_`; otherwise the build
-    report names the gene, and its range is curated again before 2.0.0 (working-group question 5). MAP3K14's pick has no
-    coding region in release 87, so its domain cannot be placed on hg19 `msk` unless the working group names another
-    transcript (question 9 below). R31's check holds the copy's transcripts to the set.
+    report names the gene, and its range is curated again before 2.0.0 (working-group question 5). MAP3K14 has no coding
+    transcript in release 87 at all (R74), so no list change places its domain on hg19 `msk` (question 9 below). R31's
+    check holds the copy's transcripts to the set.
   - Wording (R70): the profile's `special_transcripts` hold one value per build, and hg19 `msk`'s are the GRCh37
     column's IDs: ERG ENST00000288319.7, EGFR ENST00000275493.2, CDKN2A ENST00000579755.1 (p14ARF) and ENST00000304494.5
     (p16INK4A). R70's run-start check covers them.
   - COSMIC: with R74's `name2`, hg19 `msk` uses the translated COSMIC files of `default`'s hg19 set (R35). They are
     keyed by gene, so they need no `ENST` keys.
 - R76. **Proposed.** Gaps on hg19 `msk` (P19).
-  - The 216 picks that release 87 lacks: neither the pick nor its gene (`ensembl_canonical_gene`) is in the
-    main-chromosome GTF. 109 are protein-coding genes (AGAP9, AKR1C8, F8A1, FAM25C, ...); none is an override. In 2.0.0
-    they are left out, named in the build report and `profile.json`, and counted once per run (R17), and their genes
-    have no row. Genome Nexus's own GRCh37 models could fill them, but that is another download, which needs the owner's
-    OK, from a source not yet pinned; a later minor release can add it (P11, R65).
+  - 253 picks have no row. Release 87 lacks 216 of them: neither the pick nor its gene (`ensembl_canonical_gene`) is in
+    the main-chromosome GTF. 109 are protein-coding genes (AGAP9, AKR1C8, F8A1, FAM25C, ...); none is an override. The
+    other 37 are the mitochondrial genes' picks (13 of them protein-coding): release 87 has them, but R26 drops chrM
+    rows from every table, and UCSC's hg19 `chrM` is not GRCh37's `MT` (the revised Cambridge sequence), so their
+    coordinates would not fit hg19 anyway. In 2.0.0 the 253 are left out, named in the build report and `profile.json`,
+    and counted once per run (R17), and their genes have no row. Genome Nexus's own GRCh37 models could fill the 216,
+    but that is another download, which needs the owner's OK, from a source not yet pinned; a later minor release can
+    add it (P11, R65).
   - No RefSeq label in 2.0.0: R66's pair columns stay empty on hg19 `msk`. The file's `refseq_ids` would not be a safe
     label: for 2,724 protein-coding picks it holds GRCh38 MANE's `NM_` while the pick is another Ensembl transcript
     (A1CF: NM_014576 against the longest pick ENST00000373995.3), so it could name a transcript the run did not use. If
@@ -1002,9 +1022,9 @@ column carries the GRCh38 overrides, so one source is enough. Still to ask the w
 7. **Use**: whether OncoKB and Genome Nexus use the column for small variants too.
 8. **Licence**: none to ask; the owner decided that a converted copy ships (P16).
 9. **GRCh37**: `msk` on hg19 follows the GRCh37 column on Ensembl's release-87 models (P14, P19). Will that column stay
-   without a MANE step? MAP3K14's override, ENST00000344686.2, is a `processed_transcript` with no coding region in
-   release 87: is another GRCh37 pick wanted (R74, R75)? Are the 4 GRCh37 RefSeq IDs that are not their pick's twin
-   (EWSR1, HLA-A, RBM10, DAXX; R72) list errors?
+   without a MANE step? MAP3K14 has no coding transcript in release 87 (the gene is a `processed_transcript` there, and
+   its override, ENST00000344686.2, one of five non-coding models): how should hg19 `msk` treat it (R74, R75)? Are the 4
+   GRCh37 RefSeq IDs that are not their pick's twin (EWSR1, HLA-A, RBM10, DAXX; R72) list errors?
 
 The builder checks the converted list against the new tables (R31, R63), and the fit check reports what it does not
 reach (R17).
@@ -1034,9 +1054,9 @@ reach (R17).
 | R71 | `msk`'s list is the importer's `mskcc_canonical_transcript` for every gene; empty rows and unplaced picks get `FindCT`'s fallback | the transcripts Genome Nexus serves (P12, P13) |
 | R72 | MANE picks by their `NM_` pair; other picks by an R63 twin on exons from the importer's Ensembl release, else left out (`FindCT`'s fallback) and counted; no GENCODE rows for fallback genes | the set is RefSeq; one row per transcript; zones depend on UTRs; 31 of 120 protein-coding fallback genes have a full twin; hg38 only (P19) |
 | R73 | the shipped lists hold the IDs and the panel flag, not the column's explanations | a run reads only the IDs and the flag |
-| R74 | the hg19 `msk` set's `name2` is the file's `hgnc_symbol` | `Gene`, the wording and the COSMIC files meet current symbols |
+| R74 | the hg19 `msk` table is `references/ensembl_hg19.sv.table.txt.gz`, in R27's columns; its `name2` is the importer's `hgnc_symbol` for genes the file names, else release 87's `gene_name` (86 genes with several symbols take their picking row's) | the same form as every built table; `Gene`, the wording and the COSMIC files meet current symbols (22,960 transcripts renamed) |
 | R75 | an `ENST`-keyed copy of the kinase-domain file for hg19 `msk`, its ranges carried over where coding exons match; wording transcripts per build | the kinase step and the rules look transcripts up by ID |
-| R76 | the 216 picks release 87 lacks are left out and named; no RefSeq label on hg19 `msk` | another source needs the owner's OK; `refseq_ids` could mislabel 2,724 picks |
+| R76 | the 216 picks release 87 lacks and the 37 `MT` picks R26 drops are left out and named; no RefSeq label on hg19 `msk` | another source needs the owner's OK; hg19's `chrM` is not GRCh37's `MT`; `refseq_ids` could mislabel 2,724 picks |
 
 ## 17. Questions for the owner
 
@@ -1091,7 +1111,8 @@ happens to a transcript that does not place.
     where the numbers match, and 1,157 other protein-coding picks fall back.
   - **B, Ensembl's GRCh37 models (chosen):** runs annotate on Genome Nexus's GRCh37 transcripts at their versions, with
     one ID type per run on hg19. Its costs: `ENST` IDs on hg19 against mostly `NM_` on hg38, keyed files that need
-    `ENST` keys or current names (R75), 216 picks missing from release 87 (R76), and about 3 MB more in the wheel (R74).
+    `ENST` keys or current names (R75), 216 picks missing from release 87 (R76), and more in the wheel: 8.6 MB measured,
+    once P20 made the table all of release 87 (R74).
   - **Hybrid:** RefSeq twins whose exon numbers match, Ensembl rows for the 37 overrides that have none. It still
     differs at UTR and promoter edges, about 1,650 other protein-coding picks fall back, its Ensembl rows include kinase
     and fusion genes (FGFR3, NTRK3, SRC, FYN, AKT3, PIK3CB), so it needs B's plumbing anyway, and it mixes ID types in
@@ -1104,6 +1125,19 @@ happens to a transcript that does not place.
   - A line in the data README, for maintainers: it keeps rule 7 as written, covers the MIT licence's condition that
     its notice go with copies or substantial portions of the software, and leaves the user docs silent (P16).
   - An exception in rule 7 for the importer: nothing would record the licence.
+- **Q11.** Open: how should the fallback treat non-coding models on hg19 `msk`? The table holds all of release 87 (P20),
+  and only 81,732 of its 196,317 transcripts are `protein_coding`. `FindCT` takes the lowest zone, then the first row in
+  table order, among every row the breakpoint hits, when none of the genes hit has a pick, and when the pick does not
+  cover the breakpoint (it logs a warning then; section 3). `-a` applies D16 to every row (R16). Either may land on a
+  `retained_intron`, `nonsense_mediated_decay` or other non-coding model. Of the table's 57,736 genes, 17,486 have no
+  pick: 16,552 of them have no `protein_coding` transcript, so their fallback is non-coding under either option, 783
+  have only `protein_coding` ones, and 151 have both. The owner chose the full table without ruling on this. Options:
+  - Keep the fallback as it is, the same rule on every table.
+  - Prefer `protein_coding` transcripts, then `basic` ones, then today's order. R27's columns carry neither: a coding
+    region shows as `cdsStart < cdsEnd`, but a `nonsense_mediated_decay` model has one too. So the builder would add the
+    biotype and the tag to the table, and the pick needs a code change, applied only where a table carries them, so that
+    `legacy` and `msk-legacy` keep their bytes (P1).
+  - This spec makes no proposal.
 
 ## 18. Order of work
 
@@ -1123,9 +1157,9 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
 5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
-6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P19): the importer's pins
-   (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63, R64,
-   R72); on hg19 the Ensembl release-87 set and its keyed files (R74 to R76); the data README's line for the importer
-   (R73, P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk` golden; and the
-   warning of R48.
+6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P20, Q11): the importer's
+   pins (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63,
+   R64, R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the data README's line for the
+   importer (R73, P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk` golden; and
+   the warning of R48.
 7. **2.0.0**: all four profiles.

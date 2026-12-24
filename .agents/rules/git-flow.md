@@ -48,6 +48,9 @@ The owner does steps 4 and 5 (`security.md`).
    Check the docs: the version menu at `https://rhshah.github.io/iAnnotateSV/` lists `X.Y.Z` as `stable`. If it does
    not, ask the owner, then run the Docs workflow on the tag (`gh workflow run docs.yml --ref X.Y.Z`). The menu shows
    the title `X.Y.Z`: after a hotfix, an older title means that the deploy did not run.
+   If the release changed an LFS file under `iAnnotateSV/data/`, pin its image: put the digest of
+   `ghcr.io/rhshah/iannotatesv:X.Y.Z` in `.github/data-image.txt` (the file says how to get it), in a PR to `develop`.
+   Until then, CI downloads the changed files from Git LFS on every run that needs them.
 6. Merge `master` back into `develop`: push a branch at the tagged commit
    (`git push origin <sha>:refs/heads/chore/back-merge-X.Y.Z`) and open its PR to `develop`. Once it is merged,
    `git merge-base --is-ancestor origin/master origin/develop` succeeds.

@@ -9,8 +9,8 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P23**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
-  to P23 came on 2026-12-24. P7-P23 were passed on by the GenomeNexus integration session. They are not reopened here.
+- **P1-P24**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
+  to P24 came on 2026-12-24. P7-P24 were passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R80**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
 - **Q1-Q12**: questions for the owner (section 17). All are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19, P18,
@@ -69,7 +69,8 @@ inside cells (P1 as amended by P23; R79, R80).
 | P20 | The hg19 `msk` table holds every transcript of Ensembl's GRCh37 release 87, not only the picks, and the `msk` list (the GRCh37 column, passed as `-c`) picks one per gene: every other table works that way, the 2015 tables, `ncbiRefSeqCurated` and `ensembl_hg38.sv.table.txt.gz` (R74). Owner, 2026-12-24: "I feel the tables should have all the information people can choose what transcript they want discuss". Asked "Which table should the spec propose for hg19 msk?", with the choices "Full table" (all 196,354 transcripts in GTF 87) and "Basic subset" (the 99,778 tagged basic), the owner answered "Full table". The spec applies the builder's chromosome rule to it, so the 37 transcripts on `MT` are dropped (R26, R76). How the fallback treats non-coding models was not ruled on then (Q11, answered by P21). |
 | P21 | `FindCT`'s fallback stays as it is, the same rule on every table: no biotype or tag columns and no code change (Q11). Owner, 2026-12-24, through the integration session, which showed Q11 and Q12 with this spec's counts and options and then gave its leanings, quoted: "Q11: keep it as it is. The zone rule already handles the main case, and the rest is a few hundred genes, mostly non-coding." Asked "Do you agree with my leanings on Q11 and Q12?", with the choices "Agree with both" and "Discuss first", the owner answered "Yes I agree"; the integration session read that as agreeing with both. This answers Q11. |
 | P22 | Under `msk` the gene rule prefers a listed gene whose pick codes, as a profile setting (R77; `default` too is proposed there), and two end columns in `default` and `msk` name the other listed genes a breakpoint hits (R78): Q12's options 2 and 4 together. The integration session's leaning, quoted: "Q12: options 2 and 4 together. The coding gene's pick wins, and the end columns name any other listed genes the breakpoint hits, so nothing is hidden. Calling a CDKN2B or SOX2 breakpoint by its antisense gene would mislead people, and neither option changes msk-legacy or legacy output." The owner's answer is P21's. This answers Q12. |
-| P23 | From 2.0.0 every profile, `legacy` and `msk-legacy` included, writes `\|` between the values in a cell and `:` between the fields of one entry: one rule in the code, with no profile setting, while the 1.x releases keep `<=>` and `-` (R79). It amends P1 (R80). Owner, 2026-12-24, through the integration session: "We need to find a better separator within columns". The integration session showed today's separators (`<=>` between values; `-` inside a repeat or DGV entry, so that a minus-strand repeat reads `AluSp-2147--`) and which characters the data files hold, and proposed `\|` and `:` in `default` and `msk` only, with `legacy` and `msk-legacy` keeping `<=>` and `-`. The owner answered: "Yes use those, but we should make it consistent from 2.0.0 onwards for legacy as well, we don't need to Maintain two routes". The integration session read "legacy as well" with "no two routes" as covering `msk-legacy` too, and told the owner that reading. |
+| P23 | From 2.0.0 every profile, `legacy` and `msk-legacy` included, writes `\|` between the values in a cell and `:` between the fields of one entry: one rule in the code, with no profile setting, while the 1.x releases keep `<=>` and `-` (R79). It amends P1 (R80). Owner, 2026-12-24, through the integration session: "We need to find a better separator within columns". The integration session showed today's separators (`<=>` between values; `-` inside a repeat or DGV entry, so that a minus-strand repeat reads `AluSp-2147--`) and which characters the data files hold, and proposed `\|` and `:` in `default` and `msk` only, with `legacy` and `msk-legacy` keeping `<=>` and `-`. The owner answered: "Yes use those, but we should make it consistent from 2.0.0 onwards for legacy as well, we don't need to Maintain two routes". The integration session read "legacy as well" with "no two routes" as covering `msk-legacy` too; asked whether that reading was right, the owner confirmed it: "yes from 2.0.0 onwards we only don't need to maintain legacy separator seprately" (P24). No separate legacy separator is kept. |
+| P24 | The owner's answers to three of section 16's items, 2026-12-24, through the integration session, which listed four: the coding-first gene rule for `default` (R77); the names `other_genes1` and `other_genes2` (R78); R80's `--map-separators`; and its reading that "legacy as well" includes `msk-legacy` (P23). The owner answered: "Default is ok, I think we should call overlapping genes, I am not sure why would we need a map separator discuss, yes from 2.0.0 onwards we only don't need to maintain legacy separator seprately". So `default` takes `"coding-first"` (R77); the columns are named for the overlapping genes, `overlapping_genes1` and `overlapping_genes2` in the integration session's reading (R78); and from 2.0.0 every profile, `msk-legacy` included, writes `\|` and `:` (P23). `--map-separators` is still being discussed, and R80 is unchanged. The integration session and R77 had said the rule changes nothing under `default`; it changes five genes there, as MANE Select names 70 non-coding genes (R77). |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
 
 The four profiles (P3):
@@ -526,7 +527,7 @@ Two of the four manifests, as they would read:
       `site1:` or `site2:` and the Census value (`AnnotateForCosmic.py:28`, `:39`), so only `<=>` changes:
       `site1:7q34<=>site2:7q34` becomes `site1:7q34|site2:7q34`. An empty Census value stays one space (`:31`, `:42`),
       and the `,` and `;` inside Census values stay.
-    - New columns of 2.0.0 with several values follow the rule: R78's `other_genes1` and `other_genes2`.
+    - New columns of 2.0.0 with several values follow the rule: R78's `overlapping_genes1` and `overlapping_genes2`.
   - Not changed: every column name (the output rule), including the `-` and `:` inside names such as
     `repName-repClass-repFamily:-site1`; `Cosmic_Fusion_Counts`, one number (the `gene1-gene2` key at
     `AnnotateForCosmic.py:53-61` is internal); and the text cells, which are not lists: `site1`, `site2`, `fusion` with
@@ -1063,7 +1064,7 @@ Requirements for `msk`, all from the integration session's proposals:
     (A1CF: NM_014576 against the longest pick ENST00000373995.3), so it could name a transcript the run did not use. If
     the owner wants a label, it is the pick's coding-exon twin in hg19 `ncbiRefSeqCurated` (section 15), in a column of
     its own named for what it is.
-- R77. The gene rule under `default` and `msk` (P22).
+- R77. The gene rule under `default` and `msk` (P22, P24).
   - Among the listed genes the gene rule weighs (those with a body hit, else those with a promoter hit:
     `FindCanonicalTranscript.py:55`), the genes whose listed transcript has a coding region come first, then table order
     as today (`:56`). A listed transcript has a coding region when its row in the table has `cdsStart < cdsEnd`, which
@@ -1072,26 +1073,45 @@ Requirements for `msk`, all from the integration session's proposals:
     stripped, D7); a gene with several listed transcripts (CDKN2A) codes if one of them does, and a gene whose listed
     transcript is not in the table counts as not coding. The rest of `FindCT` stays: the chosen gene's listed transcript
     wins (`:61`), else the lowest zone (`:62-64`).
-  - A profile setting, `gene_rule` (R13): `"coding-first"` for `msk`, `"table-order"` for `legacy` and `msk-legacy`,
-    whose output does not move (P1). **Proposed:** `"coding-first"` for `default` too. Its MANE Select list names
-    protein-coding genes only, so the setting changes nothing there, and a user's own `-c` list under `default`, the
-    default profile from 2.0.0, gets `msk`'s rule. A run under `legacy` or `msk-legacy` with `-c` keeps D17.
+  - A profile setting, `gene_rule` (R13): `"coding-first"` for `msk` (P22) and `default` (P24), `"table-order"` for
+    `legacy` and `msk-legacy`, whose output does not move (P1). A user's own `-c` list under `default`, the default
+    profile from 2.0.0, gets `msk`'s rule. A run under `legacy` or `msk-legacy` with `-c` keeps D17.
   - A code change at `FindCanonicalTranscript.py:55-56`, with rows in its case table (R42). After it, a listed
     non-coding gene names a breakpoint only where no listed gene whose pick codes is hit, so of Q12's measured cases
     CDKN2B and SOX2 keep their names; a breakpoint in CDKN2B-AS1 outside CDKN2B still names CDKN2B-AS1. The
     `hg19_default` and `hg19_msk` goldens show it.
-- R78. **Proposed** names and place. The other listed genes at each breakpoint (P22).
-  - Two end columns, `other_genes1` and `other_genes2`, in `default` and `msk` only (R2). Each holds, for its
-    breakpoint, the genes the gene rule weighed (R77) other than the one in `gene1` or `gene2`: each gene once, in table
-    order, joined with `|`, the separator every profile uses from 2.0.0 (R79, P23).
-  - Empty where no other listed gene is hit, at an intergenic or `-` site, and in a run without a gene list (`-a`, or a
-    breakpoint file, which leaves the gene list empty: `iAnnotateSV.py:347-348`). Genes the list does not name are not
-    listed, as the gene rule never weighs them.
+  - Under `default` the setting changes output too. MANE Select v1.5 names 70 non-coding (`NR_`) transcripts among its
+    19,363 Select rows, CDKN2B-AS1's NR_003529.4 among them. Measured in scratch with the picks placed by versioned
+    accession on `ncbiRefSeqCurated` (19,317 on hg38, 19,252 on hg19), table order would let one of them name
+    breakpoints in the picks of five coding genes, the same on both builds: all of CDKN2B's (to CDKN2B-AS1; CDKN2B is a
+    panel gene) and of CCR5's (to CCR5AS), 1,829 of HOXC11's 4,518 bp (HOTAIR), 12,218 of FBP2's 35,105 bp (PCAT7) and
+    654 of SORL1's 181,450 bp (SORL1-AS1). `"coding-first"` keeps those genes named. Until 2026-12-24 this requirement
+    said the setting changed nothing under `default`, and the owner answered P24 on that statement; the answer favours
+    the coding gene either way.
+- R78. The overlapping genes at each breakpoint (P22, P24). **Proposed:** the content.
+  - Two end columns, `overlapping_genes1` and `overlapping_genes2`, in `default` and `msk` only (R2). The owner named
+    them ("I think we should call overlapping genes", P24). The spelling follows `cdna1`, `cytoband1`, `kinase_domain1`
+    and R66's `mane_pair1`: lower case, words joined with `_`, the breakpoint's number last. No other spelling fits
+    better.
+  - **Proposed** content: every gene (the table's `name2`) with a body hit at the breakpoint, that is a candidate row
+    whose zone is 1 to 4 (exon, intron or UTR), other than the gene in `gene1` or `gene2`, listed or not: each gene
+    once, in table order, joined with `|` (R79, P23). A promoter hit alone does not count, as the promoter lies outside
+    the gene.
+  - Why not the listed genes the gene rule weighed, which P22's wording ("other listed genes") gave: the name promises
+    every overlapping gene, and the listed genes alone leave out each gene the list does not name. Example: at a
+    breakpoint in SOX2 on hg38, inside SOX2-OT, `default`'s cell holds `SOX2-OT` with this content and is empty with
+    listed genes alone, as MANE Select names no SOX2-OT transcript. This content is also the same with or without a
+    list, so the columns fill under `-a` and with a breakpoint file, where the listed genes would be none
+    (`iAnnotateSV.py:347-348`). On hg19 `msk`'s full release-87 table the cells hold more names, as 17,486 of its genes
+    have no pick (Q11), most of them non-coding. It departs from P22's wording, so section 16 asks the owner.
+  - Empty where no other gene has a body hit, and at an intergenic or `-` site.
   - Place: after every existing column, in both files, as the output rule says (`output-contract.md`, "Where new columns
     go"): after the fact columns in `default`, after the wording's four in `msk`, and after R66's `mane_pair1` and
     `mane_pair2` if those are taken. `legacy` and `msk-legacy` do not write them (P1). `output-contract.md` gains them
     in the same change (R44).
-  - A code change: `FindCT` returns the genes it weighed with its pick, and the writer adds the two columns. The wording
+  - A code change: `AnnotateEachBreakpoint` finds each breakpoint's candidates (`:40-46`) and their zones (`:50-116`)
+    before any pick, so it returns, with its pick, the genes of the candidates in zones 1 to 4, whatever picks the
+    transcript after it (the D16 pick, `FindCT` or a breakpoint file); `FindCT` does not change for it. The wording
     reads `gene1` and `gene2` only, so its four columns do not change.
 
 Deployments: a Genome Nexus deployment that wants `msk` passes `--profile msk`, while the package default stays
@@ -1154,8 +1174,7 @@ reach (R17).
 | R74 | the hg19 `msk` table is `references/ensembl_hg19.sv.table.txt.gz`, in R27's columns; its `name2` is the importer's `hgnc_symbol` for genes the file names, else release 87's `gene_name` (86 genes with several symbols take their picking row's) | the same form as every built table; `Gene`, the wording and the COSMIC files meet current symbols (22,960 transcripts renamed) |
 | R75 | an `ENST`-keyed copy of the kinase-domain file for hg19 `msk`, its ranges carried over where coding exons match; wording transcripts per build | the kinase step and the rules look transcripts up by ID |
 | R76 | the 216 picks release 87 lacks and the 37 `MT` picks R26 drops are left out and named; no RefSeq label on hg19 `msk` | another source needs the owner's OK; hg19's `chrM` is not GRCh37's `MT`; `refseq_ids` could mislabel 2,724 picks |
-| R77 | `gene_rule` is `"coding-first"` for `default` as well as `msk` | `default`'s MANE list names protein-coding genes only, so nothing moves there, and a user's own `-c` list under `default` gets `msk`'s rule |
-| R78 | `other_genes1`, `other_genes2`: the genes the gene rule weighed other than the chosen one, in table order, joined with `\|` (R79); last in both files, after R66's columns if taken | the output rule puts new columns last; from 2.0.0 `\|` joins several values in every cell (P23) |
+| R78 | the content of `overlapping_genes1` and `overlapping_genes2` (the owner's name, P24; the spelling is the integration session's reading): every gene with a body hit at the breakpoint other than the chosen one, listed or not, in table order, joined with `\|`; last in both files, after R66's columns if taken. It departs from P22's "other listed genes" | the name promises every overlapping gene; listed genes alone leave out the genes the list does not name (`SOX2-OT` at an hg38 SOX2 breakpoint under `default`) and are none without a list; the output rule puts new columns last |
 | R79 | the builder stops if a gene name of its tables or a value of its translated COSMIC files holds `\|` or `:`; files passed with `-rr`, `-dgv` or `-cc` are not checked | the shipped data hold neither (measured), so every cell splits exactly |
 | R80 | `golden_diff.py` gets an option (for example `--map-separators`) that maps `\|` and `:` back, for the one commit that changes them | it shows that nothing but the separators moved in the 2015 set's goldens |
 
@@ -1292,8 +1311,8 @@ happens to a transcript that does not place.
       transcript has a coding region (`cdsStart < cdsEnd`, which R27's columns carry; a `nonsense_mediated_decay` pick
       counts as coding), then table order. A code change at `:55-56`. `msk-legacy`'s list, cv5 and cv6 name no
       non-coding pick, so their output would not move even if the rule applied to every list; a user's own list with
-      `NR_` picks would, so it is a profile setting, on for `msk`. `default`'s MANE Select list names protein-coding
-      genes only, and `legacy` has no list.
+      `NR_` picks would, so it is a profile setting, on for `msk`. `default`'s MANE Select list names 70 non-coding
+      genes, so the rule moves five genes there (R77), and `legacy` has no list.
     - **The gene whose pick holds the breakpoint in the lowest zone**, then table order. A code change at `:55-64`. A
       non-coding pick is zone 3 or 4 throughout, so a coding pick's exon or intron hit always beats it, though a UTR hit
       may not. It also changes which of two listed coding genes wins where the later one's pick has the lower zone, so
@@ -1332,10 +1351,10 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); the separators inside
    cells, in every profile, with the 2015 set's annotated goldens and their mapped check (P23, R79, R80); release notes
    and docs.
-6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P22): the importer's pins
-   (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63, R64,
-   R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the gene rule's `coding-first`
-   setting and the `other_genes` columns, for `default` too (R77, R78); the data README's line for the importer (R73,
-   P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk` golden; and the warning of
-   R48.
+6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P22, P24): the importer's
+   pins (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63,
+   R64, R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the gene rule's `coding-first`
+   setting and the `overlapping_genes` columns, for `default` too (R77, R78); the data README's line for the importer
+   (R73, P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk` golden; and the
+   warning of R48.
 7. **2.0.0**: all four profiles.

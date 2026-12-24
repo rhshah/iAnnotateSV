@@ -13,8 +13,9 @@ IDs in this spec:
   came on 2026-12-24. P7-P20 were passed on by the GenomeNexus integration session. They are not reopened here.
 - **R1-R76**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
-- **Q1-Q11**: questions for the owner (section 17). Q1 to Q10 are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19,
-  P18). Q11, how the fallback treats non-coding models on hg19 `msk`, is open.
+- **Q1-Q12**: questions for the owner (section 17). Q1 to Q10 are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19,
+  P18). Q11 and Q12 are open: how the fallback treats non-coding models on hg19 `msk`, and which of several overlapping
+  listed genes a row names.
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
@@ -958,7 +959,8 @@ Requirements for `msk`, all from the integration session's proposals:
     picks of protein-coding genes), so their exon numbers and zones are those of Genome Nexus's transcript, with none of
     section 15's shifts. The other 253 have no row (R76). The table's other transcripts are there for users' own lists
     (P20); a gene without a pick, and a breakpoint that its gene's pick does not cover, get `FindCT`'s fallback among
-    them (R71, Q11).
+    them (R71, Q11). Where several listed genes overlap, the gene rule names the first in table order, a non-coding one
+    included (Q12).
   - Two overrides are not coding transcripts in release 87: APLNR's ENST00000257254.3 is `nonsense_mediated_decay`, and
     MAP3K14's ENST00000344686.2 is a `processed_transcript`. MAP3K14 has no coding transcript there at all: release 87
     types the gene itself as `processed_transcript`, and its five transcripts are three `processed_transcript`s and two
@@ -1128,15 +1130,88 @@ happens to a transcript that does not place.
 - **Q11.** Open: how should the fallback treat non-coding models on hg19 `msk`? The table holds all of release 87 (P20),
   and only 81,732 of its 196,317 transcripts are `protein_coding`. `FindCT` takes the lowest zone, then the first row in
   table order, among every row the breakpoint hits, when none of the genes hit has a pick, and when the pick does not
-  cover the breakpoint (it logs a warning then; section 3). `-a` applies D16 to every row (R16). Either may land on a
-  `retained_intron`, `nonsense_mediated_decay` or other non-coding model. Of the table's 57,736 genes, 17,486 have no
-  pick: 16,552 of them have no `protein_coding` transcript, so their fallback is non-coding under either option, 783
-  have only `protein_coding` ones, and 151 have both. The owner chose the full table without ruling on this. Options:
+  cover the breakpoint (it logs a warning then; `FindCanonicalTranscript.py:59-66`). `-a` applies D16 to every row
+  (R16). Both compare zones first, and a row without a coding region is zone 4 on `+` and 3 on `-` at every base: the
+  UTR test runs before the exon test (`AnnotateEachBreakpoint.py:76-116`), and `helper.ToOneBased` makes such a row's
+  `cdsStart` `txEnd + 1` (`helper.py:129`). So a `retained_intron` or `processed_transcript` model loses to any exon or
+  intron hit of a row with a coding region; it wins only against UTR hits, among other non-coding rows, or where no
+  coding row is hit. A `nonsense_mediated_decay` model has a coding region, so it meets `protein_coding` models at zones
+  1 and 2, where table order decides. Q12 is the same problem one step earlier, where zones do not count. Of the table's
+  57,736 genes, 17,486 have no pick: 16,552 of them have no `protein_coding` transcript, so their fallback is non-coding
+  under either option, 783 have only `protein_coding` ones, and 151 have both. The owner chose the full table without
+  ruling on this. Options:
   - Keep the fallback as it is, the same rule on every table.
   - Prefer `protein_coding` transcripts, then `basic` ones, then today's order. R27's columns carry neither: a coding
     region shows as `cdsStart < cdsEnd`, but a `nonsense_mediated_decay` model has one too. So the builder would add the
     biotype and the tag to the table, and the pick needs a code change, applied only where a table carries them, so that
     `legacy` and `msk-legacy` keep their bytes (P1).
+  - This spec makes no proposal.
+- **Q12.** Open: when several listed genes overlap a breakpoint, which gene should the row name? Added at the owner's
+  request on 2026-12-24: asked "Should the spec add the overlapping-gene question?" ("Yes, add it" or "Not now"), the
+  owner answered "Yes, add it". The code on `develop` at 80d786b:
+  - With `-c`, `-a` is off (`iAnnotateSV.py:225-226`), the list is read into a dict from gene name to transcripts
+    (`iAnnotateSV.py:344-345`, `helper.py:70-74`), and every breakpoint goes to `FindCT` (`iAnnotateSV.py:299-301`). A
+    run without a list never reaches it.
+  - The candidates are the rows on the chromosome whose span plus promoter (`helper.py:143-145`) holds the breakpoint,
+    in table order (`AnnotateEachBreakpoint.py:40-46`); `FindAllTranscripts` keeps that order
+    (`FindTranscript.py:26-34`).
+  - The gene rule (D17) takes the first gene, in that order, among the candidates with a body hit (zone 1 to 4) that the
+    list names (`FindCanonicalTranscript.py:55-56`), then that gene's listed transcript, whatever its zone and whatever
+    the other genes' (`:61`). Only if that transcript is not a candidate does the lowest zone among all candidates
+    decide (`:62-64`). Whether a pick codes plays no part, and a row without a coding region is a body hit like any
+    other (zone 3 or 4; Q11).
+  - In the new tables, table order is R28's, so the row that starts first wins: a long antisense or host transcript that
+    starts upstream of a coding gene and spans it names the breakpoint whenever its gene is listed. Today's shipped
+    lists name no non-coding pick (`msk-legacy`'s has 18,232 `NM_` rows and one `ENST` that its RefSeq table lacks; cv5
+    and cv6 have none), so this does not arise today. `msk`'s lists cover every gene, non-coding ones included (R71).
+  - Measured in scratch, on R74's table for hg19 and on `ncbiRefSeqCurated` for hg38 with the picks mapped as R72
+    measured them (MANE pairs, then full twins in GENCODE V50; the 19,737 picks left unmapped are not listed, so they
+    cannot win). The counts take only the bases where the non-coding gene's own pick holds the breakpoint, so `:61`
+    applies:
+
+    | | hg19 `msk` | hg38 `msk` |
+    |---|---|---|
+    | Listed genes | 40,250 | 22,068 |
+    | Of them, with a non-coding pick | 21,044 | 2,904 |
+    | Of those, overlapping a gene whose pick codes | 8,102 | 1,628 |
+    | Of those, first in table order somewhere such a gene is hit | 811 | 94 |
+    | Genes whose pick codes and loses part of its span to them | 740 | 99 |
+    | Of those, half or more of the span; all of it | 282; 164 | 30; 21 |
+    | Panel genes among them (`msk-legacy`'s `IsPanel`) | 21 | 2 |
+
+    Panel genes on hg19: CDKN2B loses its whole pick to CDKN2B-AS1 and SOX2 its whole pick to SOX2-OT; MYCN 1,160 of
+    6,444 bp to MYCNOS; PAX8 4,155 of 62,954 bp to PAX8-AS1; ZFHX3 4,360 bp to ZFHX3-AS1; ELF3, CCND2, HNF1A, GREM1,
+    MALT1, SPEN and STAG2 to their own antisense genes; TAP1 to PSMB8-AS1; MAP2K4 523 bp to RPL21P122, a pseudogene;
+    HOXB13, KMT2D, NEGR1, NF1, RNF43, TNFAIP3 and XPO1 smaller parts to other non-coding genes. On hg38: TAP1 1,292 of
+    8,496 bp to PSMB8-AS1, and YAP1 11 bp to YAP1-DT. Where the non-coding gene comes first but its own pick does not
+    hold the breakpoint, the lowest zone decides (`:62-64`): 349 more genes whose pick codes on hg19 (11 panel genes), 3
+    on hg38.
+  - Options; none is proposed:
+    - **Table order, as today.** No code change and nothing moves. The counts above stand; the build report could name
+      the genes.
+    - **The gene whose pick codes first**: among the listed genes with a body hit, those whose listed transcript has a
+      coding region (`cdsStart < cdsEnd`, which R27's columns carry; a `nonsense_mediated_decay` pick counts as coding),
+      then table order. A code change at `:55-56`. `msk-legacy`'s list, cv5 and cv6 name no non-coding pick, so their
+      output would not move even if the rule applied to every list; a user's own list with `NR_` picks would, so it is a
+      profile setting, on for `msk`. `default`'s MANE Select list names protein-coding genes only, and `legacy` has no
+      list.
+    - **The gene whose pick holds the breakpoint in the lowest zone**, then table order. A code change at `:55-64`. A
+      non-coding pick is zone 3 or 4 throughout, so a coding pick's exon or intron hit always beats it, though a UTR hit
+      may not. It also changes which of two listed coding genes wins where the later one's pick has the lower zone, so
+      it can move `msk-legacy`'s output, and runs with cv5 or cv6, wherever that happens, unless it is a profile
+      setting.
+    - **Every overlapping gene reported**: the row keeps the chosen gene and adds end columns naming the other listed
+      genes hit at each breakpoint. A code change in the output, not in the pick, and it combines with any of the
+      others. The columns go only into `default`'s and `msk`'s column sets (R2), so `legacy` and `msk-legacy` keep their
+      bytes.
+    - **Non-coding genes left out of `msk`'s list**: no code change, since an unlisted gene never wins the gene rule. It
+      departs from R71 and from Genome Nexus's column for those genes, which would then get `FindCT`'s fallback (Q11).
+  - How it relates to Q11: both are non-coding models winning because table order decides, at two separate steps. Q12
+    chooses the gene before any zone is compared (`:55-56`), so a listed non-coding gene wins whatever its zone, on both
+    builds. Q11's fallback (`:59`, `:64`, `:66`) and `-a`'s D16 pick compare zones first, so there a coding row's exon
+    or intron hit already beats a model without a coding region, and the problem is mostly hg19's. An answer of "prefer
+    coding" to both could rest on the same coding-region test in R27's columns; Q11's `basic` step would also need the
+    tag.
   - This spec makes no proposal.
 
 ## 18. Order of work
@@ -1157,9 +1232,9 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.
 5. **The switch** (2.0.0): `default` becomes the default (R47), and `none` with it (P8, R49); release notes and docs.
-6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P20, Q11): the importer's
-   pins (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if needed (R63,
-   R64, R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the data README's line for the
-   importer (R73, P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk` golden; and
-   the warning of R48.
+6. **`msk`** (2.0.0), with the colleague's lists, before 2.0.0 is cut (P7, P12 to P14, P16 to P20, Q11, Q12): the
+   importer's pins (R65); their conversion (R67 to R69, R71); on hg38 the mapping, the twin check and GENCODE rows if
+   needed (R63, R64, R72); on hg19 the full Ensembl release-87 table and its keyed files (R74 to R76); the data README's
+   line for the importer (R73, P18); the wording files and the rules' transcripts from the profile (R70); the `hg19_msk`
+   golden; and the warning of R48.
 7. **2.0.0**: all four profiles.

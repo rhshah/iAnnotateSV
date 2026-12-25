@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 _EMPTY = np.empty(0, dtype=np.int64)
-_ABSENT = (_EMPTY, _EMPTY, _EMPTY, 0)  # the group of a chromosome the table lacks
+_EMPTY.flags.writeable = False
+_ABSENT = (_EMPTY, _EMPTY, _EMPTY, _EMPTY, 0)  # the group of a chromosome the table lacks
 
 
 class IntervalIndex:
@@ -20,13 +21,18 @@ class IntervalIndex:
         starts = np.asarray(starts, dtype=np.int64)
         ends = np.asarray(ends, dtype=np.int64)
         by_code = np.argsort(codes, kind="stable")
+        by_code.flags.writeable = False  # `rows` hands out views of it
         bounds = np.searchsorted(codes[by_code], np.arange(len(names) + 1))
-        # chromosome -> (row numbers sorted by start, their starts, their ends, the longest interval's end - start)
+        # chromosome -> (row numbers ascending, row numbers sorted by start, their starts, their ends,
+        #                the longest interval's end - start)
         self._groups = {}
         for name, first, last in zip(names.tolist(), bounds[:-1], bounds[1:]):
-            rows = by_code[first:last]
-            rows = rows[np.argsort(starts[rows], kind="stable")]
-            self._groups[name] = (rows, starts[rows], ends[rows], int((ends[rows] - starts[rows]).max()))
+            ascending = by_code[first:last]
+            rows = ascending[np.argsort(starts[ascending], kind="stable")]
+            arrays = (ascending, rows, starts[rows], ends[rows])
+            for array in arrays:
+                array.flags.writeable = False
+            self._groups[name] = (*arrays, int((ends[rows] - starts[rows]).max()))
 
     @classmethod
     def from_table(cls, table, chrom, start, end):
@@ -39,25 +45,29 @@ class IntervalIndex:
         return cls(table[chrom], table[start], table[end])
 
     def rows(self, chrom):
-        """Every row on `chrom`."""
-        return np.sort(self._groups.get(chrom, _ABSENT)[0])
+        """Every row on `chrom`, as a read-only array that the index holds (no copy per call)."""
+        return self._groups.get(chrom, _ABSENT)[0]
 
     def containing(self, chrom, pos):
         """Rows on `chrom` with start <= `pos` <= end."""
-        rows, starts, ends, longest = self._groups.get(chrom, _ABSENT)
+        _, rows, starts, ends, longest = self._groups.get(chrom, _ABSENT)
         first = np.searchsorted(starts, pos - longest, side="left")
         last = np.searchsorted(starts, pos, side="right")
         return np.sort(rows[first:last][ends[first:last] >= pos])
 
     def within(self, chrom, lo, hi):
         """Rows on `chrom` that lie inside `lo`..`hi`: `lo` <= start and end <= `hi`."""
-        rows, starts, ends, _ = self._groups.get(chrom, _ABSENT)
+        _, rows, starts, ends, _ = self._groups.get(chrom, _ABSENT)
         first = np.searchsorted(starts, lo, side="left")
         last = np.searchsorted(starts, hi, side="right")
         return np.sort(rows[first:last][ends[first:last] <= hi])
 
     def __eq__(self, other):
-        """Whether both index the same chromosomes, starts and ends in the same row order."""
+        """Whether both index the same chromosomes, starts and ends in the same row order.
+
+        Rows whose chromosome is missing (NaN, which `pd.factorize` codes as -1) belong to no group and are not
+        compared.
+        """
         if not isinstance(other, IntervalIndex):
             return NotImplemented
         return self._groups.keys() == other._groups.keys() and all(

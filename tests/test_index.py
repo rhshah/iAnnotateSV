@@ -15,7 +15,7 @@ TABLES = [  # (file under the hg19 slices, chromosome column, start column, end 
 
 @pytest.mark.parametrize("path, chrom, start, end, options", TABLES)
 def test_index_matches_scan(path, chrom, start, end, options):
-    """Review Focus 1-2: the index returns the rows a full scan finds, in table order, for random positions, both ends
+    """The index returns the rows a full scan finds, in table order, for random positions, both ends
     of every 50th row and of the longest row, one base past each end, and a chromosome the table lacks."""
     table = pd.read_csv(SLICES / path, sep="\t", **options)
     index = IntervalIndex.from_table(table, chrom, start, end)

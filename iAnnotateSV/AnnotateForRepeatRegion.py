@@ -32,6 +32,8 @@ def DataLineTabs(filename):
     """Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after
     the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab
     counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+
+    A NUL byte anywhere in the file stops the run: pandas would end the field at it.
     """
     lines, counts, first, tail = 0, set(), True, b''
     with open(filename, 'rb') as handle:
@@ -43,6 +45,8 @@ def DataLineTabs(filename):
                 chunk, tail = chunk[:cut], chunk[cut:]
             elif chunk:  # a last line without a line end
                 chunk += b'\n'
+            if b'\0' in chunk:
+                raise SystemExit("iAnnotateSV: repeat file has a NUL byte: %s" % filename)
             if chunk:
                 if b'\r' in chunk:
                     chunk = chunk.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
@@ -73,6 +77,8 @@ def ReadRepeatFile(filename, verbose):
     A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was.
     A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a
     breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1_000 does not.
+    A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared
+    the number as it was and kept the NUL in the field.
     """
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
@@ -94,13 +100,16 @@ def ReadRepeatFile(filename, verbose):
             bounds = pd.read_csv(handle, usecols=[1, 2], dtype='int64', **options)
     except UnicodeDecodeError as error:
         raise SystemExit("iAnnotateSV: repeat file could not be decoded as text (%s): %s" % (error, filename))
-    except (ValueError, OverflowError) as error:
-        raise SystemExit("iAnnotateSV: repeat file has a start or end that is not an integer (%s): %s"
+    except (ValueError, OverflowError) as error:  # pandas' error says what it could not read
+        raise SystemExit("iAnnotateSV: repeat file's start and end columns could not be read as int64 (%s): %s"
                          % (error, filename))
     with open(filename) as handle:
         names = pd.read_csv(handle, usecols=[0, *range(3, width)], dtype='category', **options)
-    return (IntervalIndex(names[0].map(hp.StripChr), bounds[1], bounds[2]),
-            RepeatLabels([names[column] for column in names.columns[1:]]))
+    try:  # pandas reads a value in [2**63, 2**64) as uint64 even with dtype='int64'
+        repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1], bounds[2])
+    except ValueError as error:
+        raise SystemExit("iAnnotateSV: repeat file has %s: %s" % (error, filename))
+    return repeats, RepeatLabels([names[column] for column in names.columns[1:]])
 
 
 def AnnotateRepeatRegion(verbose, count, sv, repeats):

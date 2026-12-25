@@ -17,7 +17,8 @@ TABLES = [  # (file under the hg19 slices, chromosome column, start column, end 
 def test_index_matches_scan(path, chrom, start, end, options):
     """The index returns the rows a full scan finds, in table order, for random positions, both ends
     of every 50th row and of the longest row, one base past each end, and a chromosome the table lacks. A row missing
-    its start or end is in `rows` only."""
+    its start or end is in `rows` only. A start or end that int64 cannot hold exactly (a uint64 past its maximum, a
+    float past its range or with a fraction, a larger Python int) raises ValueError instead of wrapping."""
     table = pd.read_csv(SLICES / path, sep="\t", **options)
     index = IntervalIndex.from_table(table, chrom, start, end)
     chroms, starts, ends = (table[c].to_numpy() for c in (chrom, start, end))
@@ -42,3 +43,6 @@ def test_index_matches_scan(path, chrom, start, end, options):
         assert index.within(chroms[i], -2**62, 2**62).tolist() == [r for r in on if r > 1]
         for p in (-2**62, starts[i], ends[i]):
             assert not {0, 1} & set(index.containing(chroms[i], p).tolist())
+    for bad in (np.array([2**63], dtype=np.uint64), [2.0**63], [-1e19], [1.5], [2**64]):
+        with pytest.raises(ValueError, match="int64's range"):
+            IntervalIndex(["1"], [0], bad)

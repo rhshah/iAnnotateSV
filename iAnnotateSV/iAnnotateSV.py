@@ -265,7 +265,10 @@ def main(command=None):
             sys.exit()
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
-    txIndex = IntervalIndex.from_table(NewRefDF, 'chrom', 'geneStart', 'geneEnd')
+    try:  # a transcript span (promoter included) that int64 cannot hold exactly stops the run; 1.6.0 compared it as is
+        txIndex = IntervalIndex.from_table(NewRefDF, 'chrom', 'geneStart', 'geneEnd')
+    except ValueError as error:
+        raise SystemExit("iAnnotateSV: reference file has %s: %s" % (error, args.refFile))
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
     annDF = processSV(svDF, NewRefDF, txIndex, args, profile)
     # Print to TSV file

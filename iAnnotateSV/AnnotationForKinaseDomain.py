@@ -9,9 +9,9 @@ import pandas as pd
 import logging
 import re
 from typing import NamedTuple
-import numpy
+import numpy as np
 import helper as hp
-from IntervalIndex import IntervalIndex
+from IntervalIndex import IntervalIndex, as_int64
 logger = logging.getLogger(__name__)
 
 
@@ -20,7 +20,7 @@ class KinaseLookup(NamedTuple):
 
     names: dict[str, list[int]]  # transcript name (version stripped) -> its row labels, in table order
     domains: IntervalIndex  # UniProt rows by chromosome and interval
-    isDomain: numpy.ndarray  # per UniProt row: whether annotationType is 'domain'
+    isDomain: np.ndarray  # per UniProt row: whether annotationType is 'domain'
 
 
 def kinaseLookup(refDF, upDF):
@@ -33,18 +33,31 @@ def kinaseLookup(refDF, upDF):
 
 
 def checkDomainTable(upDF, upPath):
-    """Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, or has a start or
-    end that is not a whole number (an empty cell is allowed).
+    """Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, has a start or end
+    that is not a whole number in int64's range (an empty cell is allowed), or has a row whose chromStart is greater
+    than its chromEnd.
 
-    This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column, and
-    compared a fractional coordinate as it was.
+    This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column,
+    compared a fractional or out-of-range coordinate as it was, and counted an inverted row for a transcript when
+    txStart <= chromStart and chromEnd <= txEnd, even one that starts past txEnd, which the index would miss.
     """
     missing = [column for column in ("#chrom", "chromStart", "chromEnd", "annotationType") if column not in upDF.columns]
     if missing:
         raise SystemExit("iAnnotateSV: UniProt domain file has no %s column: %s" % (", ".join(missing), upPath))
+    whole = {}  # column -> (whether each cell is given, its int64 value or 0)
     for column in ("chromStart", "chromEnd"):
-        if not (pd.to_numeric(upDF[column].dropna(), errors="coerce") % 1 == 0).all():
-            raise SystemExit("iAnnotateSV: UniProt domain file has a %s that is not an integer: %s" % (column, upPath))
+        given = upDF[column].notna().to_numpy()
+        values = np.zeros(len(upDF), dtype=np.int64)
+        try:  # a cell that is not a number becomes NaN, which as_int64 refuses
+            values[given] = as_int64(pd.to_numeric(upDF[column][given], errors="coerce"))
+        except ValueError:
+            raise SystemExit("iAnnotateSV: UniProt domain file has a %s that is not a whole number in int64's range: %s"
+                             % (column, upPath)) from None
+        whole[column] = (given, values)
+    (startGiven, starts), (endGiven, ends) = whole["chromStart"], whole["chromEnd"]
+    if (startGiven & endGiven & (starts > ends)).any():
+        raise SystemExit("iAnnotateSV: UniProt domain file has a row whose chromStart is greater than its chromEnd: %s"
+                         % upPath)
 
 
 def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
@@ -158,8 +171,7 @@ def processData(chrom, transcript, refDF, upDF, lookup):
     """The UniProt domain rows inside a transcript, as `(rows, max_len, min_len)`; three Nones without a transcript row.
 
     A name with several rows takes the first on `chrom`; a name with one row takes it whatever its chromosome. A
-    UniProt row counts when it starts and ends inside txStart-txEnd; unlike a plain comparison of both ends, one with
-    chromStart > chromEnd that starts past txEnd does not (the shipped UniProt table has no such row).
+    UniProt row counts when it starts and ends inside txStart-txEnd.
     """
     labels = lookup.names.get(transcript, [])
     if len(labels) > 1:

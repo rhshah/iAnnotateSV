@@ -24,7 +24,8 @@ def DgvColumnPositions(header):
 def ReadDGvFile(filename, verbose):
     """Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
 
-    Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index.
+    Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or
+    end outside int64's range stops the run, where 1.6.0 compared the number as it was.
     """
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
@@ -40,7 +41,10 @@ def ReadDGvFile(filename, verbose):
                 starts.append(int(data[start]))
                 ends.append(int(data[end]))
                 labels.append(data[name] + '-' + data[varType])
-    return IntervalIndex(chroms, starts, ends), labels
+    try:
+        return IntervalIndex(chroms, starts, ends), labels
+    except ValueError as error:
+        raise SystemExit("iAnnotateSV: DGV file has %s: %s" % (error, filename))
 
 def AnnotateDGv(verbose, count, sv, dgv):
     """Labels of the DGV rows holding each breakpoint, in file order: (site1 labels, site2 labels)."""

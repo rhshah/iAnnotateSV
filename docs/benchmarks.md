@@ -38,10 +38,13 @@ memory of the run, in MiB.
 | 100,000 | cv6 | 1.6.1 | 940.74 | 0.0094 | 4269 |
 
 Each row gives the fastest time and the largest peak MB of that row's runs.
+The 1.6.0 rows at 1,000 and 10,000 SVs are single runs; the 1.6.1 rows are the fastest of up to three runs.
 Other jobs shared the machine during some runs, among them some 1.6.1 runs and the 1.6.0 cv6 run at 1,000 SVs.
 
 The projected rows are not measured: each is 10 times the 1.6.0 time at 10,000 SVs, which holds the time per SV at
 its 10,000 SV value.
+There is no 1.6.0 peak memory at 100,000 SVs, because 1.6.0 was not run there. The 1.6.1 peaks at 100,000 SVs
+(4043 and 4269 MB) are measured, not projected.
 
 At 1,000 SVs, 1.6.1 is 39 times faster than 1.6.0 in auto mode and 41 times faster in cv6 mode. At 10,000 SVs, it is
 37 and 42 times faster.

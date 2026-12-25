@@ -49,7 +49,7 @@ deleted when done.
 
 **Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (time and peak memory at 1k, 10k and 100k SVs, with and without `-c`), `docs/benchmarks.md`.
 
-- [ ] **Tests and records:** `test_benchmark_inputs_reproducible` (same seed → same file). The 1.6.0 baseline is measured at 1k and 10k and projected at 100k; the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
+- [ ] **Tests and records:** no test; reproducibility was checked with `cmp`: `scripts/make_benchmark_svs.py` run twice with the same fixed seed (1, 2 and 3 for 1k, 10k and 100k SVs) wrote the same bytes. The 1.6.0 baseline is measured at 1k and 10k and projected at 100k; the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
 
 ### Task L3: Interval index (1.6.1)
 

@@ -18,6 +18,8 @@ also adds two kinase-domain columns from a UniProt file, right after `site1` and
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS
   pointer.
+- A malformed file also stops the run, with a message that names the file. The entry on faster runs in the
+  [Changelog](../changelog.md) lists what counts as malformed.
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before
   1.6.0, `chr` left these columns empty (D15, [Input](../reference/input.md#columns)).
 

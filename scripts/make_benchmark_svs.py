@@ -26,24 +26,23 @@ def commas(text):
 
 def read_regions(ref_path):
     """(chromosome of each transcript, chromosome -> kind -> list of 1-based closed intervals)."""
-    table = hp.ReadFile(ref_path)
+    table = hp.ToOneBased(hp.ReadFile(ref_path))
     table = table[table["chrom"].isin(CHROMS)]
     regions = defaultdict(lambda: {kind: [] for kind in KINDS})
     spans = defaultdict(list)
     for row in table.itertuples(index=False):
         of_chrom = regions[row.chrom]
-        spans[row.chrom].append((row.txStart + 1, row.txEnd))
-        # genePred starts are 0-based: +1 gives the first base
-        exons = [(start + 1, end) for start, end in zip(commas(row.exonStarts), commas(row.exonEnds))]
+        spans[row.chrom].append((row.txStart, row.txEnd))
+        exons = list(zip(commas(row.exonStarts), commas(row.exonEnds)))
         of_chrom["intronic"].extend((left[1] + 1, right[0] - 1) for left, right in zip(exons, exons[1:])
                                     if right[0] - left[1] > 1)
-        if row.cdsStart >= row.cdsEnd:  # non-coding: neither coding exons nor UTRs
+        if row.cdsStart > row.cdsEnd:  # non-coding: neither coding exons nor UTRs
             continue
         for start, end in exons:
-            coding = (max(start, row.cdsStart + 1), min(end, row.cdsEnd))
+            coding = (max(start, row.cdsStart), min(end, row.cdsEnd))
             if coding[0] <= coding[1]:
                 of_chrom["exonic"].append(coding)
-            for utr in ((start, min(end, row.cdsStart)), (max(start, row.cdsEnd + 1), end)):
+            for utr in ((start, min(end, row.cdsStart - 1)), (max(start, row.cdsEnd + 1), end)):
                 if utr[0] <= utr[1]:
                     of_chrom["utr"].append(utr)
     for chrom, taken in spans.items():
@@ -52,20 +51,22 @@ def read_regions(ref_path):
             if start - PROMOTER > reached:
                 regions[chrom]["intergenic"].append((reached, start - PROMOTER - 1))
             reached = max(reached, end + PROMOTER + 1)
-    return list(table["chrom"]), regions
+    return [chrom for chrom in table["chrom"] if any(regions[chrom].values())], regions
 
 
 def breakpoint_on(rng, regions, chrom):
     """[chromosome without `chr`, position, read strand] in a region of a random kind."""
-    start, end = rng.choice(regions[chrom][rng.choice(KINDS)])
+    of_chrom = regions[chrom]
+    start, end = rng.choice(of_chrom[rng.choice([kind for kind in KINDS if of_chrom[kind]])])
     return [chrom[3:], rng.randint(start, end), rng.randint(0, 1)]
 
 
 def sv_rows(rng, chroms, regions, count):
+    several = len(set(chroms)) > 1  # a translocation needs a second chromosome
     for _ in range(count):
         first = rng.choice(chroms)  # a chromosome is drawn as often as it has transcripts
         second = first
-        if rng.random() < TRANSLOCATED:
+        if several and rng.random() < TRANSLOCATED:
             while second == first:
                 second = rng.choice(chroms)
         yield breakpoint_on(rng, regions, first) + breakpoint_on(rng, regions, second)

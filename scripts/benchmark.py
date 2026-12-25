@@ -23,10 +23,17 @@ BYTE_FILES = ("_functional.txt", "_Annotated.txt", "_Annotated.json")
 WORKBOOK = "_Annotated.xlsx"
 
 
+def clear_outputs(outdir, prefix):
+    """Remove an earlier run's output files of this prefix, so `compare` never reads a stale copy."""
+    for suffix in (*BYTE_FILES, WORKBOOK):
+        (outdir / (prefix + suffix)).unlink(missing_ok=True)
+
+
 def run(args):
     source = Path(args.input).resolve()
     outdir = Path(args.outdir).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
+    clear_outputs(outdir, source.stem)
     code = Path(args.code).resolve()
     command = [sys.executable, str(code / "iAnnotateSV" / "iAnnotateSV.py"), "-r", "hg19", "-i", str(source),
                "-ofp", source.stem, "-o", str(outdir)]

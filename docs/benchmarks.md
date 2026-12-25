@@ -74,6 +74,8 @@ one at a time, with no OncoKB token.
 
 ```bash
 python scripts/benchmark.py run --code $S/old --input $S/INPUT.txt --outdir $S/old-INPUT-auto --label 1.6.0
+python scripts/benchmark.py run --code $S/old --input $S/INPUT.txt --outdir $S/old-INPUT-cv6 --label 1.6.0 \
+    --canonical iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt
 python scripts/benchmark.py run --code . --input $S/INPUT.txt --outdir $S/new-INPUT-auto --label 1.6.1
 python scripts/benchmark.py run --code . --input $S/INPUT.txt --outdir $S/new-INPUT-cv6 --label 1.6.1 \
     --canonical iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt
@@ -83,4 +85,5 @@ Compare the outputs of two runs.
 
 ```bash
 python scripts/benchmark.py compare $S/old-INPUT-auto $S/new-INPUT-auto --prefix INPUT
+python scripts/benchmark.py compare $S/old-INPUT-cv6 $S/new-INPUT-cv6 --prefix INPUT
 ```

@@ -65,6 +65,7 @@ before the appended ones and writes the three `PREFIX_Annotated` files, unless t
 7. It calls `helper.ExtendPromoterRegion`. The function sets each transcript's span, `geneStart` to `geneEnd`, to the
    transcript plus its promoter: the `-d` bases upstream of the transcription start, before `txStart` on `+` and
    after `txEnd` on `-`. `-d 0` adds none ([Promoters](sites-and-zones.md#promoters)).
+   `main` then builds the transcript index from these spans, so the index holds the promoter-extended bounds.
 8. It reads the SV file ([Input](../reference/input.md)).
 
 ## Each breakpoint

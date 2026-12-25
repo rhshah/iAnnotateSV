@@ -4,66 +4,120 @@ Created on 12/23/2015
 
 '''
 
+import csv
 import os
-from collections import defaultdict
 import logging
+import numpy as np
+import pandas as pd
 import helper as hp
+from IntervalIndex import IntervalIndex
 logger = logging.getLogger(__name__)
-# Gives elements at particular index in list
-getVar = lambda searchList, ind: [searchList[i] for i in ind]
+
+
+class RepeatLabels:
+    """Repeat labels by row: label i joins row i's fields after the end column with '-'.
+
+    The fields are kept as category codes, so a label costs a few bytes until a hit asks for its text.
+    """
+
+    def __init__(self, columns):
+        """`columns`: the label columns, as categorical Series in file column order."""
+        self._columns = [(column.cat.codes.to_numpy(), column.cat.categories.tolist()) for column in columns]
+
+    def __getitem__(self, row):
+        return '-'.join(names[codes[row]] for codes, names in self._columns)
+
+
+def DataLineTabs(filename):
+    """Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after
+    the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab
+    counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+
+    A NUL byte anywhere in the file stops the run: pandas would end the field at it.
+    """
+    lines, counts, first, tail = 0, set(), True, b''
+    with open(filename, 'rb') as handle:
+        while True:
+            block = handle.read(1 << 20)
+            chunk = tail + block
+            if block:  # whole lines only; the rest waits for the next block
+                cut = max(chunk.rfind(b'\n'), chunk.rfind(b'\r') if b'\r' in chunk else -1) + 1
+                chunk, tail = chunk[:cut], chunk[cut:]
+            elif chunk:  # a last line without a line end
+                chunk += b'\n'
+            if b'\0' in chunk:
+                raise SystemExit("iAnnotateSV: repeat file has a NUL byte: %s" % filename)
+            if chunk:
+                if b'\r' in chunk:
+                    chunk = chunk.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+                chars = np.frombuffer(chunk, np.uint8)
+                marks = chars[(chars == 9) | (chars == 10)]  # the tabs and line ends, in file order
+                tabs = np.diff(np.flatnonzero(marks == 10), prepend=-1) - 1  # tabs on each line
+                data = np.ones(len(tabs), bool)
+                data[0], first = not first, False
+                maybe_blank = np.flatnonzero(data & (tabs == 0)).tolist()
+                ends = np.flatnonzero(chars == 10) if maybe_blank else None
+                for line in maybe_blank:  # pandas skips a line that is empty or holds only spaces
+                    data[line] = bool(chunk[(ends[line - 1] + 1 if line else 0):ends[line]].strip(b' '))
+                if data.any():
+                    lines += int(data.sum())
+                    counts.update({int(tabs[data].min()), int(tabs[data].max())})
+            if not block:
+                return lines, counts
+
+
 def ReadRepeatFile(filename, verbose):
+    """Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the
+    first line, gives an empty index.
+
+    Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are
+    lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the
+    file's values.
+
+    A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was.
+    A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a
+    breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1_000 does not.
+    A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared
+    the number as it was and kept the NUL in the field.
+    """
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
-    # Initialize dictionary of lists 
-    dataDict = defaultdict(list)
-    if not os.path.isfile(filename):
-        return dataDict
-    with open(filename, 'r') as filecontent:
-        filecontent.readline()
-        for line in filecontent:
-            data = line.rstrip('\n').split('\t')
-            processedData = hp.StripChr(data[0])
-            slicedData = data[1:]
-            joinedData = '\t'.join(slicedData)
-            dataDict[processedData].append(joinedData)    
-    return dataDict        
+    lines, tabs = DataLineTabs(filename) if os.path.isfile(filename) else (0, set())
+    if not lines:
+        return IntervalIndex([], [], []), RepeatLabels([])
+    if len(tabs) > 1:
+        raise SystemExit("iAnnotateSV: repeat file has lines with different numbers of fields (%d to %d): %s"
+                         % (min(tabs) + 1, max(tabs) + 1, filename))
+    width = tabs.pop() + 1
+    if width < 3:
+        raise SystemExit("iAnnotateSV: repeat file needs chromosome, start and end columns: %s" % filename)
+    options = dict(sep='\t', header=None, skiprows=1, quoting=csv.QUOTE_NONE, na_filter=False)
+    # pandas reads a text handle, so lines end where 1.6.0's did: its own \r handling misreads some files. Two passes,
+    # the bounds then the names: one pass over every column took the peak memory of reading the hg19 file from about
+    # 650 MB to 1 GB (pandas 2.2.2)
+    try:
+        with open(filename) as handle:
+            bounds = pd.read_csv(handle, usecols=[1, 2], dtype='int64', **options)
+    except UnicodeDecodeError as error:
+        raise SystemExit("iAnnotateSV: repeat file could not be decoded as text (%s): %s" % (error, filename))
+    except (ValueError, OverflowError) as error:  # pandas' error says what it could not read
+        raise SystemExit("iAnnotateSV: repeat file's start and end columns could not be read as int64 (%s): %s"
+                         % (error, filename))
+    with open(filename) as handle:
+        names = pd.read_csv(handle, usecols=[0, *range(3, width)], dtype='category', **options)
+    try:  # pandas reads a value in [2**63, 2**64) as uint64 even with dtype='int64'
+        repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1], bounds[2])
+    except ValueError as error:
+        raise SystemExit("iAnnotateSV: repeat file has %s: %s" % (error, filename))
+    return repeats, RepeatLabels([names[column] for column in names.columns[1:]])
 
-def AnnotateRepeatRegion (verbose, count, sv, rrDict):
+
+def AnnotateRepeatRegion(verbose, count, sv, repeats):
+    """Labels of the repeats holding each breakpoint, in file order: (site1 labels, site2 labels)."""
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Checking Entry %d in Repeat data", count)
-    # Initialize List to store repeat annotation
-    list_svloc1 = []
-    list_svloc2 = []
-    # Read SV Data
-    sv_chr1 = hp.StripChr(sv.loc['chr1'])
-    sv_pos1 = int(sv.loc['pos1'])
-    sv_chr2 = hp.StripChr(sv.loc['chr2'])
-    sv_pos2 = int(sv.loc['pos2'])
-    # Traverse through Repeat Data Dict
-    list_loc1 = rrDict.get(sv_chr1, "None")  # Get the values for the chromosome
-    if(list_loc1 != "None"):  # Check if there are no keys with a particular chromosome
-        for loc in list_loc1:  # For each location in all values check the overlap
-            data = loc.split('\t') 
-            rr_pos1 = int(data[0])
-            rr_pos2 = int(data[1])
-            if (rr_pos1 <= sv_pos1 <= rr_pos2):
-                slicedData = data[2:]
-                joinedData = '-'.join(slicedData)
-                list_svloc1.append(joinedData)
-    else:
-        if(verbose):
-            logger.info("iAnnotateSV::AnnotateForRepeatRegion: Chromosome %s is not there in the repeat dictionary", sv_chr1)
-    list_loc2 = rrDict.get(sv_chr2, "None")
-    if(list_loc2 != "None"):
-        for loc in list_loc2:
-            data = loc.split('\t') 
-            rr_pos1 = int(data[0])
-            rr_pos2 = int(data[1])
-            if (rr_pos1 <= sv_pos2 <= rr_pos2):
-                slicedData = data[2:]
-                joinedData = '-'.join(slicedData)
-                list_svloc2.append(joinedData)
-    else:
-        if(verbose):
-           logger.info("iAnnotateSV::AnnotateForRepeatRegion: Chromosome %s is not there in the repeat dictionary", sv_chr2) 
-    return (list_svloc1, list_svloc2)  
+    sites, absent = hp.BreakpointLabels(repeats, sv)
+    if(verbose):
+        for chrom in absent:
+            logger.info("iAnnotateSV::AnnotateForRepeatRegion: Chromosome %s is not there in the repeat dictionary", chrom)
+    return sites

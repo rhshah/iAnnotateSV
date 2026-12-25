@@ -45,6 +45,7 @@ if str(PACKAGE) not in sys.path:
 import AnnotateEachBreakpoint as aeb  # noqa: E402
 import Cytoband  # noqa: E402
 import helper as hp  # noqa: E402
+from IntervalIndex import IntervalIndex  # noqa: E402
 import MskReport  # noqa: E402
 import PredictFunction as pf  # noqa: E402
 from Profile import load_profile  # noqa: E402
@@ -65,7 +66,8 @@ _CLI = _load_cli()
 
 def annotate(ref, chrom, pos, auto=True, strand=0, **kw):
     """Annotate one breakpoint; `strand` is the read strand, passed through as `processSV` passes it."""
-    return aeb.AnnotateEachBreakpoint(chrom, pos, strand, ref, auto, **kw)
+    index = IntervalIndex.from_table(ref, "chrom", "geneStart", "geneEnd")
+    return aeb.AnnotateEachBreakpoint(chrom, pos, strand, ref, index, auto, **kw)
 
 
 def site(*args, **kw):

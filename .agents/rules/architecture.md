@@ -12,14 +12,15 @@ For people: `docs/concepts/run-flow.md`.
    That sets `geneStart`-`geneEnd` to the transcript plus its promoter, the `-d` bases upstream of the transcription
    start (before `txStart` on `+`, after `txEnd` on `-`; D17, fixed in 1.6.0: until then it copied
    `txStart`/`txEnd`, so `-d` had no effect and zone 5 never occurred). `-d` is a whole number of bases, 0 or more
-   (0: no promoters); anything else stops the run at parsing.
-2. `main` reads the SV file and calls `processSV(svDF, refDF, args, profile)`. For every SV row it annotates both
-   breakpoints through `annotateBreakpoint` (one path for both modes), then predicts the pair's effect.
-3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, autoSelect)` finds every transcript
-   whose `geneStart`-`geneEnd` (the transcript or its promoter) holds the position and assigns each a zone
-   (`coordinates-and-sites.md`). A chromosome
-   outside `chr1-22, X, Y` raises `ChrError`; a position with no transcript is the intergenic branch (an `IGR:` row),
-   which raises `IntergenicError` only when the chromosome has no transcripts at all (`models.py`).
+   (0: no promoters); anything else stops the run at parsing. `main` then builds `txIndex`, a per-chromosome index
+   of the `geneStart`-`geneEnd` spans (`IntervalIndex.from_table`), once per run.
+2. `main` reads the SV file and calls `processSV(svDF, refDF, txIndex, args, profile)`. For every SV row it annotates
+   both breakpoints through `annotateBreakpoint` (one path for both modes), then predicts the pair's effect.
+3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, txIndex, autoSelect)` finds through
+   `txIndex` every transcript whose `geneStart`-`geneEnd` (the transcript or its promoter) holds the position and
+   assigns each a zone (`coordinates-and-sites.md`). A chromosome outside `chr1-22, X, Y` raises `ChrError`; a position
+   with no transcript is the intergenic branch (an `IGR:` row), which raises `IntergenicError` only when the chromosome
+   has no transcripts at all (`models.py`).
    `annotateBreakpoint` catches both, with or without `-c`: that breakpoint's fields and the row's fusion are `-`.
 4. Transcript choice:
    - without `-c` (auto): `FindTranscript.FindATranscript` picks one candidate: the lowest zone (exon < intron <

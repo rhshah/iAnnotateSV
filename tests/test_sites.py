@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from support import CASES, annotate, as_int, case_kw, read_tsv, site
@@ -44,3 +45,12 @@ def test_missing_gene_name(ref_mini):
     ref.loc[ref['#name'] == 'ENST00000318522', 'name2'] = float('nan')
     assert site(ref, '2', 42333048).startswith('IGR: 500bp after ')
     assert site(ref, '2', 42301241).endswith('of nan(+)')
+
+
+def test_tied_transcripts_keep_table_order(ref_mini):
+    """Two transcripts with the same coordinates; the one first in table order is chosen."""
+    alk = ref_mini[ref_mini["name2"] == "ALK"]
+    twin = alk.assign(**{"#name": "TWIN"})
+    for table, first in ((pd.concat([ref_mini, twin], ignore_index=True), alk["#name"].iloc[0]),
+                         (pd.concat([twin, ref_mini], ignore_index=True), "TWIN")):
+        assert annotate(table, "2", 29223529)[1] == first

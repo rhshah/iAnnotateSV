@@ -18,6 +18,7 @@ import AnnotateFactsAndProfile as afp
 import Cytoband
 import OncoKB
 import Profile
+from IntervalIndex import IntervalIndex
 from models import *
 import os
 import sys
@@ -264,8 +265,9 @@ def main(command=None):
             sys.exit()
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
+    txIndex = IntervalIndex.from_table(NewRefDF, 'chrom', 'geneStart', 'geneEnd')
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
-    annDF = processSV(svDF, NewRefDF, args, profile)
+    annDF = processSV(svDF, NewRefDF, txIndex, args, profile)
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -290,9 +292,9 @@ chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets
 '''
 
 
-def annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx):
+def annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx):
     try:
-        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, args.autoSelect, rnaJunction=args.rna)
+        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, txIndex, args.autoSelect, rnaJunction=args.rna)
     except (IntergenicError, ChrError) as e:
         logger.info("iAnnotateSV: " + str(e))
         return(None)
@@ -336,7 +338,7 @@ append the fact and profile columns (AnnotateFactsAndProfile.run) computed on th
 '''
 
 
-def processSV(svDF, refDF, args, profile):
+def processSV(svDF, refDF, txIndex, args, profile):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
@@ -374,8 +376,8 @@ def processSV(svDF, refDF, args, profile):
         str2 = int(row.loc['str2'])
         bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
         bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
-        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
-        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
+        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, txIndex, args, ctDict, bkpTx1)
+        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, txIndex, args, ctDict, bkpTx2)
         sites[count] = (ann1, ann2)
         (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
         (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]

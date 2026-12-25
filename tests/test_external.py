@@ -19,8 +19,9 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (a short or a long line,
     or both with tabs that add up, too few columns, a start that is not an integer, bytes that are not text, a NUL byte,
     an end past int64's range) stops the run with a message naming the file, and so does a DGV file with an end past
-    int64's range; a census gene listed twice, both genes the same, gene names that contain `-`; a fusion counts file
-    without Counts stops the run with a message naming the file."""
+    int64's range; a census gene listed twice, both genes the same, gene names that contain `-`; fusion counts from the
+    first row that forms either gene order (1-Y with X forms row 4's 1-Y-X first and row 0's X-1-Y second, and row 0
+    wins); a fusion counts file without Counts stops the run with a message naming the file."""
     rows = ["chr1\t140\t160\tSKIPPED\t1\t+\tz", "chr1\t100\t200\tAluY\t2626\t-\textra",
             "1\t50\t160\tL2a\t1422\t+\tmore", "chr2\t5\t9\tMIR\t300\t+\tx"]
     (tmp_path / "rr.tsv").write_bytes("\r\n".join(rows[:2] + ["", "   "] + rows[2:]).encode())
@@ -61,9 +62,9 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     assert afc.AnnotateFromCosmicCensusFile(cc, False, 0, pd.Series({"gene1": "GENEA", "gene2": "GENEA"})) == [
         entry("site1", "5q", "AML", "", "T", "GENEB"), entry("site2", "5q", "AML", "", "T", "GENEB"),
         entry("site1", "5q", "MDS", "", "T", ""), entry("site2", "5q", "MDS", "", "T", "")]
-    (tmp_path / "cct.tsv").write_text("Gene1\tGene2\tCounts\nX-1\tY\t3\nY\tX-1\t7\nA\tB\t2\nB\tA\t9\n")
+    (tmp_path / "cct.tsv").write_text("Gene1\tGene2\tCounts\nX-1\tY\t3\nY\tX-1\t7\nA\tB\t2\nB\tA\t9\n1\tY-X\t4\n")
     counts = afc.ReadCosmicFusionCountsFile(str(tmp_path / "cct.tsv"))
-    for gene1, gene2, expected in (("Y", "X-1", 3), ("B", "A", 2), ("A", "C", None), ("X", "1-Y", 3)):
+    for gene1, gene2, expected in (("Y", "X-1", 3), ("B", "A", 2), ("A", "C", None), ("X", "1-Y", 3), ("1-Y", "X", 3)):
         sv = pd.Series({"gene1": gene1, "gene2": gene2})
         assert afc.AnnotateFromCosmicFusionCountsFile(counts, False, 0, sv) == expected
     (tmp_path / "nocounts.tsv").write_text("Gene1\tGene2\nA\tB\n")

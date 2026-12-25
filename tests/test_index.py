@@ -16,7 +16,8 @@ TABLES = [  # (file under the hg19 slices, chromosome column, start column, end 
 @pytest.mark.parametrize("path, chrom, start, end, options", TABLES)
 def test_index_matches_scan(path, chrom, start, end, options):
     """The index returns the rows a full scan finds, in table order, for random positions, both ends
-    of every 50th row and of the longest row, one base past each end, and a chromosome the table lacks."""
+    of every 50th row and of the longest row, one base past each end, and a chromosome the table lacks. A row missing
+    its start or end is in `rows` only."""
     table = pd.read_csv(SLICES / path, sep="\t", **options)
     index = IntervalIndex.from_table(table, chrom, start, end)
     chroms, starts, ends = (table[c].to_numpy() for c in (chrom, start, end))
@@ -32,3 +33,12 @@ def test_index_matches_scan(path, chrom, start, end, options):
         assert index.rows(c).tolist() == np.flatnonzero(on).tolist()
     with pytest.raises(ValueError):
         IntervalIndex.from_table(table.iloc[1:], chrom, start, end)
+    holed = table.astype({start: float, end: float})
+    holed.loc[0, start] = holed.loc[1, end] = np.nan
+    index = IntervalIndex.from_table(holed, chrom, start, end)
+    for i in (0, 1):
+        on = np.flatnonzero(chroms == chroms[i]).tolist()
+        assert index.rows(chroms[i]).tolist() == on
+        assert index.within(chroms[i], -2**62, 2**62).tolist() == [r for r in on if r > 1]
+        for p in (-2**62, starts[i], ends[i]):
+            assert not {0, 1} & set(index.containing(chroms[i], p).tolist())

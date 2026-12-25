@@ -43,8 +43,9 @@ runs.
        them: each one stays a small pointer file.
     2. Installs the package, its dependencies and the development tools in a Poetry environment.
     3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files.
-       [Builds](../guides/builds.md) lists the files of each build. Never run a full `git lfs pull`: the free LFS
-       bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+       [Builds](../guides/builds.md) lists the files of each build. Never run a full `git lfs pull`: every download
+       of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every
+       build's files.
 
     !!! warning
 

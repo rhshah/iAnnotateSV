@@ -6,7 +6,7 @@
 
 **Architecture:** One core library (`iAnnotateSV.annotate`) behind three front ends: the CLI (unchanged options), VCF in/out, and an HTTP service in the GHCR image. Reference tables and indexes load once per process. Data stays in this repo under Git LFS and ships inside the PyPI packages and the image; when the code wheel would pass 90 MB, the large files move into one data package per build, still built from this repo. Every phase keeps the output rule: existing columns unchanged, new results in new columns.
 
-**Tech Stack:** Python ≥ 3.10, pandas, numpy; polars only if Task L5 adopts it; an HTTP framework chosen in phase A's plan after checking current docs (FastAPI is the proposal, for typed request models and generated OpenAPI docs); Docker.
+**Tech Stack:** Python ≥ 3.10, pandas, numpy (polars was measured and not taken, Task L5); an HTTP framework chosen in phase A's plan after checking current docs (FastAPI is the proposal, for typed request models and generated OpenAPI docs); Docker.
 
 **Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (§4 order, layers, output rule, borrowed annotations, data). **Depends on:** `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md` released as 1.6.0, on the harness, CI and release workflow from `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`.
 
@@ -26,11 +26,11 @@
 
 ## Review Focus
 
-1. A request or file with 100k SVs → the CLI streams in chunks; the API rejects more than its configured limit (default 10,000 per request) with HTTP 413 and a message naming the limit. Tests in L2 and A2.
+1. A request or file with 100k SVs → the CLI streams in chunks; the API rejects more than its configured limit (default 10,000 per request) with HTTP 413 and a message naming the limit. Tests in A2 (chunked input moved there from L2 on 2026-12-25).
 2. VCF breakend whose mate is missing, or a symbolic allele the reader does not support (`<CNV>`, `<INS>`) → that record gets an error status in the output, the rest are annotated. Test in A1.
 3. After the split, a build's data package is not installed, or is older than the code expects → annotation for that build runs, the affected columns are empty, and `/v1/info` and the log name the missing package or file and the version found. Tests in L4 and A2.
 4. `--profile none` on hg19 → MANE is GRCh38-only, so hg19 uses the shipped RefSeq table with automatic selection, and the log says so. Test in N1.
-5. The polars engine differs from pandas on any golden row → polars is not adopted. Test in L5.
+5. The interval index changes any output byte (a golden, or the old-against-new runs at 1k and 10k SVs) → 1.6.1 is not released until it matches. Check in L3.
 
 ---
 
@@ -42,22 +42,21 @@
 
 - [ ] **Tests:** `test_install_in_clean_env` (build a wheel, install it into a fresh venv, run `iannotatesv --help` and `python -c "import iAnnotateSV; print(iAnnotateSV.__version__)"`); `test_annotate_matches_cli` (`annotate()` on `testData.txt` equals the CLI output frame for hg19 with `-c` cv6, MSK profile); `test_no_plot_extra` (with the extra absent, annotation works and `-p` gives a clear error). All goldens unchanged.
 
-### Task L2: Benchmark
+### Task L2: Benchmark (in 1.6.1, with L3)
 
-**Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (SVs per second and peak memory for 1k, 10k and 100k SVs, per engine), `docs/benchmarks.md`.
+Amended 2026-12-25 by `docs/superpowers/specs/2026-12-24-speed-index-design.md` (the "index spec"), which is the source
+for L2 and L3 now.
 
-- [ ] **Tests:** `test_benchmark_inputs_reproducible` (same seed → same file); `test_chunked_cli` (a 25k-SV input processed in chunks gives the same output as one pass). Record the 1.6.0 baseline numbers in `docs/benchmarks.md` before L3. The 100k run is a script, not a test.
+**Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (time and peak memory at 1k, 10k and 100k SVs, with and without `-c`), `docs/benchmarks.md`.
 
-### Task L3: Interval index and compact repeat data (fixes D13)
+- [ ] **Tests and records:** `test_benchmark_inputs_reproducible` (same seed → same file). The 1.6.0 baseline is measured at 1k and 10k and projected at 100k (index spec section 7); the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
 
-**Files:** create `iAnnotateSV/IntervalIndex.py`, `scripts/compact_repeat.py`; modify `AnnotateEachBreakpoint.py`, `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `iAnnotateSV.py`, `.github/workflows/release.yml` (run `compact_repeat.py` before `poetry build`), `pyproject.toml` (the wheel ships the compact repeat file instead of the text file).
+### Task L3: Interval index (1.6.1)
 
-**Interfaces:**
-- `IntervalIndex.build(starts, ends, payload) -> IntervalIndex` per chromosome, sorted arrays searched with binary search, built once per process; `.containing(chrom, pos) -> np.ndarray` (rows with `start <= pos <= end`); `.nearest_start_after(chrom, pos) -> int | None`; `.nearest_end_before(chrom, pos) -> int | None`. Used for transcripts (`AnnotateEachBreakpoint` and plan 1's `_nearest_transcript`), repeats and DGV.
-- `scripts/compact_repeat.py IN OUT.npz`: the six repeat columns (all appear in the output, e.g. `AluSp-2147-+`) as sorted per-chromosome numpy arrays (start delta, length, name id, score, strand) plus the name list, written with `numpy.savez_compressed`. Measured on hg19: 36.0 MB compressed, against 59.1 MB for the text file. The repo keeps the text file in LFS; the release builds the compact one.
-- The repeat reader accepts the `.npz` or a text file (`--repeatFile` still takes text). D13: the text reader skips the first line only when it is a header (first field not a chromosome name); today's hg19 file has no header, so its first row was never reported.
+**Files:** create `iAnnotateSV/IntervalIndex.py`; modify `AnnotateEachBreakpoint.py`, `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py`, `AnnotationForKinaseDomain.py`, `iAnnotateSV.py`. The index spec gives the interface, every lookup it replaces and what must stay the same.
 
-- [ ] **Tests:** `test_index_matches_scan` (for 10k random positions on the hg19 slices, `containing` equals the old full scan, for transcripts, repeats and DGV); `test_compact_repeat_round_trip` (text slice → `.npz` → the same matches); a `sites`-style row for the first hg19 repeat (`1:16777200`) gets `AluSp-2147-+` (D13). Goldens change only where D13 applies, shown with `golden_diff.py`; `docs/benchmarks.md` gains the L3 numbers; the release smoke test (`cmp` against the annotated golden) passes on the image built from the compact file.
+- [ ] **Done when:** output is byte-for-byte identical to 1.6.0 (every golden, and old-against-new runs at 1k and 10k SVs with and without `-c`); at 1k and 10k SVs a run is at least 10× faster; at 100k the time per SV is at most 1.5× that at 1k (index spec sections 4 and 7).
+- Moved out of L3 on 2026-12-25: the D13 fix becomes the 1.6.2 patch; the compact repeat file (`scripts/compact_repeat.py`, `.npz`, 36.0 MB against 59.1 MB) moves to L4, because a release image without the text file would send CI's data step back to Git LFS (index spec section 5).
 
 ### Task L4: hg38 data parity and per-build data packages
 
@@ -70,17 +69,16 @@
 
 **Per-build split (proposed here; L4's plan confirms the layout and the build backend's options):**
 - Trigger: `check_data.py dist` fails the 90 MB limit (expected once hg38 data is added: about 107 MB in one wheel with the compact repeat, an estimate).
+- Compact repeat file (moved here from L3 on 2026-12-25): `scripts/compact_repeat.py IN OUT.npz` writes the six repeat columns as sorted per-chromosome numpy arrays plus the name list (`numpy.savez_compressed`; hg19 measured 36.0 MB against 59.1 MB), and the repeat reader accepts the `.npz` or a text file. If the release ships the `.npz` instead of the text file, `scripts/data_from_image.sh` no longer finds the text file in the pinned image and CI downloads it from Git LFS on every run; L4's plan settles that first (for example, the image keeps the text file, or CI uses the `.npz`).
 - Layout: `packages/iannotatesv-data-<build>/` holds a `pyproject.toml` and the package `iannotatesv_data_<build>/` with that build's large files, moved from `iAnnotateSV/data/` with `git mv` (they stay in LFS; `.gitattributes` paths follow). Small and build-independent files (canonical lists, COSMIC, profiles, cytobands) stay in the code package.
 - Versions: each data package has its own date version (`YYYY.M.N`) and is released only when its data changes, from tags `data-hg19-…` / `data-hg38-…`; the code package requires `iannotatesv-data-hg19>=V` and `iannotatesv-data-hg38>=V`, and `iAnnotateSV/data_versions.py` states the minimum each build needs.
 - Release: a code release no longer needs LFS (`lfs: false`); its smoke test installs the data packages from PyPI. A data release pulls only its own files (`git lfs pull --include "packages/iannotatesv-data-<build>/**"`), runs `check_data.py tree` and `dist` on them, and publishes. The GHCR image installs the code wheel and both data packages.
 
 - [ ] **Tests:** `test_hg38_external_columns` (an hg38 run on hg38 slices fills repeat, DGV and kinase-domain columns for an EML4–ALK case, and no missing-file warning is logged); `test_data_lookup_order` (env folder, then data package, then own `data/`; a data package older than `data_versions.py` → that build's columns empty and one warning naming the package and both versions, Review Focus 3). Every `dist/` file passes `check_data.py dist`. Plan 1's `test_hg38_without_hg19_only_data` is removed (hg38 is no longer missing these files).
 
-### Task L5: Polars trial
+### Task L5: Polars trial (measured and parked, 2026-12-25)
 
-**Files:** branch `feature/polars-engine` from `develop` (not the old `feature/try_polars`); `iAnnotateSV/engine_polars.py`; `Config.engine` (`pandas` default, `polars`).
-
-- [ ] **Adopt polars only if:** (a) `test_engines_identical` passes (every golden and the 100k benchmark file give identical output with both engines; `bp2str` keeps 0 decimals); (b) polars is at least 2× faster than L3 at 100k SVs; (c) the dependency is acceptable for the image. Otherwise record the numbers in `docs/benchmarks.md` and park the branch.
+Not built. A lookup test on the real hg19 tables (index spec section 2) found polars `join_where` no faster than a numpy sorted index at 100k breakpoints (4 and 17 µs against 7 and 18 µs per breakpoint) and 60 to 80 times slower at 1k, and a polars port would rewrite every module. A Rust core was measured against the same numbers and not taken. Decision record `2026-12-25-index-not-polars-or-rust.md` says what would reopen either.
 
 ---
 

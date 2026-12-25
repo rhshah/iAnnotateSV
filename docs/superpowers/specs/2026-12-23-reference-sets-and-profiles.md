@@ -2,6 +2,8 @@
 
 Date: 2026-12-23. Status: draft for the owner's review. Nothing in it is built yet.
 Base: `develop` at 80d786b (after #79: the sv_annotator merge, D15-D19).
+Amended 2026-12-25: step 1 is the interval index in 1.6.1, not the polars port in 1.7.0, and the pandas 3 move takes
+1.7.0 (`2026-12-24-speed-index-design.md`).
 Pattern: `2026-12-03-sv-annotation-findings-and-strategy.md` (the "findings spec"). Its D and S IDs keep their meaning here.
 Replaces: the MANE-first auto rule that was planned for 1.7.0 and never written, and the findings spec's row "MANE
 Select as the transcript set when the MSK profile is off (GRCh38)" (section 4, "Borrowed", N1). D16 stays the rule when
@@ -18,15 +20,16 @@ IDs in this spec:
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
-1. The polars port (its own spec, not this one).
+1. Speed: an interval index for the lookups (its own spec, `2026-12-24-speed-index-design.md`).
 2. Profiles and reference-set plumbing on the 2015 tables.
-3. Room in the wheel, if the size check needs it (roadmap L3).
+3. Room in the wheel, if the size check needs it (roadmap L4).
 4. The table builder, the new tables, and `default` as an opt-in profile.
 5. The switch of the default, and of `--profile none`; the new separators inside cells, in every profile (P23).
 6. The `msk` profile and its golden, with the colleague's list (P7): the `mskcc_canonical_transcript` column of
    Genome Nexus's importer files, one per build (P13, P14).
 
-**Proposed** (R52, P10, P11): steps 1 to 4 ship as the minor releases 1.7.0 to 1.9.0, as they add only opt-in features
+**Proposed** (R52, P10, P11; amended 2026-12-25): step 1 ships as the patch 1.6.1 and the pandas 3 move takes 1.7.0;
+steps 2 to 4 ship as the minor releases 1.8.0 and 1.9.0, as they add only opt-in features
 and leave the defaults and every current golden byte-for-byte identical; steps 5 and 6 make 2.0.0. `legacy` and
 `msk-legacy` output stays byte-for-byte identical throughout, except that from 2.0.0 every profile writes `|` and `:`
 inside cells (P1 as amended by P23; R79, R80).
@@ -600,7 +603,9 @@ Two of the four manifests, as they would read:
 |---|---|---|
 | 1.6.0 | the sv_annotator merge (#79), cut now from `develop` at 80d786b | outside this spec |
 | 1.6.x, 1.7.x, ... | fixes to a released version, only if needed | patch: fixes only; output unchanged, or changed only by a listed defect fix |
-| 1.7.0 | the polars port (step 1) | minor: a new dependency and engine, with the defaults and every golden byte-for-byte identical; not a fix, so not a patch |
+| 1.6.1 | the interval index (step 1, `2026-12-24-speed-index-design.md`; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
+| 1.6.2 | the D13 fix | patch: a listed defect; its golden diff names D13 |
+| 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
 | 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |
 | 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
@@ -608,7 +613,7 @@ Two of the four manifests, as they would read:
   - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
     goldens may be added. A patch carries only fixes, and each output change in it names its defect ID.
   - Changes to docs or CI alone get no release; they ship with the next one. So does step 3 alone, which changes no
-    output (roadmap L3).
+    output (roadmap L4).
   - Steps 5 and 6 merge into `develop` only after the last 1.x minor's `release/X.Y.Z` branch is cut, so `develop`
     never holds 2.0.0 changes while a 1.x minor is still planned. A 1.x fix after that goes through
     `hotfix/X.Y.Z` from `master` (`git-flow.md`).
@@ -643,10 +648,11 @@ Two of the four manifests, as they would read:
   downloaded) are never committed. Only the builder's outputs and the profiles' own files are.
 - R57. Size: every file in `dist/` is at most 90,000,000 bytes. Today's estimated 86.5 MB plus the new tables (an
   estimated 10 to 13 MB, section 5, and hg19 `msk`'s Ensembl table, 8.6 MB measured: R74, P20) passes that. Following
-  the rules of 2026-12-19 and 2026-12-20, room is made first without changing output: roadmap L3's compact repeat file
+  the rules of 2026-12-19 and 2026-12-20, room is made first without changing output: roadmap L4's compact repeat file
   (the repeat file takes 59.0 MB of today's zip; L3's form measured 59.1 to 36.0 MB) lands before the new set, or with
   it. If the check still fails after that, the per-build split (`iannotatesv-data-hg19`, `iannotatesv-data-hg38`,
-  decided 2026-12-20) comes first. With L3's saving, the estimate is about 82 to 85 MB.
+  decided 2026-12-20) comes first. With that saving, the estimate is about 82 to 85 MB. (Amended 2026-12-25: the compact
+  file moved from L3 to L4, `2026-12-24-speed-index-design.md` section 5.)
 - R58. The new tables ship gzip-compressed, as `references/ensembl_hg38.sv.table.txt.gz` does. That does not help the
   size check: the wheel is a zip and already compresses each table (hg19: 13.7 MB plain, 3.2 MB in the zip, 3.2 MB as
   `.gz`). It cuts the LFS storage and download, and the installed size, about four times. pandas infers gzip from the
@@ -1165,7 +1171,7 @@ reach (R17).
 | R31 | MANE transcripts placed only off chr1-22, X, Y (hg19 also: not placed) are left out of the list and named | MANE has no GRCh37 placement; those contigs are never annotated |
 | R36 | no versioned output column until roadmap N1 | keeps three column sets; N1 owns versioned output |
 | R49 | release notes and a one-release warning for `--profile none` | its output changes at the switch (P8) |
-| R52 | 1.7.0 polars, 1.8.0 plumbing, 1.9.0 new tables with `default` as an opt-in, 2.0.0 the switch and `msk`; each with its reason | the owner's "grow towards it" (P10) and semver meaning (P11) |
+| R52 | 1.6.1 the index and 1.7.0 pandas 3 (amended 2026-12-25 from 1.7.0 polars), 1.8.0 plumbing, 1.9.0 new tables with `default` as an opt-in, 2.0.0 the switch and `msk`; each with its reason | the owner's "grow towards it" (P10) and semver meaning (P11) |
 | R63, R64 | the twin check; GENCODE rows, from the release that matches Ensembl 111, only for hg38 overrides without a RefSeq twin (NTHL1, RYBP, and RAD51B unless coding-exon twins count); none on hg19, which has its own set (P19); `default` RefSeq-only | one row per transcript; release 87 lacks most MANE versions but holds the GRCh37 picks |
 | R65 | one source repo: the importer's GRCh38 file at commit abe8208 and GRCh37 file at commit 3082369, each with its sha256, recorded and logged; `genome-nexus/transcripts` not read; the `msk` set from the importer's Ensembl release; each update a small data release | the column carries the overrides (P13); exon numbers as OncoKB and Genome Nexus show them; the list is kept elsewhere and changes |
 | R66 | `mane_pair1`, `mane_pair2` at the end of `default` and `msk` | mixed IDs under `msk`; Genome Nexus works in Ensembl IDs |
@@ -1337,16 +1343,18 @@ happens to a transcript that does not place.
 ## 18. Order of work
 
 Each step is its own pull request into `develop`, with its own step-level plan. Through steps 1 to 4 every current
-golden keeps its bytes (`hg19_cv6`, `hg19_auto`, and `hg19_legacy` from step 2 on), so they guard the port, the plumbing
-and the new data. **Proposed** (R52): step 1 is 1.7.0, step 2 is 1.8.0, steps 3 and 4 are 1.9.0, and steps 5 and 6
+golden keeps its bytes (`hg19_cv6`, `hg19_auto`, and `hg19_legacy` from step 2 on), so they guard the index, the plumbing
+and the new data. **Proposed** (R52, amended 2026-12-25): step 1 is 1.6.1, the pandas 3 move is 1.7.0, step 2 is 1.8.0, steps 3 and 4 are 1.9.0, and steps 5 and 6
 are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 
-1. **The polars port.** Its own spec, not this one; the owner wants polars considered for speed.
+1. **Speed.** Its own spec, `2026-12-24-speed-index-design.md`: a sorted interval index for the per-breakpoint
+   lookups, in 1.6.1. Polars and a Rust core were measured and not taken (decision record
+   `2026-12-25-index-not-polars-or-rust.md`).
 2. **Profiles and reference-set plumbing.** Manifests for `refseq-2015`, `legacy` and `msk-legacy`; resolution, `-a`,
    the fit check and the provenance log; `--profile msk` and `none` keep their 1.6.0 meaning (R48, R49);
    `MskReport._shipped_table` takes its path; the `hg19_legacy` golden. The list loader's fix (R69) comes with it.
    No shipped golden changes.
-3. **Room in the wheel**, if the size check needs it: roadmap L3's compact repeat file, or the per-build split (R57).
+3. **Room in the wheel**, if the size check needs it: roadmap L4's compact repeat file, or the per-build split (R57).
    Its own pull request, before step 4.
 4. **The new tables and `default` as an opt-in.** `scripts/build_reference_set.py`; the hg19 and hg38 tables from
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with

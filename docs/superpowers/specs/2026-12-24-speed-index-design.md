@@ -1,4 +1,4 @@
-# 1.7.0: an interval index for the per-breakpoint lookups
+# 1.6.1: an interval index for the per-breakpoint lookups
 
 Date: 2026-12-24. Status: approved by the owner on 2026-12-25. Nothing in it is built yet.
 Base: `develop` at 4ebd26c (after #83).
@@ -89,14 +89,14 @@ evidence (for example, a 100k benchmark where the Python logic left after A domi
 4. At 1,000 and 10,000 SVs a run is at least 10× faster than 1.6.0 on the same machine, with and without `-c` cv6.
    At 100,000 SVs the time per SV is at most 1.5× the time per SV at 1,000, so nothing left grows with input size.
    Start-up is no slower than 1.6.0. Peak memory is at most 1.6.0's plus 25%. If the 100k benchmark shows another
-   step whose cost per SV grows with the number of SVs, 1.7.0 fixes it under the same byte-identical rule; a step
+   step whose cost per SV grows with the number of SVs, 1.6.1 fixes it under the same byte-identical rule; a step
    that costs the same for every SV (the `.xlsx` writer, the log lines) is recorded, not fixed.
-5. A benchmark (roadmap L2) records the 1.6.0 baseline and the 1.7.0 numbers at 1k, 10k and 100k SVs in
+5. A benchmark (roadmap L2) records the 1.6.0 baseline and the 1.6.1 numbers at 1k, 10k and 100k SVs in
    `docs/benchmarks.md`.
 
 ## 5. Non-goals and anti-goals
 
-Not in 1.7.0:
+Not in 1.6.1:
 
 - The polars port and a Rust core (section 3).
 - pandas 3. It needs Python 3.11 or newer and breaks one known line (`AddExternalAnnotations.py:117` fills the
@@ -106,9 +106,9 @@ Not in 1.7.0:
   text file means the release image no longer carries the text file, so CI's data step (`scripts/data_from_image.sh`)
   would go back to downloading 177 MB from Git LFS on every run. It moves to roadmap L4, which splits the data by
   build and has to handle that anyway. *Builder's call, recorded here.*
-- The D13 fix (the repeat reader skips the file's first row, which is data). 1.7.0 keeps the skip so that its
-  output check is absolute, and so that a minor changes no default output (version rule). The fix is a one-line
-  1.7.1 patch with its own `golden_diff.py` output. *Builder's call, recorded here.*
+- The D13 fix (the repeat reader skips the file's first row, which is data). 1.6.1 keeps the skip so that its
+  output check is absolute and the release has one cause. The fix is a one-line 1.6.2 patch with its own
+  `golden_diff.py` output. *Builder's call, recorded here.*
 - Chunked input and per-request limits (roadmap L2's `test_chunked_cli`, Review Focus 1). They belong to the API
   (phase A). 100k SVs fit in memory: the output table is about 100k rows of short strings.
 - `geneBodyHolds` (a whole-table filter, only for promoter breakpoints; 0.1 s for 300 SVs). Its cost depends on the
@@ -192,23 +192,30 @@ Before review, all of:
 4. **Benchmark** (roadmap L2): `scripts/make_benchmark_svs.py --n N --seed S --build hg19` (exonic, intronic, UTR,
    intergenic and translocation breakpoints sampled from the reference table; the same seed gives the same file) and
    `scripts/benchmark.py` (time and peak memory at 1k, 10k and 100k SVs, with and without `-c`). `docs/benchmarks.md`
-   holds the 1.6.0 baseline and the 1.7.0 numbers. The 1.6.0 baseline is measured at 1k and 10k (the runs of check 2);
+   holds the 1.6.0 baseline and the 1.6.1 numbers. The 1.6.0 baseline is measured at 1k and 10k (the runs of check 2);
    its 100k figure is projected from the 10k time per SV and marked as projected, because measuring it would take
    about a day per mode. All runs are on one machine, one at a time; no HPC jobs. The 100k run is
    a script, not a test. Goal 4 is checked against these numbers. *Builder's call, recorded here.*
 
 ## 8. Release and records
 
-- **1.7.0, a minor:** a new module and new benchmark scripts; defaults and every golden unchanged; not a fix, so not
-  a patch (the same reasoning R52 gave the polars port).
-- **The same change updates:**
-  - the reference-sets spec: R52's table row for 1.7.0 and section 18 step 1 name the index, not the polars port;
-    section 18 step 3 and the room-in-the-wheel paragraph point at roadmap L4 for the compact repeat file, not L3;
+- **1.6.1, a patch** (owner, 2026-12-25). It fixes how the code scales (a whole-table scan for every breakpoint, an
+  output table that slows as it grows) and changes no output, adds no option and no dependency. A minor adds opt-in
+  features, and this adds none. The releases after it:
+  - 1.6.2: the D13 fix, a patch with its own golden diff;
+  - 1.7.0: pandas 3 with Python 3.11 or newer (section 9), a minor: Python 3.10 users can no longer install it, while
+    the defaults and every golden stay the same;
+  - 1.8.0, 1.9.0 and 2.0.0: the reference-sets steps that R52 numbered 1.8.0, 1.9.0 and 2.0.0, unchanged.
+- **Updated with this spec, in its pull request:**
+  - the reference-sets spec: R52's table and section 18 step 1 name this index and the releases above, not the
+    polars port; section 18 step 3 and the room-in-the-wheel paragraph point at roadmap L4 for the compact repeat file;
   - the roadmap: L2 and L3 as amended here (D13 and the compact file moved as section 5 says), L5 marked "measured
     and parked" with the section 2 numbers, Review Focus 5 replaced by goal 2's old-against-new check;
-  - `.agents/memory/decisions/2026-12-24-index-not-polars-or-rust.md` (date, decision, the owner's words, the numbers,
-    what would reopen it);
-  - `CHANGES.md` under `## Unreleased` (`git-flow.md`), and `docs/benchmarks.md` in the docs site's navigation.
+  - `.agents/memory/decisions/2026-12-25-index-not-polars-or-rust.md` (the decision, the owner's words, the numbers,
+    what would reopen it).
+- **Updated by the implementation:** `CHANGES.md` under `## Unreleased` (`git-flow.md`), `docs/benchmarks.md` in the
+  docs site's navigation, and the deletion of this spec and its plan in the pull request that finishes the work
+  (`.agents/rules/docs.md`, "Specs and plans", from #84).
 
 ## 9. Decided by the owner (2026-12-25)
 

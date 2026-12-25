@@ -436,6 +436,7 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
+- A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
@@ -1170,7 +1171,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 4. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
 5. It fills each data path that is not given with a package file. The transcript table and the repeat, DGV, UniProt and cytoband files follow the build that `-r` names. The COSMIC files are the same for every build. A missing default repeat, DGV or UniProt file logs one warning, and its columns are written empty. The UniProt warning needs `-c`. With `--no-external`, there are no such warnings. A build with no cytoband file, hg18, logs one warning.
 6. It reads the transcript table and adds 1 to every start with `helper.ToOneBased` ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#genepred-starts>)).
-7. It calls `helper.ExtendPromoterRegion`. The function sets each transcript's span, `geneStart` to `geneEnd`, to the transcript plus its promoter: the `-d` bases upstream of the transcription start, before `txStart` on `+` and after `txEnd` on `-`. `-d 0` adds none ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)).
+7. It calls `helper.ExtendPromoterRegion`. The function sets each transcript's span, `geneStart` to `geneEnd`, to the transcript plus its promoter: the `-d` bases upstream of the transcription start, before `txStart` on `+` and after `txEnd` on `-`. `-d 0` adds none ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)). `main` then builds the transcript index from these spans, so the index holds the promoter-extended bounds.
 8. It reads the SV file ([Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)).
 
 ## Each breakpoint
@@ -1452,7 +1453,7 @@ main(command=None)
 ### annotateBreakpoint
 
 ```python
-annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx)
+annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx)
 ```
 
 ### breakpointTranscript
@@ -1470,7 +1471,7 @@ geneBodyHolds(refDF, label, pos)
 ### processSV
 
 ```python
-processSV(svDF, refDF, args, profile)
+processSV(svDF, refDF, txIndex, args, profile)
 ```
 
 ## helper
@@ -1527,6 +1528,12 @@ StripVersion(transcript)
 StripChr(chrom)
 ```
 
+### BreakpointLabels
+
+```python
+BreakpointLabels(intervals, sv)
+```
+
 ### ReadCanonicalFile
 
 ```python
@@ -1551,6 +1558,60 @@ ExtendPromoterRegion(df, distance)
 bp2str(b, decimal_places)
 ```
 
+## IntervalIndex
+
+A sorted per-chromosome index of a table's intervals, built once per run, so that a lookup does not scan the table.
+
+Intervals are closed on both ends and no coordinate is converted. Every lookup returns row numbers (positions in the table) in ascending order, so callers see hits in table order. Chromosome names are compared as given. A row with a missing start or end (NaN, None) has no interval: no position lookup returns it, but `rows` still lists it. Every other start and end must be a whole number in int64's range, or building the index raises ValueError (`as_int64`).
+
+### IntervalIndex
+
+The rows of a table, grouped by chromosome and sorted by interval start.
+
+#### from\_table
+
+```python
+from_table(table, chrom, start, end)
+```
+
+Index the columns `chrom`, `start` and `end` of a DataFrame.
+
+Raises `ValueError` when the table's index is not 0..n-1, because a row number would then not be a row label.
+
+#### rows
+
+```python
+rows(chrom)
+```
+
+Every row on `chrom`, with or without an interval, as a read-only array that the index holds (no copy per call).
+
+#### containing
+
+```python
+containing(chrom, pos)
+```
+
+Rows on `chrom` with start \<= `pos` \<= end.
+
+#### within
+
+```python
+within(chrom, lo, hi)
+```
+
+Rows on `chrom` that lie inside `lo`..`hi`: `lo` \<= start and end \<= `hi`.
+
+### as\_int64
+
+```python
+as_int64(values)
+```
+
+Return `values` as an int64 array, with no copy when they are int64 already.
+
+Raises `ValueError` naming the first value that is not a whole number in int64's range, where a plain cast would wrap a uint64 above 2\*\*63 - 1 to a negative number, turn a float outside the range into a wrong one, cut a fraction, or raise OverflowError for a larger Python int. NaN is not a whole number.
+
 ## AnnotateEachBreakpoint
 
 Created on Dec 29, 2014
@@ -1560,8 +1621,10 @@ Created on Dec 29, 2014
 ### AnnotateEachBreakpoint
 
 ```python
-AnnotateEachBreakpoint(chromosome, position, strand, df, autoSelect, rnaJunction=False)
+AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False)
 ```
+
+Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`.
 
 ## FindTranscript
 
@@ -1689,6 +1752,48 @@ PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False)
 
 Created on 01/09/2018 @Ronak Shah
 
+### KinaseLookup
+
+Bases: `NamedTuple`
+
+What each breakpoint's lookup needs from the transcript and UniProt tables, built once per run.
+
+#### names
+
+```python
+names: dict[str, list[int]]
+```
+
+#### domains
+
+```python
+domains: IntervalIndex
+```
+
+#### isDomain
+
+```python
+isDomain: np.ndarray
+```
+
+### kinaseLookup
+
+```python
+kinaseLookup(refDF, upDF)
+```
+
+Build the KinaseLookup of a transcript table (names already stripped) and a UniProt table, both indexed 0..n-1.
+
+### checkDomainTable
+
+```python
+checkDomainTable(upDF, upPath)
+```
+
+Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, has a start or end that is not a whole number in int64's range (an empty cell is allowed), or has a row whose chromStart is greater than its chromEnd.
+
+This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column, compared a fractional or out-of-range coordinate as it was, and counted an inverted row for a transcript when txStart \<= chromStart and chromEnd \<= txEnd, even one that starts past txEnd, which the index would miss.
+
 ### run
 
 ```python
@@ -1706,20 +1811,22 @@ Gene mode: the -c list, then the all-canonical list. Breakpoint mode: the transc
 ### processData
 
 ```python
-processData(chrom, transcript, refDF, upDF)
+processData(chrom, transcript, refDF, upDF, lookup)
 ```
+
+The UniProt domain rows inside a transcript, as `(rows, max_len, min_len)`; three Nones without a transcript row.
+
+A name with several rows takes the first on `chrom`; a name with one row takes it whatever its chromosome. A UniProt row counts when it starts and ends inside txStart-txEnd.
 
 ### getKinaseInfo
 
 ```python
-getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF)
+getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF, lookup)
 ```
 
-### getValueOrDefault
+The kinase-domain text of one breakpoint of a fusion `egene1`:`egene2`, or None when there is nothing to say.
 
-```python
-getValueOrDefault(value, index, default=None)
-```
+The domains are those `processData` finds; the strand is that of the name's first row in the transcript table.
 
 ## AnnotateFactsAndProfile
 
@@ -2243,17 +2350,41 @@ ReadSVFile(args)
 
 Created on 12/23/2015 @Ronak Shah
 
+### RepeatLabels
+
+Repeat labels by row: label i joins row i's fields after the end column with '-'.
+
+The fields are kept as category codes, so a label costs a few bytes until a hit asks for its text.
+
+### DataLineTabs
+
+```python
+DataLineTabs(filename)
+```
+
+Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+
+A NUL byte anywhere in the file stops the run: pandas would end the field at it.
+
 ### ReadRepeatFile
 
 ```python
 ReadRepeatFile(filename, verbose)
 ```
 
+Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the first line, gives an empty index.
+
+Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
+
+A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
+
 ### AnnotateRepeatRegion
 
 ```python
-AnnotateRepeatRegion(verbose, count, sv, rrDict)
+AnnotateRepeatRegion(verbose, count, sv, repeats)
 ```
+
+Labels of the repeats holding each breakpoint, in file order: (site1 labels, site2 labels).
 
 ## AnnotateForDGv
 
@@ -2285,28 +2416,48 @@ Positions of DGV\_COLUMNS in the header line, or the UCSC positions (with a warn
 ReadDGvFile(filename, verbose)
 ```
 
-Return {chromosome without 'chr': \[(chromStart, chromEnd, name, varType), ...\]} in file order.
+Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
+
+Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
 
 ### AnnotateDGv
 
 ```python
-AnnotateDGv(verbose, count, sv, dgvDict)
+AnnotateDGv(verbose, count, sv, dgv)
 ```
+
+Labels of the DGV rows holding each breakpoint, in file order: (site1 labels, site2 labels).
 
 ## AnnotateForCosmic
 
 Created on 12/23/2015 @Ronak Shah
 
+### ReadCosmicCensusFile
+
+```python
+ReadCosmicCensusFile(filename)
+```
+
 ### AnnotateFromCosmicCensusFile
 
 ```python
-AnnotateFromCosmicCensusFile(filename, verbose, count, sv)
+AnnotateFromCosmicCensusFile(census, verbose, count, sv)
 ```
+
+### ReadCosmicFusionCountsFile
+
+```python
+ReadCosmicFusionCountsFile(filename)
+```
+
+Return each Gene1-Gene2 and Gene2-Gene1 string mapped to the (row number, Counts) of the first row that forms it.
+
+A file without a Gene1, Gene2 or Counts column stops the run, where 1.6.0 failed for a missing Gene1 or Gene2 only when an SV was looked up, and for a missing Counts only when an SV hit a row. A header-only file with the three columns gives an empty result, so every SV gets None, where 1.6.0 raised UnboundLocalError.
 
 ### AnnotateFromCosmicFusionCountsFile
 
 ```python
-AnnotateFromCosmicFusionCountsFile(filename, verbose, count, sv)
+AnnotateFromCosmicFusionCountsFile(counts, verbose, count, sv)
 ```
 
 ## models
@@ -3400,6 +3551,10 @@ RS:-d/--distance works again (D17): it is the promoter length, the bases upstrea
 RS:Intron numbers follow the transcript on minus-strand genes too (D18): the intron number kept for an intron breakpoint (and for an --rna junction, the intron it faces) was one higher on a - transcript, intron 20 for "Intron of ALK(-):1bp before exon 20", which lies in intron 19. The number is not an output column and the site text was already right; the fusion text uses it only to tell a deletion, duplication or inversion within one intron from one of N exons, and there the error cancelled unless the two breakpoints fell in introns of transcripts of opposite strands that share a gene name: only then can the fusion text change. The goldens and the MSK columns (which count introns themselves) do not change.
 
 RS:A promoter on the 5'-partner side is not part of a fusion unless another transcript of its gene holds the breakpoint in its body (D19): between two genes, a promoter breakpoint on the side whose read keeps the gene's 5' end (a + transcript with read strand 0, a - transcript with read strand 1) keeps only DNA upstream of that transcript, so where no other transcript of the gene (same chromosome and strand) has the breakpoint between its txStart and txEnd, that transcript's start and exons go to the other piece and the fusion column gives - for it instead of Transcript Fusion, Protein Fusion or Antisense Fusion. Where another transcript does, the side counts as before: that happens with -c or a breakpoint file, when the listed transcript has the breakpoint in its promoter and another transcript of the gene on the same chromosome and strand holds it in its body (without -c a body hit is picked before a promoter). The gene, transcript and site columns still describe the chosen transcript. A promoter on the other side (the 3' partner, as in a TERT promoter swap) and a promoter within one gene (a deletion from a gene's promoter into its intron stays Deletion within transcript) count as before. In the hg19 bigTestData run the two SNAR-E promoter rows keep fusion - (with D17 alone they read Transcript Fusion {SNAR-E:CASP8}); on sv\_annotator's oracle rows 44 and 57 (RTP5 and ABL1 promoters) the fusion is - where sv\_annotator wrote "Protein Fusion: mid-exon {RTP5:PDCD1}" and "Transcript Fusion {ABL1:BCR}". Note, Annotation and Position do not change; with an OncoKB token a row whose fusion this turns into - is queried as not a functional fusion, with gene1 and gene2 as its genes. With -c, its kinase\_domain1 and kinase\_domain2 are empty, as for any row with fusion - (oracle row 57: kinase\_domain2 was Kinase Domain Not Included).
+
+## Unreleased
+
+RS:Faster runs: transcript, repeat, DGV and kinase-domain lookups go through a sorted index instead of scanning the whole table for each breakpoint, the COSMIC files are read once and the output table is built once. On 1,000 SVs a run is 39 times (without -c) and 41 times (with -c and the cv6 list) faster than 1.6.0, and on 10,000 SVs 37 and 42 times faster. Output is unchanged for valid files, and custom files that 1.6.0 read now stop the run with a message naming the file (out of range means outside -2^63 to 2^63 - 1): a -rr file with ragged lines, a non-integer or out-of-range coordinate, or a NUL byte; a -cct file without its Gene1, Gene2 or Counts column; a -u file without a needed column, with a fractional or out-of-range coordinate, or with a row whose chromStart is greater than its chromEnd; a -dgv file with an out-of-range coordinate; and a -rf table with a fractional or out-of-range coordinate. A -cct file with only its header line now gives empty counts, where 1.6.0 crashed. Measurements are in docs/benchmarks.md.
 
 # About
 

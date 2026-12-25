@@ -15,6 +15,7 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
+- A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.

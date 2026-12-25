@@ -32,6 +32,21 @@ def kinaseLookup(refDF, upDF):
                         (upDF['annotationType'] == 'domain').to_numpy())
 
 
+def checkDomainTable(upDF, upPath):
+    """Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, or has a start or
+    end that is not a whole number (an empty cell is allowed).
+
+    This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column, and
+    compared a fractional coordinate as it was.
+    """
+    missing = [column for column in ("#chrom", "chromStart", "chromEnd", "annotationType") if column not in upDF.columns]
+    if missing:
+        raise SystemExit("iAnnotateSV: UniProt domain file has no %s column: %s" % (", ".join(missing), upPath))
+    for column in ("chromStart", "chromEnd"):
+        if not (pd.to_numeric(upDF[column].dropna(), errors="coerce") % 1 == 0).all():
+            raise SystemExit("iAnnotateSV: UniProt domain file has a %s that is not an integer: %s" % (column, upPath))
+
+
 def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     svDF = svDFA.copy()
     svDF.insert(loc=9, column='kinase_domain1', value=None)
@@ -40,6 +55,7 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     if not (upPath and os.path.isfile(upPath)):
         return(svDF)
     upDF = hp.ReadFile(upPath)
+    checkDomainTable(upDF, upPath)
     if bkpMode:
         ctDF = pd.DataFrame()  # a breakpoint file is not a gene list; each row's own transcript is used
     elif(os.path.isfile(ctPath)):

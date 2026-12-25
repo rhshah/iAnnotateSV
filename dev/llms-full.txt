@@ -244,7 +244,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading them: each one stays a small pointer file.
 2. Installs the package, its dependencies and the development tools in a Poetry environment.
-3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: every download of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every build's files.
 
 > [!WARNING]
 >
@@ -3220,7 +3220,7 @@ CI also runs these:
 - A secrets scan, on every push and pull request to `develop` or `master`.
 - The docs sync check, `scripts/docs_sync.py --check`, in the `test` job on Python 3.10.
 - The strict docs build, on every pull request to `develop` or `master`.
-- The full-assets workflow, on a change to the data, the slices, the goldens or their scripts. It downloads the LFS data. It is not a required check.
+- The full-assets workflow, on a pull request that changes the data, the slices, the goldens or their scripts. It takes the LFS files from the last release's image on GHCR, and downloads from Git LFS only the files that changed since that release. It is not a required check.
 
 ## Kinds of test
 

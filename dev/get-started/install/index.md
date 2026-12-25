@@ -30,7 +30,7 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 
 1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading them: each one stays a small pointer file.
 2. Installs the package, its dependencies and the development tools in a Poetry environment.
-3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: the free LFS bandwidth of the repository, 10 GiB a month, is kept for its data checks and releases.
+3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: every download of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every build's files.
 
 > [!WARNING]
 >

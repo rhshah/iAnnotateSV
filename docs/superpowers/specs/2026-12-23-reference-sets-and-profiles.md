@@ -2,8 +2,8 @@
 
 Date: 2026-12-23. Status: draft for the owner's review. Nothing in it is built yet.
 Base: `develop` at 80d786b (after #79: the sv_annotator merge, D15-D19).
-Amended 2026-12-25: step 1 is the interval index in 1.6.1, not the polars port in 1.7.0, and the pandas 3 move takes
-1.7.0 (its spec was deleted when done).
+Amended 2026-12-25: step 1 is the interval index in 1.6.1 (its spec was deleted when done), not the polars port in
+1.7.0, and the pandas 3 move takes 1.7.0.
 Pattern: `2026-12-03-sv-annotation-findings-and-strategy.md` (the "findings spec"). Its D and S IDs keep their meaning here.
 Replaces: the MANE-first auto rule that was planned for 1.7.0 and never written, and the findings spec's row "MANE
 Select as the transcript set when the MSK profile is off (GRCh38)" (section 4, "Borrowed", N1). D16 stays the rule when

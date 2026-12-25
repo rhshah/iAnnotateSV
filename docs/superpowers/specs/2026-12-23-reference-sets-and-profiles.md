@@ -3,7 +3,7 @@
 Date: 2026-12-23. Status: draft for the owner's review. Nothing in it is built yet.
 Base: `develop` at 80d786b (after #79: the sv_annotator merge, D15-D19).
 Amended 2026-12-25: step 1 is the interval index in 1.6.1, not the polars port in 1.7.0, and the pandas 3 move takes
-1.7.0 (`2026-12-24-speed-index-design.md`).
+1.7.0 (the index shipped in 1.6.1; its spec was deleted when done).
 Pattern: `2026-12-03-sv-annotation-findings-and-strategy.md` (the "findings spec"). Its D and S IDs keep their meaning here.
 Replaces: the MANE-first auto rule that was planned for 1.7.0 and never written, and the findings spec's row "MANE
 Select as the transcript set when the MSK profile is off (GRCh38)" (section 4, "Borrowed", N1). D16 stays the rule when
@@ -20,7 +20,7 @@ IDs in this spec:
 
 Steps, in order, each a pull request with its own step-level plan after this spec is approved (section 18):
 
-1. Speed: an interval index for the lookups (its own spec, `2026-12-24-speed-index-design.md`).
+1. Speed: an interval index for the lookups (shipped in 1.6.1; its spec was deleted when done).
 2. Profiles and reference-set plumbing on the 2015 tables.
 3. Room in the wheel, if the size check needs it (roadmap L4).
 4. The table builder, the new tables, and `default` as an opt-in profile.
@@ -603,7 +603,7 @@ Two of the four manifests, as they would read:
 |---|---|---|
 | 1.6.0 | the sv_annotator merge (#79), cut now from `develop` at 80d786b | outside this spec |
 | 1.6.x, 1.7.x, ... | fixes to a released version, only if needed | patch: fixes only; output unchanged, or changed only by a listed defect fix |
-| 1.6.1 | the interval index (step 1, `2026-12-24-speed-index-design.md`; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
+| 1.6.1 | the interval index (step 1, shipped in 1.6.1, its spec deleted when done; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
 | 1.6.2 | the D13 fix | patch: a listed defect; its golden diff names D13 |
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
@@ -652,7 +652,7 @@ Two of the four manifests, as they would read:
   (the repeat file takes 59.0 MB of today's zip; L3's form measured 59.1 to 36.0 MB) lands before the new set, or with
   it. If the check still fails after that, the per-build split (`iannotatesv-data-hg19`, `iannotatesv-data-hg38`,
   decided 2026-12-20) comes first. With that saving, the estimate is about 82 to 85 MB. (Amended 2026-12-25: the compact
-  file moved from L3 to L4, `2026-12-24-speed-index-design.md` section 5.)
+  file moved from L3 to L4 when the index shipped in 1.6.1; its spec was deleted when done.)
 - R58. The new tables ship gzip-compressed, as `references/ensembl_hg38.sv.table.txt.gz` does. That does not help the
   size check: the wheel is a zip and already compresses each table (hg19: 13.7 MB plain, 3.2 MB in the zip, 3.2 MB as
   `.gz`). It cuts the LFS storage and download, and the installed size, about four times. pandas infers gzip from the
@@ -1347,8 +1347,8 @@ golden keeps its bytes (`hg19_cv6`, `hg19_auto`, and `hg19_legacy` from step 2 o
 and the new data. **Proposed** (R52, amended 2026-12-25): step 1 is 1.6.1, the pandas 3 move is 1.7.0, step 2 is 1.8.0, steps 3 and 4 are 1.9.0, and steps 5 and 6
 are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 
-1. **Speed.** Its own spec, `2026-12-24-speed-index-design.md`: a sorted interval index for the per-breakpoint
-   lookups, in 1.6.1. Polars and a Rust core were measured and not taken (decision record
+1. **Speed.** A sorted interval index for the per-breakpoint lookups, shipped in 1.6.1; its spec was deleted when
+   done. Polars and a Rust core were measured and not taken (decision record
    `2026-12-25-index-not-polars-or-rust.md`).
 2. **Profiles and reference-set plumbing.** Manifests for `refseq-2015`, `legacy` and `msk-legacy`; resolution, `-a`,
    the fit check and the provenance log; `--profile msk` and `none` keep their 1.6.0 meaning (R48, R49);

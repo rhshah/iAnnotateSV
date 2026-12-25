@@ -44,14 +44,16 @@
 
 ### Task L2: Benchmark (in 1.6.1, with L3)
 
-Amended 2026-12-25 by `docs/superpowers/specs/2026-12-24-speed-index-design.md` (the "index spec"), which is the source
-for L2 and L3 now.
+Done in 1.6.1 (`docs/benchmarks.md`). Amended 2026-12-25 by the index work's spec (the "index spec" below), which was
+deleted when the work was done.
 
 **Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (time and peak memory at 1k, 10k and 100k SVs, with and without `-c`), `docs/benchmarks.md`.
 
 - [ ] **Tests and records:** `test_benchmark_inputs_reproducible` (same seed → same file). The 1.6.0 baseline is measured at 1k and 10k and projected at 100k (index spec section 7); the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
 
 ### Task L3: Interval index (1.6.1)
+
+Done in 1.6.1 (`docs/benchmarks.md`).
 
 **Files:** create `iAnnotateSV/IntervalIndex.py`; modify `AnnotateEachBreakpoint.py`, `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py`, `AnnotationForKinaseDomain.py`, `iAnnotateSV.py`. The index spec gives the interface, every lookup it replaces and what must stay the same.
 

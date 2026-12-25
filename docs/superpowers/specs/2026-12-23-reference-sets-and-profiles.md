@@ -3,7 +3,7 @@
 Date: 2026-12-23. Status: draft for the owner's review. Nothing in it is built yet.
 Base: `develop` at 80d786b (after #79: the sv_annotator merge, D15-D19).
 Amended 2026-12-25: step 1 is the interval index in 1.6.1, not the polars port in 1.7.0, and the pandas 3 move takes
-1.7.0 (the index shipped in 1.6.1; its spec was deleted when done).
+1.7.0 (its spec was deleted when done).
 Pattern: `2026-12-03-sv-annotation-findings-and-strategy.md` (the "findings spec"). Its D and S IDs keep their meaning here.
 Replaces: the MANE-first auto rule that was planned for 1.7.0 and never written, and the findings spec's row "MANE
 Select as the transcript set when the MSK profile is off (GRCh38)" (section 4, "Borrowed", N1). D16 stays the rule when
@@ -603,7 +603,7 @@ Two of the four manifests, as they would read:
 |---|---|---|
 | 1.6.0 | the sv_annotator merge (#79), cut now from `develop` at 80d786b | outside this spec |
 | 1.6.x, 1.7.x, ... | fixes to a released version, only if needed | patch: fixes only; output unchanged, or changed only by a listed defect fix |
-| 1.6.1 | the interval index (step 1, shipped in 1.6.1, its spec deleted when done; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
+| 1.6.1 | the interval index (step 1, its spec deleted when done; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
 | 1.6.2 | the D13 fix | patch: a listed defect; its golden diff names D13 |
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |

@@ -44,21 +44,21 @@
 
 ### Task L2: Benchmark (in 1.6.1, with L3)
 
-Done in 1.6.1 (`docs/benchmarks.md`). Amended 2026-12-25 by the index work's spec (the "index spec" below), which was
-deleted when the work was done.
+Done in 1.6.1 (`docs/benchmarks.md`). Amended 2026-12-25 with the index work, whose spec was
+deleted when done.
 
 **Files:** create `scripts/make_benchmark_svs.py` (`--n`, `--seed`, `--build`; mixes exonic, intronic, UTR, intergenic and translocation breakpoints sampled from the reference table), `scripts/benchmark.py` (time and peak memory at 1k, 10k and 100k SVs, with and without `-c`), `docs/benchmarks.md`.
 
-- [ ] **Tests and records:** `test_benchmark_inputs_reproducible` (same seed → same file). The 1.6.0 baseline is measured at 1k and 10k and projected at 100k (index spec section 7); the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
+- [ ] **Tests and records:** `test_benchmark_inputs_reproducible` (same seed → same file). The 1.6.0 baseline is measured at 1k and 10k and projected at 100k; the 100k run is a script, not a test. Chunked input (`test_chunked_cli`) moved to phase A (Review Focus 1).
 
 ### Task L3: Interval index (1.6.1)
 
 Done in 1.6.1 (`docs/benchmarks.md`).
 
-**Files:** create `iAnnotateSV/IntervalIndex.py`; modify `AnnotateEachBreakpoint.py`, `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py`, `AnnotationForKinaseDomain.py`, `iAnnotateSV.py`. The index spec gives the interface, every lookup it replaces and what must stay the same.
+**Files:** create `iAnnotateSV/IntervalIndex.py`; modify `AnnotateEachBreakpoint.py`, `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py`, `AnnotationForKinaseDomain.py`, `iAnnotateSV.py`. The work shipped; `iAnnotateSV/IntervalIndex.py` holds the interface.
 
-- [ ] **Done when:** output is byte-for-byte identical to 1.6.0 (every golden, and old-against-new runs at 1k and 10k SVs with and without `-c`); at 1k and 10k SVs a run is at least 10× faster; at 100k the time per SV is at most 1.5× that at 1k (index spec sections 4 and 7).
-- Moved out of L3 on 2026-12-25: the D13 fix becomes the 1.6.2 patch; the compact repeat file (`scripts/compact_repeat.py`, `.npz`, 36.0 MB against 59.1 MB) moves to L4, because a release image without the text file would send CI's data step back to Git LFS (index spec section 5).
+- [ ] **Done when:** output is byte-for-byte identical to 1.6.0 (every golden, and old-against-new runs at 1k and 10k SVs with and without `-c`); at 1k and 10k SVs a run is at least 10× faster; at 100k the time per SV is at most 1.5× that at 1k.
+- Moved out of L3 on 2026-12-25: the D13 fix becomes the 1.6.2 patch; the compact repeat file (`scripts/compact_repeat.py`, `.npz`, 36.0 MB against 59.1 MB) moves to L4, because a release image without the text file would send CI's data step back to Git LFS.
 
 ### Task L4: hg38 data parity and per-build data packages
 
@@ -80,7 +80,7 @@ Done in 1.6.1 (`docs/benchmarks.md`).
 
 ### Task L5: Polars trial (measured and parked, 2026-12-25)
 
-Not built. A lookup test on the real hg19 tables (index spec section 2) found polars `join_where` no faster than a numpy sorted index at 100k breakpoints (4 and 17 µs against 7 and 18 µs per breakpoint) and 60 to 80 times slower at 1k, and a polars port would rewrite every module. A Rust core was measured against the same numbers and not taken. Decision record `2026-12-25-index-not-polars-or-rust.md` says what would reopen either.
+Not built. A lookup test on the real hg19 tables found polars `join_where` no faster than a numpy sorted index at 100k breakpoints (4 and 17 µs against 7 and 18 µs per breakpoint) and 60 to 80 times slower at 1k, and a polars port would rewrite every module. A Rust core was measured against the same numbers and not taken. Decision record `2026-12-25-index-not-polars-or-rust.md` says what would reopen either.
 
 ---
 

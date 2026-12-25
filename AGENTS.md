@@ -29,7 +29,7 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
-5. **MSK wording** (plan 2) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
+5. **MSK wording** (the sv_annotator merge, 1.6.0) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
 6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
    lists every changed row with its defect ID. A changed row with no defect ID is a bug, not a regeneration.
    Details: `validation-gates.md`.
@@ -102,6 +102,6 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/validation-gates.md`: gate order and what each gate cannot see
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
 - `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
-- `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands
+- `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands, when specs and plans are deleted
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

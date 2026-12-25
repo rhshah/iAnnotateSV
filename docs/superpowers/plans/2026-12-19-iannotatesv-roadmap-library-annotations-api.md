@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python ≥ 3.10, pandas, numpy; polars only if Task L5 adopts it; an HTTP framework chosen in phase A's plan after checking current docs (FastAPI is the proposal, for typed request models and generated OpenAPI docs); Docker.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (§4 order, layers, output rule, borrowed annotations, data). **Depends on:** `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md` released as 1.6.0, on the harness, CI and release workflow from `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`.
+**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (§4 order, layers, output rule, borrowed annotations, data). **Depends on:** plan 2 (the sv_annotator merge) released as 1.6.0, on the harness, CI and release workflow from phase 0 (1.3.1). Both are done and their plans deleted.
 
 **Scope note:** This plan fixes each phase's names, interfaces, outputs and tests. Before a phase starts, write its step-level plan (same format as plans 1 and 2) and check any library, data source or standard it uses against current docs. Phases run in the order L → N → A → V; inside N, N1 and N2 come first. If the size check fails before Task L4, the per-build split from L4 moves to that release.
 

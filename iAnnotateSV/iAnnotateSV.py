@@ -351,21 +351,7 @@ def processSV(svDF, refDF, txIndex, args, profile):
             if not {'id1', 'id2'} <= set(svDF.columns):
                 logger.critical("iAnnotateSV: breakpoint transcript file given but the SV file has no id1/id2 columns")
                 sys.exit(1)
-    annDF = pd.DataFrame(
-        columns=[
-            'chr1',
-            'pos1',
-            'str1',
-            'chr2',
-            'pos2',
-            'str2',
-            'gene1',
-            'transcript1',
-            'site1',
-            'gene2',
-            'transcript2',
-            'site2',
-            'fusion'])
+    rows = []  # one per SV, in input order; the table is built once from them
     sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
     for count, row in svDF.iterrows():
         chr1 = str(row.loc['chr1'])
@@ -388,12 +374,26 @@ def processSV(svDF, refDF, txIndex, args, profile):
             fusionFunction = pf.PredictFunctionForSV(
                 ann1S, ann2S, isoformBody1=zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
                 isoformBody2=zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
-        annDF.loc[
-            count,
-            ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-             'gene2', 'transcript2', 'site2', 'fusion']] = [
-            chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-            site2, fusionFunction]
+        rows.append([chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2, site2,
+                     fusionFunction])
+    annDF = pd.DataFrame(
+        rows,
+        index=svDF.index,
+        columns=[
+            'chr1',
+            'pos1',
+            'str1',
+            'chr2',
+            'pos2',
+            'str2',
+            'gene1',
+            'transcript1',
+            'site1',
+            'gene2',
+            'transcript2',
+            'site2',
+            'fusion'],
+        dtype=object)
     if(args.canonicalTranscripts):
         annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)

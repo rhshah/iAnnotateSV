@@ -43,8 +43,16 @@ def AnnotateFromCosmicCensusFile (census, verbose, count, sv):
     return list_ccData
 
 def ReadCosmicFusionCountsFile(filename):
-    # Each Gene1-Gene2 and Gene2-Gene1 string to the (row number, Counts) of the first row that forms it
+    """Return each Gene1-Gene2 and Gene2-Gene1 string mapped to the (row number, Counts) of the first row that forms it.
+
+    A file without a Gene1, Gene2 or Counts column stops the run, where 1.6.0 failed for a missing Gene1 or Gene2 only
+    when an SV was looked up, and for a missing Counts only when an SV hit a row. A header-only file with the three
+    columns gives an empty result, so every SV gets None, where 1.6.0 raised UnboundLocalError.
+    """
     countDF = pd.read_csv(filename, sep='\t', header=0, keep_default_na='True')
+    missing = [column for column in ("Gene1", "Gene2", "Counts") if column not in countDF.columns]
+    if missing:
+        raise SystemExit("iAnnotateSV: COSMIC fusion counts file has no %s column: %s" % (", ".join(missing), filename))
     counts = {}
     for number, (_, row) in enumerate(countDF.iterrows()):
         gene1 = str(row.loc["Gene1"])

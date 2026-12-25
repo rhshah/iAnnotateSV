@@ -19,7 +19,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (a short or a long line,
     or both with tabs that add up, too few columns, a start that is not an integer, bytes that are not text) stops the
     run with a message naming the file; a census gene listed twice, both genes the same, gene names that contain
-    `-`."""
+    `-`; a fusion counts file without Counts stops the run with a message naming the file."""
     rows = ["chr1\t140\t160\tSKIPPED\t1\t+\tz", "chr1\t100\t200\tAluY\t2626\t-\textra",
             "1\t50\t160\tL2a\t1422\t+\tmore", "chr2\t5\t9\tMIR\t300\t+\tx"]
     (tmp_path / "rr.tsv").write_bytes("\r\n".join(rows[:2] + ["", "   "] + rows[2:]).encode())
@@ -61,3 +61,6 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     for gene1, gene2, expected in (("Y", "X-1", 3), ("B", "A", 2), ("A", "C", None), ("X", "1-Y", 3)):
         sv = pd.Series({"gene1": gene1, "gene2": gene2})
         assert afc.AnnotateFromCosmicFusionCountsFile(counts, False, 0, sv) == expected
+    (tmp_path / "nocounts.tsv").write_text("Gene1\tGene2\nA\tB\n")
+    with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "nocounts.tsv"))):
+        afc.ReadCosmicFusionCountsFile(str(tmp_path / "nocounts.tsv"))

@@ -1,6 +1,6 @@
 # 1.7.0: an interval index for the per-breakpoint lookups
 
-Date: 2026-12-24. Status: draft for the owner's review. Nothing in it is built yet.
+Date: 2026-12-24. Status: approved by the owner on 2026-12-25. Nothing in it is built yet.
 Base: `develop` at 4ebd26c (after #83).
 Replaces: the "polars port" planned for 1.7.0 (reference-sets spec, R52 and section 18 step 1) and roadmap task L5.
 Amends: roadmap tasks L2 (benchmark) and L3 (interval index and compact repeat data).
@@ -101,7 +101,7 @@ Not in 1.7.0:
 - The polars port and a Rust core (section 3).
 - pandas 3. It needs Python 3.11 or newer and breaks one known line (`AddExternalAnnotations.py:117` fills the
   COSMIC counts column with `"-"`, then line 151 writes a number into it, which pandas 3 refuses). It gets its own
-  release; where it goes is the owner's open question (section 9).
+  release, right after this one (section 9).
 - The compact repeat file (roadmap L3's `.npz`). It would save about 2 s of start-up. Shipping it in place of the
   text file means the release image no longer carries the text file, so CI's data step (`scripts/data_from_image.sh`)
   would go back to downloading 177 MB from Git LFS on every run. It moves to roadmap L4, which splits the data by
@@ -210,10 +210,11 @@ Before review, all of:
     what would reopen it);
   - `CHANGES.md` under `## Unreleased` (`git-flow.md`), and `docs/benchmarks.md` in the docs site's navigation.
 
-## 9. Open for the owner
+## 9. Decided by the owner (2026-12-25)
 
-- Where the pandas 3 move goes (it also drops Python 3.10, past its end of life on 2026-10-01): its own release right
-  after 1.7.0, or inside 2.0.0.
+- The pandas 3 move (pandas 3.1, which needs Python 3.11 or newer, so Python 3.10 is dropped; it reached its end of
+  life on 2026-10-01) is its own release, right after this one, not part of 2.0.0. It goes through pandas 2.3 first,
+  with the pandas 3 warnings turned on in the tests, and its check is the same: every golden identical.
 
 ## 10. Left to the builder
 

@@ -4,7 +4,9 @@
 # The publish job pushes the image first and uploads to PyPI last: PyPI refuses a second upload of
 # the same version, so the step that cannot be repeated runs only after the GHCR login and push worked.
 # The github-release job then creates the GitHub Release from the version's CHANGES.md section.
-# 1.3.0 shipped Git LFS pointer files because the old publish workflows checked out without LFS.
+# 1.3.0 shipped Git LFS pointer files because the old publish workflows checked out without LFS. The checkout still
+# has no LFS: scripts/data_from_image.sh fills the LFS files from the pinned release image, and from Git LFS only for
+# a file that changed after it; then check_data.py tree proves every file against its pointer before anything builds.
 name: Release
 
 on:
@@ -30,7 +32,9 @@ jobs:
       # 1. The data must be real data, not pointers.
       - uses: actions/checkout@v7
         with:
-          lfs: true
+          lfs: false
+      - name: LFS files from the pinned release image
+        run: bash scripts/data_from_image.sh
       - uses: actions/setup-python@v7
         with:
           python-version: "3.10"

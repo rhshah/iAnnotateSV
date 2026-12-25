@@ -113,6 +113,8 @@ def main(command=None):
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.dgvFilename)
     dgv = afd.ReadDGvFile(args.dgvFilename, args.verbose)
     logger.info("Finished Reading %s", args.dgvFilename)
+    census = afc.ReadCosmicCensusFile(args.ccFilename)
+    fusionCounts = afc.ReadCosmicFusionCountsFile(args.cctFilename)
     data['Cosmic_Fusion_Counts'] = "-"
     data['repName-repClass-repFamily:-site1'] = "-"
     data['repName-repClass-repFamily:-site2'] = "-"
@@ -137,8 +139,8 @@ def main(command=None):
         data.loc[count, 'repName-repClass-repFamily:-site1'] = "<=>".join(rr_loc1)
         data.loc[count, "repName-repClass-repFamily:-site2"] = "<=>".join(rr_loc2)
         # Cosmic Consensus Data
-        cc_SV = afc.AnnotateFromCosmicCensusFile(args.ccFilename, args.verbose, count, row.copy())
-        cct_SV = afc.AnnotateFromCosmicFusionCountsFile(args.cctFilename, args.verbose, count, row.copy())
+        cc_SV = afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row.copy())
+        cct_SV = afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row.copy())
         ccA, ccB, ccC, ccD, ccE = ([] for i in range(5))
         for cc in cc_SV:
             ccData = cc.split('\t')

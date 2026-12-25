@@ -4,6 +4,7 @@ import re
 import pandas as pd
 import pytest
 
+import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
 import AnnotateForRepeatRegion as afr
 
@@ -17,7 +18,8 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     and empty and space-only lines, in a CRLF file with no last line end; every field after the end column in the
     repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (a short or a long line,
     or both with tabs that add up, too few columns, a start that is not an integer, bytes that are not text) stops the
-    run with a message naming the file."""
+    run with a message naming the file; a census gene listed twice, both genes the same, gene names that contain
+    `-`."""
     rows = ["chr1\t140\t160\tSKIPPED\t1\t+\tz", "chr1\t100\t200\tAluY\t2626\t-\textra",
             "1\t50\t160\tL2a\t1422\t+\tmore", "chr2\t5\t9\tMIR\t300\t+\tx"]
     (tmp_path / "rr.tsv").write_bytes("\r\n".join(rows[:2] + ["", "   "] + rows[2:]).encode())
@@ -41,3 +43,21 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     (tmp_path / "dgv.tsv").write_text("\n".join(dgv) + "\n")
     hits = afd.AnnotateDGv(False, 0, _sv("chr1", 155, "1", 400), afd.ReadDGvFile(str(tmp_path / "dgv.tsv"), False))
     assert hits == (["A-Gain", "B-Loss", "C-Gain"], ["C-Gain"])
+    census = ["Gene\tf1\tf2\tf3\tf4\tf5\tf6\tf7\tf8\tf9\tf10\tf11\tf12\tf13",
+              "GENEA\t\t\t\t5q\t\t\tAML\t\t\t\t\tT\tGENEB",
+              "GENEB\t\t\t\t7p\t\t\tALL\t\tX\t\t\tL\tGENEA",
+              "GENEA\t\t\t\t5q\t\t\tMDS\t\t\t\t\tT\t"]
+    (tmp_path / "cc.tsv").write_text("\n".join(census) + "\n")
+    cc = afc.ReadCosmicCensusFile(str(tmp_path / "cc.tsv"))
+    entry = lambda site, *f: "\t".join(f"{site}:{x}" if x else " " for x in f)
+    assert afc.AnnotateFromCosmicCensusFile(cc, False, 0, pd.Series({"gene1": "GENEB", "gene2": "GENEA"})) == [
+        entry("site2", "5q", "AML", "", "T", "GENEB"), entry("site1", "7p", "ALL", "X", "L", "GENEA"),
+        entry("site2", "5q", "MDS", "", "T", "")]
+    assert afc.AnnotateFromCosmicCensusFile(cc, False, 0, pd.Series({"gene1": "GENEA", "gene2": "GENEA"})) == [
+        entry("site1", "5q", "AML", "", "T", "GENEB"), entry("site2", "5q", "AML", "", "T", "GENEB"),
+        entry("site1", "5q", "MDS", "", "T", ""), entry("site2", "5q", "MDS", "", "T", "")]
+    (tmp_path / "cct.tsv").write_text("Gene1\tGene2\tCounts\nX-1\tY\t3\nY\tX-1\t7\nA\tB\t2\nB\tA\t9\n")
+    counts = afc.ReadCosmicFusionCountsFile(str(tmp_path / "cct.tsv"))
+    for gene1, gene2, expected in (("Y", "X-1", 3), ("B", "A", 2), ("A", "C", None), ("X", "1-Y", 3)):
+        sv = pd.Series({"gene1": gene1, "gene2": gene2})
+        assert afc.AnnotateFromCosmicFusionCountsFile(counts, False, 0, sv) == expected

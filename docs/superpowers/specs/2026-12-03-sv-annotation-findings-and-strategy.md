@@ -3,10 +3,10 @@
 Date: 2026-12-03, revised 2026-12-19 (new order agreed; Genome Nexus moved to later and optional), 2026-12-20 (phase 0 added; data distribution and hg38 parity decided; D12, D13 added) and 2026-12-22 (D15, D16 added).
 Covers: iAnnotateSV (`develop`, `msk-target`, `feature/try_polars`), andurill/sv_annotator, and Genome Nexus as a later consumer.
 
-Plans that implement this, in order:
-0. `docs/superpowers/plans/2026-12-20-iannotatesv-phase0-harness-tests-release.md`: agent rules, lean tests, golden baseline, LFS-aware CI, a release that ships its data (release 1.3.1).
-1. `docs/superpowers/plans/2026-12-03-iannotatesv-breakpoint-fixes.md`: breakpoint fixes and RNA mode (release 1.4.0).
-2. `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`: sv_annotator merged in, MSK profile on by default (release 1.6.0).
+Plans that implement this, in order (a finished plan is deleted, `.agents/rules/docs.md`; git history keeps it):
+0. Phase 0, done in 1.3.1 and deleted: agent rules, lean tests, golden baseline, LFS-aware CI, a release that ships its data (release 1.3.1).
+1. Plan 1, done in 1.4.0 and deleted: breakpoint fixes and RNA mode.
+2. Plan 2, done in 1.6.0 and deleted: sv_annotator merged in, MSK profile on by default.
 3. `docs/superpowers/plans/2026-12-19-iannotatesv-roadmap-library-annotations-api.md`: library and speed, hg38 data parity and the per-build split, polars trial, new annotations, hostable API, cohort check. Each phase gets its own step-level plan before it starts.
 
 Deferred: `docs/superpowers/plans/2026-12-03-genome-nexus-sv-native-port.md` (see §5).

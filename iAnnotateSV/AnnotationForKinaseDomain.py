@@ -8,8 +8,56 @@ import sys
 import pandas as pd
 import logging
 import re
+from typing import NamedTuple
+import numpy as np
 import helper as hp
+from IntervalIndex import IntervalIndex, as_int64
 logger = logging.getLogger(__name__)
+
+
+class KinaseLookup(NamedTuple):
+    """What each breakpoint's lookup needs from the transcript and UniProt tables, built once per run."""
+
+    names: dict[str, list[int]]  # transcript name (version stripped) -> its row labels, in table order
+    domains: IntervalIndex  # UniProt rows by chromosome and interval
+    isDomain: np.ndarray  # per UniProt row: whether annotationType is 'domain'
+
+
+def kinaseLookup(refDF, upDF):
+    """Build the KinaseLookup of a transcript table (names already stripped) and a UniProt table, both indexed 0..n-1."""
+    names = {}
+    for label, name in zip(refDF.index.tolist(), refDF['name'].tolist()):
+        names.setdefault(name, []).append(label)
+    return KinaseLookup(names, IntervalIndex.from_table(upDF, '#chrom', 'chromStart', 'chromEnd'),
+                        (upDF['annotationType'] == 'domain').to_numpy())
+
+
+def checkDomainTable(upDF, upPath):
+    """Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, has a start or end
+    that is not a whole number in int64's range (an empty cell is allowed), or has a row whose chromStart is greater
+    than its chromEnd.
+
+    This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column,
+    compared a fractional or out-of-range coordinate as it was, and counted an inverted row for a transcript when
+    txStart <= chromStart and chromEnd <= txEnd, even one that starts past txEnd, which the index would miss.
+    """
+    missing = [column for column in ("#chrom", "chromStart", "chromEnd", "annotationType") if column not in upDF.columns]
+    if missing:
+        raise SystemExit("iAnnotateSV: UniProt domain file has no %s column: %s" % (", ".join(missing), upPath))
+    whole = {}  # column -> (whether each cell is given, its int64 value or 0)
+    for column in ("chromStart", "chromEnd"):
+        given = upDF[column].notna().to_numpy()
+        values = np.zeros(len(upDF), dtype=np.int64)
+        try:  # a cell that is not a number becomes NaN, which as_int64 refuses
+            values[given] = as_int64(pd.to_numeric(upDF[column][given], errors="coerce"))
+        except ValueError:
+            raise SystemExit("iAnnotateSV: UniProt domain file has a %s that is not a whole number in int64's range: %s"
+                             % (column, upPath)) from None
+        whole[column] = (given, values)
+    (startGiven, starts), (endGiven, ends) = whole["chromStart"], whole["chromEnd"]
+    if (startGiven & endGiven & (starts > ends)).any():
+        raise SystemExit("iAnnotateSV: UniProt domain file has a row whose chromStart is greater than its chromEnd: %s"
+                         % upPath)
 
 
 def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
@@ -20,6 +68,7 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     if not (upPath and os.path.isfile(upPath)):
         return(svDF)
     upDF = hp.ReadFile(upPath)
+    checkDomainTable(upDF, upPath)
     if bkpMode:
         ctDF = pd.DataFrame()  # a breakpoint file is not a gene list; each row's own transcript is used
     elif(os.path.isfile(ctPath)):
@@ -46,6 +95,7 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
             logger.critical(
                 "iAnnotateSV::AnnotationForKinaseDomain: Location of reference based annotation file is incorrect!!!")
         sys.exit(1)
+    lookup = kinaseLookup(refDF, upDF)
     for count, row in svDFA.iterrows():
         # print row
         if(verbose):
@@ -84,13 +134,13 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
 
                     if(transcript1):
                         kanno1 = getKinaseInfo(
-                            chr1, pos1, gene1, egene1, egene2, transcript1, refDF, upDF)
+                            chr1, pos1, gene1, egene1, egene2, transcript1, refDF, upDF, lookup)
                     else:
                         kanno1 = None
 
                     if(transcript2):
                         kanno2 = getKinaseInfo(
-                            chr2, pos2, gene2, egene1, egene2, transcript2, refDF, upDF)
+                            chr2, pos2, gene2, egene1, egene2, transcript2, refDF, upDF, lookup)
                     else:
                         kanno2 = None
                 else:
@@ -117,31 +167,20 @@ def chosenTranscript(gene, rowTranscript, ctDF, allctDF, bkpMode):
     return(None)
 
 
-def processData(chrom, transcript, refDF, upDF):
-    transcripts = (refDF[refDF['name'] == transcript])
-    if (len(transcripts) > 1):
-        transcriptIdx = getValueOrDefault(transcripts[transcripts['chrom'] == chrom].index,0)
-    else:
-        try:
-            transcriptIdx = getValueOrDefault(refDF[refDF['name'] == transcript].index,0)
-        except ValueError:
-            return (None, None, None)
-    if transcriptIdx is None:
+def processData(chrom, transcript, refDF, upDF, lookup):
+    """The UniProt domain rows inside a transcript, as `(rows, max_len, min_len)`; three Nones without a transcript row.
+
+    A name with several rows takes the first on `chrom`; a name with one row takes it whatever its chromosome. A
+    UniProt row counts when it starts and ends inside txStart-txEnd.
+    """
+    labels = lookup.names.get(transcript, [])
+    if len(labels) > 1:
+        labels = [i for i in labels if refDF['chrom'].iat[i] == chrom]
+    if not labels:
         return (None, None, None)
-    refTxSt = int(refDF.iloc[transcriptIdx]['txStart'])
-    refTxEn = int(refDF.iloc[transcriptIdx]['txEnd'])
-    # print "1:",transcriptIdx,"\n",refTxSt,"\n", refTxEn, "\n"
-    up_idxList = upDF[upDF['#chrom'] == chrom].index.tolist()
-    # Find all overlapping transcripts
-    up_recordIndex = []
-    for index in (up_idxList):
-        # print upDF.iloc[index],"\n"
-        chromStart = upDF.iloc[index]['chromStart']
-        chromEnd = upDF.iloc[index]['chromEnd']
-        if ((chromStart >= refTxSt) and (chromEnd <= refTxEn)):
-            # print "Chr" , chromStart,chromEnd, refTxSt, refTxEn,"\n"
-            if (upDF.iloc[index]['annotationType'] == 'domain'):
-                up_recordIndex.append(index)
+    refTxSt = int(refDF.iloc[labels[0]]['txStart'])
+    refTxEn = int(refDF.iloc[labels[0]]['txEnd'])
+    up_recordIndex = [i for i in lookup.domains.within(chrom, refTxSt, refTxEn).tolist() if lookup.isDomain[i]]
     allMaxVal = []
     allMinVal = []
     for _, val in enumerate(up_recordIndex):
@@ -162,13 +201,16 @@ def processData(chrom, transcript, refDF, upDF):
     return (up_recordIndex, max_len, min_len)
 
 
-def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
+def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF, lookup):
+    """The kinase-domain text of one breakpoint of a fusion `egene1`:`egene2`, or None when there is nothing to say.
+
+    The domains are those `processData` finds; the strand is that of the name's first row in the transcript table.
+    """
     transcript = hp.StripVersion(transcript)  # run stripped refDF's names the same way (D7)
-    (domainIdx, maxLen, minLen) = processData(chrom, transcript, refDF, upDF)
+    (domainIdx, _, _) = processData(chrom, transcript, refDF, upDF, lookup)
     if(domainIdx is None):
         return None
-    strand = refDF.strand[refDF.name[refDF.name == transcript].index.tolist()[
-        0]]
+    strand = refDF.strand[lookup.names[transcript][0]]
     if(strand == "+"):
         if(egene1 == gene):
             # print "Here1"
@@ -277,13 +319,3 @@ def getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF):
                                 kanno = "Kinase Domain Not Included"
                     # print gene, pos, chromStart, chromEnd, transcript, strand, kanno
                     return(kanno)
-
-def getValueOrDefault(value, index, default=None):
-    returnValue = default
-
-    try:
-        returnValue = value[index]
-    except Exception:
-        pass
-
-    return returnValue

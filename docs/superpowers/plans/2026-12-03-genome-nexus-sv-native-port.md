@@ -10,7 +10,7 @@
 
 **Tech Stack:** Python ≥ 3.10 (reference, importer); Java 1.8, Spring Boot 2.2.1.RELEASE, Spring Data MongoDB, JUnit 4 + Mockito (Genome Nexus conventions); Ensembl 111 for GRCh37 and GRCh38.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`. **Depends on:** `docs/superpowers/plans/2026-12-03-iannotatesv-breakpoint-fixes.md` merged and released as 1.4.0.
+**Spec:** `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`. **Depends on:** plan 1 (breakpoint fixes) merged and released as 1.4.0 (done; its plan is deleted).
 
 **Scope note:** Phase A (this repo) is written to step level. Phases B–F touch other repos and need the maintainers' agreement from Task A0. Each has the names, interfaces and tests fixed here; write a step-level plan for each phase before starting it.
 

@@ -14,8 +14,8 @@ from `develop`; `X.Y` and `stable` from tags), where each fact has one source.
 **Tech Stack:** Zensical 0.1.7, mkdocstrings-python 2.0.12, mike 2.2.0+zensical-0.1.2, Mermaid (native), GitHub
 Actions, GitHub Pages. `docs_sync.py` runs in the package venv (Python 3.10).
 
-**Spec:** `docs/superpowers/specs/2026-12-22-iannotatesv-docs-site.md`. **Runs in parallel with:** plan 2
-(`docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`), as spec section 10 describes.
+**Spec:** `docs/superpowers/specs/2026-12-22-iannotatesv-docs-site.md`. **Runs in parallel with:** plan 2 (the sv_annotator merge, done in 1.6.0; its plan is deleted), as spec section 10
+describes.
 
 ## Global Constraints
 
@@ -729,8 +729,6 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   - `.agents/rules/validation-gates.md` and `.agents/skills/qa-check/SKILL.md`: two rows each.
   - `.agents/rules/git-flow.md`: a docs check in the release steps.
   - `CHANGES.md`: lines under `## Unreleased`.
-  - `docs/superpowers/plans/2026-12-19-iannotatesv-sv-annotator-merge.md`: point its `docs/README.md` references to
-    the new pages.
 - After the merge (settings only, no files): Pages and the repo homepage.
 
 - [ ] **Step 1: Make `docs.yml` deploy.**

@@ -1,0 +1,21 @@
+# The release image that CI takes the LFS data from (scripts/data_from_image.sh), pinned by digest.
+#
+# Why an image: CI checkouts with `lfs: true` downloaded every LFS file (about 236 MB) on each run, and used 9 GB of
+# the account's 10 GiB monthly LFS bandwidth in December 2026. The image is a public GHCR package that carries the
+# same data, and pulling it does not count against the LFS bandwidth. krewlyzer does the same
+# (msk-access/krewlyzer, .github/data-image.txt).
+#
+# Why a digest and not a tag: a tag can move, so a rerun of an old commit's CI could read other bytes.
+#
+# Why it cannot go stale unnoticed: a file is used only when its sha256 equals the oid in its LFS pointer, which is in
+# git. A file that changed after this release comes from Git LFS instead, and only that file. Forgetting to bump the
+# pin therefore costs bandwidth, not correctness.
+#
+# Updating: after a release that changed an LFS file under iAnnotateSV/data/ (.agents/rules/git-flow.md). Resolve
+# the digest with:
+#   TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:rhshah/iannotatesv:pull" | jq -r .token)
+#   curl -sI -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.oci.image.manifest.v1+json" \
+#     https://ghcr.io/v2/rhshah/iannotatesv/manifests/<version> | grep -i docker-content-digest
+#
+# 1.6.0
+sha256:2c58d1b7bf36cb0f3a0ef4cf9399712a366ab063ce9718b1688281dab395fef1

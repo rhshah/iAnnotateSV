@@ -17,8 +17,12 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
    would cost LFS bandwidth and push hg38 tests onto slices. The rule governs files that are added or changed, and
    the pre-commit hook enforces it on staged files; changing either table needs a decision record in
    `.agents/memory/decisions/`.
-3. **Never run a full `git lfs pull`** (agents and ordinary CI). Use `git lfs pull --include <path>`. The free LFS
-   bandwidth (10 GiB a month) is kept for the full-assets check and the release.
+3. **Never run a full `git lfs pull`** (agents and ordinary CI). Use `git lfs pull --include <path>`, or use the LFS
+   files already in the main checkout's `.git/lfs/objects`, which every worktree shares. The free LFS bandwidth is
+   10 GiB a month for the whole account, and CI used 9 GB of it in December 2026. So no workflow checks out with
+   `lfs: true`: the full-assets check and the release take the LFS files from the release image pinned in
+   `.github/data-image.txt` (`scripts/data_from_image.sh`, a free GHCR pull) and download from Git LFS only a file that
+   changed after that release (decision 2026-12-24).
 4. **Every file in `dist/` is at most 90,000,000 bytes** (PyPI's default limit is 100 MB per file).
 5. **Split per build only when the size check fails** (decided 2026-12-20). Then the large per-build files move into
    `iannotatesv-data-hg19` and `iannotatesv-data-hg38` PyPI packages, built from the same repo and required by the
@@ -62,10 +66,10 @@ says "unknown". Do not guess a source in a rule.
 
 ## Release checks (`.github/workflows/release.yml`, `scripts/check_data.py`)
 
-On a tag `*.*.*` (the owner creates it) or a manual dispatch: check out with `lfs: true`; `check_data.py tree`
-(every LFS file equals its pointer oid); fail unless the tag equals `poetry version -s`; `poetry build`;
-`check_data.py dist dist/*` (each file at most 90,000,000 bytes, no LFS pointer under `iAnnotateSV/data/`, LFS members
-hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden. The publish job runs on every
+On a tag `*.*.*` (the owner creates it) or a manual dispatch: check out without LFS and fill the LFS files with
+`scripts/data_from_image.sh` (rule 3); `check_data.py tree` (every LFS file equals its pointer oid); fail unless the
+tag equals `poetry version -s`; `poetry build`; `check_data.py dist dist/*` (each file at most 90,000,000 bytes, no
+LFS pointer under `iAnnotateSV/data/`, LFS members hash-equal); build the image from the wheel and `cmp` its `_Annotated.txt` with the golden. The publish job runs on every
 tag push `*.*.*`, or on a manual run with `publish: true` on a tag ref, and never from a branch. It logs in to GHCR and
 pushes the tested image first, then uploads to PyPI last, because PyPI refuses a second upload of one version. After
 it, the `github-release` job creates the GitHub Release with the version's `## vX.Y.Z` section of `CHANGES.md` as its

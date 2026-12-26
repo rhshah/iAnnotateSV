@@ -145,6 +145,7 @@ nav:
       - development/index.md
       - Git flow: development/git-flow.md
       - Testing: development/testing.md
+      - Benchmarks: benchmarks.md
       - Releases: development/releases.md
       - Writing docs: development/docs.md
   - Changelog: changelog.md

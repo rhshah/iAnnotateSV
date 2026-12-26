@@ -36,8 +36,9 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
 
 ## 3. Annotate one breakpoint directly
 
-`tests/support.py` provides `annotate(ref, chrom, pos, auto=True, strand=0, **kw)`, which calls
-`AnnotateEachBreakpoint(chrom, pos, strand, ref, auto, **kw)` and returns
+`tests/support.py` provides `annotate(ref, chrom, pos, auto=True, strand=0, **kw)`, which builds an `IntervalIndex`
+from `ref` (`IntervalIndex.from_table(ref, 'chrom', 'geneStart', 'geneEnd')`, as `main` does), calls
+`AnnotateEachBreakpoint(chrom, pos, strand, ref, index, auto, **kw)` and returns
 `(gene, transcript, site, zone, txstrand, intronnum, intronframe, row)` (`row`: the transcript's label in `ref`);
 `site(...)` returns the site text only, and
 `fusion(ref, chrom1, pos1, str1, chrom2, pos2, str2, **kw)` returns the fusion text for a pair. With the slices:

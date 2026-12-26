@@ -37,7 +37,8 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     genes that gets MSK wording or loses its facts; an intergenic site written as a c. position. The input's
     `SV_Type` column: a known type (any case) that loses to the read strands in `svtype` or the Note, or an unknown
     one (CNV) that raises instead of being inferred. Also the run-level messages (the MSK profile without `-c`, no
-    OncoKB token, the unknown SV types) missing or repeated."""
+    OncoKB token, the unknown SV types) missing or repeated. Also output rows reordered or dropped, a duplicated SV
+    collapsed into one, and a header-only input crashing or writing different files."""
     use_test_data(monkeypatch)
     run_cli(f'-r hg19 -i {EDGE_SVS} -ofp t -o {tmp_path}')
     out = read_tsv(tmp_path / 't_Annotated.txt')
@@ -52,3 +53,12 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
                                           'Note: The IDH2 rearrangement is a duplication of']
     for message in ['the MSK columns use auto-selected transcripts', 'no OncoKB token', "no known SV type for 1 of 3 SVs (values: 'CNV')"]:
         assert caplog.text.count(message) == 1
+    given = read_tsv(EDGE_SVS)
+    assert out[["chr1", "pos1", "chr2", "pos2"]].equals(given[["chr1", "pos1", "chr2", "pos2"]])
+    empty = tmp_path / "empty.txt"
+    empty.write_text("\t".join(["chr1", "pos1", "str1", "chr2", "pos2", "str2"]) + "\n")
+    with pytest.raises(SystemExit) as stop:
+        run_cli(f"-r hg19 -i {empty} -ofp e -o {tmp_path}")
+    assert stop.value.code is None
+    header = "\t".join(COLUMNS_1_3["functional", False] + oc.FACT + oc.PROFILE) + "\n"
+    assert (tmp_path / "e_functional.txt").read_text() == (tmp_path / "e_Annotated.txt").read_text() == header

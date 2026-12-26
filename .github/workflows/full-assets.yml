@@ -1,18 +1,12 @@
-# Full-assets tier: checks the data slices and goldens against the real LFS data.
-# Runs only when data, slices, goldens or their scripts change (or by hand). Not a required check.
-# Each run downloads the LFS data (about 220 MB after Task 5; GitHub Free includes 10 GiB a month).
+# Full-assets tier: checks the data slices and goldens against the real data.
+# Runs on a pull request that changes data, slices, goldens or their scripts, and by hand; not on the push that
+# merges it, which would check the same files again. Not a required check.
+# The LFS files come from the pinned release image (scripts/data_from_image.sh): only a file that changed after that
+# release is downloaded from Git LFS, whose free bandwidth (10 GiB a month) these runs used up in December 2026.
 name: Full assets
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "iAnnotateSV/data/**"
-      - "tests/fixtures/slices/**"
-      - "tests/fixtures/sv_annotator/oracle.tsv"
-      - "tests/fixtures/golden/**"
-      - "scripts/make_test_slices.py"
-      - "scripts/regen_golden.sh"
   pull_request:
     paths:
       - "iAnnotateSV/data/**"
@@ -21,6 +15,9 @@ on:
       - "tests/fixtures/golden/**"
       - "scripts/make_test_slices.py"
       - "scripts/regen_golden.sh"
+      - "scripts/data_from_image.sh"
+      - ".github/data-image.txt"
+      - ".github/workflows/full-assets.yml"
 
 permissions:
   contents: read
@@ -31,7 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          lfs: true
+          lfs: false
+      - name: LFS files from the pinned release image
+        run: bash scripts/data_from_image.sh
       - uses: actions/setup-python@v7
         with:
           python-version: "3.10"

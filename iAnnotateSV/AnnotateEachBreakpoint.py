@@ -28,7 +28,9 @@ def _edge_intron(position,k,exonStarts,exonEnds):
         return(k-1,position - int(exonEnds[k-1]),0)
     return None
 
-def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=False):
+def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJunction=False):
+    """Annotate one breakpoint on the transcripts of `df`; `txIndex` is
+    `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`."""
     #print "Annotating a coordinate:",position
     if(chromosome.startswith('chr')):
         chromosome = chromosome
@@ -36,16 +38,8 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
         chromosome = "chr" + chromosome
     if not re.match(r"(chr[1-9]$|chr1[0-9]$|chr2[0-2]$|chr[X|Y]$)", chromosome):
         raise ChrError(":".join([str(chromosome), str(position)]))
-    #Find all the chromosomes
-    idxList = df[df['chrom'] == chromosome].index.tolist()
-    transcriptIndex = []
     #Find all overlapping transcripts
-    for index in (idxList):
-        geneStart = df.iloc[index]['geneStart']
-        geneEnd = df.iloc[index]['geneEnd']
-        if((geneStart <= position) and (geneEnd >= position)):
-            #print position,geneStart,geneEnd
-            transcriptIndex.append(index)
+    transcriptIndex = txIndex.containing(chromosome, position).tolist()
     # row: the chosen transcript's label in df (the nearest one for an intergenic site), returned last
     geneName, transcript, desc, zone, strandDirection, intronnum, intronframe, row = (None,)*8
     if(transcriptIndex):
@@ -163,9 +157,10 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,autoSelect,rnaJunction=
             (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindAllTranscripts(coordData, df)
     #For Intergenic calls
     else:
-        if not idxList:
+        chromRows = txIndex.rows(chromosome).tolist()
+        if not chromRows:
             raise IntergenicError(":".join([str(chromosome), str(position)]))
-        (nearestIdx,side,dist) = _nearest_transcript(df.loc[idxList], position)
+        (nearestIdx,side,dist) = _nearest_transcript(df.loc[chromRows], position)
         geneName = df.loc[nearestIdx,'name2']
         strandDirection = df.loc[nearestIdx,'strand']
         transcript = df.loc[nearestIdx,'#name']

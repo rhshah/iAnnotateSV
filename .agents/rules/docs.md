@@ -65,6 +65,20 @@ pages under `docs/`. The guide for people, with the palette and one of each page
 - Writing: short sentences, present tense, one fact per sentence, no marketing words. Call an open defect a defect.
 - `mkdocs.yml` `exclude_docs` keeps `docs/superpowers/` (specs and plans) and `docs/includes/` off the site.
 
+## Specs and plans (`docs/superpowers/`)
+
+Decision record `2026-12-25-delete-finished-specs-and-plans.md`.
+
+- A spec and its plan stay in `docs/superpowers/` only while their work is in progress. The pull request that merges
+  a plan's last task into `develop` also deletes the plan, and the spec unless another open plan still argues from it.
+- The findings spec, `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`, is never deleted.
+  It holds the defect register (section 2), the output rule (section 4) and the open questions (section 6).
+- Before deleting, move what lasts: decisions to `.agents/memory/decisions/`, rules to `.agents/rules/`, user-facing
+  changes to `CHANGES.md` and the site. Then `git grep` the file name and reword every pointer that sends a reader to
+  the file for instructions. A "Sources" line that names the file as history may stay, and so may `.gitleaksignore`
+  entries for it: the scan covers commits that still hold the file.
+- Deleting does not unpublish. The repository is public, and its history keeps every deleted file.
+
 ## Commands (repo root)
 
 ```

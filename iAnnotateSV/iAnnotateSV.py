@@ -18,6 +18,7 @@ import AnnotateFactsAndProfile as afp
 import Cytoband
 import OncoKB
 import Profile
+from IntervalIndex import IntervalIndex
 from models import *
 import os
 import sys
@@ -264,8 +265,12 @@ def main(command=None):
             sys.exit()
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
+    try:  # a transcript span (promoter included) that int64 cannot hold exactly stops the run; 1.6.0 compared it as is
+        txIndex = IntervalIndex.from_table(NewRefDF, 'chrom', 'geneStart', 'geneEnd')
+    except ValueError as error:
+        raise SystemExit("iAnnotateSV: reference file has %s: %s" % (error, args.refFile))
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
-    annDF = processSV(svDF, NewRefDF, args, profile)
+    annDF = processSV(svDF, NewRefDF, txIndex, args, profile)
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -290,9 +295,9 @@ chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets
 '''
 
 
-def annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx):
+def annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx):
     try:
-        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, args.autoSelect, rnaJunction=args.rna)
+        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, txIndex, args.autoSelect, rnaJunction=args.rna)
     except (IntergenicError, ChrError) as e:
         logger.info("iAnnotateSV: " + str(e))
         return(None)
@@ -336,7 +341,7 @@ append the fact and profile columns (AnnotateFactsAndProfile.run) computed on th
 '''
 
 
-def processSV(svDF, refDF, args, profile):
+def processSV(svDF, refDF, txIndex, args, profile):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
     # Read Canonical Transcript if the file is given in the cmdline
@@ -349,7 +354,34 @@ def processSV(svDF, refDF, args, profile):
             if not {'id1', 'id2'} <= set(svDF.columns):
                 logger.critical("iAnnotateSV: breakpoint transcript file given but the SV file has no id1/id2 columns")
                 sys.exit(1)
+    rows = []  # one per SV, in input order; the table is built once from them
+    sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
+    for count, row in svDF.iterrows():
+        chr1 = str(row.loc['chr1'])
+        chr2 = str(row.loc['chr2'])
+        pos1 = int(row.loc['pos1'])
+        pos2 = int(row.loc['pos2'])
+        str1 = int(row.loc['str1'])
+        str2 = int(row.loc['str2'])
+        bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
+        bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
+        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, txIndex, args, ctDict, bkpTx1)
+        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, txIndex, args, ctDict, bkpTx2)
+        sites[count] = (ann1, ann2)
+        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
+        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]
+        fusionFunction = "-"
+        if ann1 and ann2:
+            ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
+            ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
+            fusionFunction = pf.PredictFunctionForSV(
+                ann1S, ann2S, isoformBody1=zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
+                isoformBody2=zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
+        rows.append([chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2, site2,
+                     fusionFunction])
     annDF = pd.DataFrame(
+        rows,
+        index=svDF.index,
         columns=[
             'chr1',
             'pos1',
@@ -363,35 +395,8 @@ def processSV(svDF, refDF, args, profile):
             'gene2',
             'transcript2',
             'site2',
-            'fusion'])
-    sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
-    for count, row in svDF.iterrows():
-        chr1 = str(row.loc['chr1'])
-        chr2 = str(row.loc['chr2'])
-        pos1 = int(row.loc['pos1'])
-        pos2 = int(row.loc['pos2'])
-        str1 = int(row.loc['str1'])
-        str2 = int(row.loc['str2'])
-        bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
-        bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
-        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, args, ctDict, bkpTx1)
-        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, args, ctDict, bkpTx2)
-        sites[count] = (ann1, ann2)
-        (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
-        (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]
-        fusionFunction = "-"
-        if ann1 and ann2:
-            ann1S = pd.Series([gene1, transcript1, site1, zone1, strand1, str1, intronnum1, intronframe1], index=['gene1', 'transcript1', 'site1', 'zone1', 'txstrand1', 'readstrand1', 'intronnum1', 'intronframe1'])
-            ann2S = pd.Series([gene2, transcript2, site2, zone2, strand2, str2, intronnum2, intronframe2], index=['gene2', 'transcript2', 'site2', 'zone2', 'txstrand2', 'readstrand2', 'intronnum2', 'intronframe2'])
-            fusionFunction = pf.PredictFunctionForSV(
-                ann1S, ann2S, isoformBody1=zone1 == 5 and geneBodyHolds(refDF, ann1[7], pos1),
-                isoformBody2=zone2 == 5 and geneBodyHolds(refDF, ann2[7], pos2))
-        annDF.loc[
-            count,
-            ['chr1', 'pos1', 'str1', 'chr2', 'pos2', 'str2', 'gene1', 'transcript1', 'site1',
-             'gene2', 'transcript2', 'site2', 'fusion']] = [
-            chr1, pos1, str1, chr2, pos2, str2, gene1, transcript1, site1, gene2, transcript2,
-            site2, fusionFunction]
+            'fusion'],
+        dtype=object)
     if(args.canonicalTranscripts):
         annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
                         args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)

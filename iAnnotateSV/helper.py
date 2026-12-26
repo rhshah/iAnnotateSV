@@ -93,6 +93,19 @@ def StripChr(chrom):
     return str(chrom).removeprefix('chr')
 
 '''
+Look up both breakpoints of an SV row in a reader's (IntervalIndex, labels) pair (repeats, DGV). Returns
+((site1 labels, site2 labels), absent): the labels of the rows whose interval holds the breakpoint, in file order,
+and the breakpoint chromosomes (without 'chr') that have no row, once per breakpoint, for the caller's log line.
+'''
+
+
+def BreakpointLabels(intervals, sv):
+    index, labels = intervals
+    breakpoints = [(StripChr(sv.loc['chr1']), int(sv.loc['pos1'])), (StripChr(sv.loc['chr2']), int(sv.loc['pos2']))]
+    sites = tuple([labels[row] for row in index.containing(chrom, pos).tolist()] for chrom, pos in breakpoints)
+    return sites, [chrom for chrom, _ in breakpoints if len(index.rows(chrom)) == 0]
+
+'''
 Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
 ('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
 A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message

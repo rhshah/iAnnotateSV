@@ -1,5 +1,7 @@
 """Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, and a build that lacks the
 hg19-only data files."""
+import re
+
 import pytest
 from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
 
@@ -11,10 +13,11 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
     the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
     facts found the transcript again by name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
     upstream of a + transcript is its promoter, one base further is not, and -d 0 turns promoters off) and a negative
-    or fractional -d accepted instead of stopping the run. The D19 runs (-c lists EML4's ENST00000406175, and the
-    breakpoint is in its promoter) catch a 5' side dropped from the fusion although another EML4 isoform holds the
-    breakpoint in its body, or kept when the only such rows are on another chromosome or strand, or there is none
-    (second SV). The next run catches the same MT crash in a `-c` run (D6),
+    or fractional -d accepted instead of stopping the run. The next run catches a -rf table with a txEnd past int64's
+    range read as a wrapped number instead of stopping with a message naming the file. The D19 runs (-c lists EML4's
+    ENST00000406175, and the breakpoint is in its promoter) catch a 5' side dropped from the fusion although another
+    EML4 isoform holds the breakpoint in its body, or kept when the only such rows are on another chromosome or
+    strand, or there is none (second SV). The next run catches the same MT crash in a `-c` run (D6),
     a versioned transcript id in a breakpoint file not matching (Review Focus 1), and an id missing from that file
     falling back with no warning naming it. The next (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
     crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
@@ -45,6 +48,10 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
         with pytest.raises(SystemExit):
             run_cli(f"-r hg38 -rf {MINI_TABLE} -i {tmp_path / 'up.txt'} -d {bad} -ofp bad -o {tmp_path}")
     assert not list(tmp_path.glob('bad_*'))
+    huge = MINI_TABLE.read_text().replace('\t182695\t184174\t', '\t182695\t10000000000000000000\t')  # a uint64 txEnd
+    (tmp_path / 'huge.txt').write_text(huge)
+    with pytest.raises(SystemExit, match=re.escape(str(tmp_path / 'huge.txt'))):
+        run_cli(f"-r hg38 -rf {tmp_path / 'huge.txt'} -i {tmp_path / 'up.txt'} -ofp huge -o {tmp_path} --no-external")
     (tmp_path / 'eml4.txt').write_text('Gene\tTranscripts\nEML4\tENST00000406175\n')
     (tmp_path / 'p.sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n'
                                        '2\t42284923\t0\t2\t29223529\t0\n2\t42169253\t0\t2\t29223529\t0\n')

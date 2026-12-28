@@ -691,7 +691,8 @@ Two of the four manifests, as they would read:
     all 5,298,130 rows are UCSC rows with the same values, and neither file has a header line. UCSC's table has
     183,211 more rows, all on sequences it added to hg19 later: 147,074 on `_fix` patches, 36,132 on `_alt`
     sequences and 5 on `chrMT`.
-  - Starts are UCSC's `genoStart`, which is 0-based; how the reader treats them is D20 (findings spec).
+  - Starts are UCSC's `genoStart`, which is 0-based, and stay so in the file; the reader adds 1 to each (D20, fixed
+    in 1.6.2).
   - The builder writes roadmap L4's compact hg19 file and the hg38 file in this format; `docs/guides/external.md` and
     `iAnnotateSV/data/README.md` describe it.
 

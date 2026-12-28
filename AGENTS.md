@@ -25,8 +25,9 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
    Details: `output-contract.md`.
 2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
    **0-based in the file** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based); `main` converts the starts with
-   `helper.ToOneBased` at load (D3, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
-   again by hand. Details: `coordinates-and-sites.md`.
+   `helper.ToOneBased` at load (D3, fixed in 1.4.0). Repeat (`-rr`) starts are 0-based too; `ReadRepeatFile` adds 1
+   (D20, fixed in 1.6.2). So in code every interval is 1-based closed. Never convert again by hand.
+   Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.

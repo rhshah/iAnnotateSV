@@ -16,7 +16,8 @@ def _sv(chr1, pos1, chr2, pos2):
 def test_external_lookups_keep_file_order(tmp_path, caplog):
     """Hits listed in file order even when their starts are not; a repeat file's first line skipped when it is a
     header, whatever its width, and read when it is data (D13, fixed in 1.6.2: the hg19 file's first line, AluSp, alone
-    in a file); empty and space-only lines skipped, in a CRLF file with no last line end; every field after the end
+    in a file); repeat starts read as 0-based, so the base the file gives as AluSp's start is outside it and the next
+    base inside (D20, fixed in 1.6.2); empty and space-only lines skipped, in a CRLF file with no last line end; every field after the end
     column in the repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (lines of
     different widths, even when their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range; its first line checked like the rest) stops the run with a message
     naming the file, and so does a DGV file with an end past int64's range; a census gene listed twice, both genes the
@@ -34,7 +35,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     assert "Chromosome 3 is not there in the repeat dictionary" in caplog.text
     (tmp_path / "one.tsv").write_text("1\t16777160\t16777470\tAluSp\t2147\t+\n")  # the hg19 file's first line
     one = afr.ReadRepeatFile(str(tmp_path / "one.tsv"), False)
-    assert afr.AnnotateRepeatRegion(False, 0, _sv("1", 16777200, "2", 5), one) == (["AluSp-2147-+"], [])
+    assert afr.AnnotateRepeatRegion(False, 0, _sv("1", 16777161, "1", 16777160), one) == (["AluSp-2147-+"], [])
     malformed = {"short.tsv": b"chrom\tstart\tend\n1\t5\t9\tA\t1\t+\n1\t1\t5\tB\n",  # widths of the lines after it
                  "first.tsv": b"1\t5\t9\tA\t1\t+\n1\t1\t5\tB\t1\n",  # no header: the first line's width counts (D13)
                  "cancel.tsv": b"1\t5\t9\tA\t1\t+\n1\t15\t25\tL2\n1\t12\t30\tMIR\t7\t-\tE1\tE2\n",  # 15 tabs, 3 x 5

@@ -65,7 +65,7 @@ Done in 1.6.1 (`docs/benchmarks.md`).
 **Files:** create `scripts/build_hg38_repeat.py`, `scripts/build_hg38_dgv.py`, `scripts/build_hg38_uniprot.py`; add `iAnnotateSV/data/repeat_region/hg38_repeatRegion.tsv`, `iAnnotateSV/data/database_of_genomic_variants/hg38_DGv_Annotation.tsv`, `iAnnotateSV/data/UcscUniprotdomainInfo/hg38.uniprot.spAnnot.table.txt` (all LFS) and their `iAnnotateSV/data/README.md` entries; when the size check fails: create `packages/iannotatesv-data-hg19/` and `packages/iannotatesv-data-hg38/` and modify `pyproject.toml`, `.gitattributes`, `.github/workflows/release.yml`, `Dockerfile`, `scripts/check_data.py`.
 
 **Data (sources to confirm in L4's plan, each built into the hg19 file's exact format and coordinate convention):**
-- Repeats: UCSC hg38 RepeatMasker (`rmsk`: `genoName genoStart genoEnd repName swScore strand`). First compare 100 hg19 rows with UCSC hg19 `rmsk` to fix the start convention the hg19 file uses.
+- Repeats: UCSC hg38 RepeatMasker (`rmsk`: `genoName genoStart genoEnd repName swScore strand`). The hg19 file is UCSC's hg19 `rmsk` cut to these columns, starts 0-based (checked row for row 2026-12-28; the reader adds 1 since 1.6.2, D20), so the hg38 file keeps UCSC's starts as they are.
 - DGV: the hg19 file's header matches UCSC's DGV track tables; confirm which hg19 table it came from (row count 202,430), take the same table on hg38, and slim it with `scripts/slim_dgv.py`.
 - UniProt domains: the UCSC hg38 UniProt track's domain annotations, in the hg19 `spAnnot` columns (`#chrom chromStart chromEnd name … uniProtId pmids`).
 

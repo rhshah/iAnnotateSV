@@ -1,6 +1,7 @@
 # Coordinates
 
-Input positions are 1-based. In the transcript table, the starts are 0-based and the ends are 1-based.
+Input positions are 1-based. In the transcript table and the repeat file, the starts are 0-based and the ends are
+1-based.
 
 <figure class="sv-figure" markdown>
 ![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](../assets/figures/coordinate-ruler.svg)
@@ -38,6 +39,16 @@ reads the table. The function marks the table it converted, so a second call cha
 
     Code that reads the table after `main` already sees 1-based starts. A second +1 shifts every start by one more
     base.
+
+## Repeat file starts
+
+The repeat file (`-rr`) follows UCSC's `rmsk` table, which the bundled hg19 file comes from: each start is 0-based and
+each end is 1-based. `ReadRepeatFile` adds 1 to every start as it reads the file, so a repeat is 1-based and closed,
+like a transcript. The bundled file's first line, `1 16777160 16777470 AluSp 2147 +`, is the repeat at bases
+16,777,161 to 16,777,470: a breakpoint at 16777160 is outside it, one at 16777161 inside.
+
+A custom repeat file needs 0-based starts too. Before 1.6.2 the starts were used as they were, so the base before
+every repeat was reported inside it (D20).
 
 ## The exon test
 

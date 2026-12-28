@@ -90,7 +90,9 @@ def ReadRepeatFile(filename, verbose):
     Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`);
     1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported
     (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose
-    'chr'; starts and ends are the file's values.
+    'chr'. Starts are 0-based in the file, as in UCSC's `rmsk` table, so each gets 1 added and every repeat is 1-based
+    closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the
+    base before each repeat was reported inside it (D20, fixed in 1.6.2).
 
     A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was.
     A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a
@@ -126,7 +128,7 @@ def ReadRepeatFile(filename, verbose):
     with open(filename) as handle:
         names = pd.read_csv(handle, usecols=[0, *range(3, width)], dtype='category', **options)
     try:  # pandas reads a value in [2**63, 2**64) as uint64 even with dtype='int64'
-        repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1], bounds[2])
+        repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1] + 1, bounds[2])
     except ValueError as error:
         raise SystemExit("iAnnotateSV: repeat file has %s: %s" % (error, filename))
     return repeats, RepeatLabels([names[column] for column in names.columns[1:]])

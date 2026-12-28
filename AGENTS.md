@@ -90,7 +90,8 @@ If a test or golden fails, fix the code, never the test or the golden.
   shifts every start again).
 - `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
   (spec section 3, decision 7).
-- The repeat reader skips the file's first row (D13).
+- The hg19 repeat file has no header line: its first line is a repeat. The reader skips the first line only when
+  `FirstLineIsHeader` says it is a header (D13, fixed in 1.6.2).
 - The repeat columns are named `repName-repClass-repFamily` but hold `repName-score-strand` (spec section 2, "kept as is").
 - An LFS pointer file gets annotated as if it were data (D12); `DataPath` refuses it.
 - Never run a full `git lfs pull`.

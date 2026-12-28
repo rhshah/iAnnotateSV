@@ -604,7 +604,7 @@ Two of the four manifests, as they would read:
 | 1.6.0 | the sv_annotator merge (#79), cut now from `develop` at 80d786b | outside this spec |
 | 1.6.x, 1.7.x, ... | fixes to a released version, only if needed | patch: fixes only; output unchanged, or changed only by a listed defect fix |
 | 1.6.1 | the interval index (step 1, its spec deleted when done; amended 2026-12-25, it replaces the polars port) | patch: it fixes how the code scales; no output change, no new option, no new dependency |
-| 1.6.2 | the D13 fix | patch: a listed defect; its golden diff names D13 |
+| 1.6.2 | the D13 fix | patch: a listed defect; no golden row changes, as no golden SV falls in that repeat |
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
 | 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |

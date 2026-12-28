@@ -20,6 +20,10 @@ also adds two kinase-domain columns from a UniProt file, right after `site1` and
   pointer.
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the
   [Changelog](../changelog.md) lists what counts as malformed.
+- A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields
+  or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a
+  repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of
+  the hg19 file, AluSp at chr1:16,777,160-16,777,470, was never reported (D13).
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before
   1.6.0, `chr` left these columns empty (D15, [Input](../reference/input.md#columns)).
 

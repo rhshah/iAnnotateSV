@@ -25,8 +25,10 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
    Details: `output-contract.md`.
 2. **Coordinates.** Input positions are 1-based. genePred `txStart`, `cdsStart` and every `exonStarts` value are
    **0-based in the file** (`txEnd`, `cdsEnd`, `exonEnds` are 1-based); `main` converts the starts with
-   `helper.ToOneBased` at load (D3, fixed in 1.4.0), so in code every interval is 1-based closed. Never convert
-   again by hand. Details: `coordinates-and-sites.md`.
+   `helper.ToOneBased` at load (D3, fixed in 1.4.0). Repeat (`-rr`) and DGV (`-dgv`) starts are 0-based too;
+   `ReadRepeatFile` and `ReadDGvFile` add 1 (D20, D21, fixed in 1.6.2). So in code every interval is 1-based closed.
+   Never convert again by hand.
+   Details: `coordinates-and-sites.md`.
 3. **Read strands.** `str1`/`str2` are read directions: 0 = top/plus/reference, 1 = bottom/minus
    (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
@@ -39,8 +41,8 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
 8. **Data.** Never run a full `git lfs pull`; use `git lfs pull --include <path>`. Only files of 1 MB or more go in
    LFS, listed by path in `.gitattributes`. Data never moves out of the repo (decided 2026-12-19). Every file in
    `dist/` is at most 90,000,000 bytes. Details: `data-and-lfs.md`.
-9. **Tests are lean.** Rows in tables, four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`.
-   Details: `testing.md`.
+9. **Tests are lean.** One test per behavior, not per input, each proved by a break only it catches; rows in tables,
+   four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`. Details: `testing.md`.
 10. **Git (git flow).** Branch off `develop`; PR to `develop`. Releases go `release/X.Y.Z` → `master`, hotfixes
     `hotfix/X.Y.Z` → `master`; then `master` merges back into `develop`. Never push to `master`/`develop`; never
     create tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`.
@@ -90,7 +92,8 @@ If a test or golden fails, fix the code, never the test or the golden.
   shifts every start again).
 - `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
   (spec section 3, decision 7).
-- The repeat reader skips the file's first row (D13).
+- The hg19 repeat file has no header line: its first line is a repeat. The reader skips the first line only when
+  `FirstLineIsHeader` says it is a header (D13, fixed in 1.6.2).
 - The repeat columns are named `repName-repClass-repFamily` but hold `repName-score-strand` (spec section 2, "kept as is").
 - An LFS pointer file gets annotated as if it were data (D12); `DataPath` refuses it.
 - Never run a full `git lfs pull`.

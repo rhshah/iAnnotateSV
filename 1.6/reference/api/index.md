@@ -37,7 +37,7 @@ main(command=None)
 ### annotateBreakpoint
 
 ```python
-annotateBreakpoint(chrom, pos, readStrand, refDF, args, ctDict, bkpTx)
+annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx)
 ```
 
 ### breakpointTranscript
@@ -55,7 +55,7 @@ geneBodyHolds(refDF, label, pos)
 ### processSV
 
 ```python
-processSV(svDF, refDF, args, profile)
+processSV(svDF, refDF, txIndex, args, profile)
 ```
 
 ## helper
@@ -112,6 +112,12 @@ StripVersion(transcript)
 StripChr(chrom)
 ```
 
+### BreakpointLabels
+
+```python
+BreakpointLabels(intervals, sv)
+```
+
 ### ReadCanonicalFile
 
 ```python
@@ -136,6 +142,60 @@ ExtendPromoterRegion(df, distance)
 bp2str(b, decimal_places)
 ```
 
+## IntervalIndex
+
+A sorted per-chromosome index of a table's intervals, built once per run, so that a lookup does not scan the table.
+
+Intervals are closed on both ends and no coordinate is converted. Every lookup returns row numbers (positions in the table) in ascending order, so callers see hits in table order. Chromosome names are compared as given. A row with a missing start or end (NaN, None) has no interval: no position lookup returns it, but `rows` still lists it. Every other start and end must be a whole number in int64's range, or building the index raises ValueError (`as_int64`).
+
+### IntervalIndex
+
+The rows of a table, grouped by chromosome and sorted by interval start.
+
+#### from\_table
+
+```python
+from_table(table, chrom, start, end)
+```
+
+Index the columns `chrom`, `start` and `end` of a DataFrame.
+
+Raises `ValueError` when the table's index is not 0..n-1, because a row number would then not be a row label.
+
+#### rows
+
+```python
+rows(chrom)
+```
+
+Every row on `chrom`, with or without an interval, as a read-only array that the index holds (no copy per call).
+
+#### containing
+
+```python
+containing(chrom, pos)
+```
+
+Rows on `chrom` with start \<= `pos` \<= end.
+
+#### within
+
+```python
+within(chrom, lo, hi)
+```
+
+Rows on `chrom` that lie inside `lo`..`hi`: `lo` \<= start and end \<= `hi`.
+
+### as\_int64
+
+```python
+as_int64(values)
+```
+
+Return `values` as an int64 array, with no copy when they are int64 already.
+
+Raises `ValueError` naming the first value that is not a whole number in int64's range, where a plain cast would wrap a uint64 above 2\*\*63 - 1 to a negative number, turn a float outside the range into a wrong one, cut a fraction, or raise OverflowError for a larger Python int. NaN is not a whole number.
+
 ## AnnotateEachBreakpoint
 
 Created on Dec 29, 2014
@@ -145,8 +205,10 @@ Created on Dec 29, 2014
 ### AnnotateEachBreakpoint
 
 ```python
-AnnotateEachBreakpoint(chromosome, position, strand, df, autoSelect, rnaJunction=False)
+AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False)
 ```
+
+Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`.
 
 ## FindTranscript
 
@@ -274,6 +336,48 @@ PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False)
 
 Created on 01/09/2018 @Ronak Shah
 
+### KinaseLookup
+
+Bases: `NamedTuple`
+
+What each breakpoint's lookup needs from the transcript and UniProt tables, built once per run.
+
+#### names
+
+```python
+names: dict[str, list[int]]
+```
+
+#### domains
+
+```python
+domains: IntervalIndex
+```
+
+#### isDomain
+
+```python
+isDomain: np.ndarray
+```
+
+### kinaseLookup
+
+```python
+kinaseLookup(refDF, upDF)
+```
+
+Build the KinaseLookup of a transcript table (names already stripped) and a UniProt table, both indexed 0..n-1.
+
+### checkDomainTable
+
+```python
+checkDomainTable(upDF, upPath)
+```
+
+Stop with SystemExit naming `upPath` when the UniProt table lacks a column the lookup reads, has a start or end that is not a whole number in int64's range (an empty cell is allowed), or has a row whose chromStart is greater than its chromEnd.
+
+This stops at the start of the run, where 1.6.0 completed a run whose lookups never reached the bad column, compared a fractional or out-of-range coordinate as it was, and counted an inverted row for a transcript when txStart \<= chromStart and chromEnd \<= txEnd, even one that starts past txEnd, which the index would miss.
+
 ### run
 
 ```python
@@ -291,20 +395,22 @@ Gene mode: the -c list, then the all-canonical list. Breakpoint mode: the transc
 ### processData
 
 ```python
-processData(chrom, transcript, refDF, upDF)
+processData(chrom, transcript, refDF, upDF, lookup)
 ```
+
+The UniProt domain rows inside a transcript, as `(rows, max_len, min_len)`; three Nones without a transcript row.
+
+A name with several rows takes the first on `chrom`; a name with one row takes it whatever its chromosome. A UniProt row counts when it starts and ends inside txStart-txEnd.
 
 ### getKinaseInfo
 
 ```python
-getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF)
+getKinaseInfo(chrom, pos, gene, egene1, egene2, transcript, refDF, upDF, lookup)
 ```
 
-### getValueOrDefault
+The kinase-domain text of one breakpoint of a fusion `egene1`:`egene2`, or None when there is nothing to say.
 
-```python
-getValueOrDefault(value, index, default=None)
-```
+The domains are those `processData` finds; the strand is that of the name's first row in the transcript table.
 
 ## AnnotateFactsAndProfile
 
@@ -828,17 +934,41 @@ ReadSVFile(args)
 
 Created on 12/23/2015 @Ronak Shah
 
+### RepeatLabels
+
+Repeat labels by row: label i joins row i's fields after the end column with '-'.
+
+The fields are kept as category codes, so a label costs a few bytes until a hit asks for its text.
+
+### DataLineTabs
+
+```python
+DataLineTabs(filename)
+```
+
+Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+
+A NUL byte anywhere in the file stops the run: pandas would end the field at it.
+
 ### ReadRepeatFile
 
 ```python
 ReadRepeatFile(filename, verbose)
 ```
 
+Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the first line, gives an empty index.
+
+Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
+
+A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
+
 ### AnnotateRepeatRegion
 
 ```python
-AnnotateRepeatRegion(verbose, count, sv, rrDict)
+AnnotateRepeatRegion(verbose, count, sv, repeats)
 ```
+
+Labels of the repeats holding each breakpoint, in file order: (site1 labels, site2 labels).
 
 ## AnnotateForDGv
 
@@ -870,28 +1000,48 @@ Positions of DGV\_COLUMNS in the header line, or the UCSC positions (with a warn
 ReadDGvFile(filename, verbose)
 ```
 
-Return {chromosome without 'chr': \[(chromStart, chromEnd, name, varType), ...\]} in file order.
+Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
+
+Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
 
 ### AnnotateDGv
 
 ```python
-AnnotateDGv(verbose, count, sv, dgvDict)
+AnnotateDGv(verbose, count, sv, dgv)
 ```
+
+Labels of the DGV rows holding each breakpoint, in file order: (site1 labels, site2 labels).
 
 ## AnnotateForCosmic
 
 Created on 12/23/2015 @Ronak Shah
 
+### ReadCosmicCensusFile
+
+```python
+ReadCosmicCensusFile(filename)
+```
+
 ### AnnotateFromCosmicCensusFile
 
 ```python
-AnnotateFromCosmicCensusFile(filename, verbose, count, sv)
+AnnotateFromCosmicCensusFile(census, verbose, count, sv)
 ```
+
+### ReadCosmicFusionCountsFile
+
+```python
+ReadCosmicFusionCountsFile(filename)
+```
+
+Return each Gene1-Gene2 and Gene2-Gene1 string mapped to the (row number, Counts) of the first row that forms it.
+
+A file without a Gene1, Gene2 or Counts column stops the run, where 1.6.0 failed for a missing Gene1 or Gene2 only when an SV was looked up, and for a missing Counts only when an SV hit a row. A header-only file with the three columns gives an empty result, so every SV gets None, where 1.6.0 raised UnboundLocalError.
 
 ### AnnotateFromCosmicFusionCountsFile
 
 ```python
-AnnotateFromCosmicFusionCountsFile(filename, verbose, count, sv)
+AnnotateFromCosmicFusionCountsFile(counts, verbose, count, sv)
 ```
 
 ## models

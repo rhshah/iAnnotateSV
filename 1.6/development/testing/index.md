@@ -30,7 +30,7 @@ CI also runs these:
 - A secrets scan, on every push and pull request to `develop` or `master`.
 - The docs sync check, `scripts/docs_sync.py --check`, in the `test` job on Python 3.10.
 - The strict docs build, on every pull request to `develop` or `master`.
-- The full-assets workflow, on a change to the data, the slices, the goldens or their scripts. It downloads the LFS data. It is not a required check.
+- The full-assets workflow, on a pull request that changes the data, the slices, the goldens or their scripts. It takes the LFS files from the last release's image on GHCR, and downloads from Git LFS only the files that changed since that release. It is not a required check.
 
 ## Kinds of test
 

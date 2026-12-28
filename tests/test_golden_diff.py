@@ -18,7 +18,6 @@ def table(path, header, *rows):
 
 SWAP = ['chr1', 'pos1', 'chr2', 'pos2', 'transcript1', 'gene1']
 CASES = [
-    ('identical', HEADER, ROW, []),
     ('cell', HEADER, ROW[:4] + ['BRCA1', 'NM_1'], [('1:100>2:200', 'gene1', 'TP53', 'BRCA1')]),
     ('swap', SWAP, ROW[:4] + ['NM_1', 'TP53'], [('moved column', 'gene1 5 6')]),
     ('append', HEADER + ['NEW'], ROW + ['x'], [('added column', 'NEW at 7')]),

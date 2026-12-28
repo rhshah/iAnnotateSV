@@ -13,23 +13,29 @@ def test_output_columns(profile, canonical, tmp_path, monkeypatch, caplog):
     section 4, output rule), or a profile column written with `--profile none`. Also D15: the same SVs written `chr7`
     instead of `7` must give the same cells (chr1/chr2 echo the input as written) and the same warnings; the repeat
     and DGV lookups missed a prefixed chromosome, so their four columns came out empty with one warning per
-    breakpoint."""
+    breakpoint. The `chr` run is made once, with the msk profile: the other profile adds no break to it (testing.md
+    rule 1)."""
     use_test_data(monkeypatch)
     c = f' -c {canonical}' if canonical else ''
-    svs = read_tsv(TEST_DATA)
-    svs[['chr1', 'chr2']] = 'chr' + svs[['chr1', 'chr2']]
-    svs.to_csv(tmp_path / 'chr.txt', sep='\t', index=False)
+    runs = [('t', TEST_DATA)]
+    if profile == 'msk':
+        svs = read_tsv(TEST_DATA)
+        svs[['chr1', 'chr2']] = 'chr' + svs[['chr1', 'chr2']]
+        svs.to_csv(tmp_path / 'chr.txt', sep='\t', index=False)
+        runs.append(('p', tmp_path / 'chr.txt'))
     warnings = {}
-    for prefix, path in [('t', TEST_DATA), ('p', tmp_path / 'chr.txt')]:
+    for prefix, path in runs:
         caplog.clear()
         run_cli(f'-r hg19 -i {path}{c} -ofp {prefix} -o {tmp_path} --profile {profile}')
         warnings[prefix] = [r.getMessage() for r in caplog.records if r.levelname == 'WARNING']
     new = oc.FACT + (oc.PROFILE if profile == 'msk' else [])
     for kind, f in [('functional', 'functional.txt'), ('annotated', 'Annotated.txt')]:
-        out, prefixed = read_tsv(tmp_path / f't_{f}'), read_tsv(tmp_path / f'p_{f}')
+        out = read_tsv(tmp_path / f't_{f}')
         assert list(out.columns) == COLUMNS_1_3[kind, canonical is not None] + new
-        pd.testing.assert_frame_equal(prefixed, out.assign(chr1='chr' + out.chr1, chr2='chr' + out.chr2))
-    assert warnings['p'] == warnings['t']
+        if 'p' in warnings:
+            pd.testing.assert_frame_equal(read_tsv(tmp_path / f'p_{f}'),
+                                          out.assign(chr1='chr' + out.chr1, chr2='chr' + out.chr2))
+    assert warnings.get('p', warnings['t']) == warnings['t']
 
 
 def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):

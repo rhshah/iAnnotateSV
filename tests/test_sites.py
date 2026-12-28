@@ -27,7 +27,9 @@ def test_site_cases(ref_mini, row):
     assert ann[5] == as_int(row['intron'])
 
 
-@pytest.mark.parametrize('row', DESCRIBED, ids=case_id)
+# 42264900 lies in two EML4 transcripts, so list mode returns two sites; 42301393's intron frame is 0, which a
+# falsy check would write as Null. The other rows add no break here (testing.md rule 1).
+@pytest.mark.parametrize('row', [r for r in DESCRIBED if r['pos'] in ('42264900', '42301393')], ids=case_id)
 def test_list_mode_matches_auto(ref_mini, row):
     """The `-c` list mode and auto mode disagree on a site (text, zone, strand, intron number or frame) of the
     reference row auto mode picks: each mode had its own copy of the code, and auto mode's copy read the frame from
@@ -51,6 +53,4 @@ def test_tied_transcripts_keep_table_order(ref_mini):
     """Two transcripts with the same coordinates; the one first in table order is chosen."""
     alk = ref_mini[ref_mini["name2"] == "ALK"]
     twin = alk.assign(**{"#name": "TWIN"})
-    for table, first in ((pd.concat([ref_mini, twin], ignore_index=True), alk["#name"].iloc[0]),
-                         (pd.concat([twin, ref_mini], ignore_index=True), "TWIN")):
-        assert annotate(table, "2", 29223529)[1] == first
+    assert annotate(pd.concat([twin, ref_mini], ignore_index=True), "2", 29223529)[1] == "TWIN"

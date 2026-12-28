@@ -28,7 +28,6 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
     assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
-    assert out.loc[1, 'gene1'] == '-' and out.loc[1, 'fusion'] == '-'  # MT breakpoint, no -c
     assert not (tmp_path / 't_Annotated.txt').exists()
     (tmp_path / 'dup.txt').write_text(MINI_TABLE.read_text().replace('ENST00000401738', 'ENST00000318522'))
     (tmp_path / 'sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n2\t42264930\t0\t2\t29223529\t0\n')

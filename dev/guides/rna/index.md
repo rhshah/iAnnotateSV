@@ -51,9 +51,8 @@ The tests check the site and fusion texts of this SV on three Ensembl hg38 trans
 
 ```text
 chrom   pos rna match   expected    intron  why
-2   42295516    1   exact   Junction of EML4(+): after exon 13  13  D2
-2   29223528    1   exact   Junction of ALK(-): before exon 20  19  D2; D18: a junction on a - transcript faces intron 19
-2   42295516    0   exact   Exon 13 of EML4(+)      guard: DNA mode
+2   42166352    0   exact   IGR: 3Kb before EML4(+)     D17: -d + 1 bases upstream of a + transcript
+2   29921587    0   exact   Promoter of ALK(-):1bp from tx start        D17: upstream of a - transcript
 ```
 
 The rows of `tests/cases/fusions.tsv`:
@@ -61,7 +60,7 @@ The rows of `tests/cases/fusions.tsv`:
 ```text
 chrom1  pos1    str1    chrom2  pos2    str2    rna expected    why
 2   42295516    0   2   29223528    0   1   Protein Fusion: in frame  {EML4:ALK}    D2
-2   42295516    0   2   29223528    0   0   Protein Fusion: mid-exon  {EML4:ALK}    guard: DNA mode
+2   29921587    1   2   42295517    1   0   -   D19: an ALK(-) promoter with str 1 (5' side) is no fusion partner
 ```
 
 With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons, and the fusion is `mid-exon`.

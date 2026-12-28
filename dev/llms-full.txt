@@ -696,9 +696,8 @@ The tests check the site and fusion texts of this SV on three Ensembl hg38 trans
 
 ```text
 chrom   pos rna match   expected    intron  why
-2   42295516    1   exact   Junction of EML4(+): after exon 13  13  D2
-2   29223528    1   exact   Junction of ALK(-): before exon 20  19  D2; D18: a junction on a - transcript faces intron 19
-2   42295516    0   exact   Exon 13 of EML4(+)      guard: DNA mode
+2   42166352    0   exact   IGR: 3Kb before EML4(+)     D17: -d + 1 bases upstream of a + transcript
+2   29921587    0   exact   Promoter of ALK(-):1bp from tx start        D17: upstream of a - transcript
 ```
 
 The rows of `tests/cases/fusions.tsv`:
@@ -706,7 +705,7 @@ The rows of `tests/cases/fusions.tsv`:
 ```text
 chrom1  pos1    str1    chrom2  pos2    str2    rna expected    why
 2   42295516    0   2   29223528    0   1   Protein Fusion: in frame  {EML4:ALK}    D2
-2   42295516    0   2   29223528    0   0   Protein Fusion: mid-exon  {EML4:ALK}    guard: DNA mode
+2   29921587    1   2   42295517    1   0   -   D19: an ALK(-) promoter with str 1 (5' side) is no fusion partner
 ```
 
 With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons, and the fusion is `mid-exon`.
@@ -3573,6 +3572,8 @@ RS:Faster runs: transcript, repeat, DGV and kinase-domain lookups go through a s
 ## Unreleased
 
 RS:The first repeat of the hg19 repeat file is now reported (D13): the repeat reader always skipped a file's first line as a header, but the bundled file has none, so AluSp at chr1:16,777,160-16,777,470 never appeared in the repName-repClass-repFamily columns. A -rr file's first line is now read as a repeat, unless it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in a header line such as chrom, start, end; such a line is still skipped. Read as a repeat, the first line is checked like every other line, so a custom file whose first line is a malformed repeat (a different number of fields, or a start or end out of int64's range) stops the run with a message naming the file, where 1.6.1 skipped that line, and so does a file whose only line is a repeat that is not text. The goldens do not change: no SV in them falls in that repeat.
+
+RS:A -rr file with fewer than three columns still stops the run with a message naming the file, now the one for start and end columns that cannot be read; the separate check that gave it its own message is gone, as it changed only the wording.
 
 # About
 

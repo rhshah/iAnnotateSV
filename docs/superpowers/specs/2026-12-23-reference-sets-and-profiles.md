@@ -11,9 +11,10 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P25**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
-  to P25 came on 2026-12-24. P7-P25 were passed on by the GenomeNexus integration session. They are not reopened here.
-- **R1-R80**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
+- **P1-P26**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
+  to P25 came on 2026-12-24, and P26 on 2026-12-28. P7-P25 were passed on by the GenomeNexus integration session. They
+  are not reopened here.
+- **R1-R81**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
 - **Q1-Q12**: questions for the owner (section 17). All are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19, P18,
   P21, P22).
@@ -76,6 +77,7 @@ inside cells (P1 as amended by P23; R79, R80).
 | P24 | The owner's answers to three of section 16's items, 2026-12-24, through the integration session, which listed four: the coding-first gene rule for `default` (R77); the names `other_genes1` and `other_genes2` (R78); R80's `--map-separators`; and its reading that "legacy as well" includes `msk-legacy` (P23). The owner answered: "Default is ok, I think we should call overlapping genes, I am not sure why would we need a map separator discuss, yes from 2.0.0 onwards we only don't need to maintain legacy separator seprately". So `default` takes `"coding-first"` (R77); the columns are named for the overlapping genes, `overlapping_genes1` and `overlapping_genes2` in the integration session's reading (R78); and from 2.0.0 every profile, `msk-legacy` included, writes `\|` and `:` (P23). `--map-separators` was still being discussed; P25 settles it. The integration session and R77 had said the rule changes nothing under `default`; it changes five genes there, as MANE Select names 70 non-coding genes (R77). |
 | P25 | R78's content and R80's check, 2026-12-24, through the integration session, which put two items to the owner after P24: R78's content as this spec proposed it, and for R80 a one-off check in place of `--map-separators`. The owner answered: "Yes to both". So `overlapping_genes1` and `overlapping_genes2` name every gene with an exon, intron or UTR hit at that breakpoint other than the chosen gene, listed or not, each once, in table order, joined with `\|`, and they fill under `-a` and with breakpoint files too (R78). The integration session's example for the owner: an hg38 SOX2 breakpoint under `default` gives `SOX2-OT`, where the listed genes alone would give an empty cell. And `golden_diff.py` gets no option: the 2.0.0 commit that switches the separators changes only the separators, and its message carries a one-off check that maps them back and shows no changed cell against the 1.x goldens (R80). This widens P22's "other listed genes" and settles P24's open point. |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
+| P26 | The `-rr` repeat file gets one format at 2.0.0 (R81). The owner, 2026-12-28: "The format of the file depends on us and we can be consistent going forward"; "So what you get when making the repeat file from the source does not have a header and if that is true then we should add it to the 2.0.0"; and "we should be flexible about chr vs no chr specifically for hg19". Checked the same day: the shipped hg19 file is UCSC's hg19 `rmsk` table cut to six fields, and neither has a header line (R81). |
 
 The four profiles (P3):
 
@@ -608,7 +610,7 @@ Two of the four manifests, as they would read:
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
 | 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |
-| 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
+| 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23); one `-rr` repeat file format, with no header guess (R81) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
 
   - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
     goldens may be added. A patch carries only fixes, and each output change in it names its defect ID.
@@ -636,7 +638,7 @@ Two of the four manifests, as they would read:
     the rule), `data-and-lfs.md`, `validation-gates.md` (the golden list, and at 2.0.0 a line for the separators'
     exception to its rule on external columns, R80), `docs.md` (manifests as the source of the profile facts); then
     the rules check in `.agents/evals/rules-qa.md`.
-  - Decision records in `.agents/memory/decisions/`: P1-P25, and each **Proposed** item the owner accepts.
+  - Decision records in `.agents/memory/decisions/`: P1-P26, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -676,6 +678,22 @@ Two of the four manifests, as they would read:
 - R62. MSK-internal data is never shipped (`data-and-lfs.md` rule 7). The colleague's lists come from Genome Nexus's
   public importer, and a converted copy ships (P16, R73). The `genome-nexus/transcripts` repo, which holds the
   overrides, is not read, and nothing ships from it.
+- R81. One `-rr` repeat file format from 2.0.0 (P26): the format the shipped files are made in. The reader checks it
+  instead of guessing.
+  - No header line: the first line is a repeat. `FirstLineIsHeader` (the D13 fix) goes, so a file that starts with a
+    header stops the run with the message for start and end columns that cannot be read, naming the file. That breaks
+    a custom `-rr` file with a header line, so it waits for 2.0.0; `CHANGES.md` says to delete the line.
+  - Six tab-separated fields, `chrom start end repName score strand`: UCSC's `rmsk` columns `genoName genoStart
+    genoEnd repName swScore strand`. The chromosome may be written with or without `chr`, as in the input (D15); the
+    reader drops it. On hg19, `M` (UCSC's `chrM`) and `MT` (GRCh37's) are different sequences, not two spellings, so
+    they are not matched to each other.
+  - Measured 2026-12-28: the shipped `hg19_repeatRegion.tsv` is that cut of UCSC's hg19 `rmsk.txt.gz`, `chr` dropped:
+    all 5,298,130 rows are UCSC rows with the same values, and neither file has a header line. UCSC's table has
+    183,211 more rows, all on sequences it added to hg19 later: 147,074 on `_fix` patches, 36,132 on `_alt`
+    sequences and 5 on `chrMT`.
+  - Starts are UCSC's `genoStart`, which is 0-based; how the reader treats them is D20 (findings spec).
+  - The builder writes roadmap L4's compact hg19 file and the hg38 file in this format; `docs/guides/external.md` and
+    `iAnnotateSV/data/README.md` describe it.
 
 ## 15. The new MSK list and the `msk` set
 

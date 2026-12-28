@@ -24,8 +24,11 @@ def DgvColumnPositions(header):
 def ReadDGvFile(filename, verbose):
     """Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
 
-    Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or
-    end outside int64's range stops the run, where 1.6.0 compared the number as it was.
+    Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. Starts are
+    0-based in the file, as in UCSC's DGV tables, so each gets 1 added and every entry is 1-based closed, like the
+    input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before
+    each entry was reported inside it (D21, fixed in 1.6.2). A start (after the 1 is added) or end outside int64's
+    range stops the run, where 1.6.0 compared the number as it was.
     """
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
@@ -38,7 +41,7 @@ def ReadDGvFile(filename, verbose):
                     continue
                 data = line.rstrip('\n').split('\t')
                 chroms.append(hp.StripChr(data[0]))
-                starts.append(int(data[start]))
+                starts.append(int(data[start]) + 1)
                 ends.append(int(data[end]))
                 labels.append(data[name] + '-' + data[varType])
     try:

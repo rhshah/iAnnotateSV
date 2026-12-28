@@ -17,7 +17,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     """Hits listed in file order even when their starts are not; a repeat file's first line skipped when it is a
     header, whatever its width, and read when it is data (D13, fixed in 1.6.2: the hg19 file's first line, AluSp, alone
     in a file); repeat starts read as 0-based, so the base the file gives as AluSp's start is outside it and the next
-    base inside (D20, fixed in 1.6.2); empty and space-only lines skipped, in a CRLF file with no last line end; every field after the end
+    base inside (D20, fixed in 1.6.2), and DGV starts too (D21, fixed in 1.6.2); empty and space-only lines skipped, in a CRLF file with no last line end; every field after the end
     column in the repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (lines of
     different widths, even when their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range; its first line checked like the rest) stops the run with a message
     naming the file, and so does a DGV file with an end past int64's range; a census gene listed twice, both genes the
@@ -48,8 +48,8 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
             afr.ReadRepeatFile(str(tmp_path / name), False)
     dgv = ["chrom\tchromStart\tchromEnd\tname\tvarType", "1\t100\t300\tA\tGain", "1\t90\t400\tC\tGain"]
     (tmp_path / "dgv.tsv").write_text("\n".join(dgv) + "\n")
-    hits = afd.AnnotateDGv(False, 0, _sv("chr1", 155, "1", 400), afd.ReadDGvFile(str(tmp_path / "dgv.tsv"), False))
-    assert hits == (["A-Gain", "C-Gain"], ["C-Gain"])
+    hits = afd.AnnotateDGv(False, 0, _sv("chr1", 101, "1", 90), afd.ReadDGvFile(str(tmp_path / "dgv.tsv"), False))
+    assert hits == (["A-Gain", "C-Gain"], [])
     (tmp_path / "dgv_huge.tsv").write_text("\n".join(dgv + ["1\t5\t10000000000000000000\tD\tGain"]) + "\n")
     with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "dgv_huge.tsv"))):
         afd.ReadDGvFile(str(tmp_path / "dgv_huge.tsv"), False)

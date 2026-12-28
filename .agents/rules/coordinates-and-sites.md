@@ -15,8 +15,9 @@ For people: `docs/concepts/coordinates.md`, `sites-and-zones.md`, `strands.md`.
   get +1 (idempotent), so in code every interval is 1-based closed (spec section 3, decision 3; D3, fixed in 1.4.0).
   The intron loop stops at the last intron (D9, fixed in 1.4.0). Never add or subtract 1 again by hand.
   `AnnotationForKinaseDomain` reads its own copy of the file.
-- The `-rr` repeat file follows UCSC's `rmsk` table: starts **0-based**, ends 1-based. `ReadRepeatFile` adds 1 to
-  every start, so repeats are 1-based closed too (D20, fixed in 1.6.2).
+- The `-rr` repeat file and the `-dgv` DGV file follow UCSC's `rmsk` and DGV tables: starts **0-based**, ends
+  1-based. `ReadRepeatFile` and `ReadDGvFile` add 1 to every start, so repeats and DGV entries are 1-based closed too
+  (D20, D21, fixed in 1.6.2).
 - A chromosome is accepted with or without `chr`; only `chr1-22`, `chrX`, `chrY` are annotated, anything else is a
   `ChrError` (a `-` row, never a crash, with or without `-c`; D6 fixed in 1.4.0).
 

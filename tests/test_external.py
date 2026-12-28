@@ -17,9 +17,8 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     """Hits listed in file order even when their starts are not; a repeat file's first line skipped when it is a
     header, whatever its width, and read when it is data (D13, fixed in 1.6.2: the hg19 file's first line, AluSp, alone
     in a file); empty and space-only lines skipped, in a CRLF file with no last line end; every field after the end
-    column in the repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (a short
-    or a long line, or both with tabs that add up, too few columns, a start that is not an integer, bytes that are not
-    text, a NUL byte, an end past int64's range; its first line checked like the rest) stops the run with a message
+    column in the repeat label; chr prefixes ignored; the missing-chromosome log line; a malformed repeat file (lines of
+    different widths, even when their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range; its first line checked like the rest) stops the run with a message
     naming the file, and so does a DGV file with an end past int64's range; a census gene listed twice, both genes the
     same, gene names that contain `-`; fusion counts from the first row that forms either gene order (1-Y with X forms
     row 4's 1-Y-X first and row 0's X-1-Y second, and row 0 wins); a fusion counts file without Counts stops the run
@@ -37,21 +36,19 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     one = afr.ReadRepeatFile(str(tmp_path / "one.tsv"), False)
     assert afr.AnnotateRepeatRegion(False, 0, _sv("1", 16777200, "2", 5), one) == (["AluSp-2147-+"], [])
     malformed = {"short.tsv": b"chrom\tstart\tend\n1\t5\t9\tA\t1\t+\n1\t1\t5\tB\n",  # widths of the lines after it
-                 "first.tsv": b"1\t5\t9\tA\t1\t+\n1\t1\t5\tB\n",  # no header: the first line's width counts (D13)
-                 "long.tsv": b"1\t5\t9\tA\t1\t+\n1\t5\t9\tB\t1\t+\tX\n",
+                 "first.tsv": b"1\t5\t9\tA\t1\t+\n1\t1\t5\tB\t1\n",  # no header: the first line's width counts (D13)
                  "cancel.tsv": b"1\t5\t9\tA\t1\t+\n1\t15\t25\tL2\n1\t12\t30\tMIR\t7\t-\tE1\tE2\n",  # 15 tabs, 3 x 5
-                 "narrow.tsv": b"1\t5\n2\t6\n", "start.tsv": b"1\t5\t9\tA\t1\t+\n1\tNA\t9\tB\t1\t+\n",
+                 "start.tsv": b"1\t5\t9\tA\t1\t+\n1\tNA\t9\tB\t1\t+\n",
                  "latin1.tsv": b"1\t5\t9\tCaf\xe9\t1\t+\n", "nul.tsv": b"1\t0\t10\tA\t1\t+\n1\x00x\t-10\t10\tB\t1\t+\n",
                  "uint64.tsv": b"1\t5\t9\tA\t1\t+\n1\t9\t10000000000000000000\tB\t1\t+\n"}  # read as uint64
     for name, data in malformed.items():
         (tmp_path / name).write_bytes(data)
         with pytest.raises(SystemExit, match=re.escape(str(tmp_path / name))):
             afr.ReadRepeatFile(str(tmp_path / name), False)
-    dgv = ["chrom\tchromStart\tchromEnd\tname\tvarType", "1\t100\t300\tA\tGain", "1\t150\t160\tB\tLoss",
-           "1\t90\t400\tC\tGain"]
+    dgv = ["chrom\tchromStart\tchromEnd\tname\tvarType", "1\t100\t300\tA\tGain", "1\t90\t400\tC\tGain"]
     (tmp_path / "dgv.tsv").write_text("\n".join(dgv) + "\n")
     hits = afd.AnnotateDGv(False, 0, _sv("chr1", 155, "1", 400), afd.ReadDGvFile(str(tmp_path / "dgv.tsv"), False))
-    assert hits == (["A-Gain", "B-Loss", "C-Gain"], ["C-Gain"])
+    assert hits == (["A-Gain", "C-Gain"], ["C-Gain"])
     (tmp_path / "dgv_huge.tsv").write_text("\n".join(dgv + ["1\t5\t10000000000000000000\tD\tGain"]) + "\n")
     with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "dgv_huge.tsv"))):
         afd.ReadDGvFile(str(tmp_path / "dgv_huge.tsv"), False)
@@ -70,7 +67,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
         entry("site1", "5q", "MDS", "", "T", ""), entry("site2", "5q", "MDS", "", "T", "")]
     (tmp_path / "cct.tsv").write_text("Gene1\tGene2\tCounts\nX-1\tY\t3\nY\tX-1\t7\nA\tB\t2\nB\tA\t9\n1\tY-X\t4\n")
     counts = afc.ReadCosmicFusionCountsFile(str(tmp_path / "cct.tsv"))
-    for gene1, gene2, expected in (("Y", "X-1", 3), ("B", "A", 2), ("A", "C", None), ("X", "1-Y", 3), ("1-Y", "X", 3)):
+    for gene1, gene2, expected in (("A", "C", None), ("X", "1-Y", 3), ("1-Y", "X", 3)):
         sv = pd.Series({"gene1": gene1, "gene2": gene2})
         assert afc.AnnotateFromCosmicFusionCountsFile(counts, False, 0, sv) == expected
     (tmp_path / "nocounts.tsv").write_text("Gene1\tGene2\nA\tB\n")

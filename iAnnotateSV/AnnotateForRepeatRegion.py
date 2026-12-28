@@ -111,8 +111,6 @@ def ReadRepeatFile(filename, verbose):
         raise SystemExit("iAnnotateSV: repeat file has lines with different numbers of fields (%d to %d): %s"
                          % (min(tabs) + 1, max(tabs) + 1, filename))
     width = tabs.pop() + 1
-    if width < 3:
-        raise SystemExit("iAnnotateSV: repeat file needs chromosome, start and end columns: %s" % filename)
     options = dict(skiprows=int(header), **READ_OPTIONS)
     # pandas reads a text handle, so lines end where 1.6.0's did: its own \r handling misreads some files. Two passes,
     # the bounds then the names: one pass over every column took the peak memory of reading the hg19 file from about

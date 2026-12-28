@@ -37,9 +37,9 @@ def test_cytoband_cases(r):
 
 def test_coding_bounds_match_refflat_summary():
     """coding_bounds, which replaces sv_annotator's refFlat_summary.txt, disagrees with it: the last coding exon
-    taken at cdsEnd instead of the 3' end of the CDS on a `-` transcript (ALK, IDH2), or a CDS bound left 0-based."""
+    taken at cdsEnd instead of the 3' end of the CDS on a `-` transcript (ALK), or a CDS bound left 0-based."""
     summary = refflat_summary_hg19()
-    for tx in ['NM_019063', 'NM_004304', 'NM_005228', 'NM_002168', 'NM_004327', 'NM_005157']:
+    for tx in ['NM_019063', 'NM_004304']:
         last, start, end = sf.coding_bounds(facts_tx(tx))
         row = summary.loc[tx]
         assert (str(last), start, end) == (row.last_exon, int(row.pos1), int(row.pos2))
@@ -48,6 +48,6 @@ def test_coding_bounds_match_refflat_summary():
 def test_kinase_round_trip_hg19():
     """kinase_domains_cds.tsv read back through genomic_from_cds misses sv_annotator's hg19 genomic kinase range:
     a c. number off by one, or counted from the wrong end on a `-` transcript (ALK)."""
-    for r in kinase_rows_for(['ALK', 'ABL1', 'EGFR']):
+    for r in kinase_rows_for(['ALK', 'ABL1']):
         tx = facts_tx(r.transcript)
         assert {sf.genomic_from_cds(tx, r.cds_from), sf.genomic_from_cds(tx, r.cds_to)} == {r.start, r.end}

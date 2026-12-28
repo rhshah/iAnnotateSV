@@ -1,6 +1,6 @@
 # Coordinates
 
-Input positions are 1-based. In the transcript table, the starts are 0-based and the ends are 1-based.
+Input positions are 1-based. In the transcript table and the repeat and DGV files, the starts are 0-based and the ends are 1-based.
 
 [![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)
 
@@ -32,6 +32,14 @@ The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAn
 > **Never convert again**
 >
 > Code that reads the table after `main` already sees 1-based starts. A second +1 shifts every start by one more base.
+
+## Repeat and DGV starts
+
+The repeat file (`-rr`) follows UCSC's `rmsk` table, which the bundled hg19 file comes from: each start is 0-based and each end is 1-based. `ReadRepeatFile` adds 1 to every start as it reads the file, so a repeat is 1-based and closed, like a transcript. The bundled file's first line, `1 16777160 16777470 AluSp 2147 +`, is the repeat at bases 16,777,161 to 16,777,470: a breakpoint at 16777160 is outside it, one at 16777161 inside.
+
+The DGV file (`-dgv`) follows UCSC's DGV table the same way, and `ReadDGvFile` adds 1 to every start. Its row `1 201285711 201503732 nsv467961 Gain` is the entry that dbVar places at 201,285,712 to 201,503,732 on GRCh37.
+
+A custom repeat or DGV file needs 0-based starts too. Before 1.6.2 the starts were used as they were, so the base before every repeat and every DGV entry was reported inside it (D20, D21).
 
 ## The exon test
 

@@ -437,7 +437,8 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
-- A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,160-16,777,470, was never reported (D13).
+- A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,161-16,777,470, was never reported (D13).
+- Repeat and DGV files have 0-based starts, as in UCSC's tables, and 1-based ends ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#repeat-and-dgv-starts>)).
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
@@ -864,7 +865,7 @@ The last message goes to the log, and the run exits with status 1.
 
 # Coordinates
 
-Input positions are 1-based. In the transcript table, the starts are 0-based and the ends are 1-based.
+Input positions are 1-based. In the transcript table and the repeat and DGV files, the starts are 0-based and the ends are 1-based.
 
 [![A ruler of bases 1 to 12 with a transcript above it. The exon covers bases 4 to 9. Its start is 3 in the file, the 0-based edge before base 4, and 4 in code after ToOneBased adds 1. Its end is 9 in the file and in code. A breakpoint at position 3 is the last intron base, 1bp before the exon.](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)](<https://rhshah.github.io/iAnnotateSV/dev/assets/figures/coordinate-ruler.svg>)
 
@@ -896,6 +897,14 @@ The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAn
 > **Never convert again**
 >
 > Code that reads the table after `main` already sees 1-based starts. A second +1 shifts every start by one more base.
+
+## Repeat and DGV starts
+
+The repeat file (`-rr`) follows UCSC's `rmsk` table, which the bundled hg19 file comes from: each start is 0-based and each end is 1-based. `ReadRepeatFile` adds 1 to every start as it reads the file, so a repeat is 1-based and closed, like a transcript. The bundled file's first line, `1 16777160 16777470 AluSp 2147 +`, is the repeat at bases 16,777,161 to 16,777,470: a breakpoint at 16777160 is outside it, one at 16777161 inside.
+
+The DGV file (`-dgv`) follows UCSC's DGV table the same way, and `ReadDGvFile` adds 1 to every start. Its row `1 201285711 201503732 nsv467961 Gain` is the entry that dbVar places at 201,285,712 to 201,503,732 on GRCh37.
+
+A custom repeat or DGV file needs 0-based starts too. Before 1.6.2 the starts were used as they were, so the base before every repeat and every DGV entry was reported inside it (D20, D21).
 
 ## The exon test
 
@@ -2388,7 +2397,7 @@ ReadRepeatFile(filename, verbose)
 
 Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an empty index.
 
-Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
+Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose 'chr'. Starts are 0-based in the file, as in UCSC's `rmsk` table, so each gets 1 added and every repeat is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each repeat was reported inside it (D20, fixed in 1.6.2).
 
 A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
 
@@ -2432,7 +2441,7 @@ ReadDGvFile(filename, verbose)
 
 Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
 
-Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
+Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. Starts are 0-based in the file, as in UCSC's DGV tables, so each gets 1 added and every entry is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each entry was reported inside it (D21, fixed in 1.6.2). A start (after the 1 is added) or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
 
 ### AnnotateDGv
 
@@ -2629,8 +2638,8 @@ Files marked sv\_annotator come from andurill/sv\_annotator at commit `de479f1`,
 | `references/ensembl_hg38.sv.table.txt.gz` | Ensembl hg38 transcripts (unversioned `ENST` ids, `ENST00000318522`); exact release not recorded | unknown (copied from the `msk-target` branch, 9,454,044 bytes) | yes | unknown; genePred-style columns as hg19, gzip; for `--rna` runs (`-rf`) |
 | `references/hg18.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
 | `references/hg38.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
-| `repeat_region/hg19_repeatRegion.tsv` | UCSC hg19 `rmsk` table (`rmsk.txt.gz`; matched row for row 2026-12-28) | unknown (added to git 2016-05-01) | yes | UCSC's `genoName genoStart genoEnd repName swScore strand` with `chr` dropped, rows on the original hg19 sequences only (not the `_fix`, `_alt` and `chrMT` sequences UCSC added later); no header; starts 0-based as UCSC writes them (D20) |
-| `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | UCSC DGV table (22-column UCSC format; origin of the download unknown) | unknown (added to git 2016-05-02) | yes | `scripts/slim_dgv.py` from the UCSC table: header `chrom chromStart chromEnd name varType`, input row order kept |
+| `repeat_region/hg19_repeatRegion.tsv` | UCSC hg19 `rmsk` table (`rmsk.txt.gz`; matched row for row 2026-12-28) | unknown (added to git 2016-05-01) | yes | UCSC's `genoName genoStart genoEnd repName swScore strand` with `chr` dropped, rows on the original hg19 sequences only (not the `_fix`, `_alt` and `chrMT` sequences UCSC added later); no header; starts 0-based as UCSC writes them, and the reader adds 1 (D20, fixed in 1.6.2) |
+| `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | UCSC DGV table (22-column UCSC format; origin of the download unknown) | unknown (added to git 2016-05-02) | yes | `scripts/slim_dgv.py` from the UCSC table: header `chrom chromStart chromEnd name varType`, input row order kept; starts 0-based as UCSC writes them (checked against dbVar 2026-12-28), and the reader adds 1 (D21, fixed in 1.6.2) |
 | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | unknown (UCSC UniProt annotation table format) | unknown | yes | unknown |
 | `cosmic/CosmicConsensus_transFeb2014.tsv` | COSMIC (Cancer Gene Census consensus) | the file name says February 2014 | no | unknown |
 | `cosmic/cancer_gene_census.tsv` | COSMIC (Cancer Gene Census) | unknown | no | unknown |
@@ -3571,9 +3580,13 @@ RS:Faster runs: transcript, repeat, DGV and kinase-domain lookups go through a s
 
 ## Unreleased
 
-RS:The first repeat of the hg19 repeat file is now reported (D13): the repeat reader always skipped a file's first line as a header, but the bundled file has none, so AluSp at chr1:16,777,160-16,777,470 never appeared in the repName-repClass-repFamily columns. A -rr file's first line is now read as a repeat, unless it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in a header line such as chrom, start, end; such a line is still skipped. Read as a repeat, the first line is checked like every other line, so a custom file whose first line is a malformed repeat (a different number of fields, or a start or end out of int64's range) stops the run with a message naming the file, where 1.6.1 skipped that line, and so does a file whose only line is a repeat that is not text. The goldens do not change: no SV in them falls in that repeat.
+RS:The first repeat of the hg19 repeat file is now reported (D13): the repeat reader always skipped a file's first line as a header, but the bundled file has none, so AluSp at chr1:16,777,161-16,777,470 never appeared in the repName-repClass-repFamily columns. A -rr file's first line is now read as a repeat, unless it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in a header line such as chrom, start, end; such a line is still skipped. Read as a repeat, the first line is checked like every other line, so a custom file whose first line is a malformed repeat (a different number of fields, or a start or end out of int64's range) stops the run with a message naming the file, where 1.6.1 skipped that line, and so does a file whose only line is a repeat that is not text. The goldens do not change: no SV in them falls in that repeat.
 
 RS:A -rr file with fewer than three columns still stops the run with a message naming the file, now the one for start and end columns that cannot be read; the separate check that gave it its own message is gone, as it changed only the wording.
+
+RS:A repeat no longer covers the base before it (D20): the starts in a -rr file are 0-based, as in UCSC's rmsk table that the bundled hg19 file comes from, but the reader used them as 1-based, so a breakpoint on the base just before a repeat got that repeat in the repName-repClass-repFamily columns. The reader now adds 1 to every start, as main does for the transcript table's starts. A custom -rr file must keep 0-based starts; one written with 1-based starts now misses the first base of each repeat. In the goldens two breakpoints lose a repeat: 22:29683881 (AluJr-905-+, in both) and 18:57571701 (L2c-186--, in the auto golden).
+
+RS:A DGV entry no longer covers the base before it (D21): the starts in a -dgv file are 0-based, as in UCSC's DGV table that the bundled hg19 file is slimmed from (nsv467961 starts at 201285711 in the file and at 201,285,712 on GRCh37 in dbVar), but the reader used them as 1-based, so a breakpoint on the base just before an entry got that entry in the DGv\_Name-DGv\_VarType columns. The reader now adds 1 to every start. A custom -dgv file must keep 0-based starts; one written with 1-based starts now misses the first base of each entry. In the auto golden two breakpoints lose one DGV entry each: 12:12026485 (esv29239-Loss) and 3:162764901 (esv2726145-Deletion).
 
 # About
 

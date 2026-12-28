@@ -437,6 +437,7 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
+- A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,160-16,777,470, was never reported (D13).
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
@@ -2350,6 +2351,12 @@ ReadSVFile(args)
 
 Created on 12/23/2015 @Ronak Shah
 
+### READ\_OPTIONS
+
+```python
+READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
+```
+
 ### RepeatLabels
 
 Repeat labels by row: label i joins row i's fields after the end column with '-'.
@@ -2362,9 +2369,17 @@ The fields are kept as category codes, so a label costs a few bytes until a hit 
 DataLineTabs(filename)
 ```
 
-Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+Return (data lines, tab counts seen, first line's tabs) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it. The first line's tabs are None only for a file with no line; whether it is data is the caller's call.
 
 A NUL byte anywhere in the file stops the run: pandas would end the field at it.
+
+### FirstLineIsHeader
+
+```python
+FirstLineIsHeader(filename)
+```
+
+True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64, as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them.
 
 ### ReadRepeatFile
 
@@ -2372,9 +2387,9 @@ A NUL byte anywhere in the file stops the run: pandas would end the field at it.
 ReadRepeatFile(filename, verbose)
 ```
 
-Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the first line, gives an empty index.
+Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an empty index.
 
-Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
+Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
 
 A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
 
@@ -2886,7 +2901,6 @@ The run computes the appended columns on the transcript that it chose for each s
 - The repeat columns are named `repName-repClass-repFamily`, but they hold the repeat file's `repName-score-strand`, as in `AluSx-2175-+`. This is kept as is; it is not a defect.
 - A cell with several hits joins them with `<=>`.
 - A Census cell has one entry for each breakpoint whose gene is in the Census, marked `site1:` or `site2:`.
-- The repeat reader skips the first row of the hg19 repeat file, so the first repeat of that file is never reported (D13, open until roadmap L3).
 
 > [!WARNING]
 >
@@ -3555,6 +3569,10 @@ RS:A promoter on the 5'-partner side is not part of a fusion unless another tran
 ## v1.6.1
 
 RS:Faster runs: transcript, repeat, DGV and kinase-domain lookups go through a sorted index instead of scanning the whole table for each breakpoint, the COSMIC files are read once and the output table is built once. On 1,000 SVs a run is 39 times (without -c) and 41 times (with -c and the cv6 list) faster than 1.6.0, and on 10,000 SVs 37 and 42 times faster. Output is unchanged for valid files, and custom files that 1.6.0 read now stop the run with a message naming the file (out of range means outside -2^63 to 2^63 - 1): a -rr file with ragged lines, fewer than three columns, a non-integer or out-of-range coordinate, or a NUL byte; a -cct file without its Gene1, Gene2 or Counts column; a -u file without a needed column, with a non-numeric, fractional or out-of-range coordinate, or with a row whose chromStart is greater than its chromEnd; a -dgv file with an out-of-range coordinate; and a -rf table with a fractional or out-of-range coordinate. A -cct file with only its header line now gives empty counts, where 1.6.0 crashed. Measurements are in docs/benchmarks.md.
+
+## Unreleased
+
+RS:The first repeat of the hg19 repeat file is now reported (D13): the repeat reader always skipped a file's first line as a header, but the bundled file has none, so AluSp at chr1:16,777,160-16,777,470 never appeared in the repName-repClass-repFamily columns. A -rr file's first line is now read as a repeat, unless it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in a header line such as chrom, start, end; such a line is still skipped. Read as a repeat, the first line is checked like every other line, so a custom file whose first line is a malformed repeat (a different number of fields, or a start or end out of int64's range) stops the run with a message naming the file, where 1.6.1 skipped that line, and so does a file whose only line is a repeat that is not text. The goldens do not change: no SV in them falls in that repeat.
 
 # About
 

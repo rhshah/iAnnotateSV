@@ -14,7 +14,6 @@ import helper as hp
 from IntervalIndex import IntervalIndex
 logger = logging.getLogger(__name__)
 READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
-NOT_TEXT = "iAnnotateSV: repeat file could not be decoded as text (%s): %s"
 
 
 class RepeatLabels:
@@ -74,8 +73,8 @@ def DataLineTabs(filename):
 def FirstLineIsHeader(filename):
     """True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64,
     as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among
-    them). A first line that is not text raises UnicodeDecodeError."""
-    with open(filename) as handle:
+    them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them."""
+    with open(filename, errors='replace') as handle:
         line = handle.readline()
     try:
         pd.read_csv(io.StringIO(line), usecols=[1, 2], dtype='int64', **READ_OPTIONS)
@@ -102,10 +101,7 @@ def ReadRepeatFile(filename, verbose):
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
     lines, tabs, first = DataLineTabs(filename) if os.path.isfile(filename) else (0, set(), None)
-    try:
-        header = first is None or FirstLineIsHeader(filename)
-    except UnicodeDecodeError as error:
-        raise SystemExit(NOT_TEXT % (error, filename))
+    header = first is None or FirstLineIsHeader(filename)
     if not header:
         lines += 1
         tabs.add(first)
@@ -125,7 +121,7 @@ def ReadRepeatFile(filename, verbose):
         with open(filename) as handle:
             bounds = pd.read_csv(handle, usecols=[1, 2], dtype='int64', **options)
     except UnicodeDecodeError as error:
-        raise SystemExit(NOT_TEXT % (error, filename))
+        raise SystemExit("iAnnotateSV: repeat file could not be decoded as text (%s): %s" % (error, filename))
     except (ValueError, OverflowError) as error:  # pandas' error says what it could not read
         raise SystemExit("iAnnotateSV: repeat file's start and end columns could not be read as int64 (%s): %s"
                          % (error, filename))

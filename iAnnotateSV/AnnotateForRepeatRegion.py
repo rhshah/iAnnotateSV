@@ -5,6 +5,7 @@ Created on 12/23/2015
 '''
 
 import csv
+import io
 import os
 import logging
 import numpy as np
@@ -12,6 +13,8 @@ import pandas as pd
 import helper as hp
 from IntervalIndex import IntervalIndex
 logger = logging.getLogger(__name__)
+READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
+NOT_TEXT = "iAnnotateSV: repeat file could not be decoded as text (%s): %s"
 
 
 class RepeatLabels:
@@ -29,13 +32,14 @@ class RepeatLabels:
 
 
 def DataLineTabs(filename):
-    """Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after
-    the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab
-    counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+    """Return (data lines, tab counts seen, first line's tabs) for a repeat file, read in 1 MB blocks. The data lines
+    are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r
+    or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every
+    line has it. The first line's tabs are None only for a file with no line; whether it is data is the caller's call.
 
     A NUL byte anywhere in the file stops the run: pandas would end the field at it.
     """
-    lines, counts, first, tail = 0, set(), True, b''
+    lines, counts, first, tail = 0, set(), None, b''
     with open(filename, 'rb') as handle:
         while True:
             block = handle.read(1 << 20)
@@ -54,7 +58,8 @@ def DataLineTabs(filename):
                 marks = chars[(chars == 9) | (chars == 10)]  # the tabs and line ends, in file order
                 tabs = np.diff(np.flatnonzero(marks == 10), prepend=-1) - 1  # tabs on each line
                 data = np.ones(len(tabs), bool)
-                data[0], first = not first, False
+                if first is None:  # the first line is counted apart, as it may be a header
+                    data[0], first = False, int(tabs[0])
                 maybe_blank = np.flatnonzero(data & (tabs == 0)).tolist()
                 ends = np.flatnonzero(chars == 10) if maybe_blank else None
                 for line in maybe_blank:  # pandas skips a line that is empty or holds only spaces
@@ -63,16 +68,30 @@ def DataLineTabs(filename):
                     lines += int(data.sum())
                     counts.update({int(tabs[data].min()), int(tabs[data].max())})
             if not block:
-                return lines, counts
+                return lines, counts, first
+
+
+def FirstLineIsHeader(filename):
+    """True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64,
+    as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among
+    them). A first line that is not text raises UnicodeDecodeError."""
+    with open(filename) as handle:
+        line = handle.readline()
+    try:
+        pd.read_csv(io.StringIO(line), usecols=[1, 2], dtype='int64', **READ_OPTIONS)
+    except (ValueError, OverflowError):  # pandas' parse errors are ValueErrors too
+        return True
+    return False
 
 
 def ReadRepeatFile(filename, verbose):
-    """Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the
-    first line, gives an empty index.
+    """Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an
+    empty index.
 
-    Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are
-    lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the
-    file's values.
+    Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`);
+    1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported
+    (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose
+    'chr'; starts and ends are the file's values.
 
     A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was.
     A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a
@@ -82,7 +101,14 @@ def ReadRepeatFile(filename, verbose):
     """
     if(verbose):
         logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
-    lines, tabs = DataLineTabs(filename) if os.path.isfile(filename) else (0, set())
+    lines, tabs, first = DataLineTabs(filename) if os.path.isfile(filename) else (0, set(), None)
+    try:
+        header = first is None or FirstLineIsHeader(filename)
+    except UnicodeDecodeError as error:
+        raise SystemExit(NOT_TEXT % (error, filename))
+    if not header:
+        lines += 1
+        tabs.add(first)
     if not lines:
         return IntervalIndex([], [], []), RepeatLabels([])
     if len(tabs) > 1:
@@ -91,7 +117,7 @@ def ReadRepeatFile(filename, verbose):
     width = tabs.pop() + 1
     if width < 3:
         raise SystemExit("iAnnotateSV: repeat file needs chromosome, start and end columns: %s" % filename)
-    options = dict(sep='\t', header=None, skiprows=1, quoting=csv.QUOTE_NONE, na_filter=False)
+    options = dict(skiprows=int(header), **READ_OPTIONS)
     # pandas reads a text handle, so lines end where 1.6.0's did: its own \r handling misreads some files. Two passes,
     # the bounds then the names: one pass over every column took the peak memory of reading the hg19 file from about
     # 650 MB to 1 GB (pandas 2.2.2)
@@ -99,7 +125,7 @@ def ReadRepeatFile(filename, verbose):
         with open(filename) as handle:
             bounds = pd.read_csv(handle, usecols=[1, 2], dtype='int64', **options)
     except UnicodeDecodeError as error:
-        raise SystemExit("iAnnotateSV: repeat file could not be decoded as text (%s): %s" % (error, filename))
+        raise SystemExit(NOT_TEXT % (error, filename))
     except (ValueError, OverflowError) as error:  # pandas' error says what it could not read
         raise SystemExit("iAnnotateSV: repeat file's start and end columns could not be read as int64 (%s): %s"
                          % (error, filename))

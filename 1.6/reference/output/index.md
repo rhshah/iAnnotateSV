@@ -77,7 +77,6 @@ The run computes the appended columns on the transcript that it chose for each s
 - The repeat columns are named `repName-repClass-repFamily`, but they hold the repeat file's `repName-score-strand`, as in `AluSx-2175-+`. This is kept as is; it is not a defect.
 - A cell with several hits joins them with `<=>`.
 - A Census cell has one entry for each breakpoint whose gene is in the Census, marked `site1:` or `site2:`.
-- The repeat reader skips the first row of the hg19 repeat file, so the first repeat of that file is never reported (D13, open until roadmap L3).
 
 > [!WARNING]
 >

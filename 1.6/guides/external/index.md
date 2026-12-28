@@ -16,6 +16,8 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 - The COSMIC files are the same for every build.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/1.6/changelog/index.md>) lists what counts as malformed.
+- A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,161-16,777,470, was never reported (D13).
+- Repeat and DGV files have 0-based starts, as in UCSC's tables, and 1-based ends ([Coordinates](<https://rhshah.github.io/iAnnotateSV/1.6/concepts/coordinates/index.md#repeat-and-dgv-starts>)).
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/1.6/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/1.6/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/1.6/reference/data/index.md>) gives the source and version of each file.

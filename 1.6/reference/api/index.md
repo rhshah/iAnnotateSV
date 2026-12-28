@@ -934,6 +934,12 @@ ReadSVFile(args)
 
 Created on 12/23/2015 @Ronak Shah
 
+### READ\_OPTIONS
+
+```python
+READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
+```
+
 ### RepeatLabels
 
 Repeat labels by row: label i joins row i's fields after the end column with '-'.
@@ -946,9 +952,17 @@ The fields are kept as category codes, so a label costs a few bytes until a hit 
 DataLineTabs(filename)
 ```
 
-Return (data lines, tab counts seen) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it.
+Return (data lines, tab counts seen, first line's tabs) for a repeat file, read in 1 MB blocks. The data lines are the lines after the first that hold more than spaces, the lines pandas reads as rows; a line ends at \\n, \\r or \\r\\n. The tab counts hold at least the fewest and the most tabs on one data line, so one count means every line has it. The first line's tabs are None only for a file with no line; whether it is data is the caller's call.
 
 A NUL byte anywhere in the file stops the run: pandas would end the field at it.
+
+### FirstLineIsHeader
+
+```python
+FirstLineIsHeader(filename)
+```
+
+True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64, as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them.
 
 ### ReadRepeatFile
 
@@ -956,9 +970,9 @@ A NUL byte anywhere in the file stops the run: pandas would end the field at it.
 ReadRepeatFile(filename, verbose)
 ```
 
-Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line after the first line, gives an empty index.
+Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an empty index.
 
-Rows follow the file's data lines in order: the first line is data but is skipped (D13, fixed in 1.6.2), and so are lines that are empty or hold only spaces, as pandas skips them. Chromosomes lose 'chr'; starts and ends are the file's values.
+Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose 'chr'. Starts are 0-based in the file, as in UCSC's `rmsk` table, so each gets 1 added and every repeat is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each repeat was reported inside it (D20, fixed in 1.6.2).
 
 A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
 
@@ -1002,7 +1016,7 @@ ReadDGvFile(filename, verbose)
 
 Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
 
-Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. A start or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
+Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. Starts are 0-based in the file, as in UCSC's DGV tables, so each gets 1 added and every entry is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each entry was reported inside it (D21, fixed in 1.6.2). A start (after the 1 is added) or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
 
 ### AnnotateDGv
 

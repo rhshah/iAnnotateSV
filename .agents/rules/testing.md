@@ -1,13 +1,20 @@
 # Testing rules and budget
 
-Sources: phase 0 plan Global Constraints, Defaults and Task 4; decision record `2026-12-20-test-rules-and-budget.md`.
+Sources: phase 0 plan Global Constraints, Defaults and Task 4; decision records `2026-12-20-test-rules-and-budget.md`
+and `2026-12-28-one-test-per-behavior.md`.
 The budget is enforced by `scripts/test_budget.py` in CI (job `test`). The previous suite was nose tests that CI
 never ran (spec section 1), so the rules below keep a small suite that runs on every change.
 
 ## Rules (each with its reason)
 
-1. **A new case is a row in a table**, not a new function. Reason: a row costs one line and cannot drift into its own
-   helper code.
+1. **One test per behavior, not per input.** A behavior gets one input, as a row in a table, not a new function. A
+   second input for a behavior already checked is a duplicate however different its data looks, and so is running a
+   table again over a variant of its inputs (with and without a header, every row twice). Prove each row: break the
+   code it guards on purpose, and the row must fail where no other row does. A row no break needs is deleted; a
+   behavior no row catches gets one. When one behavior needs two inputs because the code has two paths for it, make
+   the code one path. A pull request that adds or changes rows lists each behavior, its input and the break it
+   catches. Reason: a row costs one line and cannot drift into its own helper code, and a second input for the same
+   behavior adds upkeep and no protection.
 2. **Only four kinds of test:** goldens; case tables; the sv_annotator oracle with its known-differences list; at most
    5 failure-mode tests per plan. Network-boundary tests are allowed in addition. Reason: each kind catches a class of
    regression the others cannot, and nothing else earns its upkeep.

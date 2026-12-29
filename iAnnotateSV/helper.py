@@ -57,7 +57,7 @@ Read the Human Annotation using pandas
 
 
 def ReadFile(infile, dtype=None):
-    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True', dtype=dtype)
+    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na=True, dtype=dtype)
     return(dataDF)
 
 '''

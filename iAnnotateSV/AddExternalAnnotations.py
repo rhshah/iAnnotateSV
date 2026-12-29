@@ -101,9 +101,6 @@ def main(command=None):
     hp.CheckGivenPaths([("-r", None if args.missingOk else args.rrFilename),
                         ("-d", None if args.missingOk else args.dgvFilename), ("-c", args.ccFilename),
                         ("-cct", args.cctFilename), ("-s", args.svFilename)])
-    outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
-    outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
-    outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.svFilename)
     data = ReadSVFile(args)
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.svFilename)
@@ -145,36 +142,27 @@ def main(command=None):
     # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
     appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]
     data = data[[column for column in data.columns if column not in appended] + appended]
-    # Print to TSV file
-    data.to_csv(outFileTxt, sep='\t', index=False)
-    # Print to Json
-    data.to_json(outFileJson)
-    # Print to Excel
-    data.to_excel(outFileExl, sheet_name='Annotated_SVs', index=False)
+    WriteOutputs(data, args)
+
+
+def WriteOutputs(data, args):
+    prefix = args.outDir + "/" + args.outFilePrefix
+    data.to_csv(prefix + ".txt", sep='\t', index=False)
+    data.to_json(prefix + ".json")
+    data.to_excel(prefix + ".xlsx", sheet_name='Annotated_SVs', index=False)
 
 
 def ReadSVFile(args):
-    if(args.verbose):
-        logger.info("Reading Structural Variant File")
-        count = len(open(args.svFilename).readlines())
-        if(count > 1):
-            data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
-            return (data)
-        else:
-            if(args.verbose):
-                logger.warning("File %s doesnot have any structural variants to annotate.", (args.svFilename))
-            data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
-            outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
-            outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
-            outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"
-            # Print to TSV file
-            data.to_csv(outFileTxt, sep='\t', index=False)
-            # Print to Excel
-            data.to_excel(outFileExl, sheet_name='Annotated_SVs', index=False)
-            # Print to Json
-            data.to_json(outFileJson)
-            sys.exit()
-   
+    with open(args.svFilename) as handle:
+        lines = len(handle.readlines())
+    data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na=True)
+    if lines > 1:
+        return data
+    # A header and no SV: the outputs are the input as it is, and the run ends here
+    logger.warning("iAnnotateSV::AddExternalAnnotations: File %s does not have any structural variants to annotate.",
+                   args.svFilename)
+    WriteOutputs(data, args)
+    sys.exit()
 
 
 if __name__ == "__main__":

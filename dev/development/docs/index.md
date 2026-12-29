@@ -10,7 +10,7 @@ python3.11 -m venv .venv-docs  # (1)!
 .venv-docs/bin/zensical serve  # (3)!
 ```
 
-1. Any Python 3.11 or later works. The docs tools stay out of `pyproject.toml` and `poetry.lock`, because the package supports Python 3.10.
+1. Any Python 3.11 or later works. The docs tools stay out of `pyproject.toml` and `poetry.lock`, because the docs build installs only the docs tools.
 2. `requirements-docs.txt` pins Zensical, mkdocstrings-python and the Zensical fork of mike. pip checks the mike wheel against its sha256.
 3. Serves the site on `localhost:8000` and rebuilds it when a file changes.
 

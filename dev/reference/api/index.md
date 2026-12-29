@@ -974,7 +974,7 @@ A NUL byte anywhere in the file stops the run: pandas would end the field at it.
 FirstLineIsHeader(filename)
 ```
 
-True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64, as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them.
+True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64, nor as integers of its own choosing, as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among them). A start or end from 2**63 to 2**64 - 1 is read as uint64, so its line is data and the full read stops on it, as on pandas 2. Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them.
 
 ### ReadRepeatFile
 

@@ -88,6 +88,7 @@ def M(trailers):
 D = 'Decisions: DEC-001\n'
 w1, w2 = waiting_entry(1), waiting_entry(2)
 ANY_MD = doc(entry(1, governs=('**/*.md',)))
+PER_PATH = doc(entry(1), entry(2, governs=('*.py',)))
 REPLACED = doc(entry(1, status='replaced by DEC-002', governs=('docs/**',)),
                entry(2, replaces='DEC-001', governs=('src/**',)))
 CREATED = doc(entry(1, governs=('docs/**',)), entry(2, governs=('tests/**',)))
@@ -97,7 +98,8 @@ EDITOR = ('Subject\n\nDecisions: DEC-001\n# Please enter the commit message.\n#\
           '# ------------------------ >8 ------------------------\ndiff --git a/docs/a.md b/docs/a.md\n')
 CAPPED = 'round 4 takes only leak, user, rule or request fixes, or a commit that only parks a rare finding'
 COMMIT_CASES = [
-    ('every path', [commit(M('Decisions: DEC-002'), paths=('x.py', 'docs/a.md'))], 'Decisions: DEC-001, DEC-002'),
+    ('every path', [commit(M('Decisions: DEC-002'), paths=('x.py', 'docs/a.md'), before=PER_PATH, after=PER_PATH)],
+     'Decisions: DEC-001, DEC-002'),
     ('not named', [commit()], 'add this trailer: Decisions: DEC-001'),
     ('nested directories', [commit(paths=('docs/x/y/z.md',))], 'Decisions: DEC-001'),
     ('no directory', [commit(paths=('a.md',), before=ANY_MD, after=ANY_MD)], 'Decisions: DEC-001'),

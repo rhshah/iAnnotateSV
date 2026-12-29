@@ -43,7 +43,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
                  "cancel.tsv": b"1\t5\t9\tA\t1\t+\n1\t15\t25\tL2\n1\t12\t30\tMIR\t7\t-\tE1\tE2\n",  # 15 tabs, 3 x 5
                  "start.tsv": b"1\t5\t9\tA\t1\t+\n1\tNA\t9\tB\t1\t+\n",
                  "latin1.tsv": b"1\t5\t9\tCaf\xe9\t1\t+\n", "nul.tsv": b"1\t0\t10\tA\t1\t+\n1\x00x\t-10\t10\tB\t1\t+\n",
-                 "uint64.tsv": b"1\t5\t9\tA\t1\t+\n1\t9\t10000000000000000000\tB\t1\t+\n"}  # an end past int64's range
+                 "uint64.tsv": b"1\t9\t10000000000000000000\tB\t1\t+\n1\t5\t9\tA\t1\t+\n"}  # end past int64, on line 1
     for name, data in malformed.items():
         (tmp_path / name).write_bytes(data)
         with pytest.raises(SystemExit, match=re.escape(str(tmp_path / name))):

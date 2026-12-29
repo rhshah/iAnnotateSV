@@ -72,14 +72,20 @@ def DataLineTabs(filename):
 
 def FirstLineIsHeader(filename):
     """True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64,
-    as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among
-    them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them."""
+    nor as integers of its own choosing, as for a header such as `chrom start end`, or a line with fewer than three
+    fields (an empty or space-only line among them). A start or end from 2**63 to 2**64 - 1 is read as uint64, so its
+    line is data and the full read stops on it, as on pandas 2. Bytes that are not text are replaced here, as only the
+    start and end decide; the full read stops on them."""
     with open(filename, errors='replace') as handle:
         line = handle.readline()
     try:
         pd.read_csv(io.StringIO(line), usecols=[1, 2], dtype='int64', **READ_OPTIONS)
     except (ValueError, OverflowError):  # pandas' parse errors are ValueErrors too
-        return True
+        try:
+            bounds = pd.read_csv(io.StringIO(line), usecols=[1, 2], **READ_OPTIONS)
+        except ValueError:
+            return True
+        return not all(pd.api.types.is_integer_dtype(dtype) for dtype in bounds.dtypes)
     return False
 
 

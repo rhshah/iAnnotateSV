@@ -52,12 +52,13 @@ def DataPath(rel):
     return path
 
 '''
-Read the Human Annotation using pandas
+Read a tab-separated file with a header line (a reference table, an SV file, a list); `dtype` fixes the types of
+named columns, as iAnnotateSV does for the SV file's id1 and id2.
 '''
 
 
 def ReadFile(infile, dtype=None):
-    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na='True', dtype=dtype)
+    dataDF = pd.read_csv(infile, sep='\t', header=0, keep_default_na=True, dtype=dtype)
     return(dataDF)
 
 '''
@@ -91,6 +92,14 @@ UniProt lookups add 'chr' instead (AnnotateEachBreakpoint, AnnotationForKinaseDo
 
 def StripChr(chrom):
     return str(chrom).removeprefix('chr')
+
+'''
+How log lines and warnings name an SV: chr1:pos1>chr2:pos2, the two breakpoints as the input gives them.
+'''
+
+
+def SvName(chr1, pos1, chr2, pos2):
+    return "%s:%s>%s:%s" % (chr1, pos1, chr2, pos2)
 
 '''
 Look up both breakpoints of an SV row in a reader's (IntervalIndex, labels) pair (repeats, DGV). Returns

@@ -40,6 +40,21 @@
 
 **Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
 
+**When:** after 2.0.0 (`.agents/memory/decisions/2026-12-28-pandas-3-at-the-edges.md`). 1.7.0 already builds the
+external columns from one list per column and the fact columns from one list per row, and writes the three outputs in
+one function. What an API still needs, each with its risk:
+
+- package imports, one `iannotatesv` command (today's `igv` entry points to nothing, D11), and no path workaround in
+  `tests/support.py`: mechanical;
+- a settings object in place of the parsed arguments, after 1.8.0's profile and settings resolution: mechanical;
+- one in-memory pipeline instead of writing `_functional.txt` and reading it back with guessed types: output risk,
+  small after 1.7.0;
+- reference data loaded once: the reference in both views (1-based for sites, as in the file for the kinase step),
+  one span table and index per `-d` length, the lists, profile, UniProt, cytobands, repeats, DGV and COSMIC: output
+  risk, the largest piece;
+- exceptions instead of `sys.exit` in library code, logging set up only at entry points: mechanical;
+- a caller's row numbering reset before annotating (rows are matched by index label): low risk.
+
 - [ ] **Tests:** `test_install_in_clean_env` (build a wheel, install it into a fresh venv, run `iannotatesv --help` and `python -c "import iAnnotateSV; print(iAnnotateSV.__version__)"`); `test_annotate_matches_cli` (`annotate()` on `testData.txt` equals the CLI output frame for hg19 with `-c` cv6, MSK profile); `test_no_plot_extra` (with the extra absent, annotation works and `-p` gives a clear error). All goldens unchanged.
 
 ### Task L2: Benchmark (in 1.6.1, with L3)

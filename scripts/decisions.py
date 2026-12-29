@@ -460,6 +460,10 @@ def _commit_msg(message_file: str) -> int:
 
 
 def _range(base: str, head: str) -> int:
+    # git_text gives '' when git fails, so a missing ref would otherwise read as an empty range that passes
+    if _reported([f'cannot resolve {ref}' for ref in (base, head, 'origin/develop')
+                  if not git_text('rev-parse', '-q', '--verify', f'{ref}^{{commit}}')]):
+        return 1
     shas = git_text('rev-list', '--reverse', '--topo-order', '--no-merges', head, f'^{base}', '^origin/develop').split()
     commits = []
     for sha in shas:

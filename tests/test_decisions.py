@@ -97,7 +97,7 @@ EDITOR = ('Subject\n\nDecisions: DEC-001\n# Please enter the commit message.\n#\
           '# ------------------------ >8 ------------------------\ndiff --git a/docs/a.md b/docs/a.md\n')
 CAPPED = 'round 4 takes only leak, user, rule or request fixes, or a commit that only parks a rare finding'
 COMMIT_CASES = [
-    ('named', [commit(M('Decisions: DEC-001'))], ''),
+    ('every path', [commit(M('Decisions: DEC-002'), paths=('x.py', 'docs/a.md'))], 'Decisions: DEC-001, DEC-002'),
     ('not named', [commit()], 'add this trailer: Decisions: DEC-001'),
     ('nested directories', [commit(paths=('docs/x/y/z.md',))], 'Decisions: DEC-001'),
     ('no directory', [commit(paths=('a.md',), before=ANY_MD, after=ANY_MD)], 'Decisions: DEC-001'),

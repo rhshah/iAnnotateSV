@@ -10,7 +10,7 @@ writes the SV type, c. positions, cytobands and OncoKB status, and by default th
 ## Install
 
 ```bash
-pip install iAnnotateSV                              # Python 3.10, 3.11 or 3.12; the wheel holds the data
+pip install iAnnotateSV                              # Python 3.11 to 3.14; the wheel holds the data
 docker pull ghcr.io/rhshah/iannotatesv:latest        # or a version tag
 ```
 

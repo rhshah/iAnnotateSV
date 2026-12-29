@@ -53,7 +53,7 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
 ## Commands (phase 0 end state; run from the repo root)
 
 ```
-pip install poetry && poetry install                      # install (Python 3.10-3.12)
+pip install poetry && poetry install                      # install (Python 3.11-3.14)
 git config core.hooksPath .githooks                       # once per clone: pre-commit guard + git-lfs hook shims
 ruff check .                                              # lint gate (rules in pyproject.toml)
 python -m pytest tests -q -m "not full"                   # fast suite, data slices, no LFS

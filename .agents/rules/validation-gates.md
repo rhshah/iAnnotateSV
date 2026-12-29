@@ -1,8 +1,8 @@
 # Validation gates
 
 Order matters: each gate is cheaper than the next, and a later gate assumes the earlier ones passed. CI runs gates
-1-3 (job `test`, Python 3.10-3.12) and the secrets scan on every push and pull request to `develop`/`master`,
-gate 7 in the same job on Python 3.10, and gate 8 on every such pull request (`docs.yml`); gate 5 runs only when data
+1-3 (job `test`, Python 3.11-3.14) and the secrets scan on every push and pull request to `develop`/`master`,
+gate 7 in the same job on Python 3.11, and gate 8 on every such pull request (`docs.yml`); gate 5 runs only when data
 changes. Sources: phase 0 plan Tasks 2-4, spec section 3 decision 6, section 4 "Data".
 
 Set the hook once per clone: `git config core.hooksPath .githooks`. `.githooks/` holds the pre-commit hook **and**

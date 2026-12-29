@@ -95,4 +95,4 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 | strict build | `.venv-docs/bin/zensical build --strict` | exit 0 with no warning: links resolve, snippet paths exist (`check_paths`), docstrings render | whether a concept page still matches the code and the rule files; whether a diagram reads in both schemes |
 
 Run the sync check in the package venv: argparse help text differs between Python versions, and CI captures it on
-Python 3.10. Check a changed diagram or figure by eye in both schemes (`zensical serve`).
+Python 3.11. Check a changed diagram or figure by eye in both schemes (`zensical serve`).

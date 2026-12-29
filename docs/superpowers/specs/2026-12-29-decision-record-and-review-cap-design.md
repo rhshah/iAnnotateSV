@@ -104,7 +104,7 @@ this list was made by reading the 17 records.
 |---|---|---|
 | `2026-12-20-test-rules-and-budget` | follows | at most 2 new test functions; no cap raised |
 | `2026-12-28-one-test-per-behavior` | follows | case tables, each row proved by a break (6.7) |
-| `2026-12-20-code-hygiene` | changes | new code still meets the hygiene rules in review rounds 1-3; from round 4 a hygiene finding waits (the `rule` label; owner, 2026-12-29). The new script follows the rules: one matcher shared by `applies`, `show` and `commit-msg` |
+| `2026-12-20-code-hygiene` | follows | new and changed code meets the hygiene rules at every round: no duplicated or unused code, and every comment, docstring, log message and doc the change makes stale is updated (the `rule` label never waits; owner, 2026-12-29). The new script meets them too: one matcher shared by `applies`, `show` and `commit-msg` |
 | `2026-12-25-delete-finished-specs-and-plans` | follows | this design and its plan are deleted in the pull request that finishes them |
 | `2026-12-24-ci-data-from-release-image` | follows | the new CI step needs no LFS data |
 | `2026-12-20-phase0-rulings`: spec and plans first | follows | the design and the plan are committed before any code |
@@ -257,19 +257,19 @@ Then one entry per decision, oldest first:
     install or release. Fixed in the change at hand.
   - `rule` (owner, 2026-12-29): the change's own new or changed code breaks a written rule but harms no user, for
     example a duplicated block, an unused function or a comment that contradicts the code (`code-hygiene.md`, the
-    Important list in REVIEW.md). Fixed in the change in review rounds 1-3; from round 4 it waits on the list.
+    Important list in REVIEW.md). Fixed in the change at any round; it never waits (owner, 2026-12-29: hygiene is
+    part of the change).
   - `rare`: everything else, for example input no real file has, a module run on its own, wording, hygiene of code the
     change did not touch. Waits.
 - **Not a label:** a finding that the change bends an active decision goes to the owner as a conflict (6.2), at any
   round. The change does not merge until the owner answers.
 - **Where labels live:** the reviewer gives each finding a label (REVIEW.md says how, beside its passes) and the agent
   re-grades it by effect before work. A fix commit carries the label in its `Severity:` trailer (6.6).
-- **The waiting list,** `.agents/waiting.md`: one entry per waiting finding (`rare`, or `rule` from round 4): `W-`
-  plus three digits, label, what happens, where, how found, date. The commit that puts a finding on the list carries
-  its `Severity:` label and `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that
-  fixes it, which carries the
-  same two trailers and removes the entry. The owner picks which waiting entries to fix. The first entries are the open
-  code findings now in the agent's private tracker, labelled, for the owner to check in the pull request.
+- **The waiting list,** `.agents/waiting.md`: one entry per waiting (`rare`) finding: `W-` plus three digits, label,
+  what happens, where, how found, date. The commit that puts a finding on the list carries its `Severity:` label and
+  `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that fixes it, which carries the
+  same two trailers and removes the entry. The owner picks which waiting entries to fix. The first entries are the
+  open code findings now in the agent's private tracker, labelled, for the owner to check in the pull request.
 - A `leak` or `user` finding that is not fixed in the change at hand is not put on the waiting list; it is fixed in
   its own change next.
 
@@ -281,16 +281,21 @@ Then one entry per decision, oldest first:
   part of building and keep the skill's own loop limit; the final whole-branch review is round 1.
 - All planned work is done before round 1. After it, a commit is a labelled fix or a new request from the owner
   (owner, 2026-12-29).
+- **Hygiene before round 1.** The change is clean before the first review: ruff and the duplication cap pass, and the
+  `qa-check` skill's hygiene pass over the diff finds no duplicated block and no unused code, and finds every comment,
+  docstring, log message, doc and rule file that names something the change renamed, moved or removed (`git grep` for
+  each such name) already updated. Most `rule` findings are then caught before a reviewer sees them.
+- **From round 4 a reviewer reads only what changed since the previous round.** A `rule` finding then concerns only
+  the latest fixes, so fixing hygiene cannot reopen the whole change.
 - Every commit after round 1 carries `Review-round: N` (N counts rounds on this pull request) and
   `Severity: leak|user|rule|rare|request`. `request` is the owner's new request; its commit body quotes the owner's
-  words,
-  and it does not count toward the cap.
+  words, and it does not count toward the cap.
 - Checked on each commit, by the hook and CI:
   - `Review-round` without `Severity` is refused;
-  - `Review-round: 4` or more is refused unless `Severity` is `leak`, `user` or `request`, or the commit only parks a
-    `rule` or `rare` finding (it carries `Waiting: W-nnn` and adds that entry);
+  - `Review-round: 4` or more is refused unless `Severity` is `leak`, `user`, `rule` or `request`, or the commit only
+    parks a `rare` finding (it carries `Waiting: W-nnn` and adds that entry);
   - `Severity: rare` without `Waiting: W-nnn` is refused, and in CI the named entry must be added to or removed from
-    `.agents/waiting.md` in that commit. `Severity: rule` in rounds 1-3 needs no waiting entry.
+    `.agents/waiting.md` in that commit. `Severity: rule` needs no waiting entry.
 - A commit that fixes a required check the change itself broke (ruff, the test budget, docs sync, a test) carries the
   label of the fix that broke it, so a round-4 `leak` or `user` fix can always be made green.
 - Checked across the pull request in CI: once one commit carries `Review-round`, every later non-merge commit carries
@@ -326,13 +331,14 @@ Then one entry per decision, oldest first:
   `architecture.md`, `code-hygiene.md`, `data-and-lfs.md`, `docs.md`, `output-contract.md` and `testing.md`,
   `docs/development/testing.md`, the roadmap plan, the reference-sets spec, and records citing each other.
 - New rule file `.agents/rules/corrections.md` (labels, waiting list, round cap, what the checks cannot see);
-  `validation-gates.md` gains the decisions check; the `qa-check` skill runs `python3 scripts/decisions.py check`;
+  `validation-gates.md` gains the decisions check; the `qa-check` skill runs `python3 scripts/decisions.py check` and
+  the hygiene pass (6.6);
   `docs/development/` gets a short page for contributors that links to the rule files instead of repeating them;
   CLAUDE.md names the two hooks. The record's header and AGENTS.md give the task-start step (6.3), and
   `git-flow.md` says the pull request body lists the applicable decisions with their stances.
 - REVIEW.md, the review policy every reviewer reads: each finding carries its label (`leak`, `user`, `rule`,
-  `rare`) beside its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user`
-  findings; "anything
+  `rare`) beside its pass; the reviewer is told the round number and, from round 4, reads only the code changed since
+  the previous round and reports only `leak`, `user` and `rule` findings; "anything
   that changes annotation output without a defect ID" becomes "without a defect ID or a DEC ID"; a finding that an
   active decision settles is not reported, and a change that bends a decision is a Compliance finding.
 - `git config core.hooksPath .githooks` already covers the new `commit-msg` hook; CI catches a clone without it.
@@ -365,6 +371,8 @@ Then one entry per decision, oldest first:
     (second builder check).
 18. The findings spec's section 4 decisions are already records and are not copied again; of its section 3, only
     item 7 becomes an entry (second builder check).
+19. So that `rule` findings cannot keep a change open, the change passes a hygiene check before round 1, and from
+    round 4 a reviewer reads only what changed since the previous round.
 
 ## 7a. The owner's answers to the builder checks (2026-12-29)
 
@@ -375,8 +383,9 @@ Then one entry per decision, oldest first:
 4. A changed golden row names its defect ID or the DEC ID of the decision it follows (6.2).
 5. Before work, the agent lists the decisions that apply, with a stance for each, and discusses with the owner any the
    change would alter (6.3, "Task start").
-6. A finding on the change's own code that breaks a written rule but harms no user is labelled `rule`: fixed in
-   rounds 1-3, waits from round 4 (6.5; second builder check).
+6. A finding on the change's own code that breaks a written rule but harms no user (duplicated or unused code, a
+   stale comment, docstring, log message or doc) is labelled `rule` and fixed at any round; it never waits (6.5). The
+   owner first chose that it waits from round 4, then asked that hygiene always hold.
 
 ## 8. Left to the builder
 

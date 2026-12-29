@@ -14,7 +14,9 @@ set -euo pipefail
 
 pin=$(grep -v '^#' .github/data-image.txt | tr -d '[:space:]')
 image="ghcr.io/rhshah/iannotatesv@${pin}"
-# The Dockerfile's final stage is python:3.10-slim and pip-installs the wheel, so the package is here.
+# The Dockerfile's final stage pip-installs the wheel into python:<version>-slim, so the package is here. The image
+# pinned in .github/data-image.txt is a 1.6.x release, built on python:3.10-slim; this path moves to python3.12 with
+# the first pin of a 1.7.0 or later image, which is built on python:3.12-slim.
 site=/usr/local/lib/python3.10/site-packages
 
 git lfs install --local >/dev/null

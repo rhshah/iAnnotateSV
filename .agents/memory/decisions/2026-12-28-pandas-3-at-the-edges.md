@@ -7,9 +7,9 @@
   (`Cosmic_Fusion_Counts` as `object`, so a count stays a number), the appended fact columns are built from one list
   per row, the SV file is read once and the three outputs are written by one function, every read passes
   `keep_default_na` as a bool, and the repeat labels keep the file's text. It ships in two pull requests: the
-  refactor on pandas 2.2.2, then the dependency move. The design is
-  `docs/superpowers/specs/2026-12-28-pandas-3-design.md` until that spec is deleted when its work is done
-  (`.agents/rules/docs.md`).
+  refactor on pandas 2.2.2, then the dependency move. The design was
+  `docs/superpowers/specs/2026-12-28-pandas-3-design.md`, deleted with its plan in the second pull request
+  (`.agents/rules/docs.md`); this record and git history keep what it decided.
 - **Reason:**
   - pandas 3 refuses `keep_default_na='True'`, and with its string dtype a COSMIC count written cell by cell into a
     text column raises `TypeError`; writing the count as text would change the JSON (a number becomes a string).

@@ -72,14 +72,20 @@ def DataLineTabs(filename):
 
 def FirstLineIsHeader(filename):
     """True when pandas cannot read the start and end (the second and third fields) of the file's first line as int64,
-    as for a header such as `chrom start end`, or a line with fewer than three fields (an empty or space-only line among
-    them). Bytes that are not text are replaced here, as only the start and end decide; the full read stops on them."""
+    nor as integers of its own choosing, as for a header such as `chrom start end`, or a line with fewer than three
+    fields (an empty or space-only line among them). A start or end from 2**63 to 2**64 - 1 is read as uint64, so its
+    line is data and the full read stops on it, as on pandas 2. Bytes that are not text are replaced here, as only the
+    start and end decide; the full read stops on them."""
     with open(filename, errors='replace') as handle:
         line = handle.readline()
     try:
         pd.read_csv(io.StringIO(line), usecols=[1, 2], dtype='int64', **READ_OPTIONS)
     except (ValueError, OverflowError):  # pandas' parse errors are ValueErrors too
-        return True
+        try:
+            bounds = pd.read_csv(io.StringIO(line), usecols=[1, 2], **READ_OPTIONS)
+        except ValueError:
+            return True
+        return not all(pd.api.types.is_integer_dtype(dtype) for dtype in bounds.dtypes)
     return False
 
 
@@ -114,9 +120,11 @@ def ReadRepeatFile(filename, verbose):
                          % (min(tabs) + 1, max(tabs) + 1, filename))
     width = tabs.pop() + 1
     options = dict(skiprows=int(header), **READ_OPTIONS)
-    # pandas reads a text handle, so lines end where 1.6.0's did: its own \r handling misreads some files. Two passes,
-    # the bounds then the names: one pass over every column took the peak memory of reading the hg19 file from about
-    # 650 MB to 1 GB (pandas 2.2.2)
+    # pandas reads a text handle, so lines end where 1.6.0's did: its own \r handling misreads some files. Up to three
+    # reads: the bounds, then the labels as categories, then, alone and as text, any label column pandas 3.1 read as
+    # numbers or booleans, so a label keeps the file's text (a score written 007, a column of TRUE). One read of every
+    # column took the peak memory of reading the hg19 file from about 650 MB to 1 GB (pandas 2.2.2); every label
+    # column read as text would take it from about 580 to 745 MB (pandas 3.1.2)
     try:
         with open(filename) as handle:
             bounds = pd.read_csv(handle, usecols=[1, 2], dtype='int64', **options)
@@ -127,10 +135,13 @@ def ReadRepeatFile(filename, verbose):
                          % (error, filename))
     with open(filename) as handle:
         names = pd.read_csv(handle, usecols=[0, *range(3, width)], dtype='category', **options)
-    try:  # pandas reads a value in [2**63, 2**64) as uint64 even with dtype='int64'
-        repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1] + 1, bounds[2])
-    except ValueError as error:
-        raise SystemExit("iAnnotateSV: repeat file has %s: %s" % (error, filename))
+    inferred = [column for column in names.columns if not pd.api.types.is_string_dtype(names[column].cat.categories)]
+    if inferred:
+        with open(filename) as handle:
+            text = pd.read_csv(handle, usecols=inferred, dtype=str, **options)
+        for column in inferred:
+            names[column] = text[column].astype('category')
+    repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1] + 1, bounds[2])
     return repeats, RepeatLabels([names[column] for column in names.columns[1:]])
 
 

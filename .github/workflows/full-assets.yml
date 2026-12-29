@@ -33,7 +33,7 @@ jobs:
         run: bash scripts/data_from_image.sh
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.11"
       - name: Install dependencies
         run: pip install poetry && poetry install
       - name: LFS files match their pointers

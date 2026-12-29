@@ -31,10 +31,10 @@ def run(annDF, sites, refDF, build, profile, token, url, given=None):
     types = _given_types(given, rows)
     svs = {i: _Sv(annDF.loc[i], sites[i], refDF, types[i]) for i in rows}
     live = OncoKB.annotate([sv.query for sv in svs.values()], token, url)
-    new = pd.DataFrame("", index=annDF.index, columns=oc.FACT + (oc.PROFILE if profile is not None else []))
-    for i, sv in svs.items():
-        new.loc[i] = sv.columns(bands, kinases, live.get(sv.query), profile)
-    return pd.concat([annDF, new], axis=1)
+    columns = oc.FACT + (oc.PROFILE if profile is not None else [])
+    cells = [svs[i].columns(bands, kinases, live.get(svs[i].query), profile) if i in svs else [""] * len(columns)
+             for i in annDF.index]
+    return pd.concat([annDF, pd.DataFrame(cells, index=annDF.index, columns=columns)], axis=1)
 
 
 def _given_types(given, rows):

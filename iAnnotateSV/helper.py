@@ -52,7 +52,8 @@ def DataPath(rel):
     return path
 
 '''
-Read the Human Annotation using pandas
+Read a tab-separated file with a header line (a reference table, an SV file, a list); `dtype` fixes the types of
+named columns, as iAnnotateSV does for the SV file's id1 and id2.
 '''
 
 

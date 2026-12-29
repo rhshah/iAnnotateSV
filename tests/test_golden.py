@@ -15,5 +15,5 @@ def test_golden(name, svs, canonical, tmp_path, monkeypatch):
     for kind, out in [('functional', 't_functional.txt'), ('annotated', 't_Annotated.txt')]:
         pd.testing.assert_frame_equal(read_tsv(tmp_path / out), read_tsv(GOLDEN / f'{name}_{kind}.tsv'))
     counts = json.loads((tmp_path / 't_Annotated.json').read_text())['Cosmic_Fusion_Counts'].values()
-    assert {type(count) for count in counts} == {int, type(None)}  # a count stays a number (design F3)
+    assert {type(count) for count in counts} == {int, type(None)}  # a count stays a JSON number, not text
 

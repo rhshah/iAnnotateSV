@@ -91,7 +91,6 @@ def main(command=None):
         required=True,
         metavar='/somedir',
         help="Full Path to the output dir")
-    args = ''
     if(command is None):
         args = parser.parse_args()
     else:
@@ -109,7 +108,7 @@ def main(command=None):
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.rrFilename)
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.dgvFilename)
     dgv = afd.ReadDGvFile(args.dgvFilename, args.verbose)
-    logger.info("Finished Reading %s", args.dgvFilename)
+    logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.dgvFilename)
     census = afc.ReadCosmicCensusFile(args.ccFilename)
     fusionCounts = afc.ReadCosmicFusionCountsFile(args.cctFilename)
     # One list per external column, filled row by row and assigned once after the loop, in output order
@@ -136,7 +135,7 @@ def main(command=None):
         columns['DGv_Name-DGv_VarType-site1'].append("<=>".join(dgv_loc1))
         columns['DGv_Name-DGv_VarType-site2'].append("<=>".join(dgv_loc2))
     for name, values in columns.items():
-        # A count is an int or None; a bare list of those becomes float64 and writes 12.0 (design F3)
+        # A count is an int or None; a bare list of those becomes float64 and writes 12.0
         data[name] = pd.Series(values, index=data.index, dtype=object) if name == 'Cosmic_Fusion_Counts' else values
 
     # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)

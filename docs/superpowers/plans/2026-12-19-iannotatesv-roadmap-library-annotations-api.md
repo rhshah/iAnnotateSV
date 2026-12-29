@@ -41,8 +41,8 @@
 **Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
 
 **When:** after 2.0.0 (`.agents/memory/decisions/2026-12-28-pandas-3-at-the-edges.md`). 1.7.0 already builds the
-external and fact columns from one list per column and writes the three outputs in one function. What an API still
-needs, each with its risk:
+external columns from one list per column and the fact columns from one list per row, and writes the three outputs in
+one function. What an API still needs, each with its risk:
 
 - package imports, one `iannotatesv` command (today's `igv` entry points to nothing, D11), and no path workaround in
   `tests/support.py`: mechanical;

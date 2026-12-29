@@ -93,6 +93,14 @@ def StripChr(chrom):
     return str(chrom).removeprefix('chr')
 
 '''
+How log lines and warnings name an SV: chr1:pos1>chr2:pos2, the two breakpoints as the input gives them.
+'''
+
+
+def SvName(chr1, pos1, chr2, pos2):
+    return "%s:%s>%s:%s" % (chr1, pos1, chr2, pos2)
+
+'''
 Look up both breakpoints of an SV row in a reader's (IntervalIndex, labels) pair (repeats, DGV). Returns
 ((site1 labels, site2 labels), absent): the labels of the rows whose interval holds the breakpoint, in file order,
 and the breakpoint chromosomes (without 'chr') that have no row, once per breakpoint, for the caller's log line.

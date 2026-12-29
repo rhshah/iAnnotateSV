@@ -122,13 +122,9 @@ def main(command=None):
                                      'repName-repClass-repFamily:-site2', *census_columns,
                                      'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']}
     for count, row in data.iterrows():
-        sv_chr1 = row.loc['chr1']
-        sv_pos1 = row.loc['pos1']
-        sv_chr2 = row.loc['chr2']
-        sv_pos2 = row.loc['pos2']
-        sv_gene1 = row.loc['gene1']
-        sv_gene2 = row.loc['gene2']
-        logger.info("iAnnotateSV::AddExternalAnnotations: Processing Record: %s\t%s\t%s\t%s\t%s\t%s", sv_chr1, sv_pos1, sv_chr2, sv_pos2, sv_gene1, sv_gene2)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Processing %s (%s, %s)",
+                    hp.SvName(row.loc['chr1'], row.loc['pos1'], row.loc['chr2'], row.loc['pos2']),
+                    row.loc['gene1'], row.loc['gene2'])
         # The lookups only read the row
         (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(args.verbose, count, row, repeats)
         columns['repName-repClass-repFamily:-site1'].append("<=>".join(rr_loc1))

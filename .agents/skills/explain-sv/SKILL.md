@@ -27,7 +27,7 @@ columns). A coordinate outside the slices gives a wrong answer, not an error: re
 ## 2. Read the log and the output
 
 - `OUTDIR/one_iAnnotateSV.log` (also on the console): `iAnnotateSV: Processing Each Structural Variants...`, then
-  `Adding External Annotations...`, then `AddExternalAnnotations: Processing Record: chr1 pos1 chr2 pos2 gene1 gene2`.
+  `Adding External Annotations...`, then `AddExternalAnnotations: Processing chr1:pos1>chr2:pos2 (gene1, gene2)`.
   With `-c`, `AnnotateForKinaseDomain: Checking Entry N`. `IntergenicError` or `ChrError` text means a breakpoint
   could not be resolved (a `-` row, with or without `-c`).
 - `OUTDIR/one_functional.txt`: `site1`, `site2`, `fusion`. `one_Annotated.txt`: plus the 10 external columns.

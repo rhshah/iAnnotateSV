@@ -138,7 +138,7 @@ class _Gate(Exception):
 
 
 def _name(event):
-    return "%s:%s>%s:%s" % (event.bkp1.chrom, event.bkp1.pos, event.bkp2.chrom, event.bkp2.pos)
+    return hp.SvName(event.bkp1.chrom, event.bkp1.pos, event.bkp2.chrom, event.bkp2.pos)
 
 
 def place_kinase_domains(ref, profile, build=None):

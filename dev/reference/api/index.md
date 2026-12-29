@@ -112,6 +112,12 @@ StripVersion(transcript)
 StripChr(chrom)
 ```
 
+### SvName
+
+```python
+SvName(chr1, pos1, chr2, pos2)
+```
+
 ### BreakpointLabels
 
 ```python
@@ -922,6 +928,12 @@ Created on 12/23/2015.
 
 ```python
 main(command=None)
+```
+
+### WriteOutputs
+
+```python
+WriteOutputs(data, args)
 ```
 
 ### ReadSVFile

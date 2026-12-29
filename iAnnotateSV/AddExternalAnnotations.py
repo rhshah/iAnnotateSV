@@ -115,16 +115,12 @@ def main(command=None):
     logger.info("Finished Reading %s", args.dgvFilename)
     census = afc.ReadCosmicCensusFile(args.ccFilename)
     fusionCounts = afc.ReadCosmicFusionCountsFile(args.cctFilename)
-    data['Cosmic_Fusion_Counts'] = "-"
-    data['repName-repClass-repFamily:-site1'] = "-"
-    data['repName-repClass-repFamily:-site2'] = "-"
-    data['CC_Chr_Band'] = "-"
-    data['CC_Tumour_Types(Somatic)'] = "-"
-    data['CC_Cancer_Syndrome'] = "-"
-    data['CC_Mutation_Type'] = "-"
-    data['CC_Translocation_Partner'] = "-"
-    data['DGv_Name-DGv_VarType-site1'] = "-"
-    data['DGv_Name-DGv_VarType-site2'] = "-"
+    # One list per external column, filled row by row and assigned once after the loop, in output order
+    census_columns = ['CC_Chr_Band', 'CC_Tumour_Types(Somatic)', 'CC_Cancer_Syndrome', 'CC_Mutation_Type',
+                      'CC_Translocation_Partner']
+    columns = {name: [] for name in ['Cosmic_Fusion_Counts', 'repName-repClass-repFamily:-site1',
+                                     'repName-repClass-repFamily:-site2', *census_columns,
+                                     'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']}
     for count, row in data.iterrows():
         sv_chr1 = row.loc['chr1']
         sv_pos1 = row.loc['pos1']
@@ -133,32 +129,22 @@ def main(command=None):
         sv_gene1 = row.loc['gene1']
         sv_gene2 = row.loc['gene2']
         logger.info("iAnnotateSV::AddExternalAnnotations: Processing Record: %s\t%s\t%s\t%s\t%s\t%s", sv_chr1, sv_pos1, sv_chr2, sv_pos2, sv_gene1, sv_gene2)
-        # Repeat Region Data
-        (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(
-            args.verbose, count, row.copy(), repeats)
-        data.loc[count, 'repName-repClass-repFamily:-site1'] = "<=>".join(rr_loc1)
-        data.loc[count, "repName-repClass-repFamily:-site2"] = "<=>".join(rr_loc2)
-        # Cosmic Consensus Data
-        cc_SV = afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row.copy())
-        cct_SV = afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row.copy())
-        ccA, ccB, ccC, ccD, ccE = ([] for i in range(5))
-        for cc in cc_SV:
-            ccData = cc.split('\t')
-            ccA.append(ccData[0])
-            ccB.append(ccData[1])
-            ccC.append(ccData[2])
-            ccD.append(ccData[3])
-            ccE.append(ccData[4])
-        data.loc[count, 'Cosmic_Fusion_Counts'] = cct_SV
-        data.loc[count, 'CC_Chr_Band'] = "<=>".join(ccA)
-        data.loc[count, 'CC_Tumour_Types(Somatic)'] = "<=>".join(ccB)
-        data.loc[count, 'CC_Cancer_Syndrome'] = "<=>".join(ccC)
-        data.loc[count, 'CC_Mutation_Type'] = "<=>".join(ccD)
-        data.loc[count, 'CC_Translocation_Partner'] = "<=>".join(ccE)
-        # DGvData
-        (dgv_loc1, dgv_loc2) = afd.AnnotateDGv(args.verbose, count, row.copy(), dgv)
-        data.loc[count, 'DGv_Name-DGv_VarType-site1'] = "<=>".join(dgv_loc1)
-        data.loc[count, 'DGv_Name-DGv_VarType-site2'] = "<=>".join(dgv_loc2)
+        # The lookups only read the row
+        (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(args.verbose, count, row, repeats)
+        columns['repName-repClass-repFamily:-site1'].append("<=>".join(rr_loc1))
+        columns['repName-repClass-repFamily:-site2'].append("<=>".join(rr_loc2))
+        # One census line per gene hit, its five fields tab separated
+        census_fields = [cc.split('\t') for cc in afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row)]
+        for field, name in enumerate(census_columns):
+            columns[name].append("<=>".join(fields[field] for fields in census_fields))
+        columns['Cosmic_Fusion_Counts'].append(
+            afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row))
+        (dgv_loc1, dgv_loc2) = afd.AnnotateDGv(args.verbose, count, row, dgv)
+        columns['DGv_Name-DGv_VarType-site1'].append("<=>".join(dgv_loc1))
+        columns['DGv_Name-DGv_VarType-site2'].append("<=>".join(dgv_loc2))
+    for name, values in columns.items():
+        # A count is an int or None; a bare list of those becomes float64 and writes 12.0 (design F3)
+        data[name] = pd.Series(values, index=data.index, dtype=object) if name == 'Cosmic_Fusion_Counts' else values
 
     # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
     appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]

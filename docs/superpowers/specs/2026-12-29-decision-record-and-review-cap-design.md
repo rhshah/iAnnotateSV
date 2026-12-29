@@ -266,7 +266,8 @@ Then one entry per decision, oldest first:
   re-grades it by effect before work. A fix commit carries the label in its `Severity:` trailer (6.6).
 - **The waiting list,** `.agents/waiting.md`: one entry per waiting finding (`rare`, or `rule` from round 4): `W-`
   plus three digits, label, what happens, where, how found, date. The commit that puts a finding on the list carries
-  its `Severity:` label and `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that fixes it, which carries the
+  its `Severity:` label and `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that
+  fixes it, which carries the
   same two trailers and removes the entry. The owner picks which waiting entries to fix. The first entries are the open
   code findings now in the agent's private tracker, labelled, for the owner to check in the pull request.
 - A `leak` or `user` finding that is not fixed in the change at hand is not put on the waiting list; it is fixed in
@@ -281,7 +282,8 @@ Then one entry per decision, oldest first:
 - All planned work is done before round 1. After it, a commit is a labelled fix or a new request from the owner
   (owner, 2026-12-29).
 - Every commit after round 1 carries `Review-round: N` (N counts rounds on this pull request) and
-  `Severity: leak|user|rule|rare|request`. `request` is the owner's new request; its commit body quotes the owner's words,
+  `Severity: leak|user|rule|rare|request`. `request` is the owner's new request; its commit body quotes the owner's
+  words,
   and it does not count toward the cap.
 - Checked on each commit, by the hook and CI:
   - `Review-round` without `Severity` is refused;
@@ -329,7 +331,8 @@ Then one entry per decision, oldest first:
   CLAUDE.md names the two hooks. The record's header and AGENTS.md give the task-start step (6.3), and
   `git-flow.md` says the pull request body lists the applicable decisions with their stances.
 - REVIEW.md, the review policy every reviewer reads: each finding carries its label (`leak`, `user`, `rule`,
-  `rare`) beside its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user` findings; "anything
+  `rare`) beside its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user`
+  findings; "anything
   that changes annotation output without a defect ID" becomes "without a defect ID or a DEC ID"; a finding that an
   active decision settles is not reported, and a change that bends a decision is a Compliance finding.
 - `git config core.hooksPath .githooks` already covers the new `commit-msg` hook; CI catches a clone without it.

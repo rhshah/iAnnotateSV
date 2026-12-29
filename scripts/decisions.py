@@ -178,7 +178,7 @@ def _waiting_errors(entries: list[Entry]) -> list[str]:
 
 
 def _base_errors(entries: list[Entry], base_record: str, tracked: list[str]) -> list[str]:
-    """Entries of the base branch that are gone, or that stopped governing a path that still exists."""
+    """Entries of the base record that are gone, or that stopped governing a path that still exists."""
     by_id = {entry.id: entry for entry in entries}
     errors = []
     for old in parse_entries(base_record, 'DEC')[0]:
@@ -192,7 +192,8 @@ def _base_errors(entries: list[Entry], base_record: str, tracked: list[str]) -> 
 
 
 def record_errors(record: str, waiting: str, tracked: list[str], base_record: str = '') -> list[str]:
-    """What is wrong with the record and the waiting list, given the tracked paths and the base branch's record."""
+    """What is wrong with the record and the waiting list, given the tracked paths and the base record: the base
+    branch's record where this branch forked from it, so entries the base branch gained later are not deletions."""
     entries, errors = parse_entries(record, 'DEC')
     parked, parked_errors = parse_entries(waiting, 'W')
     return (errors + _decision_errors(entries, tracked) + parked_errors + _waiting_errors(parked)
@@ -399,9 +400,12 @@ def _digest(value: object) -> str:
 def _private_memory() -> bool:
     """Whether the memory folder is this user's own and no symlink, making it if needed: the temp folder may be
     shared, and another user could own the folder or plant links in it."""
+    getuid = getattr(os, 'getuid', None)  # absent on Windows, where the memory is not used
+    if getuid is None:
+        return False
     try:
         MEMORY.mkdir(mode=0o700, exist_ok=True)
-        return not MEMORY.is_symlink() and MEMORY.stat().st_uid == os.getuid()
+        return not MEMORY.is_symlink() and MEMORY.stat().st_uid == getuid()
     except OSError:
         return False
 
@@ -488,8 +492,10 @@ def _range(base: str, head: str) -> int:
         paths = _git_paths('diff-tree', '--root', '--no-commit-id', '-r', '--name-only', '--no-renames', '-z', sha)
         commits.append(_git_commit(sha, author, message, paths, f'{sha}^', sha))
     tracked = _git_paths('ls-tree', '-r', '--name-only', '-z', head)
+    fork = git_text('merge-base', base, head).strip()  # '' when the two share no history: no base checks
+    base_record = _git_file(fork, RECORD) if fork else ''
     errors = range_errors(commits) + record_errors(_git_file(head, RECORD), _git_file(head, WAITING), tracked,
-                                                   _git_file(base, RECORD))
+                                                   base_record)
     if _reported(errors):
         return 1
     print(f'decisions: checked {len(commits)} commits')

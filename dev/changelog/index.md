@@ -162,7 +162,7 @@ RS:A repeat no longer covers the base before it (D20): the starts in a -rr file 
 
 RS:A DGV entry no longer covers the base before it (D21): the starts in a -dgv file are 0-based, as in UCSC's DGV table that the bundled hg19 file is slimmed from (nsv467961 starts at 201285711 in the file and at 201,285,712 on GRCh37 in dbVar), but the reader used them as 1-based, so a breakpoint on the base just before an entry got that entry in the DGv\_Name-DGv\_VarType columns. The reader now adds 1 to every start. A custom -dgv file must keep 0-based starts; one written with 1-based starts now misses the first base of each entry. In the auto golden two breakpoints lose one DGV entry each: 12:12026485 (esv29239-Loss) and 3:162764901 (esv2726145-Deletion).
 
-## Unreleased
+## v1.7.0
 
 RS:Needs Python 3.11 or newer, and runs on pandas 3.1.2 and numpy 2.4.6 (from pandas 2.2.2 and numpy 2.1.0). Output is unchanged: the TSV and JSON files byte for byte, and the XLSX files cell for cell. A repeat label keeps the -rr file's text where pandas 3 would read a column as numbers or booleans (a score written 007, a column of TRUE and false). A -rr start or end from 2^63 to 2^64 - 1 still stops the run with a message naming the file; the reason in that message is now pandas' own.
 

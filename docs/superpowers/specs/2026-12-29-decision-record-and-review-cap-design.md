@@ -60,7 +60,7 @@ files get missed or undone. A rule that is only written down is not kept; a chec
   decisions at session start, and the full text of a decision when it edits a path that decision governs.
 - After work: a commit that touches a governed path names the decisions it was checked against, or it is refused (by
   the commit hook, and again by CI).
-- Every correction carries a label (`leak`, `user`, `rare`); rare ones wait on a list in the repo.
+- Every correction carries a label (`leak`, `user`, `rule`, `rare`); rare ones wait on a list in the repo.
 - A commit in a fourth or later review round is refused unless its label is `leak` or `user`, or it is the owner's
   new request.
 
@@ -104,7 +104,7 @@ this list was made by reading the 17 records.
 |---|---|---|
 | `2026-12-20-test-rules-and-budget` | follows | at most 2 new test functions; no cap raised |
 | `2026-12-28-one-test-per-behavior` | follows | case tables, each row proved by a break (6.7) |
-| `2026-12-20-code-hygiene` | follows | one standard-library script; `applies`, `show` and `commit-msg` share one matcher |
+| `2026-12-20-code-hygiene` | changes | new code still meets the hygiene rules in review rounds 1-3; from round 4 a hygiene finding waits (the `rule` label; owner, 2026-12-29). The new script follows the rules: one matcher shared by `applies`, `show` and `commit-msg` |
 | `2026-12-25-delete-finished-specs-and-plans` | follows | this design and its plan are deleted in the pull request that finishes them |
 | `2026-12-24-ci-data-from-release-image` | follows | the new CI step needs no LFS data |
 | `2026-12-20-phase0-rulings`: spec and plans first | follows | the design and the plan are committed before any code |
@@ -166,14 +166,17 @@ Then one entry per decision, oldest first:
   overturn.
 - **Governs** lists repo path globs in backticks. A glob for a path that does not exist yet ends with `(planned)`.
 - **Decision**, **Why** and **Source** are required; **Not taken** is required when an option was rejected.
-- Long lists that belong to one decision (the phase 0 rulings R1-R50) sit under their entry as a sub-list.
+- An entry holds one decision. A list of rulings becomes one entry per ruling that still binds future work, each with
+  its own narrow Governs; rulings that only steered a finished task stay in git history and are not copied in.
 
 ### 6.2 Adding, updating, settling
 
 - **Add:** a new entry with the next ID, in the same commit as the change it decides. Its Source names the owner's
   message (quoted) or the ruling's plan and reason.
 - **Update:** an active entry's Decision is never rewritten. Write a new entry with `Replaces:`, and set the old
-  entry's Status to `replaced by DEC-nnn` in the same commit. Only a typo or a broken link may be fixed in place.
+  entry's Status to `replaced by DEC-nnn` in the same commit. Only a typo or a broken link may be fixed in place, and
+  a Governs glob may be changed in place only to follow a file that moved or was deleted; narrowing what a decision
+  governs takes a new entry.
   Entries are never deleted.
 - **Settle a conflict between two decisions:** the agent stops the work that depends on it (other work goes on) and
   asks the owner, quoting both entries and what each would do to the change at hand. The answer becomes a new entry
@@ -231,13 +234,18 @@ Then one entry per decision, oldest first:
   - the record is well formed: IDs unique and in order with no gaps, required fields present, Status and Replaces
     agree both ways, each glob matches a tracked file unless marked `(planned)`. CI runs on the pull request merged
     into its base, so two branches that took the same new ID are caught when the second one's CI runs; it renumbers;
-  - no ID present on the base branch is missing on the head (no deletions);
+  - no ID present on the base branch is missing on the head (no deletions), and a Governs glob removed in place
+    matches no tracked file on the head (it followed a moved or deleted file);
   - the waiting list (6.5) has no `leak` entry.
   On pushes it runs only the record checks (`python scripts/decisions.py check`).
 - **Not checked:** commits by `dependabot[bot]` (Dependabot pull requests go to `master` and are replaced, never
   merged, per `git-flow.md`); commits older than the pull request's base; and the commits of a pull request from a
   fork (the head repository is not this one), which the owner and the agent review as usual (owner, 2026-12-29). A
   fork's pull request still gets the record checks.
+- **Fixing a pushed commit that fails the check** (for example one made on GitHub, or in a clone without
+  `core.hooksPath`): pushed history is never rewritten. A later commit carries `Amends: <sha>` and the trailers the
+  named commit lacked (it may be empty, `git commit --allow-empty`); CI judges the named commit with them. Commits
+  that Auto-fix pushes from this session pass through the commit hook like any other.
 
 ### 6.5 Labelling corrections
 
@@ -247,13 +255,18 @@ Then one entry per decision, oldest first:
     (`security.md`). Fixed first, before any other work. The finding never quotes the value.
   - `user`: a problem a real user hits: wrong output, a crash on valid input, a documented use that fails, a broken
     install or release. Fixed in the change at hand.
-  - `rare`: everything else, for example input no real file has, a module run on its own, wording, hygiene. Waits.
+  - `rule` (owner, 2026-12-29): the change's own new or changed code breaks a written rule but harms no user, for
+    example a duplicated block, an unused function or a comment that contradicts the code (`code-hygiene.md`, the
+    Important list in REVIEW.md). Fixed in the change in review rounds 1-3; from round 4 it waits on the list.
+  - `rare`: everything else, for example input no real file has, a module run on its own, wording, hygiene of code the
+    change did not touch. Waits.
+- **Not a label:** a finding that the change bends an active decision goes to the owner as a conflict (6.2), at any
+  round. The change does not merge until the owner answers.
 - **Where labels live:** the reviewer gives each finding a label (REVIEW.md says how, beside its passes) and the agent
-  re-grades it by effect before work. A
-  fix commit carries the label in its `Severity:` trailer (6.6).
-- **The waiting list,** `.agents/waiting.md`: one entry per rare finding: `W-` plus three digits, label, what happens,
-  where, how found, date. The commit that puts a rare finding on the list carries `Severity: rare` and
-  `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that fixes it, which carries the
+  re-grades it by effect before work. A fix commit carries the label in its `Severity:` trailer (6.6).
+- **The waiting list,** `.agents/waiting.md`: one entry per waiting finding (`rare`, or `rule` from round 4): `W-`
+  plus three digits, label, what happens, where, how found, date. The commit that puts a finding on the list carries
+  its `Severity:` label and `Waiting: W-nnn` and adds the entry. An entry leaves the list only in the commit that fixes it, which carries the
   same two trailers and removes the entry. The owner picks which waiting entries to fix. The first entries are the open
   code findings now in the agent's private tracker, labelled, for the owner to check in the pull request.
 - A `leak` or `user` finding that is not fixed in the change at hand is not put on the waiting list; it is fixed in
@@ -268,13 +281,14 @@ Then one entry per decision, oldest first:
 - All planned work is done before round 1. After it, a commit is a labelled fix or a new request from the owner
   (owner, 2026-12-29).
 - Every commit after round 1 carries `Review-round: N` (N counts rounds on this pull request) and
-  `Severity: leak|user|rare|request`. `request` is the owner's new request; its commit body quotes the owner's words,
+  `Severity: leak|user|rule|rare|request`. `request` is the owner's new request; its commit body quotes the owner's words,
   and it does not count toward the cap.
 - Checked on each commit, by the hook and CI:
   - `Review-round` without `Severity` is refused;
-  - `Review-round: 4` or more is refused unless `Severity` is `leak`, `user` or `request`;
+  - `Review-round: 4` or more is refused unless `Severity` is `leak`, `user` or `request`, or the commit only parks a
+    `rule` or `rare` finding (it carries `Waiting: W-nnn` and adds that entry);
   - `Severity: rare` without `Waiting: W-nnn` is refused, and in CI the named entry must be added to or removed from
-    `.agents/waiting.md` in that commit.
+    `.agents/waiting.md` in that commit. `Severity: rule` in rounds 1-3 needs no waiting entry.
 - A commit that fixes a required check the change itself broke (ruff, the test budget, docs sync, a test) carries the
   label of the fix that broke it, so a round-4 `leak` or `user` fix can always be made green.
 - Checked across the pull request in CI: once one commit carries `Review-round`, every later non-merge commit carries
@@ -293,26 +307,29 @@ Then one entry per decision, oldest first:
 
 ### 6.8 Migration
 
-- The 17 files in `.agents/memory/decisions/` become DEC-001 to DEC-017 in date order, each with Governs globs, then
-  the folder and `.agents/memory/README.md` are deleted (its rules move to the record's header).
-- The findings spec's section 3 (decisions for the fixes) and section 4 (strategy agreed 2026-12-19) become entries;
-  each section keeps one line pointing to its DEC IDs. References elsewhere to "spec section 4" or "decision 7" are
-  updated to the DEC IDs. The spec stays (it holds the defect table).
+- The 17 files in `.agents/memory/decisions/` become entries in date order, each with Governs globs; the phase 0
+  rulings become one entry per ruling that still binds (6.1). Then the folder and `.agents/memory/README.md` are
+  deleted (its rules move to the record's header).
+- The findings spec's section 4 decisions are already records (the 2026-12-19 files cite "spec section 4"), so they
+  are not copied again: section 4 gets one line pointing to their DEC IDs. Of section 3, only item 7 (do not merge
+  `feature/index_fix_py3`) still binds and becomes an entry; items 1-6 are history or describe the code and stay in the
+  spec. References to "spec section 3, decision 7" become the DEC ID. The spec stays (it holds the defect table).
 - The reference-sets spec is still being built (1.8.0 to 2.0.0). Its decision sections stay in it for now and the
   record gets one active entry pointing to them, with the globs those decisions govern. When the spec is deleted, its
   decisions become entries (the rule in `.agents/rules/docs.md` already says so).
 - New entries for this work: the record and its rules (6.1, 6.2), the labels and waiting list (6.5), the round cap
   (6.6), each `(owner)`, quoting the note.
-- Every reference to `.agents/memory/decisions/` moves to `.agents/decisions.md`: AGENTS.md, `data-and-lfs.md`,
-  `testing.md`, `docs.md`, `docs/development/testing.md`, `scripts/test_budget.py`, the roadmap plan, the
-  reference-sets spec.
+- Every file that cites the folder or a record by file name points to the DEC ID instead, found by `git grep` for
+  the folder and for each record's file name. Today: AGENTS.md, REVIEW.md, `scripts/test_budget.py`, the rule files
+  `architecture.md`, `code-hygiene.md`, `data-and-lfs.md`, `docs.md`, `output-contract.md` and `testing.md`,
+  `docs/development/testing.md`, the roadmap plan, the reference-sets spec, and records citing each other.
 - New rule file `.agents/rules/corrections.md` (labels, waiting list, round cap, what the checks cannot see);
   `validation-gates.md` gains the decisions check; the `qa-check` skill runs `python3 scripts/decisions.py check`;
   `docs/development/` gets a short page for contributors that links to the rule files instead of repeating them;
   CLAUDE.md names the two hooks. The record's header and AGENTS.md give the task-start step (6.3), and
   `git-flow.md` says the pull request body lists the applicable decisions with their stances.
-- REVIEW.md, the review policy every reviewer reads: each finding carries its label (`leak`, `user`, `rare`) beside
-  its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user` findings; "anything
+- REVIEW.md, the review policy every reviewer reads: each finding carries its label (`leak`, `user`, `rule`,
+  `rare`) beside its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user` findings; "anything
   that changes annotation output without a defect ID" becomes "without a defect ID or a DEC ID"; a finding that an
   active decision settles is not reported, and a change that bends a decision is a Compliance finding.
 - `git config core.hooksPath .githooks` already covers the new `commit-msg` hook; CI catches a clone without it.
@@ -335,8 +352,18 @@ Then one entry per decision, oldest first:
 12. A fix for a required check the change broke carries the label of the fix that broke it (builder check).
 13. At task start the owner is asked only about decisions a change would alter (`changes`); the ones it keeps are
     listed without a question. A change with no design names them only when one would change.
+14. A finding that a change bends an active decision is not labelled; it goes to the owner at any round (second
+    builder check).
+15. A pushed commit that fails the check is fixed by a later `Amends:` commit, never by rewriting pushed history
+    (second builder check).
+16. Only rulings that still bind become entries, one each; rulings that steered a finished task stay in git history
+    (second builder check).
+17. A Governs glob may follow a moved or deleted file in place; narrowing a decision's reach takes a new entry
+    (second builder check).
+18. The findings spec's section 4 decisions are already records and are not copied again; of its section 3, only
+    item 7 becomes an entry (second builder check).
 
-## 7a. The owner's answers to the builder check (2026-12-29)
+## 7a. The owner's answers to the builder checks (2026-12-29)
 
 1. After the first review round a pull request takes labelled fixes and the owner's new requests
    (`Severity: request`, not counted toward the cap); planned work is done before round 1 (6.6).
@@ -345,6 +372,8 @@ Then one entry per decision, oldest first:
 4. A changed golden row names its defect ID or the DEC ID of the decision it follows (6.2).
 5. Before work, the agent lists the decisions that apply, with a stance for each, and discusses with the owner any the
    change would alter (6.3, "Task start").
+6. A finding on the change's own code that breaks a written rule but harms no user is labelled `rule`: fixed in
+   rounds 1-3, waits from round 4 (6.5; second builder check).
 
 ## 8. Left to the builder
 

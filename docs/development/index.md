@@ -4,7 +4,7 @@ How to set up a clone, what to run before a change is done, and where the rules 
 
 ## Set up
 
-CI tests the package on Python 3.10, 3.11 and 3.12. Run the commands from the repository root.
+CI tests the package on Python 3.11, 3.12, 3.13 and 3.14. Run the commands from the repository root.
 
 ```bash
 pip install poetry && poetry install      # (1)!

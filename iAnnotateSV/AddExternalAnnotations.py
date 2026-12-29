@@ -91,7 +91,6 @@ def main(command=None):
         required=True,
         metavar='/somedir',
         help="Full Path to the output dir")
-    args = ''
     if(command is None):
         args = parser.parse_args()
     else:
@@ -101,9 +100,6 @@ def main(command=None):
     hp.CheckGivenPaths([("-r", None if args.missingOk else args.rrFilename),
                         ("-d", None if args.missingOk else args.dgvFilename), ("-c", args.ccFilename),
                         ("-cct", args.cctFilename), ("-s", args.svFilename)])
-    outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
-    outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
-    outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.svFilename)
     data = ReadSVFile(args)
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.svFilename)
@@ -112,87 +108,60 @@ def main(command=None):
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.rrFilename)
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.dgvFilename)
     dgv = afd.ReadDGvFile(args.dgvFilename, args.verbose)
-    logger.info("Finished Reading %s", args.dgvFilename)
+    logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.dgvFilename)
     census = afc.ReadCosmicCensusFile(args.ccFilename)
     fusionCounts = afc.ReadCosmicFusionCountsFile(args.cctFilename)
-    data['Cosmic_Fusion_Counts'] = "-"
-    data['repName-repClass-repFamily:-site1'] = "-"
-    data['repName-repClass-repFamily:-site2'] = "-"
-    data['CC_Chr_Band'] = "-"
-    data['CC_Tumour_Types(Somatic)'] = "-"
-    data['CC_Cancer_Syndrome'] = "-"
-    data['CC_Mutation_Type'] = "-"
-    data['CC_Translocation_Partner'] = "-"
-    data['DGv_Name-DGv_VarType-site1'] = "-"
-    data['DGv_Name-DGv_VarType-site2'] = "-"
+    # One list per external column, filled row by row and assigned once after the loop, in output order
+    census_columns = ['CC_Chr_Band', 'CC_Tumour_Types(Somatic)', 'CC_Cancer_Syndrome', 'CC_Mutation_Type',
+                      'CC_Translocation_Partner']
+    columns = {name: [] for name in ['Cosmic_Fusion_Counts', 'repName-repClass-repFamily:-site1',
+                                     'repName-repClass-repFamily:-site2', *census_columns,
+                                     'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']}
     for count, row in data.iterrows():
-        sv_chr1 = row.loc['chr1']
-        sv_pos1 = row.loc['pos1']
-        sv_chr2 = row.loc['chr2']
-        sv_pos2 = row.loc['pos2']
-        sv_gene1 = row.loc['gene1']
-        sv_gene2 = row.loc['gene2']
-        logger.info("iAnnotateSV::AddExternalAnnotations: Processing Record: %s\t%s\t%s\t%s\t%s\t%s", sv_chr1, sv_pos1, sv_chr2, sv_pos2, sv_gene1, sv_gene2)
-        # Repeat Region Data
-        (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(
-            args.verbose, count, row.copy(), repeats)
-        data.loc[count, 'repName-repClass-repFamily:-site1'] = "<=>".join(rr_loc1)
-        data.loc[count, "repName-repClass-repFamily:-site2"] = "<=>".join(rr_loc2)
-        # Cosmic Consensus Data
-        cc_SV = afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row.copy())
-        cct_SV = afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row.copy())
-        ccA, ccB, ccC, ccD, ccE = ([] for i in range(5))
-        for cc in cc_SV:
-            ccData = cc.split('\t')
-            ccA.append(ccData[0])
-            ccB.append(ccData[1])
-            ccC.append(ccData[2])
-            ccD.append(ccData[3])
-            ccE.append(ccData[4])
-        data.loc[count, 'Cosmic_Fusion_Counts'] = cct_SV
-        data.loc[count, 'CC_Chr_Band'] = "<=>".join(ccA)
-        data.loc[count, 'CC_Tumour_Types(Somatic)'] = "<=>".join(ccB)
-        data.loc[count, 'CC_Cancer_Syndrome'] = "<=>".join(ccC)
-        data.loc[count, 'CC_Mutation_Type'] = "<=>".join(ccD)
-        data.loc[count, 'CC_Translocation_Partner'] = "<=>".join(ccE)
-        # DGvData
-        (dgv_loc1, dgv_loc2) = afd.AnnotateDGv(args.verbose, count, row.copy(), dgv)
-        data.loc[count, 'DGv_Name-DGv_VarType-site1'] = "<=>".join(dgv_loc1)
-        data.loc[count, 'DGv_Name-DGv_VarType-site2'] = "<=>".join(dgv_loc2)
+        logger.info("iAnnotateSV::AddExternalAnnotations: Processing %s (%s, %s)",
+                    hp.SvName(row.loc['chr1'], row.loc['pos1'], row.loc['chr2'], row.loc['pos2']),
+                    row.loc['gene1'], row.loc['gene2'])
+        # The lookups only read the row
+        (rr_loc1, rr_loc2) = afr.AnnotateRepeatRegion(args.verbose, count, row, repeats)
+        columns['repName-repClass-repFamily:-site1'].append("<=>".join(rr_loc1))
+        columns['repName-repClass-repFamily:-site2'].append("<=>".join(rr_loc2))
+        # One census line per gene hit, its five fields tab separated
+        census_fields = [cc.split('\t') for cc in afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row)]
+        for field, name in enumerate(census_columns):
+            columns[name].append("<=>".join(fields[field] for fields in census_fields))
+        columns['Cosmic_Fusion_Counts'].append(
+            afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row))
+        (dgv_loc1, dgv_loc2) = afd.AnnotateDGv(args.verbose, count, row, dgv)
+        columns['DGv_Name-DGv_VarType-site1'].append("<=>".join(dgv_loc1))
+        columns['DGv_Name-DGv_VarType-site2'].append("<=>".join(dgv_loc2))
+    for name, values in columns.items():
+        # A count is an int or None; a bare list of those becomes float64 and writes 12.0
+        data[name] = pd.Series(values, index=data.index, dtype=object) if name == 'Cosmic_Fusion_Counts' else values
 
     # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
     appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]
     data = data[[column for column in data.columns if column not in appended] + appended]
-    # Print to TSV file
-    data.to_csv(outFileTxt, sep='\t', index=False)
-    # Print to Json
-    data.to_json(outFileJson)
-    # Print to Excel
-    data.to_excel(outFileExl, sheet_name='Annotated_SVs', index=False)
+    WriteOutputs(data, args)
+
+
+def WriteOutputs(data, args):
+    prefix = args.outDir + "/" + args.outFilePrefix
+    data.to_csv(prefix + ".txt", sep='\t', index=False)
+    data.to_json(prefix + ".json")
+    data.to_excel(prefix + ".xlsx", sheet_name='Annotated_SVs', index=False)
 
 
 def ReadSVFile(args):
-    if(args.verbose):
-        logger.info("Reading Structural Variant File")
-        count = len(open(args.svFilename).readlines())
-        if(count > 1):
-            data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
-            return (data)
-        else:
-            if(args.verbose):
-                logger.warning("File %s doesnot have any structural variants to annotate.", (args.svFilename))
-            data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na='True')
-            outFileTxt = args.outDir + "/" + args.outFilePrefix + ".txt"
-            outFileExl = args.outDir + "/" + args.outFilePrefix + ".xlsx"
-            outFileJson = args.outDir + "/" + args.outFilePrefix + ".json"
-            # Print to TSV file
-            data.to_csv(outFileTxt, sep='\t', index=False)
-            # Print to Excel
-            data.to_excel(outFileExl, sheet_name='Annotated_SVs', index=False)
-            # Print to Json
-            data.to_json(outFileJson)
-            sys.exit()
-   
+    with open(args.svFilename) as handle:
+        lines = len(handle.readlines())
+    data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na=True)
+    if lines > 1:
+        return data
+    # A header and no SV: the outputs are the input as it is, and the run ends here
+    logger.warning("iAnnotateSV::AddExternalAnnotations: File %s does not have any structural variants to annotate.",
+                   args.svFilename)
+    WriteOutputs(data, args)
+    sys.exit()
 
 
 if __name__ == "__main__":

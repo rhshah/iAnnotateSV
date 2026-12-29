@@ -11,7 +11,7 @@ A block sits between `<!-- docs_sync:begin NAME -->` and `<!-- docs_sync:end NAM
 - `budget` (docs/development/testing.md) holds a Markdown table of the caps in scripts/test_budget.py.
 - `functional` and `annotated` (docs/reference/output.md) are column tables written by hand. --check compares their
   columns, in order, with the golden headers; --write does not touch them.
-Run it in the package venv with Python 3.10, as CI does: argparse help text differs between Python versions.
+Run it in the package venv with Python 3.11, as CI does: argparse help text differs between Python versions.
 """
 import argparse
 import contextlib
@@ -93,7 +93,7 @@ def block_problems(page: str, text: str, blocks: dict[str, str]) -> list[str]:
             advice = f"it differs from {source}; run `python scripts/docs_sync.py --write`"
         else:
             advice = (f"it differs from the -h output on Python {platform.python_version()}; regenerate it with "
-                      "`python scripts/docs_sync.py --write` on Python 3.10, the version CI checks with")
+                      "`python scripts/docs_sync.py --write` on Python 3.11, the version CI checks with")
         problems.append(f"{page}: block {name} is stale: {advice}")
     return problems
 

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,7 +34,7 @@ jobs:
       - name: Test budget
         run: poetry run python scripts/test_budget.py --junit report.xml
       - name: Docs match the CLI and the goldens
-        if: matrix.python-version == '3.10'
+        if: matrix.python-version == '3.11'
         run: poetry run python scripts/docs_sync.py --check
 
   secrets-scan:

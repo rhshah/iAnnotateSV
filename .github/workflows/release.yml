@@ -37,7 +37,7 @@ jobs:
         run: bash scripts/data_from_image.sh
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.11"
       - name: Check the LFS data against its pointers
         run: python scripts/check_data.py tree
 

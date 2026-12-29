@@ -1,24 +1,36 @@
 """Read and check the project's decision record.
 
-    python3 scripts/decisions.py check    check the record and the waiting list of the working tree
-    python3 scripts/decisions.py index    one line per active decision: ID, title, governed paths
+    python3 scripts/decisions.py check              check the record and the waiting list of the working tree
+    python3 scripts/decisions.py index              one line per active decision: ID, title, governed paths
+    python3 scripts/decisions.py index --hook       SessionStart hook: as index; on compact or clear, show starts over
+    python3 scripts/decisions.py applies PATH...    the full text of each active decision that governs one of the paths
+    python3 scripts/decisions.py show               PreToolUse hook: the edited file's active decisions, once per agent
+    python3 scripts/decisions.py commit-msg FILE    commit-msg hook: check the message in FILE and the staged changes
+    python3 scripts/decisions.py range BASE HEAD    CI: HEAD's record and its commits not on BASE or origin/develop
 
 The record, `.agents/decisions.md`, holds one `## DEC-nnn Title` entry per project decision; its field lines say
 whether it is active, who decided and which paths it governs. The waiting list, `.agents/waiting.md`, holds one
-`## W-nnn Title` entry per finding that waits for a fix. Needs only the Python 3.9 standard library.
+`## W-nnn Title` entry per finding that waits for a fix. A commit names the decisions its paths need in a
+`Decisions:` trailer, and a commit after review round 1 carries `Review-round:` and `Severity:`. Needs only the Python
+3.9 standard library.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORD = '.agents/decisions.md'
 WAITING = '.agents/waiting.md'
+MEMORY = Path(tempfile.gettempdir()) / 'iannotatesv-decisions'  # what show has shown, one file per session and agent
 
 FIELDS = {'DEC': ('Status', 'Replaces', 'Date', 'Governs', 'Decision', 'Why', 'Not taken', 'Source'),
           'W': ('Label', 'What happens', 'Where', 'Found', 'Date')}
@@ -27,6 +39,14 @@ FIELD_LINE = re.compile(r'^- \*\*([^*]+):\*\* ?(.*)$')
 GLOB_ITEM = r'`([^`]+)`( \(planned\))?'  # one item of a Governs value
 GLOB_LIST = re.compile(rf'{GLOB_ITEM}(, {GLOB_ITEM})*')
 
+SCISSORS = '# ------------------------ >8 ------------------------'  # `git commit -v` puts the diff below it
+TRAILER = re.compile(r'([A-Za-z][A-Za-z0-9-]*): (.*)')
+LIST_TRAILERS = ('Decisions', 'Waiting')  # values split on commas
+ONE_VALUE = ('Review-round', 'Severity', 'Amends')
+SEVERITIES = ('leak', 'user', 'rule', 'rare', 'request')
+ROUND = re.compile(r'[1-9][0-9]*')
+CAP = 4  # from this review round on, a rare finding is only parked
+
 
 @dataclass(frozen=True)
 class Entry:
@@ -34,6 +54,19 @@ class Entry:
     title: str
     fields: dict[str, str]
     text: str
+
+
+@dataclass(frozen=True)
+class Commit:
+    """One commit as the checks read it; the four texts are the record and the waiting list before and after it."""
+    sha: str
+    author: str
+    message: str
+    paths: tuple[str, ...]
+    record_before: str
+    record_after: str
+    waiting_before: str
+    waiting_after: str
 
 
 def parse_entries(text: str, prefix: str) -> tuple[list[Entry], list[str]]:
@@ -175,10 +208,153 @@ def index_lines(record: str) -> list[str]:
                         for entry in entries if is_active(entry)]
 
 
+def parse_trailers(message: str) -> dict[str, list[str]]:
+    """The trailers of a commit message, by name, values in order. Lines starting with `#` and everything from the
+    scissors line on are left out. The trailers are the last paragraph, when it is not the first and every line in it
+    is `Key: value`. Decisions and Waiting values are split on commas."""
+    lines = message.splitlines()
+    if SCISSORS in lines:
+        lines = lines[:lines.index(SCISSORS)]
+    text = '\n'.join(line for line in lines if not line.startswith('#'))
+    paragraphs = re.split(r'\n\s*\n', text.strip())
+    matches = [TRAILER.fullmatch(line) for line in paragraphs[-1].splitlines()]
+    if len(paragraphs) < 2 or not all(matches):
+        return {}
+    trailers: dict[str, list[str]] = {}
+    for match in matches:
+        name, value = match[1], match[2].strip()
+        values = [item.strip() for item in value.split(',') if item.strip()] if name in LIST_TRAILERS else [value]
+        trailers.setdefault(name, []).extend(values)
+    return trailers
+
+
+def governing(entries: list[Entry], paths: Iterable[str]) -> list[Entry]:
+    """The active entries with a Governs glob, planned or not, that matches one of the paths."""
+    paths = list(paths)
+    return [entry for entry in entries
+            if is_active(entry) and any(_matches_any(pattern, paths) for pattern, _ in governs(entry))]
+
+
+def _one(trailers: dict[str, list[str]], name: str) -> str | None:
+    """The value of a one-value trailer; None when it is absent or repeated."""
+    values = trailers.get(name, [])
+    return values[0] if len(values) == 1 else None
+
+
+def _round(trailers: dict[str, list[str]]) -> int | None:
+    """The Review-round number; None when it is absent, repeated or not a whole number of 1 or more."""
+    value = _one(trailers, 'Review-round')
+    return int(value) if value is not None and ROUND.fullmatch(value) else None
+
+
+def _ids(text: str, prefix: str) -> set[str]:
+    return {entry.id for entry in parse_entries(text, prefix)[0]}
+
+
+def _named_decision_errors(commit: Commit, named: set[str]) -> list[str]:
+    """What is wrong with the decisions a commit names: an ID the record lacks, or a required one left out. Required
+    are the entries governing its paths, the ones it adds, and the active ones it replaces or removes."""
+    before = parse_entries(commit.record_before, 'DEC')[0]
+    after = parse_entries(commit.record_after, 'DEC')[0]
+    known = {entry.id for entry in after}
+    required = {entry.id for entry in governing(after, commit.paths)} | (known - {entry.id for entry in before})
+    required |= {entry.id for entry in before if is_active(entry)} - {entry.id for entry in after if is_active(entry)}
+    errors = [f'{entry_id} is not in {RECORD}' for entry_id in sorted(named - known)]
+    if required - named:
+        errors.append('the paths and record changes of this commit need these decisions; add this trailer: '
+                      f'Decisions: {", ".join(sorted(required | (named & known)))}')
+    return errors
+
+
+def commit_errors(commit: Commit, trailers: dict[str, list[str]] | None = None) -> list[str]:
+    """What is wrong with one commit: the decisions it must name, its review trailers and its waiting entries.
+    `trailers` defaults to the message's own; range_errors passes them merged with those of an Amends commit."""
+    if trailers is None:
+        trailers = parse_trailers(commit.message)
+    if 'Amends' in trailers:
+        if commit.paths:
+            return ['an Amends commit changes no files']
+        trailers = {'Amends': trailers['Amends']}  # its other trailers are judged with the commit it names
+    errors = [f'{name} appears {len(trailers[name])} times' for name in ONE_VALUE if len(trailers.get(name, [])) > 1]
+    errors += _named_decision_errors(commit, set(trailers.get('Decisions', [])))
+    number, severity = _round(trailers), _one(trailers, 'Severity')
+    if 'Review-round' in trailers:
+        if 'Severity' not in trailers:
+            errors.append('Review-round needs a Severity')
+        value = _one(trailers, 'Review-round')
+        if value is not None and number is None:
+            errors.append(f'Review-round must be a whole number of 1 or more, not {value}')
+    if severity is not None and severity not in SEVERITIES:
+        errors.append(f'Severity {severity} is not one of {", ".join(SEVERITIES)}')
+    waiting = trailers.get('Waiting', [])
+    if severity == 'rare' and not waiting:
+        errors.append('Severity: rare needs a Waiting trailer')
+    parked_before, parked_after = _ids(commit.waiting_before, 'W'), _ids(commit.waiting_after, 'W')
+    errors += [f'{waiting_id} is not added to or removed from {WAITING}' for waiting_id in waiting
+               if (waiting_id in parked_before) == (waiting_id in parked_after)]
+    parks = set(waiting) <= parked_after - parked_before and commit.paths == (WAITING,)
+    # leak, user, rule and request pass the cap; a missing, repeated or unknown Severity is reported above
+    if number is not None and number >= CAP and severity == 'rare' and not parks:
+        errors.append(f'round {number} takes only leak, user, rule or request fixes, or a commit that only parks a '
+                      'rare finding')
+    return errors
+
+
+def range_errors(commits: list[Commit]) -> list[str]:
+    """What is wrong with the commits of a pull request, oldest first; Dependabot's are left out. A commit an Amends
+    commit names is judged with that commit's other trailers added: list values joined, one-value trailers
+    replaced."""
+    commits = [commit for commit in commits if commit.author != 'dependabot[bot]']
+    trailers = [parse_trailers(commit.message) for commit in commits]
+    errors = []
+    for commit, own in zip(commits, trailers):
+        value = _one(own, 'Amends')
+        if value is None:
+            continue
+        target = next((theirs for other, theirs in zip(commits, trailers) if other.sha.startswith(value)), None)
+        if len(value) < 7 or target is None:
+            errors.append(f'{commit.sha[:7]}: Amends {value} names no commit of this range')
+            continue
+        for name, values in own.items():
+            if name != 'Amends':
+                target[name] = values if name in ONE_VALUE else target.get(name, []) + values
+    for commit, merged in zip(commits, trailers):
+        errors += [f'{commit.sha[:7]}: {error}' for error in commit_errors(commit, merged)]
+    last = None  # the latest readable Review-round
+    for commit, merged in zip(commits, trailers):
+        if 'Amends' in merged:
+            continue
+        number = _round(merged)
+        if 'Review-round' not in merged and last is not None:
+            errors.append(f'{commit.sha[:7]}: carries no Review-round after a commit at round {last}')
+        elif number is not None:
+            if last is not None and number < last:
+                errors.append(f'{commit.sha[:7]}: Review-round {number} after round {last}')
+            last = number
+    return errors
+
+
 def git_text(*args: str) -> str:
     """The output of `git <args>` in the repository, or '' when git fails."""
     result = subprocess.run(['git', *args], cwd=ROOT, capture_output=True, encoding='utf-8')
     return result.stdout if result.returncode == 0 else ''
+
+
+def _git_paths(*args: str) -> list[str]:
+    """The paths that `git <args>` prints separated by NUL (the args include -z)."""
+    return [path for path in git_text(*args).split('\0') if path]
+
+
+def _git_file(revision: str, name: str) -> str:
+    """The file `name` at `revision` (the index when `revision` is ''), or '' when it is not there."""
+    return git_text('show', f'{revision}:{name}')
+
+
+def _git_commit(sha: str, author: str, message: str, paths: list[str], before: str, after: str) -> Commit:
+    """A Commit whose record and waiting list are read at the revisions `before` and `after` ('' is the index)."""
+    return Commit(sha=sha, author=author, message=message, paths=tuple(paths),
+                  record_before=_git_file(before, RECORD), record_after=_git_file(after, RECORD),
+                  waiting_before=_git_file(before, WAITING), waiting_after=_git_file(after, WAITING))
 
 
 def _file_text(name: str) -> str:
@@ -186,14 +362,116 @@ def _file_text(name: str) -> str:
     return path.read_text(encoding='utf-8') if path.is_file() else ''
 
 
-def _check() -> int:
-    tracked = [path for path in git_text('ls-files', '-z').split('\0') if path]
-    errors = record_errors(_file_text(RECORD), _file_text(WAITING), tracked)
+def _repo_path(path: str) -> str | None:
+    """`path` relative to the repository: a relative path as given, an absolute one when it lies inside ROOT."""
+    if not Path(path).is_absolute():
+        return Path(path).as_posix()
+    try:
+        return Path(path).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return None
+
+
+def _record_governing(paths: list[str]) -> list[Entry]:
+    """The active entries of the working tree's record that govern one of the paths."""
+    return governing(parse_entries(_file_text(RECORD), 'DEC')[0], paths)
+
+
+def _reported(errors: list[str]) -> bool:
+    """Print each error to stderr; whether there was one."""
     for error in errors:
         print(f'decisions: {error}', file=sys.stderr)
-    if errors:
+    return bool(errors)
+
+
+def _hook_input() -> dict:
+    """The JSON object a Claude Code hook passes on stdin; {} when the input is not one."""
+    try:
+        data = json.loads(sys.stdin.read())
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(str(value).encode('utf-8')).hexdigest()[:16]
+
+
+def _shown(memory: Path) -> set[str]:
+    """The IDs that show has already given the agent whose memory file this is."""
+    try:
+        return set(json.loads(memory.read_text(encoding='utf-8')))
+    except (OSError, ValueError):
+        return set()
+
+
+def _check() -> int:
+    if _reported(record_errors(_file_text(RECORD), _file_text(WAITING), _git_paths('ls-files', '-z'))):
         return 1
     print('decisions: the record and the waiting list are well formed')
+    return 0
+
+
+def _index(hook: bool) -> int:
+    if hook:
+        event = _hook_input()
+        if event.get('source') in ('compact', 'clear'):  # what show showed may be gone from the context
+            for memory in MEMORY.glob(f'{_digest(event.get("session_id", ""))}-*.json'):
+                memory.unlink(missing_ok=True)
+    for line in index_lines(_file_text(RECORD)):
+        print(line)
+    return 0
+
+
+def _applies(paths: list[str]) -> int:
+    entries = _record_governing([path for path in map(_repo_path, paths) if path is not None])
+    print('\n\n'.join(entry.text for entry in entries) or f'No active decision in {RECORD} governs these paths.')
+    return 0
+
+
+def _show() -> int:
+    event = _hook_input()
+    tool_input = event.get('tool_input')
+    target = (tool_input.get('file_path') or tool_input.get('notebook_path')) if isinstance(tool_input, dict) else None
+    path = _repo_path(target) if isinstance(target, str) else None
+    if path is None:
+        return 0
+    memory = MEMORY / f'{_digest(event.get("session_id", ""))}-{_digest(event.get("agent_id") or "main")}.json'
+    shown = _shown(memory)
+    entries = [entry for entry in _record_governing([path]) if entry.id not in shown]
+    if not entries:
+        return 0
+    context = f'{path} is governed by these active decisions in {RECORD}:\n\n' + '\n\n'.join(e.text for e in entries)
+    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': context}}))
+    MEMORY.mkdir(exist_ok=True)
+    memory.write_text(json.dumps(sorted(shown | {entry.id for entry in entries})), encoding='utf-8')
+    return 0
+
+
+def _commit_msg(message_file: str) -> int:
+    if git_text('rev-parse', '-q', '--verify', 'MERGE_HEAD'):
+        return 0  # merge commits are not checked
+    staged = _git_paths('diff', '--cached', '--name-only', '--no-renames', '-z')
+    commit = _git_commit('', '', Path(message_file).read_text(encoding='utf-8'), staged, 'HEAD', '')
+    if _reported(commit_errors(commit)):
+        print('See .agents/rules/corrections.md.', file=sys.stderr)
+        return 1
+    return 0
+
+
+def _range(base: str, head: str) -> int:
+    shas = git_text('rev-list', '--reverse', '--topo-order', '--no-merges', head, f'^{base}', '^origin/develop').split()
+    commits = []
+    for sha in shas:
+        author, message = git_text('log', '-1', '--format=%an', sha).strip(), git_text('log', '-1', '--format=%B', sha)
+        paths = _git_paths('diff-tree', '--root', '--no-commit-id', '-r', '--name-only', '--no-renames', '-z', sha)
+        commits.append(_git_commit(sha, author, message, paths, f'{sha}^', sha))
+    tracked = _git_paths('ls-tree', '-r', '--name-only', '-z', head)
+    errors = range_errors(commits) + record_errors(_git_file(head, RECORD), _git_file(head, WAITING), tracked,
+                                                   _git_file(base, RECORD))
+    if _reported(errors):
+        return 1
+    print(f'decisions: checked {len(commits)} commits')
     return 0
 
 
@@ -201,13 +479,28 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Read and check the decision record.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('check', help='check the record and the waiting list')
-    commands.add_parser('index', help='list the active decisions')
+    index = commands.add_parser('index', help='list the active decisions')
+    index.add_argument('--hook', action='store_true', help="read a SessionStart hook's JSON on stdin first")
+    applies = commands.add_parser('applies', help='print the active decisions that govern the paths')
+    applies.add_argument('paths', nargs='+', metavar='PATH')
+    commands.add_parser('show', help="for a PreToolUse hook: the edited file's active decisions not yet shown")
+    commit_msg = commands.add_parser('commit-msg', help='check a commit message against the staged changes')
+    commit_msg.add_argument('message_file', metavar='FILE')
+    span = commands.add_parser('range', help="check HEAD's record and its commits not on BASE or origin/develop")
+    span.add_argument('base', metavar='BASE')
+    span.add_argument('head', metavar='HEAD')
     args = parser.parse_args(argv)
     if args.command == 'check':
         return _check()
-    for line in index_lines(_file_text(RECORD)):
-        print(line)
-    return 0
+    if args.command == 'index':
+        return _index(args.hook)
+    if args.command == 'applies':
+        return _applies(args.paths)
+    if args.command == 'show':
+        return _show()
+    if args.command == 'commit-msg':
+        return _commit_msg(args.message_file)
+    return _range(args.base, args.head)
 
 
 if __name__ == '__main__':

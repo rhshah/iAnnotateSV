@@ -70,3 +70,83 @@ def test_record_checks(record, waiting, tracked, base, expected):
     """A malformed, deleted or silently narrowed decision or waiting entry passes CI unseen; only this reads them."""
     errors = decisions.record_errors(record, waiting, tracked, base)
     assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
+
+
+REC = doc(entry(1, governs=('docs/**',)), entry(2, governs=('*.py',)))
+
+
+def commit(message='Subject', *, paths=('docs/a.md',), before=REC, after=REC, waiting_before='', waiting_after='',
+           author='A', sha='1' * 40):
+    return decisions.Commit(sha=sha, author=author, message=message, paths=paths, record_before=before,
+                            record_after=after, waiting_before=waiting_before, waiting_after=waiting_after)
+
+
+def M(trailers):
+    return 'Subject\n\n' + trailers
+
+
+D = 'Decisions: DEC-001\n'
+w1, w2 = waiting_entry(1), waiting_entry(2)
+ANY_MD = doc(entry(1, governs=('**/*.md',)))
+REPLACED = doc(entry(1, status='replaced by DEC-002', governs=('docs/**',)),
+               entry(2, replaces='DEC-001', governs=('src/**',)))
+CREATED = doc(entry(1, governs=('docs/**',)), entry(2, governs=('tests/**',)))
+REPLACING = doc(entry(1, status='replaced by DEC-003', governs=('docs/**',)), entry(2, governs=('*.py',)),
+                entry(3, replaces='DEC-001', governs=('docs/**',)))
+EDITOR = ('Subject\n\nDecisions: DEC-001\n# Please enter the commit message.\n#\n'
+          '# ------------------------ >8 ------------------------\ndiff --git a/docs/a.md b/docs/a.md\n')
+CAPPED = 'round 4 takes only leak, user, rule or request fixes, or a commit that only parks a rare finding'
+COMMIT_CASES = [
+    ('named', [commit(M('Decisions: DEC-001'))], ''),
+    ('not named', [commit()], 'add this trailer: Decisions: DEC-001'),
+    ('nested directories', [commit(paths=('docs/x/y/z.md',))], 'Decisions: DEC-001'),
+    ('no directory', [commit(paths=('a.md',), before=ANY_MD, after=ANY_MD)], 'Decisions: DEC-001'),
+    ('star stops at slash', [commit(paths=('scripts/x.py',))], ''),
+    ('literal path', [commit(paths=('docs/a.md.orig',), before=ONE, after=ONE)], ''),
+    ('replaced entry', [commit(before=REPLACED, after=REPLACED)], ''),
+    ('record created', [commit(M('Decisions: DEC-001'), before='', after=CREATED)], 'DEC-002'),
+    ('entry replaced', [commit(M('Decisions: DEC-003'), after=REPLACING)], 'DEC-001'),
+    ('unknown id', [commit(M('Decisions: DEC-001, DEC-009'))], 'DEC-009 is not in .agents/decisions.md'),
+    ('editor message', [commit(EDITOR)], ''),
+    ('round without severity', [commit(M(D + 'Review-round: 2'))], 'Review-round needs a Severity'),
+    ('round not a number', [commit(M(D + 'Review-round: two\nSeverity: user'))],
+     'Review-round must be a whole number'),
+    ('unknown severity', [commit(M(D + 'Review-round: 2\nSeverity: minor'))],
+     'Severity minor is not one of leak, user, rule, rare, request'),
+    ('twice', [commit(M(D + 'Review-round: 2\nSeverity: user\nSeverity: rule'))], 'Severity appears 2 times'),
+    ('rare without waiting', [commit(M(D + 'Review-round: 2\nSeverity: rare'))],
+     'Severity: rare needs a Waiting trailer'),
+    ('waiting entry untouched', [commit(M(D + 'Review-round: 2\nSeverity: rare\nWaiting: W-001'),
+                                        waiting_before=doc(w1), waiting_after=doc(w1))],
+     'W-001 is not added to or removed from .agents/waiting.md'),
+    ('round 3 rare fix', [commit(M(D + 'Review-round: 3\nSeverity: rare\nWaiting: W-001'),
+                                 paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], ''),
+    ('round 4 rare fix', [commit(M(D + 'Review-round: 4\nSeverity: rare\nWaiting: W-001'),
+                                 paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], CAPPED),
+    ('round 4 rule', [commit(M(D + 'Review-round: 4\nSeverity: rule'))], ''),
+    ('round 4 parks', [commit(M('Review-round: 4\nSeverity: rare\nWaiting: W-002'), paths=('.agents/waiting.md',),
+                              waiting_before=doc(w1), waiting_after=doc(w1, w2))], ''),
+    ('round 4 parks with code', [commit(M(D + 'Review-round: 4\nSeverity: rare\nWaiting: W-002'),
+                                        paths=('.agents/waiting.md', 'docs/a.md'), waiting_before=doc(w1),
+                                        waiting_after=doc(w1, w2))], 'round 4 takes only'),
+    ('amends with changes', [commit(M('Decisions: DEC-001')), commit(M(D + 'Amends: 1111111'), sha='2' * 40)],
+     'an Amends commit changes no files'),
+    ('amends supplies trailer', [commit(), commit(M('Amends: 1111111\nDecisions: DEC-001'), sha='2' * 40, paths=())],
+     ''),
+    ('amends outside', [commit(M('Amends: 9999999\nDecisions: DEC-001'), paths=())],
+     'Amends 9999999 names no commit of this range'),
+    ('round dropped', [commit(M(D + 'Review-round: 2\nSeverity: user')), commit(M('Decisions: DEC-001'), sha='2' * 40)],
+     'carries no Review-round after a commit at round 2'),
+    ('round went down', [commit(M(D + 'Review-round: 3\nSeverity: user')),
+                         commit(M(D + 'Review-round: 2\nSeverity: user'), sha='2' * 40)],
+     'Review-round 2 after round 3'),
+    ('dependabot', [commit(author='dependabot[bot]')], ''),
+]
+
+
+@pytest.mark.parametrize('commits, expected', [c[1:] for c in COMMIT_CASES], ids=[c[0] for c in COMMIT_CASES])
+def test_commit_checks(commits, expected):
+    """A commit that skips a governing decision, a review-round rule or a waiting entry passes the hook and CI unseen;
+    only this reads commit messages and the commits of a range."""
+    errors = decisions.range_errors(commits)
+    assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors

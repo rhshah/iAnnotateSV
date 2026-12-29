@@ -21,10 +21,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # Full history: decisions.py range reads every commit the pull request brings.
+          fetch-depth: 0
           lfs: false
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Decision record and waiting list
+        if: matrix.python-version == '3.11'
+        run: python scripts/decisions.py check
+      - name: Commit messages (decisions and review rounds)
+        # A fork's pull request skips it; the record check above still runs.
+        if: >-
+          matrix.python-version == '3.11' && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/decisions.py range "origin/$BASE_REF" "$HEAD_SHA"
       - name: Install dependencies
         run: pip install poetry && poetry install
       - name: Lint (ruff rules from pyproject.toml)

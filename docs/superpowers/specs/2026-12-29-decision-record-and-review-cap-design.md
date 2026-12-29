@@ -55,8 +55,9 @@ files get missed or undone. A rule that is only written down is not kept; a chec
 
 - One file, `.agents/decisions.md`, holds every project decision, with a fixed form a script can read.
 - A written order for adding, updating and settling decisions, and a check that the record stays well formed.
-- Before work: the agent is shown the list of active decisions at session start, and the full text of a decision when
-  it edits a path that decision governs.
+- Before work: before any design, plan or edit, the agent lists the decisions that govern the files the change will
+  touch, gives each a stance, and asks the owner about any the change would alter. It is also shown the list of active
+  decisions at session start, and the full text of a decision when it edits a path that decision governs.
 - After work: a commit that touches a governed path names the decisions it was checked against, or it is refused (by
   the commit hook, and again by CI).
 - Every correction carries a label (`leak`, `user`, `rare`); rare ones wait on a list in the repo.
@@ -92,6 +93,26 @@ files get missed or undone. A rule that is only written down is not kept; a chec
 - Claude Code hooks: a `SessionStart` hook's output is added to the agent's context at session start and again after a
   compaction; a `PreToolUse` hook may return `additionalContext`, shown next to the tool result (Claude Code hooks
   documentation, read 2026-12-29). Other agents read AGENTS.md.
+
+## 4a. Decisions that apply (the task-start step of 6.3, run on this change)
+
+The files this change touches: `.agents/`, AGENTS.md, CLAUDE.md, REVIEW.md, `.claude/settings.json`, `.githooks/`,
+`.github/workflows/ci.yml`, `scripts/`, `tests/`, `docs/development/`. `decisions.py applies` does not exist yet, so
+this list was made by reading the 17 records.
+
+| Decision | Stance | Why |
+|---|---|---|
+| `2026-12-20-test-rules-and-budget` | follows | at most 2 new test functions; no cap raised |
+| `2026-12-28-one-test-per-behavior` | follows | case tables, each row proved by a break (6.7) |
+| `2026-12-20-code-hygiene` | follows | one standard-library script; `applies`, `show` and `commit-msg` share one matcher |
+| `2026-12-25-delete-finished-specs-and-plans` | follows | this design and its plan are deleted in the pull request that finishes them |
+| `2026-12-24-ci-data-from-release-image` | follows | the new CI step needs no LFS data |
+| `2026-12-20-phase0-rulings`: spec and plans first | follows | the design and the plan are committed before any code |
+| `2026-12-20-phase0-rulings` R4 | follows | the new `commit-msg` hook sits in `.githooks/` beside the git-lfs shims |
+| `2026-12-20-phase0-rulings` R17, R21 | follows | the new Claude Code hooks, like the ruff hook, exit 0 with no output when they cannot run; the commit hook and CI still gate |
+| `2026-12-20-phase0-rulings` R45 | follows | changes to `.claude/settings.json` and CLAUDE.md that set what agents may do go to the owner; this design is that |
+| `.agents/memory/README.md`: one file per decision | changes | the owner chose one file (2026-12-29) |
+| AGENTS.md invariant 6 vs `validation-gates.md` | changes | the owner settled it (2026-12-29; 6.2) |
 
 ## 5. Approaches
 
@@ -166,6 +187,19 @@ Then one entry per decision, oldest first:
 
 ### 6.3 Before the work
 
+- **Task start** (owner, 2026-12-29). The cheapest time to find a decision a change would bend is before any design
+  or plan exists, so this comes first:
+  1. The agent names the files the change will touch and runs `python3 scripts/decisions.py applies <path>...`, which
+     prints the full text of every active entry that governs them.
+  2. Each entry gets a stance. `follows`: the change keeps it; it is listed and nothing is asked. `changes`: the
+     change would alter or contradict it; it goes to the owner before work starts, one at a time, quoting the entry
+     and what the change would do to it. The answer becomes a new entry (6.2). Work that depends on it waits; other
+     work goes on.
+  3. The list is written down. A design and a plan each have a "Decisions that apply" section (ID, title, stance, one
+     line on why). A change with no design names them in its first message to the owner, and only when an entry would
+     change. The pull request body lists every applicable ID with its stance.
+  4. No machine checks which files the agent named, whether a stance is right, or whether it asked. The edit-time note
+     below and the commit check (6.4) are the backstops; the rule file says so.
 - **Session start:** a `SessionStart` hook in `.claude/settings.json` runs `python3 scripts/decisions.py index` and
   prints one line per active entry: ID, title, governed globs. About 30 lines today. The text is written as plain
   statements ("Active decisions in .agents/decisions.md: ..."), not commands.
@@ -175,8 +209,11 @@ Then one entry per decision, oldest first:
   own) in a small file in the system temp folder, so each entry is shown once per agent. The session-start hook clears
   that memory when it runs after a compaction, so entries are shown again once the earlier ones may be gone from
   context.
-- **Other agents:** AGENTS.md's first lines say to read `.agents/decisions.md` before work and to check the change
-  against it before committing.
+- **When a hook cannot run:** the two Claude Code hooks exit 0 with no output when `python3` or the record is
+  missing, as the ruff hook does (phase 0 ruling R21); they inform, they do not gate. The `commit-msg` hook gates: like
+  the pre-commit hook with a missing `ruff` or `gitleaks`, it refuses the commit when `python3` is missing.
+- **Other agents:** AGENTS.md's first lines give the task-start step and say to check the change against
+  `.agents/decisions.md` before committing.
 
 ### 6.4 After the work
 
@@ -211,7 +248,8 @@ Then one entry per decision, oldest first:
   - `user`: a problem a real user hits: wrong output, a crash on valid input, a documented use that fails, a broken
     install or release. Fixed in the change at hand.
   - `rare`: everything else, for example input no real file has, a module run on its own, wording, hygiene. Waits.
-- **Where labels live:** the reviewer gives each finding a label and the agent re-grades it by effect before work. A
+- **Where labels live:** the reviewer gives each finding a label (REVIEW.md says how, beside its passes) and the agent
+  re-grades it by effect before work. A
   fix commit carries the label in its `Severity:` trailer (6.6).
 - **The waiting list,** `.agents/waiting.md`: one entry per rare finding: `W-` plus three digits, label, what happens,
   where, how found, date. The commit that puts a rare finding on the list carries `Severity: rare` and
@@ -249,7 +287,8 @@ Then one entry per decision, oldest first:
 
 - `tests/test_decisions.py`: case tables, one row per behavior, each row proved by a break (`testing.md` rule 1).
   At most two test functions: the record checks, and the commit-message checks (governed paths, review trailers,
-  waiting entries). Fixtures are small inline records and messages.
+  waiting entries). The path matching that `applies`, `show` and `commit-msg` share is tested once, as rows of the
+  commit-message table. Fixtures are small inline records and messages.
 - The rule file `testing.md` keeps rule 1 as it is; the owner's note adds no new test rule.
 
 ### 6.8 Migration
@@ -270,7 +309,12 @@ Then one entry per decision, oldest first:
 - New rule file `.agents/rules/corrections.md` (labels, waiting list, round cap, what the checks cannot see);
   `validation-gates.md` gains the decisions check; the `qa-check` skill runs `python3 scripts/decisions.py check`;
   `docs/development/` gets a short page for contributors that links to the rule files instead of repeating them;
-  CLAUDE.md names the two hooks.
+  CLAUDE.md names the two hooks. The record's header and AGENTS.md give the task-start step (6.3), and
+  `git-flow.md` says the pull request body lists the applicable decisions with their stances.
+- REVIEW.md, the review policy every reviewer reads: each finding carries its label (`leak`, `user`, `rare`) beside
+  its pass; the reviewer is told the round number and, from round 4, reports only `leak` and `user` findings; "anything
+  that changes annotation output without a defect ID" becomes "without a defect ID or a DEC ID"; a finding that an
+  active decision settles is not reported, and a change that bends a decision is a Compliance finding.
 - `git config core.hooksPath .githooks` already covers the new `commit-msg` hook; CI catches a clone without it.
 
 ## 7. Calls made in this design (the owner may overturn any)
@@ -289,6 +333,8 @@ Then one entry per decision, oldest first:
 10. Each commit is judged against the record in its own tree (builder check).
 11. Parking a rare finding is a commit that adds its waiting entry; fixing one removes it (builder check).
 12. A fix for a required check the change broke carries the label of the fix that broke it (builder check).
+13. At task start the owner is asked only about decisions a change would alter (`changes`); the ones it keeps are
+    listed without a question. A change with no design names them only when one would change.
 
 ## 7a. The owner's answers to the builder check (2026-12-29)
 
@@ -297,11 +343,13 @@ Then one entry per decision, oldest first:
 2. Design and plan reviews do not count toward the three rounds (6.6).
 3. Pull requests from forks skip the commit checks; the record checks still run (6.4).
 4. A changed golden row names its defect ID or the DEC ID of the decision it follows (6.2).
+5. Before work, the agent lists the decisions that apply, with a stance for each, and discusses with the owner any the
+   change would alter (6.3, "Task start").
 
 ## 8. Left to the builder
 
-- The exact parser and messages of `scripts/decisions.py` (subcommands `index`, `show`, `commit-msg`, `check`,
-  `range`), within the Python 3.9 standard library.
+- The exact parser and messages of `scripts/decisions.py` (subcommands `index`, `applies`, `show`, `commit-msg`,
+  `check`, `range`), within the Python 3.9 standard library.
 - The Governs globs of each migrated entry, kept as narrow as the decision's reach.
 - The wording of the record's header, the rule file and the contributor page, in the project's plain style.
 - Where in the session's temp folder the edit-time hook remembers what it showed.

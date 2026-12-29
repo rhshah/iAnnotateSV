@@ -11,14 +11,15 @@
 The record, `.agents/decisions.md`, holds one `## DEC-nnn Title` entry per project decision; its field lines say
 whether it is active, who decided and which paths it governs. The waiting list, `.agents/waiting.md`, holds one
 `## W-nnn Title` entry per finding that waits for a fix. A commit names the decisions its paths need in a
-`Decisions:` trailer, and a commit after review round 1 carries `Review-round:` and `Severity:`. Needs only the Python
-3.9 standard library.
+`Decisions:` trailer. A `Review-round:` trailer needs a `Severity:`, and once one commit of a range carries a round,
+every later one carries one, no lower. Needs only the Python 3.9 standard library.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -363,9 +364,7 @@ def _file_text(name: str) -> str:
 
 
 def _repo_path(path: str) -> str | None:
-    """`path` relative to the repository: a relative path as given, an absolute one when it lies inside ROOT."""
-    if not Path(path).is_absolute():
-        return Path(path).as_posix()
+    """`path`, read from the current folder, relative to the repository; None when it lies outside ROOT."""
     try:
         return Path(path).resolve().relative_to(ROOT).as_posix()
     except ValueError:
@@ -397,6 +396,16 @@ def _digest(value: object) -> str:
     return hashlib.sha256(str(value).encode('utf-8')).hexdigest()[:16]
 
 
+def _private_memory() -> bool:
+    """Whether the memory folder is this user's own and no symlink, making it if needed: the temp folder may be
+    shared, and another user could own the folder or plant links in it."""
+    try:
+        MEMORY.mkdir(mode=0o700, exist_ok=True)
+        return not MEMORY.is_symlink() and MEMORY.stat().st_uid == os.getuid()
+    except OSError:
+        return False
+
+
 def _shown(memory: Path) -> set[str]:
     """The IDs that show has already given the agent whose memory file this is."""
     try:
@@ -415,7 +424,8 @@ def _check() -> int:
 def _index(hook: bool) -> int:
     if hook:
         event = _hook_input()
-        if event.get('source') in ('compact', 'clear'):  # what show showed may be gone from the context
+        # what show showed may be gone from the context
+        if event.get('source') in ('compact', 'clear') and _private_memory():
             for memory in MEMORY.glob(f'{_digest(event.get("session_id", ""))}-*.json'):
                 memory.unlink(missing_ok=True)
     for line in index_lines(_file_text(RECORD)):
@@ -436,15 +446,22 @@ def _show() -> int:
     path = _repo_path(target) if isinstance(target, str) else None
     if path is None:
         return 0
+    entries = _record_governing([path])
+    if not entries:
+        return 0
     memory = MEMORY / f'{_digest(event.get("session_id", ""))}-{_digest(event.get("agent_id") or "main")}.json'
-    shown = _shown(memory)
-    entries = [entry for entry in _record_governing([path]) if entry.id not in shown]
+    private = _private_memory()
+    shown = _shown(memory) if private else set()
+    entries = [entry for entry in entries if entry.id not in shown]
     if not entries:
         return 0
     context = f'{path} is governed by these active decisions in {RECORD}:\n\n' + '\n\n'.join(e.text for e in entries)
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': context}}))
-    MEMORY.mkdir(exist_ok=True)
-    memory.write_text(json.dumps(sorted(shown | {entry.id for entry in entries})), encoding='utf-8')
+    if private:
+        try:
+            memory.write_text(json.dumps(sorted(shown | {entry.id for entry in entries})), encoding='utf-8')
+        except OSError:
+            pass  # not remembered: the note is shown again next time
     return 0
 
 
@@ -461,7 +478,7 @@ def _commit_msg(message_file: str) -> int:
 
 def _range(base: str, head: str) -> int:
     # git_text gives '' when git fails, so a missing ref would otherwise read as an empty range that passes
-    if _reported([f'cannot resolve {ref}' for ref in (base, head, 'origin/develop')
+    if _reported([f'cannot resolve {ref}' for ref in dict.fromkeys((base, head, 'origin/develop'))
                   if not git_text('rev-parse', '-q', '--verify', f'{ref}^{{commit}}')]):
         return 1
     shas = git_text('rev-list', '--reverse', '--topo-order', '--no-merges', head, f'^{base}', '^origin/develop').split()

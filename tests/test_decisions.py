@@ -51,6 +51,8 @@ RECORD_CASES = [
     ('untracked glob', doc(entry(1, governs=('docs/gone.md',))), W, TRACKED, '',
      'docs/gone.md matches no tracked file'),
     ('no glob', doc(entry(1, governs=())), W, TRACKED, '', 'Governs names no path'),
+    ('unreadable governs', doc(entry(1, drop=('Governs',), extra='- **Governs:** `docs/a.md`, docs/b.md')), W,
+     TRACKED, '', 'Governs must be backticked globs'),
     ('stray heading', ONE + '\n## Notes\n', W, TRACKED, '', '## Notes is not an entry heading'),
     ('deleted entry', ONE, W, TRACKED, doc(entry(1), entry(2)), 'DEC-002 is on the base branch but missing here'),
     ('narrowed in place', ONE, W, ['docs/a.md', 'docs/b.md'], WIDE,

@@ -24,6 +24,8 @@ FIELDS = {'DEC': ('Status', 'Replaces', 'Date', 'Governs', 'Decision', 'Why', 'N
           'W': ('Label', 'What happens', 'Where', 'Found', 'Date')}
 OPTIONAL_FIELDS = ('Replaces', 'Not taken')
 FIELD_LINE = re.compile(r'^- \*\*([^*]+):\*\* ?(.*)$')
+GLOB_ITEM = r'`([^`]+)`( \(planned\))?'  # one item of a Governs value
+GLOB_LIST = re.compile(rf'{GLOB_ITEM}(, {GLOB_ITEM})*')
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,7 @@ def parse_entries(text: str, prefix: str) -> tuple[list[Entry], list[str]]:
 
 def governs(entry: Entry) -> list[tuple[str, bool]]:
     """The entry's Governs globs as (pattern, planned)."""
-    found = re.findall(r'`([^`]+)`( \(planned\))?', entry.fields.get('Governs', ''))
+    found = re.findall(GLOB_ITEM, entry.fields.get('Governs', ''))
     return [(pattern, bool(planned)) for pattern, planned in found]
 
 
@@ -123,8 +125,11 @@ def _decision_errors(entries: list[Entry], tracked: list[str]) -> list[str]:
         date = entry.fields.get('Date')
         if date is not None and not re.fullmatch(r'\d{4}-\d{2}-\d{2} \((owner|ruling)\)', date):
             errors.append(f'{entry.id}: Date must be YYYY-MM-DD (owner) or (ruling)')
-        if 'Governs' in entry.fields and not governs(entry):
+        value = entry.fields.get('Governs')
+        if value == '':
             errors.append(f'{entry.id}: Governs names no path')
+        elif value is not None and not GLOB_LIST.fullmatch(value):
+            errors.append(f'{entry.id}: Governs must be backticked globs separated by ", "')
         errors += [f'{entry.id}: {pattern} matches no tracked file' for pattern, planned in governs(entry)
                    if not planned and not _matches_any(pattern, tracked)]
     return errors

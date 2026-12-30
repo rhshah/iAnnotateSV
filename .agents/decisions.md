@@ -750,3 +750,22 @@ After the change, a commit that touches a governed path names the entries it was
   trust whatever label is set (the design, section 5).
 - **Source:** the owner's note, item 2; "Fixes and requests"; design and plan reviews do not count; the design,
   section 6.6.
+
+## DEC-044 Checks that cannot fail
+
+- **Status:** active
+- **Date:** 2026-12-30 (owner)
+- **Governs:** `tests/**`, `pyproject.toml`, `.agents/rules/testing.md`, `.agents/rules/code-hygiene.md`
+- **Decision:** ruff flags the plainest checks that cannot fail: `B015`, `B017`, `PLR0124`, `PLR0133`, `PLW0129`,
+  `PT011` and `PT017` in `[tool.ruff.lint]`, each described in `code-hygiene.md`; dropping one needs a new entry. A
+  raise check of a broad error (`ValueError`, `OSError`, `Exception`, `SystemExit`) also checks its message, so another
+  error of that type cannot pass it. Rule 1 of `testing.md` names the usual tautological rows (an expected value
+  worked out by the code under test, an assert on what a mock returns, a raise check that any error passes); DEC-037's
+  breaks find them, and a row no break can fail is deleted.
+- **Why:** The owner, 2026-12-30: "should we add for the tests to not have any tautological test and every test should
+  be able to fail?", then "How about we reveiw the plan and just do it here in the same PR". DEC-037's breaks are made
+  by hand, and nothing flagged the plainest forms. Four raise checks passed on any error of their type (three
+  `ValueError`, one `SystemExit`), though each failed when its own raise was removed.
+- **Not taken:** a mutation-testing run, in CI (DEC-037) or before each release (offered, not asked for). `PT015`,
+  which flags asserts that always fail, the opposite problem.
+- **Source:** the owner's two messages of 2026-12-30 quoted above.

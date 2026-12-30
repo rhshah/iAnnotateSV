@@ -482,3 +482,12 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `.agents/rules/validation-gates.md`, `.agents/skills/qa-check/SKILL.md`
 - **Found:** decision-record branch, task reviews
 - **Date:** 2026-12-30
+
+## W-053 applies on a folder misses a decision that governs only a planned file in it
+
+- **Label:** rare
+- **What happens:** `decisions.py applies <folder>` reads the folder as its tracked files, so an entry whose only glob
+  in that folder is a planned file (` (planned)`, not yet tracked) is not printed. Naming the planned file works.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, review round 1 fix
+- **Date:** 2026-12-30

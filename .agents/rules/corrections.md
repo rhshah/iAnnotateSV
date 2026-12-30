@@ -73,7 +73,8 @@ and the change waits for the answer.
 
 Never rewrite pushed history. Add an empty commit (`git commit --allow-empty`) whose trailers are `Amends: <sha>` (7
 characters or more) and the trailers the named commit lacks. It changes no files, and CI judges the named commit with
-those trailers.
+those trailers. It needs no `Review-round` or `Severity` of its own, even after round 1: any it carries belong to the
+named commit and replace that commit's, and `range` leaves the Amends commit itself out of the round order.
 
 ## What the checks cannot see
 
@@ -81,6 +82,12 @@ those trailers.
 - A commit after round 1 that carries no `Review-round`, when no earlier commit carries one.
 - A `request` the owner did not make.
 - A file changed through a shell command: there is no edit-time note. The commit check still sees the change.
+- A file edited in a nested worktree (`.claude/worktrees/<name>/`) while the session's folder is the main checkout:
+  its path matches no glob, so there is no edit-time note. The commit hook, run in the worktree, still checks it.
+- An active entry's text rewritten in place: no check compares it with the base branch's, and the commit hook does
+  not ask for its ID.
+- A waiting entry added or removed by a commit with no `Waiting:` trailer.
+- A wrong `Severity`, or a `Review-round` lower than the real round but not lower than an earlier commit's.
 - A reword-only `git commit --amend` of a commit that touches governed paths: the commit hook sees only an amend's
   newly staged changes, so it passes, and CI's `range` catches it.
 - Whether the task-start step named the right files, gave the right stances or asked the owner.

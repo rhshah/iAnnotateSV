@@ -671,7 +671,8 @@ After the change, a commit that touches a governed path names the entries it was
 
 - **Status:** active
 - **Date:** 2026-12-29 (owner)
-- **Governs:** `tests/fixtures/golden/**`, `AGENTS.md`, `.agents/rules/validation-gates.md`, `REVIEW.md`
+- **Governs:** `tests/fixtures/golden/**`, `AGENTS.md`, `.agents/rules/validation-gates.md`, `REVIEW.md`,
+  `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
 - **Decision:** A commit that changes a golden names, for every changed row, its defect ID (the findings spec's
   section 2) or the DEC ID of the decision it follows. A changed row with neither is a bug: the code is fixed, not the
   golden. This settles AGENTS.md invariant 6, which asked for a defect ID only, against
@@ -718,7 +719,8 @@ After the change, a commit that touches a governed path names the entries it was
 
 - **Status:** active
 - **Date:** 2026-12-29 (owner)
-- **Governs:** `.agents/rules/corrections.md`, `scripts/decisions.py`, `.githooks/commit-msg`, `REVIEW.md`
+- **Governs:** `.agents/rules/corrections.md`, `scripts/decisions.py`, `.githooks/commit-msg`, `REVIEW.md`,
+  `.agents/skills/qa-check/SKILL.md`
 - **Decision:** A review round is one review pass over the finished change (a pull request): a fresh-context reviewer
   the agent starts, or the owner's review. The reviews of a design and of a plan do not count; the per-task gates of a
   subagent-driven plan run are part of building, and the final whole-branch review is round 1. All planned work is
@@ -732,7 +734,8 @@ After the change, a commit that touches a governed path names the entries it was
   unless its Severity is `leak`, `user`, `rule` or `request`, or it only parks a `rare` finding, and a reviewer reads
   only what changed since the previous round. A commit that fixes a required check the change itself broke carries
   the label of the fix that broke it. Once one commit of a pull request carries `Review-round`, every later commit
-  carries one, no lower. The commit hook and CI check these.
+  carries one, no lower. The commit hook checks each message; only CI's `decisions.py range` checks the order of
+  rounds across commits.
 - **Why:** The owner's note (2026-12-29), item 2: hold to three review rounds on a change, our own and the outside
   reviewer's together; after that, only serious problems get fixed. Its evidence: another tool had a limit of three
   in writing that covered only its own passes and that nothing counted, and 11 of its last 50 changes went past three

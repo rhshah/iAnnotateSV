@@ -89,8 +89,9 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 ```
 
 `core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit and commit-msg hooks and git-lfs's four
-shims (post-checkout, post-commit, post-merge, pre-push). If it is not set, CI's secrets scan and its decision checks
-catch what the hooks would.
+shims (post-checkout, post-commit, post-merge, pre-push). If it is not set, CI's secrets scan still catches secrets
+and, on this repository's pull requests, `decisions.py range` the trailers; no CI step repeats the pre-commit hook's
+size and data-file checks.
 
 ## Verifying your work (run before reporting any task done; paste the output)
 

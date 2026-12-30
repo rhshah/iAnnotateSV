@@ -97,7 +97,7 @@ catch what the hooks would.
 - `python -m pytest tests -q --junitxml=report.xml`: prints "N passed", nothing failed.
 - `python scripts/test_budget.py --junit report.xml`: exits 0.
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
-  fixes a listed defect.
+  fixes a listed defect or follows a decision (DEC-041).
 - `ruff check .`: clean.
 - `python3 scripts/decisions.py check`: exits 0.
 - `python scripts/docs_sync.py --check`: exits 0. After a CLI or column change, run `--write` first.

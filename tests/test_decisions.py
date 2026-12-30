@@ -72,25 +72,7 @@ def test_record_checks(record, waiting, tracked, base, expected):
     assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
 
 
-GAINED = doc(entry(1), entry(2, status='replaced by DEC-003', governs=('*.py',)),
-             entry(3, replaces='DEC-002', governs=('*.py',)))
-GAINED_CASES = [
-    ('gained', ONE, GAINED, ['a.py'], 'DEC-003 came to origin/develop after this branch forked'),
-    ('gained elsewhere', ONE, GAINED, ['README.md'], ''),
-    ('merged in', GAINED, GAINED, ['a.py'], ''),
-]
-
-
-@pytest.mark.parametrize('fork, latest, changed, expected', [c[1:] for c in GAINED_CASES],
-                         ids=[c[0] for c in GAINED_CASES])
-def test_gained_decisions(fork, latest, changed, expected):
-    """A decision the base branch gains while a pull request is open passes that pull request unseen: its commits are
-    checked against their own record. Only this compares the base branch's record now."""
-    errors = decisions.gained_errors(fork, latest, changed, 'origin/develop')
-    assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
-
-
-REC =doc(entry(1, governs=('docs/**',)), entry(2, governs=('*.py',)))
+REC = doc(entry(1, governs=('docs/**',)), entry(2, governs=('*.py',)))
 
 
 def commit(message='Subject', *, paths=('docs/a.md',), before=REC, after=REC, waiting_before='', waiting_after='',
@@ -179,4 +161,23 @@ def test_commit_checks(commits, expected):
     """A commit that skips a governing decision, a review-round rule or a waiting entry passes the hook and CI unseen;
     only this reads commit messages and the commits of a range."""
     errors = decisions.range_errors(commits)
+    assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
+
+
+GAINED = doc(entry(1), entry(2, status='replaced by DEC-003', governs=('*.py',)),
+             entry(3, replaces='DEC-002', governs=('*.py',)))
+GAINED_CASES = [
+    ('gained', ONE, GAINED, [commit(paths=('a.py',))], 'DEC-003 came to origin/develop after this branch forked'),
+    ('gained elsewhere', ONE, GAINED, [commit(paths=('README.md',))], ''),
+    ('merged in', GAINED, GAINED, [commit(paths=('a.py',))], ''),
+    ('dependabot', ONE, GAINED, [commit(paths=('a.py',), author='dependabot[bot]')], ''),
+]
+
+
+@pytest.mark.parametrize('fork, latest, commits, expected', [c[1:] for c in GAINED_CASES],
+                         ids=[c[0] for c in GAINED_CASES])
+def test_gained_decisions(fork, latest, commits, expected):
+    """A decision the base branch gains while a pull request is open passes that pull request unseen: its commits are
+    checked against their own record. Only this compares the base branch's record now."""
+    errors = decisions.gained_errors(fork, latest, commits, 'origin/develop')
     assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors

@@ -6,7 +6,8 @@
     python3 scripts/decisions.py applies PATH...    the full text of each active decision that governs one of the paths
     python3 scripts/decisions.py show               PreToolUse hook: the edited file's active decisions, once per agent
     python3 scripts/decisions.py commit-msg FILE    commit-msg hook: check the message in FILE and the staged changes
-    python3 scripts/decisions.py range BASE HEAD    CI: HEAD's record and its commits not on BASE or origin/develop
+    python3 scripts/decisions.py range BASE HEAD    CI: HEAD's record, its commits not on BASE or origin/develop, and
+                                                    the decisions BASE gained since HEAD forked that govern their paths
 
 The record, `.agents/decisions.md`, holds one `## DEC-nnn Title` entry per project decision; its field lines say
 whether it is active, who decided and which paths it governs. The waiting list, `.agents/waiting.md`, holds one
@@ -47,6 +48,7 @@ ONE_VALUE = ('Review-round', 'Severity', 'Amends')
 SEVERITIES = ('leak', 'user', 'rule', 'rare', 'request')
 ROUND = re.compile(r'[1-9][0-9]*')
 CAP = 4  # from this review round on, a rare finding is only parked
+DEPENDABOT = 'dependabot[bot]'  # its commits are not checked
 
 
 @dataclass(frozen=True)
@@ -191,13 +193,15 @@ def _base_errors(entries: list[Entry], base_record: str, tracked: list[str]) -> 
     return errors
 
 
-def gained_errors(fork_record: str, latest_record: str, paths: list[str], base: str) -> list[str]:
+def gained_errors(fork_record: str, latest_record: str, commits: list[Commit], base: str) -> list[str]:
     """Active entries that `base` gained after this branch forked from it (its record then and now) and that govern a
-    path this branch changes. The branch's commits are checked against its own record, which lacks them."""
+    path the branch's commits change, Dependabot's left out. Those commits are checked against their own record, which
+    lacks them."""
+    paths = {path for commit in commits if commit.author != DEPENDABOT for path in commit.paths}
     known = {entry.id for entry in parse_entries(fork_record, 'DEC')[0]}
     errors = []
     for entry in parse_entries(latest_record, 'DEC')[0]:
-        hit = sorted(path for path in set(paths) if any(glob_match(pattern, path) for pattern, _ in governs(entry)))
+        hit = sorted(path for path in paths if any(glob_match(pattern, path) for pattern, _ in governs(entry)))
         if is_active(entry) and entry.id not in known and hit:
             errors.append(f'{entry.id} came to {base} after this branch forked and governs {", ".join(hit)}, which '
                           f'this branch changes: merge {base} in, then give {entry.id} a stance')
@@ -319,7 +323,7 @@ def range_errors(commits: list[Commit]) -> list[str]:
     """What is wrong with the commits of a pull request, oldest first; Dependabot's are left out. A commit an Amends
     commit names is judged with that commit's other trailers added: list values joined, one-value trailers
     replaced."""
-    commits = [commit for commit in commits if commit.author != 'dependabot[bot]']
+    commits = [commit for commit in commits if commit.author != DEPENDABOT]
     trailers = [parse_trailers(commit.message) for commit in commits]
     errors = []
     for commit, own in zip(commits, trailers):
@@ -513,8 +517,7 @@ def _range(base: str, head: str) -> int:
     errors = range_errors(commits) + record_errors(_git_file(head, RECORD), _git_file(head, WAITING), tracked,
                                                    base_record)
     if fork:
-        changed = [path for commit in commits for path in commit.paths]
-        errors += gained_errors(base_record, _git_file(base, RECORD), changed, base)
+        errors += gained_errors(base_record, _git_file(base, RECORD), commits, base)
     if _reported(errors):
         return 1
     print(f'decisions: checked {len(commits)} commits')

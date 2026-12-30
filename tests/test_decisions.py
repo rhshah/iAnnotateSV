@@ -88,6 +88,7 @@ def M(trailers):
 D = 'Decisions: DEC-001\n'
 w1, w2 = waiting_entry(1), waiting_entry(2)
 ANY_MD = doc(entry(1, governs=('**/*.md',)))
+ANY_CHAR = doc(entry(1, governs=('docs/?.md',)))
 PER_PATH = doc(entry(1), entry(2, governs=('*.py',)))
 REPLACED = doc(entry(1, status='replaced by DEC-002', governs=('docs/**',)),
                entry(2, replaces='DEC-001', governs=('src/**',)))
@@ -105,6 +106,7 @@ COMMIT_CASES = [
     ('no directory', [commit(paths=('a.md',), before=ANY_MD, after=ANY_MD)], 'Decisions: DEC-001'),
     ('star stops at slash', [commit(paths=('scripts/x.py',))], ''),
     ('literal path', [commit(paths=('docs/a.md.orig',), before=ONE, after=ONE)], ''),
+    ('question mark', [commit(before=ANY_CHAR, after=ANY_CHAR)], 'Decisions: DEC-001'),
     ('replaced entry', [commit(before=REPLACED, after=REPLACED)], ''),
     ('record created', [commit(M('Decisions: DEC-001'), before='', after=CREATED)], 'DEC-002'),
     ('entry replaced', [commit(M('Decisions: DEC-003'), after=REPLACING)], 'DEC-001'),
@@ -131,12 +133,20 @@ COMMIT_CASES = [
     ('round 4 parks with code', [commit(M(D + 'Review-round: 4\nSeverity: rare\nWaiting: W-002'),
                                         paths=('.agents/waiting.md', 'docs/a.md'), waiting_before=doc(w1),
                                         waiting_after=doc(w1, w2))], 'round 4 takes only'),
+    ('round 4 removes a finding', [commit(M('Review-round: 4\nSeverity: rare\nWaiting: W-001'),
+                                          paths=('.agents/waiting.md',), waiting_before=doc(w1))], CAPPED),
     ('amends with changes', [commit(M('Decisions: DEC-001')), commit(M(D + 'Amends: 1111111'), sha='2' * 40)],
      'an Amends commit changes no files'),
     ('amends supplies trailer', [commit(), commit(M('Amends: 1111111\nDecisions: DEC-001'), sha='2' * 40, paths=())],
      ''),
     ('amends outside', [commit(M('Amends: 9999999\nDecisions: DEC-001'), paths=())],
      'Amends 9999999 names no commit of this range'),
+    ('amends short sha', [commit(M(D)), commit(M('Amends: 111111'), sha='2' * 40, paths=())],
+     'Amends 111111 names no commit of this range'),
+    ('amends replaces a value', [commit(M(D + 'Severity: minor')),
+                                 commit(M('Amends: 1111111\nSeverity: user'), sha='2' * 40, paths=())], ''),
+    ('amends after a round', [commit(M(D + 'Review-round: 2\nSeverity: user')),
+                              commit(M('Amends: 1111111'), sha='2' * 40, paths=())], ''),
     ('round dropped', [commit(M(D + 'Review-round: 2\nSeverity: user')), commit(M('Decisions: DEC-001'), sha='2' * 40)],
      'carries no Review-round after a commit at round 2'),
     ('round went down', [commit(M(D + 'Review-round: 3\nSeverity: user')),

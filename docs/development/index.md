@@ -13,8 +13,8 @@ git config core.hooksPath .githooks       # (2)!
 
 1. Installs the package and its development tools. Start each later `python` or `ruff` command with `poetry run`,
    or activate the environment first.
-2. Once per clone. `.githooks/` holds the pre-commit hook and the Git LFS hooks. The pre-commit hook needs
-   `gitleaks` on the `PATH`, and `ruff` when a `.py` file is staged.
+2. Once per clone. `.githooks/` holds the pre-commit and commit-msg hooks and the Git LFS hooks. The pre-commit hook
+   needs `gitleaks` on the `PATH`, and `ruff` when a `.py` file is staged. The commit-msg hook needs `python3`.
 
 The docs tools have their own environment. [Writing docs](docs.md#preview-a-page) sets it up.
 

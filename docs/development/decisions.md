@@ -34,4 +34,5 @@ python3 scripts/decisions.py check              # the record and the waiting lis
 ```
 
 The commit hook in `.githooks/` and CI check the trailers. CI does not check the trailers of a pull request from a
-fork.
+fork. CI also fails a pull request when `develop` gained a decision after the branch forked that governs a file the
+branch changes; merging `develop` into the branch clears it.

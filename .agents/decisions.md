@@ -655,17 +655,22 @@ After the change, a commit that touches a governed path names the entries it was
   `Decisions: DEC-nnn, ...` naming each. `.githooks/commit-msg` refuses a commit that lacks it, and refuses the commit
   when `python3` is missing. CI's `test` job, on Python 3.11, runs `decisions.py check` on every push and pull request,
   and `decisions.py range` on a pull request's commits that are not already on `develop`, each against the record in
-  its own tree. A pushed commit that fails the check is never rewritten: a later empty commit
+  its own tree. `range` also fails when an active entry that the base branch gained after the pull request's branch
+  forked governs a path those commits change; merging the base branch in clears it, and the pull request gives that
+  entry a stance. A pushed commit that fails the check is never rewritten: a later empty commit
   (`git commit --allow-empty`) carries `Amends: <sha>` and the trailers the named commit lacked.
   Not checked: commits by `dependabot[bot]`, commits older than the pull request's base, and the commits of a pull
   request from a fork (its record is still checked).
 - **Why:** The owner's note (2026-12-29): have the harness make the agent read the record before the work and check
   against it after. A rule that is only written down is not kept; a check that fails is (the design, section 1). The
   task-start step was the owner's answer, "Yes and re-review"; forks were exempted by the owner (the design, section
-  7a, answer 3).
+  7a, answer 3). A decision another pull request lands while this one is open never reaches this one's commits, which
+  are checked against their own record; the owner chose a check for it (2026-12-30).
 - **Not taken:** PR labels in place of commit trailers: each label is a GitHub change the owner would be asked about,
-  and CI would trust whatever label is set (the design, section 5).
-- **Source:** the owner's note; "Yes and re-review" (task start); forks exempt; the design, sections 6.3 and 6.4.
+  and CI would trust whatever label is set (the design, section 5). A written rule alone to rerun `applies` before a
+  merge: it holds only while every agent remembers it.
+- **Source:** the owner's note; "Yes and re-review" (task start); forks exempt; the design, sections 6.3 and 6.4;
+  "Yes add" (2026-12-30), for the decisions a base branch gains.
 
 ## DEC-041 A changed golden row names its defect ID or a DEC ID
 

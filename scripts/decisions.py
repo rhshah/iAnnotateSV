@@ -191,6 +191,19 @@ def _base_errors(entries: list[Entry], base_record: str, tracked: list[str]) -> 
     return errors
 
 
+def gained_errors(fork_record: str, latest_record: str, paths: list[str], base: str) -> list[str]:
+    """Active entries that `base` gained after this branch forked from it (its record then and now) and that govern a
+    path this branch changes. The branch's commits are checked against its own record, which lacks them."""
+    known = {entry.id for entry in parse_entries(fork_record, 'DEC')[0]}
+    errors = []
+    for entry in parse_entries(latest_record, 'DEC')[0]:
+        hit = sorted(path for path in set(paths) if any(glob_match(pattern, path) for pattern, _ in governs(entry)))
+        if is_active(entry) and entry.id not in known and hit:
+            errors.append(f'{entry.id} came to {base} after this branch forked and governs {", ".join(hit)}, which '
+                          f'this branch changes: merge {base} in, then give {entry.id} a stance')
+    return errors
+
+
 def record_errors(record: str, waiting: str, tracked: list[str], base_record: str = '') -> list[str]:
     """What is wrong with the record and the waiting list, given the tracked paths and the base record: the base
     branch's record where this branch forked from it, so entries the base branch gained later are not deletions."""
@@ -499,6 +512,9 @@ def _range(base: str, head: str) -> int:
     base_record = _git_file(fork, RECORD) if fork else ''
     errors = range_errors(commits) + record_errors(_git_file(head, RECORD), _git_file(head, WAITING), tracked,
                                                    base_record)
+    if fork:
+        changed = [path for commit in commits for path in commit.paths]
+        errors += gained_errors(base_record, _git_file(base, RECORD), changed, base)
     if _reported(errors):
         return 1
     print(f'decisions: checked {len(commits)} commits')
@@ -516,7 +532,8 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser('show', help="for a PreToolUse hook: the edited file's active decisions not yet shown")
     commit_msg = commands.add_parser('commit-msg', help='check a commit message against the staged changes')
     commit_msg.add_argument('message_file', metavar='FILE')
-    span = commands.add_parser('range', help="check HEAD's record and its commits not on BASE or origin/develop")
+    span = commands.add_parser('range', help="check HEAD's record, its commits not on BASE or origin/develop, "
+                                             "and the decisions BASE gained since HEAD forked")
     span.add_argument('base', metavar='BASE')
     span.add_argument('head', metavar='HEAD')
     args = parser.parse_args(argv)

@@ -66,6 +66,8 @@ and the change waits for the answer.
 - CI's `test` job runs `decisions.py range` on a pull request and applies the same checks to each non-merge commit the
   pull request brings that is not already on `develop`. Only `range` sees several commits: once a commit carries a
   round, every later commit carries one, and never a lower one.
+- `range` also fails when the base branch gained an active decision after the branch forked that governs a file the
+  branch changes. Merge the base branch in, run `applies` again and give that decision a stance in the pull request.
 - Not checked: Dependabot's commits, commits older than the pull request's base, and a fork's commits (its record is
   still checked).
 
@@ -90,6 +92,8 @@ named commit and replace that commit's, and `range` leaves the Amends commit its
 - A wrong `Severity`, or a `Review-round` lower than the real round but not lower than an earlier commit's.
 - A reword-only `git commit --amend` of a commit that touches governed paths: the commit hook sees only an amend's
   newly staged changes, so it passes, and CI's `range` catches it.
+- A decision the base branch gains after a pull request's last CI run: the rulesets do not require an up-to-date
+  branch, so nothing reruns `range` before the merge. A local `range` sees the base branch as of the last fetch.
 - Whether the task-start step named the right files, gave the right stances or asked the owner.
 
 ## Commands

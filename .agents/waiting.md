@@ -4,8 +4,11 @@ Findings labelled `rare` that wait for a fix, one entry each. Only `rare` findin
 finding is never parked (the labels are in `.agents/rules/corrections.md`). The owner picks which entries to fix.
 
 A commit that parks a finding carries `Severity: rare` and `Waiting: W-nnn` and adds the entry; the commit that fixes
-it carries the same two trailers and removes the entry. An ID is `W-` plus three digits and is never reused: the next
-is one more than the highest in this file's git history. `python3 scripts/decisions.py check` checks the form.
+it carries the same two trailers and removes the entry. W-001 to W-043 came with the list's first commit, which moved
+them from the owner's tracker, the phase 0 rulings and this change's task reviews; that commit came before review
+round 1, so it carries neither `Severity:` nor `Waiting:`. Every entry added after it follows the parking rule. An ID
+is `W-` plus three digits and is never reused: the next is one more than the highest in this file's git history.
+`python3 scripts/decisions.py check` checks the form.
 
 The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
 `- **What happens:**`, `- **Where:**`, `- **Found:**` and `- **Date:**`.

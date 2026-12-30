@@ -700,11 +700,12 @@ After the change, a commit that touches a governed path names the entries it was
     not touch). It waits.
   The reviewer gives each finding a label (`REVIEW.md`); the agent re-grades it by effect before work, and a fix
   commit carries the label in its `Severity:` trailer. A `rare` finding waits in `.agents/waiting.md`, one `W-nnn`
-  entry each: the commit that parks it carries `Severity: rare` and `Waiting: W-nnn` and adds the entry, and the
-  commit that fixes it carries the same two trailers and removes it. The owner picks which entries to fix. A `leak` or
-  `user` finding is never parked: if the change at hand does not fix it, its own change does, next. A finding that a
-  change bends an active decision is not labelled: it goes to the owner as a conflict (DEC-039), at any round, and
-  the change does not merge until the owner answers.
+  entry each: the commit that parks it carries `Severity: rare` and `Waiting: W-nnn` and adds the entry (except
+  W-001 to W-043, which came with the list's first commit, before review round 1), and the commit that fixes it
+  carries the same two trailers and removes it. The owner picks which entries to fix. A `leak` or `user` finding is
+  never parked: if the change at hand does not fix it, its own change does, next. A finding that a change bends an
+  active decision is not labelled: it goes to the owner as a conflict (DEC-039), at any round, and the change does not
+  merge until the owner answers.
 - **Why:** The owner's note (2026-12-29), item 1: label each finding before work starts: a leak of protected data, a
   problem a real user hits, or a rare case; rare cases wait. The `rule` label is the owner's (2026-12-29: hygiene is
   part of the change); the owner first chose that it waits from round 4, then asked that hygiene always hold (the

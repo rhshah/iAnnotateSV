@@ -758,8 +758,8 @@ After the change, a commit that touches a governed path names the entries it was
 - **Governs:** `tests/**`, `pyproject.toml`, `.agents/rules/testing.md`, `.agents/rules/code-hygiene.md`
 - **Decision:** ruff flags the plainest checks that cannot fail: `B015`, `B017`, `PLR0124`, `PLR0133`, `PLW0129`,
   `PT011` and `PT017` in `[tool.ruff.lint]`, each described in `code-hygiene.md`; dropping one needs a new entry. A
-  raise check of a broad error (`ValueError`, `OSError`, `Exception`, `SystemExit`) also checks its message, so another
-  error of that type cannot pass it. Rule 1 of `testing.md` names the usual tautological rows (an expected value
+  raise check of a broad error (`ValueError`, `OSError`, `Exception`, `SystemExit`) also checks its message or exit
+  code, so another error of that type cannot pass it. Rule 1 of `testing.md` names the usual tautological rows (an expected value
   worked out by the code under test, an assert on what a mock returns, a raise check that any error passes); DEC-037's
   breaks find them, and a row no break can fail is deleted.
 - **Why:** The owner, 2026-12-30: "should we add for the tests to not have any tautological test and every test should

@@ -333,7 +333,7 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 
 - **Label:** rare
 - **What happens:** the Dockerfile's `RUN --mount` (DEC-024) needs BuildKit, the default from Docker 23; older Docker
-  needs `DOCKER_BUILDKIT=1`. No doc or comment says so.
+  needs `DOCKER_BUILDKIT=1`. No user doc or Dockerfile comment says so.
 - **Where:** `Dockerfile`
 - **Found:** phase 0 final review
 - **Date:** 2026-12-29
@@ -348,10 +348,11 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** phase 0 final review
 - **Date:** 2026-12-29
 
-## W-039 A field repeated within one record entry is not reported
+## W-039 A field repeated within one entry is not reported
 
 - **Label:** rare
-- **What happens:** a field repeated within one entry of `.agents/decisions.md` is not reported; the last value wins.
+- **What happens:** a field repeated within one entry of `.agents/decisions.md` or `.agents/waiting.md` is not
+  reported; the last value wins.
 - **Where:** `scripts/decisions.py`
 - **Found:** decision-record branch, task reviews
 - **Date:** 2026-12-29
@@ -391,3 +392,93 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `.github/workflows/ci.yml`
 - **Found:** decision-record branch, task reviews
 - **Date:** 2026-12-29
+
+## W-044 The edit-time note is skipped for a file in a nested worktree
+
+- **Label:** rare
+- **What happens:** when the session's folder is the main checkout and the edited file is under
+  `.claude/worktrees/<name>/`, `show` matches the path relative to the main checkout, so no glob matches and no
+  decision text is shown. The commit hook, run in the worktree, still checks the commit.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, review round 1
+- **Date:** 2026-12-30
+
+## W-045 A back-merge that brings two landed pull requests can fail the round order
+
+- **Label:** rare
+- **What happens:** if a release whose fix commits carry `Review-round` and then a hotfix without rounds both land on
+  `master` before the back-merge, `range origin/develop master` sees rounded commits followed by unrounded ones and
+  reports "carries no Review-round after a commit at round N", though each pull request passed on its own. Until it
+  is fixed, back-merge from a branch at the first merge commit, then the second; a fix could reset the round at each
+  first-parent merge.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, review round 1
+- **Date:** 2026-12-30
+
+## W-046 A Decisions line outside the last paragraph gets a misleading message
+
+- **Label:** rare
+- **What happens:** with `Decisions:` in one paragraph and another trailer, such as `Co-Authored-By:`, in a later one,
+  the check reads only the last paragraph and asks for the `Decisions:` line that is already there. It fails closed,
+  and `.agents/rules/corrections.md` states the rule; only the message misleads.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, review round 1
+- **Date:** 2026-12-30
+
+## W-047 DEC-007 states an order that later decisions changed
+
+- **Label:** rare
+- **What happens:** DEC-007 gives an order of work that DEC-033 changed, with no pointer to DEC-033, and its "Phase 0
+  and plans 1 and 2 are done" is status, not a decision. Once the entry is on `develop`, a fix takes a new entry that
+  replaces it.
+- **Where:** `.agents/decisions.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30
+
+## W-048 DEC-011 and DEC-027 read one-off rulings as standing rules without saying where
+
+- **Label:** rare
+- **What happens:** both entries generalize a phase 0 ruling. Their Source fields should add "read as a standing rule
+  in the design, section 4a", and DEC-011's sentence "The task-start step (DEC-040) relies on it" has no source. Once
+  the entries are on `develop`, a fix takes new entries.
+- **Where:** `.agents/decisions.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30
+
+## W-049 Some Source fields use the deleted plan's shorthand
+
+- **Label:** rare
+- **What happens:** the Sources of DEC-040, DEC-041 and DEC-043 cite the owner's answers by the deleted plan's names
+  ("Yes and re-review", "forks exempt", "Defect or decision", "Fixes and requests", "design and plan reviews do not
+  count"). "The design, section 7a, answer N" reads without the plan. Once the entries are on `develop`, a fix takes
+  new entries.
+- **Where:** `.agents/decisions.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30
+
+## W-050 DEC-021 copies the allowlist of .gitleaks.toml
+
+- **Label:** rare
+- **What happens:** DEC-021 lists the entries of the `.gitleaks.toml` allowlist, so it goes stale when that file
+  changes; a pointer to the file is enough.
+- **Where:** `.agents/decisions.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30
+
+## W-051 Two lines that name a DEC ID run past 120 columns
+
+- **Label:** rare
+- **What happens:** line 10 of `.agents/rules/output-contract.md` (160 columns) and line 23 of
+  `.agents/skills/golden-diff/SKILL.md` (125) run past the width the rule files mostly keep.
+- **Where:** `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30
+
+## W-052 The qa-check record check has no row in the gates table
+
+- **Label:** rare
+- **What happens:** the `qa-check` skill runs `decisions.py check` as its gate 10 and says it runs the gates of
+  `.agents/rules/validation-gates.md`, but that file's gates table has no row for it; only its intro names the CI step.
+- **Where:** `.agents/rules/validation-gates.md`, `.agents/skills/qa-check/SKILL.md`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-30

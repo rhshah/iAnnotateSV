@@ -6,8 +6,9 @@ Applies to every pull request. Rules live in `AGENTS.md` and `.agents/rules/`; t
 ## Round and labels
 
 The agent tells the reviewer the review round. From round 4 the reviewer reads only the diff since the previous round
-and reports only `leak`, `user` and `rule` findings. Each finding carries a label (`leak`, `user`, `rule` or `rare`)
-beside its pass; `.agents/rules/corrections.md` defines the labels.
+and reports only `leak`, `user` and `rule` findings, and any change that bends an active decision. Each finding except
+a bent decision carries a label (`leak`, `user`, `rule` or `rare`) beside its pass; `.agents/rules/corrections.md`
+defines the labels. A bent decision is reported at any round, with no label (Compliance pass).
 
 ## Passes (tag each finding with its pass)
 

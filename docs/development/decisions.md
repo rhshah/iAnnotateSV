@@ -20,7 +20,7 @@ Trailers are `Key: value` lines in the last paragraph of a commit message.
 | `Review-round: N` | the review round a commit answers, from round 1 on |
 | `Severity: ...` | the label of a fix (`leak`, `user`, `rule`, `rare`), or `request` for a new request from the owner |
 | `Waiting: W-001` | the waiting entry the commit adds or removes |
-| `Amends: <sha>` | on a later commit, adds the trailers that a pushed commit lacks |
+| `Amends: <sha>` | on a later empty commit (`git commit --allow-empty`), adds the trailers that a pushed commit lacks |
 
 A change gets three review rounds. After that, only some fixes are accepted. The rule
 [`corrections.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/corrections.md) has the labels,

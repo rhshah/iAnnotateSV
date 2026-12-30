@@ -655,8 +655,8 @@ After the change, a commit that touches a governed path names the entries it was
   `Decisions: DEC-nnn, ...` naming each. `.githooks/commit-msg` refuses a commit that lacks it, and refuses the commit
   when `python3` is missing. CI's `test` job, on Python 3.11, runs `decisions.py check` on every push and pull request,
   and `decisions.py range` on a pull request's commits that are not already on `develop`, each against the record in
-  its own tree. A pushed commit that fails the check is never rewritten: a later commit, empty if need be, carries
-  `Amends: <sha>` and the trailers the named commit lacked.
+  its own tree. A pushed commit that fails the check is never rewritten: a later empty commit
+  (`git commit --allow-empty`) carries `Amends: <sha>` and the trailers the named commit lacked.
   Not checked: commits by `dependabot[bot]`, commits older than the pull request's base, and the commits of a pull
   request from a fork (its record is still checked).
 - **Why:** The owner's note (2026-12-29): have the harness make the agent read the record before the work and check

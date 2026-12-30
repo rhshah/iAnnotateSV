@@ -28,6 +28,9 @@ Rules around the gates:
 
 - A golden is regenerated only by `scripts/regen_golden.sh`, after unmodified code produced the old one. Never edit
   a golden by hand.
+- When two branches both change goldens, the second to merge conflicts in `tests/fixtures/golden/`. Never settle it by
+  picking a side: rerun `scripts/regen_golden.sh` on the merged code, then `golden_diff.py` the base branch's goldens
+  against the result; every changed row still names its ID.
 - A commit that changes a golden contains: the regenerated golden files, the `golden_diff.py` output pasted in the
   message, and for **every changed row its defect ID** (from the spec's section 2 table) or the DEC ID of the
   decision it follows (DEC-041). A cell with no ID means the change is a bug; fix the code, not the golden. A change

@@ -30,7 +30,7 @@ serves spec D11 (importable package). Decision: DEC-009.
 
 | Check | By | Code and meaning |
 |---|---|---|
-| ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print` |
+| ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print`; and checks that cannot fail (`testing.md` rule 1): `B015` a comparison whose result is unused (a missing `assert`); `B017` `pytest.raises(Exception)`; `PLR0124` a value compared with itself; `PLR0133` two constants compared; `PLW0129` an assert on a string literal; `PT011` `pytest.raises` of a broad exception (`ValueError`, `OSError`, `Exception`) with no `match`; `PT017` an assert on the caught exception inside `except`, which never runs when nothing is raised |
 | duplicated lines in `iAnnotateSV/**/*.py` | `scripts/test_budget.py` (symilar), capped at baseline | count of `duplicates=` on the TOTAL line of `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures <files>`; CI fails if it rises above the cap |
 | new copies under the cap, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
 

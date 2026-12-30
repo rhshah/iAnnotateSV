@@ -10,10 +10,12 @@ never ran (spec section 1), so the rules below keep a small suite that runs on e
    second input for a behavior already checked is a duplicate however different its data looks, and so is running a
    table again over a variant of its inputs (with and without a header, every row twice). Prove each row: break the
    code it guards on purpose, and the row must fail where no other row does. A row no break needs is deleted; a
-   behavior no row catches gets one. When one behavior needs two inputs because the code has two paths for it, make
-   the code one path. A pull request that adds or changes rows lists each behavior, its input and the break it
-   catches. Reason: a row costs one line and cannot drift into its own helper code, and a second input for the same
-   behavior adds upkeep and no protection.
+   behavior no row catches gets one. A row that no break can fail is a tautology; the usual forms are an expected
+   value worked out by the code under test, an assert on what a mock returns, and a raise check that any error
+   passes (give `pytest.raises` a `match`). ruff flags the plainest forms (`code-hygiene.md`). When one behavior
+   needs two inputs because the code has two paths for it, make the code one path. A pull request that adds or
+   changes rows lists each behavior, its input and the break it catches. Reason: a row costs one line and cannot
+   drift into its own helper code, and a second input for the same behavior adds upkeep and no protection.
 2. **Only four kinds of test:** goldens; case tables; the sv_annotator oracle with its known-differences list; at most
    5 failure-mode tests per plan. Network-boundary tests are allowed in addition. Reason: each kind catches a class of
    regression the others cannot, and nothing else earns its upkeep.

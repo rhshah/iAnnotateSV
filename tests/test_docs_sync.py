@@ -14,7 +14,7 @@ PAGE = ("x\n<!-- docs_sync:begin a -->\n| Column | With |\n|---|---|\n| `chr1` |
 
 def test_check_reports_stale_or_missing_blocks():
     """Catches a sync check that passes because it found no block or compared nothing."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='no docs_sync block: b'):
         ds.replace_block(PAGE, 'b', 'new')
     assert ds.block_problems('p', PAGE, {'example-b': '| x |'}) == []
     problems = ds.block_problems('p', PAGE, {'example-b': '| y |', 'a': 'help', 'c': 'help'})

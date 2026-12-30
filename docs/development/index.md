@@ -80,6 +80,14 @@ The golden step prints nothing, unless the change fixes a listed defect. If a te
 
     [:lucide-arrow-right: Git flow](git-flow.md)
 
+-   :lucide-gavel:{ .lg .middle } __Decisions and reviews__
+
+    ---
+
+    The decision record, the commit trailers and the review rounds.
+
+    [:lucide-arrow-right: Decisions and reviews](decisions.md)
+
 -   :lucide-flask-conical:{ .lg .middle } __Testing__
 
     ---

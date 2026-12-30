@@ -91,7 +91,7 @@ If a test or golden fails, fix the code, never the test or the golden.
 - genePred starts are 0-based in the file; `helper.ToOneBased` converts them once at load (a second conversion
   shifts every start again).
 - `isinstance(x, int)` rejects the `numpy.int64` that pandas returns; that is why `index_fix_py3` is not merged
-  (spec section 3, decision 7).
+  (DEC-001).
 - The hg19 repeat file has no header line: its first line is a repeat. The reader skips the first line only when
   `FirstLineIsHeader` says it is a header (D13, fixed in 1.6.2).
 - The repeat columns are named `repName-repClass-repFamily` but hold `repName-score-strand` (spec section 2, "kept as is").
@@ -108,4 +108,5 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
 - `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands, when specs and plans are deleted
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
-- `.agents/memory/decisions/`: dated decisions; `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`
+- `.agents/decisions.md`: every project decision (DEC IDs); `.agents/waiting.md`: rare findings that wait;
+  `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

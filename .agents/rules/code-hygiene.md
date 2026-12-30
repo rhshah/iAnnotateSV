@@ -1,7 +1,7 @@
 # Code hygiene
 
 Source: owner, 2026-12-20 (phase 0 plan, Global Constraints "Code hygiene" and Task 3b); the logging rule also
-serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.md`.
+serves spec D11 (importable package). Decision: DEC-009.
 
 ## Rules (each with its reason)
 
@@ -38,4 +38,4 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 - Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap (`MAX_DUPLICATE_LINES`) is the
   measured count: 72 after Task 3b's cleanup, then 61 (phase 0 ruling R47); plan 1 (1.4.0) left it at 61; removing
   plotting in 1.5.0 lowered it to 32. Lowering
-  it is free whenever a change removes duplicates; raising it needs a decision record.
+  it is free whenever a change removes duplicates; raising it needs a new entry in `.agents/decisions.md`.

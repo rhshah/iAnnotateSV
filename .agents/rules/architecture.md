@@ -80,7 +80,7 @@ For people: `docs/concepts/run-flow.md`.
    adds the ten external columns (`AnnotateForRepeatRegion`, `AnnotateForCosmic`, `AnnotateForDGv`) before the
    appended ones and writes `<prefix>_Annotated.txt`, `<prefix>_Annotated.xlsx` and `<prefix>_Annotated.json`.
 9. Plotting (`-p`) was removed in 1.5.0: `main` stops a run that passes `-p` right after parsing, before it writes
-   anything (decision `2026-12-21-plotting-removed-in-1-5-0.md`).
+   anything (DEC-032).
 
 ## Files written per run (`-ofp PREFIX -o DIR`)
 

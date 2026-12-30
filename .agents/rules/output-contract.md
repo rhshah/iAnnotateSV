@@ -1,6 +1,6 @@
 # Output contract
 
-Source: spec section 4 "Output rule" and decision record `2026-12-19-output-rule.md`. Columns below are read from
+Source: spec section 4 "Output rule" and DEC-008. Columns below are read from
 `iAnnotateSV.py` (`processSV`), `AnnotationForKinaseDomain.run`, `AnnotateFactsAndProfile.run` (names in
 `OutputColumns.py`) and `AddExternalAnnotations.main`.
 

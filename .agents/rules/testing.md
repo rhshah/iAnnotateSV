@@ -1,7 +1,6 @@
 # Testing rules and budget
 
-Sources: phase 0 plan Global Constraints, Defaults and Task 4; decision records `2026-12-20-test-rules-and-budget.md`
-and `2026-12-28-one-test-per-behavior.md`.
+Sources: phase 0 plan Global Constraints, Defaults and Task 4; DEC-031 and DEC-037.
 The budget is enforced by `scripts/test_budget.py` in CI (job `test`). The previous suite was nose tests that CI
 never ran (spec section 1), so the rules below keep a small suite that runs on every change.
 
@@ -36,10 +35,10 @@ never ran (spec section 1), so the rules below keep a small suite that runs on e
 | fast suite (`-m "not full"`, junit `time`) | 60 s |
 | non-blank lines in `tests/**/*.py` | no more than non-blank lines in `iAnnotateSV/**/*.py` |
 | test functions (`def test_*` at module or class level) | 40 |
-| duplicated lines in `iAnnotateSV/**/*.py` (`symilar`, see `code-hygiene.md`) | `MAX_DUPLICATE_LINES`, the baseline count recorded in `2026-12-20-code-hygiene.md`; lowering is free |
+| duplicated lines in `iAnnotateSV/**/*.py` (`symilar`, see `code-hygiene.md`) | `MAX_DUPLICATE_LINES`, the baseline count kept by DEC-009; lowering is free |
 | test file name matching the banned pattern | none |
 
-- Raising a cap needs a dated record in `.agents/memory/decisions/` in the same change. When a cap is exceeded CI
+- Raising a cap needs a new entry in `.agents/decisions.md` in the same change. When a cap is exceeded CI
   fails. `test_budget.py --report-only` prints the numbers and exits 0; CI never passes it, and it is for measuring only.
 - The suite never needs LFS: the fast tier reads the slices. Tests that need the full data carry the marker `full`
   and run only in the full-assets tier (`validation-gates.md`).

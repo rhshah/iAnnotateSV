@@ -69,4 +69,6 @@ reason.
 | Test file names that match `(?i)(v\d|task|round|review|plan)` | none |
 <!-- docs_sync:end budget -->
 
-Raising a cap needs a dated record in `.agents/memory/decisions/`, in the same change.
+Raising a cap needs a new entry in
+[`.agents/decisions.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/decisions.md), in the same
+change.

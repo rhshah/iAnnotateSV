@@ -1,0 +1,390 @@
+# Waiting list
+
+Findings labelled `rare` that wait for a fix, one entry each. Only `rare` findings wait here; a `leak` or `user`
+finding is never parked (the labels are in `.agents/rules/corrections.md`). The owner picks which entries to fix.
+
+A commit that parks a finding carries `Severity: rare` and `Waiting: W-nnn` and adds the entry; the commit that fixes
+it carries the same two trailers and removes the entry. An ID is `W-` plus three digits and is never reused: the next
+is one more than the highest in this file's git history. `python3 scripts/decisions.py check` checks the form.
+
+The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
+`- **What happens:**`, `- **Where:**`, `- **Found:**` and `- **Date:**`.
+
+## W-001 The `-v` help says "[default]", but verbose is off
+
+- **Label:** rare
+- **What happens:** `iAnnotateSV.py -h` shows `-v` as "make lots of noise [default]", but `-v` is `store_true` with no
+  default, so a run is quiet unless `-v` is given.
+- **Where:** `iAnnotateSV/iAnnotateSV.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-002 A bad `-r` stops the run only with `-v`
+
+- **Label:** rare
+- **What happens:** a `-r` other than hg18, hg19 or hg38 logs a critical message and exits only when `-v` is given;
+  without `-v` the run goes on and fails later, with an error that does not name `-r`.
+- **Where:** `iAnnotateSV/iAnnotateSV.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-003 The repeat and DGV file help says "Bed File", but the files are TSV
+
+- **Label:** rare
+- **What happens:** the help of `iAnnotateSV.py -rr` and `-dgv`, and of `AddExternalAnnotations.py -r` and `-d`,
+  calls the repeat and DGV files "Bed File", but both are TSV files.
+- **Where:** `iAnnotateSV/iAnnotateSV.py`, `iAnnotateSV/AddExternalAnnotations.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-004 AddExternalAnnotations `-v` is always on
+
+- **Label:** rare
+- **What happens:** `AddExternalAnnotations.py -v` is `store_true` with default True, so verbose output cannot be
+  turned off.
+- **Where:** `iAnnotateSV/AddExternalAnnotations.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-005 AddExternalAnnotations `-ofp` is a prefix joined to `-o`, not a full path
+
+- **Label:** rare
+- **What happens:** the `-ofp` help says "Full path with prefix name for the output file", but the outputs are
+  written to `<-o>/<-ofp>.txt` (and `.json`, `.xlsx`), so `-ofp` is a prefix inside the `-o` folder.
+- **Where:** `iAnnotateSV/AddExternalAnnotations.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-006 The `-o` folder must exist
+
+- **Label:** rare
+- **What happens:** a run whose `-o` folder does not exist stops at once, because the run log opens there first
+  (DEC-020); the help does not say the folder must exist.
+- **Where:** `iAnnotateSV/iAnnotateSV.py`
+- **Found:** 1.6.0 help-text review (roadmap L1)
+- **Date:** 2026-12-29
+
+## W-007 A short COSMIC census line stops the run with a bare IndexError
+
+- **Label:** rare
+- **What happens:** a COSMIC census line with fewer than 14 fields stops the run with a bare IndexError, which does
+  not name the file, when an SV hits its gene.
+- **Where:** `iAnnotateSV/AnnotateForCosmic.py`
+- **Found:** 1.7.0 review (#94)
+- **Date:** 2026-12-29
+
+## W-008 An empty Counts cell in the COSMIC counts file raises ValueError
+
+- **Label:** rare
+- **What happens:** a COSMIC counts row with an empty Counts cell raises ValueError when an SV hits it.
+- **Where:** `iAnnotateSV/AnnotateForCosmic.py`
+- **Found:** 1.7.0 review (#94)
+- **Date:** 2026-12-29
+
+## W-009 Repeated index labels crash `AnnotateFactsAndProfile._Sv`
+
+- **Label:** rare
+- **What happens:** an SV table with repeated index labels crashes in `AnnotateFactsAndProfile._Sv`.
+- **Where:** `iAnnotateSV/AnnotateFactsAndProfile.py`
+- **Found:** 1.7.0 review (#94)
+- **Date:** 2026-12-29
+
+## W-010 `chosenTranscript` filters the canonical lists for every breakpoint
+
+- **Label:** rare
+- **What happens:** `chosenTranscript` filters the canonical lists for every breakpoint, about 1 ms per cv6 SV; a
+  dictionary built once would do.
+- **Where:** `iAnnotateSV/AnnotationForKinaseDomain.py`
+- **Found:** 1.6.1 review (#85)
+- **Date:** 2026-12-29
+
+## W-011 The `-rf` range check uses the derived gene bounds
+
+- **Label:** rare
+- **What happens:** the `-rf` range check uses the derived gene bounds (`geneStart`, `geneEnd`), not the file's own
+  `txStart` and `txEnd`.
+- **Where:** `iAnnotateSV/iAnnotateSV.py`
+- **Found:** 1.6.1 review (#85)
+- **Date:** 2026-12-29
+
+## W-012 `IntervalIndex` defines `__eq__` without `__hash__`
+
+- **Label:** rare
+- **What happens:** `IntervalIndex` defines `__eq__` without `__hash__`, so an index cannot be hashed.
+- **Where:** `iAnnotateSV/IntervalIndex.py`
+- **Found:** 1.6.1 review (#85)
+- **Date:** 2026-12-29
+
+## W-013 The repeat reader reports any pandas parse error as a coordinate error
+
+- **Label:** rare
+- **What happens:** any pandas parse error in a repeat file is reported as start and end columns that "could not be
+  read as int64", with pandas' own message after it.
+- **Where:** `iAnnotateSV/AnnotateForRepeatRegion.py`
+- **Found:** 1.6.1 review (#85)
+- **Date:** 2026-12-29
+
+## W-014 No test for three warnings and stops of the external step
+
+- **Label:** rare
+- **What happens:** no test checks the DGV "not there" warning, which malformed-repeat stop fired, or that NaN
+  coordinates give no RuntimeWarning.
+- **Where:** `tests/test_external.py`
+- **Found:** 1.6.1 review (#85)
+- **Date:** 2026-12-29
+
+## W-015 The goldens leave out several options and outputs
+
+- **Label:** rare
+- **What happens:** the goldens never run live OncoKB, `--profile none`, `--rna`, a breakpoint `-c` file or hg38;
+  the JSON and XLSX outputs have no golden.
+- **Where:** `tests/test_golden.py`
+- **Found:** 1.7.0 design
+- **Date:** 2026-12-29
+
+## W-016 `scripts/data_from_image.sh` reads `python3.10` site-packages
+
+- **Label:** rare
+- **What happens:** the script reads `python3.10` site-packages; it must move to `python3.12` with the first pin of a
+  1.7.0 or later image, and the pin step of `.agents/rules/git-flow.md` should say so.
+- **Where:** `scripts/data_from_image.sh`
+- **Found:** 1.7.0 final review
+- **Date:** 2026-12-29
+
+## W-017 `ReadRepeatFile`'s `bounds[1] + 1` wraps the largest int64 start
+
+- **Label:** rare
+- **What happens:** `ReadRepeatFile`'s `bounds[1] + 1` wraps a start of 2**63-1 to -2**63.
+- **Where:** `iAnnotateSV/AnnotateForRepeatRegion.py`
+- **Found:** 1.7.0 design
+- **Date:** 2026-12-29
+
+## W-018 The Docker build warns that `FROM --platform` is a constant
+
+- **Label:** rare
+- **What happens:** the Docker build warns that `FROM --platform` should not be a constant (lines 3 and 14); a build
+  argument would keep amd64 (DEC-026).
+- **Where:** `Dockerfile`
+- **Found:** 1.6.0 release run
+- **Date:** 2026-12-29
+
+## W-019 The 2014 COSMIC census file raises IndexError when passed with `-cc`
+
+- **Label:** rare
+- **What happens:** the 2014 COSMIC census file, `CosmicConsensus_transFeb2014.tsv`, when passed with `-cc`, raises
+  IndexError on any hit; the default file is `cancer_gene_census.tsv`.
+- **Where:** `iAnnotateSV/AnnotateForCosmic.py`
+- **Found:** kept as in 1.6.0
+- **Date:** 2026-12-29
+
+## W-020 An empty `-cct` file raises EmptyDataError
+
+- **Label:** rare
+- **What happens:** an empty COSMIC counts file (`-cct`) raises pandas' EmptyDataError.
+- **Where:** `iAnnotateSV/AnnotateForCosmic.py`
+- **Found:** kept as in 1.6.0
+- **Date:** 2026-12-29
+
+## W-021 A UniProt file without a `name` column raises KeyError
+
+- **Label:** rare
+- **What happens:** a UniProt file (`-u`) without a `name` column raises KeyError.
+- **Where:** `iAnnotateSV/AnnotationForKinaseDomain.py`
+- **Found:** kept as in 1.6.0
+- **Date:** 2026-12-29
+
+## W-022 About 120 code breaks that no test catches
+
+- **Label:** rare
+- **What happens:** about 120 code breaks (mutations) that no test catches, listed in PR #89's body.
+- **Where:** `tests/`
+- **Found:** 1.6.2 mutation run (#89)
+- **Date:** 2026-12-29
+
+## W-023 Gate 1 says it cannot see duplication, which gate 3 measures
+
+- **Label:** rare
+- **What happens:** in the gates table, gate 1 (ruff) lists duplication under "What it cannot see", but gate 3 (the
+  test budget) now measures it.
+- **Where:** `.agents/rules/validation-gates.md`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-024 The patient-identifier scan rules are loose
+
+- **Label:** rare
+- **What happens:** the `P-[0-9]{7}` rule has no word boundary, and its allowlist entry for `P-0000000` also covers
+  `P-00000001`; the allowlist is not scoped to paths; the SSN pattern may hit future data.
+- **Where:** `.gitleaks.toml`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-025 The pre-commit hook keeps gitleaks' colour codes
+
+- **Label:** rare
+- **What happens:** the pre-commit hook prints gitleaks' report with its colour codes; `--no-color` would drop them.
+- **Where:** `.githooks/pre-commit`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-026 `make_test_slices.py` crashes on a short line and clears the data-folder override
+
+- **Label:** rare
+- **What happens:** the `split(b"\t", 3)[:3]` unpack in `slice_by_points` crashes on a blank or short line, and
+  `full_path` pops `IANNOTATESV_DATA_DIR` from `os.environ` without saying so.
+- **Where:** `scripts/make_test_slices.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-027 `run_cli` leaves the log file on the first test's folder
+
+- **Label:** rare
+- **What happens:** `run_cli` runs `main` in the test process, where `logging.basicConfig` configures root logging
+  only once, so the FileHandler stays on the first test's temporary folder.
+- **Where:** `tests/support.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-028 `tests/test_golden.py` ends with a blank line
+
+- **Label:** rare
+- **What happens:** `tests/test_golden.py` ends with a blank line (W391; W is not in the ruff select list).
+- **Where:** `tests/test_golden.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-029 The ruff hook lints any absolute `.py` path when `CLAUDE_PROJECT_DIR` is unset
+
+- **Label:** rare
+- **What happens:** the PostToolUse hook matches `"$CLAUDE_PROJECT_DIR"/*.py`, so with the variable unset it lints any
+  absolute `.py` path.
+- **Where:** `.claude/settings.json`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-030 `test_budget.py` hides symilar's stderr, and its suite time leaves out start-up
+
+- **Label:** rare
+- **What happens:** the `symilar` run uses `check=True` with captured output, which hides symilar's stderr when it
+  crashes; the junit time leaves out interpreter start and test collection.
+- **Where:** `scripts/test_budget.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-031 `regen_golden.sh` calls a bare `python`
+
+- **Label:** rare
+- **What happens:** `scripts/regen_golden.sh` calls a bare `python`, so the project's environment must be first on
+  PATH.
+- **Where:** `scripts/regen_golden.sh`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-032 No test for the header-less DGV fallback or two `check_data.py` paths
+
+- **Label:** rare
+- **What happens:** no test checks the warning when a DGV header does not name its columns (the UCSC positions are
+  used then), nor the oid-mismatch and sdist-prefix paths of `check_data.py`.
+- **Where:** `tests/test_dgv.py`, `tests/test_check_data.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-033 `check_data.py dist` does not flag an LFS file missing from the wheel or sdist
+
+- **Label:** rare
+- **What happens:** `check_data.py dist` checks the LFS files a wheel or sdist holds but not that each is there; the
+  release smoke run reads the four hg19 files, so a missing one of those fails there.
+- **Where:** `scripts/check_data.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-034 The image's version, created and vcs-ref labels are empty
+
+- **Label:** rare
+- **What happens:** `release.yml` passes only `iAnnotateSV_VERSION` as a build argument, so the Dockerfile's
+  `org.opencontainers.image.version`, `created` and `vcs-ref` labels are empty, and the image has no `title` label.
+  The old docker-publish workflow set the title, description and version.
+- **Where:** `.github/workflows/release.yml`, `Dockerfile`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-035 Publishing an older `X.Y.Z` tag moves `:latest` back
+
+- **Label:** rare
+- **What happens:** the publish job tags every image it pushes as `:latest`, so a release of an older version moves
+  `:latest` back to it.
+- **Where:** `.github/workflows/release.yml`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-036 The release jobs print the image IDs but do not compare them
+
+- **Label:** rare
+- **What happens:** the build and publish jobs each print the image ID (DEC-023), but nothing asserts that the two
+  are equal.
+- **Where:** `.github/workflows/release.yml`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-037 Building the image needs BuildKit, and nothing says so
+
+- **Label:** rare
+- **What happens:** the Dockerfile's `RUN --mount` (DEC-024) needs BuildKit, the default from Docker 23; older Docker
+  needs `DOCKER_BUILDKIT=1`. No doc or comment says so.
+- **Where:** `Dockerfile`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-038 A malformed row in a user `--dgvFile` stops the run, even on a chromosome no SV touches
+
+- **Label:** rare
+- **What happens:** `ReadDGvFile` parses every row at read time, so a malformed row (too few fields, or a start or end
+  that is not an integer) stops the run with a bare IndexError or ValueError that does not name the file, even when
+  no SV is on that row's chromosome; 1.3.0 ignored such a row.
+- **Where:** `iAnnotateSV/AnnotateForDGv.py`
+- **Found:** phase 0 final review
+- **Date:** 2026-12-29
+
+## W-039 A field repeated within one record entry is not reported
+
+- **Label:** rare
+- **What happens:** a field repeated within one entry of `.agents/decisions.md` is not reported; the last value wins.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-29
+
+## W-040 An entry may list itself in Status and Replaces
+
+- **Label:** rare
+- **What happens:** an entry that lists itself in Status and Replaces (`replaced by DEC-001` and
+  `Replaces: DEC-001` on DEC-001) passes both checks.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-29
+
+## W-041 A reword-only `git commit --amend` passes the commit hook
+
+- **Label:** rare
+- **What happens:** the commit hook sees `git commit --amend` only as its newly staged changes, so a reword-only amend
+  of a commit that touches governed paths passes the hook; CI's `range` catches it.
+- **Where:** `.githooks/commit-msg`, `scripts/decisions.py`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-29
+
+## W-042 Deleting an active entry gives errors that never say entries are replaced
+
+- **Label:** rare
+- **What happens:** a commit that deletes an active entry is told to add its ID to `Decisions:`, then that the ID is
+  not in the record; the message never says that entries are replaced, not deleted.
+- **Where:** `scripts/decisions.py`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-29
+
+## W-043 A trailer failure in CI hides that run's lint and test results
+
+- **Label:** rare
+- **What happens:** the two decision steps in CI's `test` job run before lint and tests, so a trailer failure on
+  Python 3.11 hides that run's lint and test results.
+- **Where:** `.github/workflows/ci.yml`
+- **Found:** decision-record branch, task reviews
+- **Date:** 2026-12-29

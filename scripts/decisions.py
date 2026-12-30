@@ -438,7 +438,10 @@ def _index(hook: bool) -> int:
 
 
 def _applies(paths: list[str]) -> int:
-    entries = _record_governing([path for path in map(_repo_path, paths) if path is not None])
+    named = [path for path in map(_repo_path, paths) if path is not None]
+    # a folder stands for its tracked files; a path git does not track, such as a planned file, is matched as given
+    files = [file for path in named for file in _git_paths('--literal-pathspecs', 'ls-files', '-z', '--', path) or [path]]
+    entries = _record_governing(files)
     print('\n\n'.join(entry.text for entry in entries) or f'No active decision in {RECORD} governs these paths.')
     return 0
 

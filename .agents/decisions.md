@@ -687,7 +687,7 @@ After the change, a commit that touches a governed path names the entries it was
 
 - **Status:** active
 - **Date:** 2026-12-29 (owner)
-- **Governs:** `.agents/waiting.md`, `.agents/rules/corrections.md` (planned), `REVIEW.md`
+- **Governs:** `.agents/waiting.md`, `.agents/rules/corrections.md`, `REVIEW.md`
 - **Decision:** Every finding (a review finding, a CI failure, an owner or user report) gets a label by its effect
   before work on it starts:
   - `leak`: protected data exposed or about to be (a patient identifier, the OncoKB token, an operator's HPC values).
@@ -718,7 +718,7 @@ After the change, a commit that touches a governed path names the entries it was
 
 - **Status:** active
 - **Date:** 2026-12-29 (owner)
-- **Governs:** `.agents/rules/corrections.md` (planned), `scripts/decisions.py`, `.githooks/commit-msg`, `REVIEW.md`
+- **Governs:** `.agents/rules/corrections.md`, `scripts/decisions.py`, `.githooks/commit-msg`, `REVIEW.md`
 - **Decision:** A review round is one review pass over the finished change (a pull request): a fresh-context reviewer
   the agent starts, or the owner's review. The reviews of a design and of a plan do not count; the per-task gates of a
   subagent-driven plan run are part of building, and the final whole-branch review is round 1. All planned work is

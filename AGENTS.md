@@ -6,6 +6,18 @@ promoter, intergenic), predicts the effect of the pair (fusion, deletion, duplic
 repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules is
 `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md` (the "spec"; its section 2 table lists the defect IDs).
 
+## Before and after a change
+
+1. Before any design, plan or edit (the task-start step, in the header of `.agents/decisions.md`): name the files the
+   change will touch, run `python3 scripts/decisions.py applies PATH...`, and give each entry it prints a stance:
+   `follows` (listed, nothing asked) or `changes` (asked of the owner before work starts, one entry at a time). Write
+   the list down; the pull request body lists every applicable ID with its stance.
+2. A commit that touches a path an active entry governs carries `Decisions: DEC-nnn, ...`, naming each entry.
+3. From review round 1 on, every commit also carries `Review-round: N` and `Severity:`
+   (`.agents/rules/corrections.md`).
+
+`.githooks/commit-msg` checks each commit's trailers; CI's `test` job checks the record and a pull request's commits.
+
 ## Layout (`iAnnotateSV/`, flat imports such as `import helper as hp`)
 
 `iAnnotateSV.py` (CLI, `main`, `processSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
@@ -34,7 +46,8 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
 5. **MSK wording** (the sv_annotator merge, 1.6.0) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
 6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
-   lists every changed row with its defect ID. A changed row with no defect ID is a bug, not a regeneration.
+   lists every changed row with its defect ID or the DEC ID of the decision it follows (DEC-041). A changed row with
+   neither is a bug, not a regeneration.
    Details: `validation-gates.md`.
 7. **Security.** No patient identifiers anywhere (placeholders `P-0000000`, `C-000000-L000`). The OncoKB token is
    never logged. Details: `security.md`.
@@ -49,12 +62,17 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
     Details: `git-flow.md`.
 11. **Code hygiene.** No duplicated or unused code; logging configured only at entry points; comments and messages
     kept current. Details: `code-hygiene.md`.
+12. **Decisions and corrections.** One record, `.agents/decisions.md`, holds every project decision; a conflict
+    between two goes to the owner. Every finding is labelled (`leak`, `user`, `rule`, `rare`) before work on it, and a
+    change gets three review rounds. Details: `corrections.md`.
 
 ## Commands (phase 0 end state; run from the repo root)
 
 ```
 pip install poetry && poetry install                      # install (Python 3.11-3.14)
-git config core.hooksPath .githooks                       # once per clone: pre-commit guard + git-lfs hook shims
+git config core.hooksPath .githooks                       # once per clone: pre-commit, commit-msg + git-lfs hook shims
+python3 scripts/decisions.py applies PATH...              # task start: the decisions that govern the paths
+python3 scripts/decisions.py check                        # record and waiting list well formed (CI runs it)
 ruff check .                                              # lint gate (rules in pyproject.toml)
 python -m pytest tests -q -m "not full"                   # fast suite, data slices, no LFS
 python -m pytest tests -q --junitxml=report.xml && python scripts/test_budget.py --junit report.xml
@@ -70,8 +88,9 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 .venv-docs/bin/zensical build --strict                    # docs gate
 ```
 
-`core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit hook and git-lfs's four shims
-(post-checkout, post-commit, post-merge, pre-push). CI's secrets scan catches what the hook would if it is not set.
+`core.hooksPath` replaces `.git/hooks`, so `.githooks/` holds the pre-commit and commit-msg hooks and git-lfs's four
+shims (post-checkout, post-commit, post-merge, pre-push). If it is not set, CI's secrets scan and its decision checks
+catch what the hooks would.
 
 ## Verifying your work (run before reporting any task done; paste the output)
 
@@ -80,6 +99,7 @@ python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
   fixes a listed defect.
 - `ruff check .`: clean.
+- `python3 scripts/decisions.py check`: exits 0.
 - `python scripts/docs_sync.py --check`: exits 0. After a CLI or column change, run `--write` first.
 - `.venv-docs/bin/zensical build --strict`: exits 0 with no warning, when `docs/`, `mkdocs.yml` or a docstring
   changed.
@@ -107,6 +127,7 @@ If a test or golden fails, fix the code, never the test or the golden.
 - `.agents/rules/data-and-lfs.md`: data files, LFS, slices, `DataPath`, release checks
 - `.agents/rules/git-flow.md`: branches, release and hotfix steps, CHANGES, the merge back into `develop`, Dependabot
 - `.agents/rules/docs.md`: the docs site, one source per fact, diagrams, docs commands, when specs and plans are deleted
+- `.agents/rules/corrections.md`: labels, the waiting list, review rounds, commit trailers
 - `.agents/rules/testing.md`, `security.md` (identifiers, secrets, HPC), `code-hygiene.md`
 - `.agents/decisions.md`: every project decision (DEC IDs); `.agents/waiting.md`: rare findings that wait;
   `.agents/skills/`: `qa-check`, `golden-diff`, `explain-sv`

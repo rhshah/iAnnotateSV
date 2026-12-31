@@ -25,7 +25,6 @@ defines the labels. A bent decision is reported at any round, with no label (Com
 ## Important means
 
 - anything that changes annotation output without a defect ID or a DEC ID;
-- a golden change whose commit lacks `golden_diff.py` output;
 - an identifier or token leak;
 - a broken data or LFS rule;
 - a new duplicated logic block, logging configured at import, or a comment or log message that contradicts the code.

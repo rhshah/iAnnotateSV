@@ -47,9 +47,8 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
    (`docs/concepts/strands.md`). A transcript strand is `+` or `-`; do not mix the two.
 4. **Canonical lists.** Where cv6 and sv_annotator's list disagree, cv6 wins until spec section 6 is decided.
 5. **MSK wording** (the sv_annotator merge, 1.6.0) is copied exactly from sv_annotator `de479f1`, including its odd spacing.
-6. **Goldens** change only through `scripts/regen_golden.sh`. The commit pastes `scripts/golden_diff.py` output and
-   lists every changed row with its defect ID or the DEC ID of the decision it follows (DEC-041). A changed row with
-   neither is a bug, not a regeneration.
+6. **Goldens** change only through `scripts/regen_golden.sh`. `decisions.py` fails a commit that changes one unless
+   its message names every changed row with its defect ID or DEC ID (DEC-048).
    Details: `validation-gates.md`.
 7. **Security.** No patient identifiers anywhere (placeholders `P-0000000`, `C-000000-L000`). The OncoKB token is
    never logged. Details: `security.md`.
@@ -100,7 +99,7 @@ size and data-file checks.
 - `python -m pytest tests -q --junitxml=report.xml`: prints "N passed", nothing failed.
 - `python scripts/test_budget.py --junit report.xml`: exits 0.
 - `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`: prints nothing, unless the commit
-  fixes a listed defect or follows a decision (DEC-041).
+  fixes a listed defect or follows a decision (DEC-048).
 - `ruff check .`: clean.
 - `python3 scripts/decisions.py check`: exits 0.
 - `python scripts/docs_sync.py --check`: exits 0. After a CLI or column change, run `--write` first.

@@ -674,7 +674,7 @@ After the change, a commit that touches a governed path names the entries it was
 
 ## DEC-041 A changed golden row names its defect ID or a DEC ID
 
-- **Status:** active
+- **Status:** replaced by DEC-048
 - **Date:** 2026-12-29 (owner)
 - **Governs:** `tests/fixtures/golden/**`, `AGENTS.md`, `.agents/rules/validation-gates.md`, `REVIEW.md`,
   `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
@@ -826,3 +826,29 @@ After the change, a commit that touches a governed path names the entries it was
   #85, #98 and #99 had 25 to 38 commits and 30 to 64 files each, and #98 needed four review rounds.
 - **Not taken:** a line or file limit; pull requests stacked on other work branches; splitting #99 after the fact.
 - **Source:** the owner's three messages of 2026-12-31 quoted above.
+
+
+## DEC-048 A changed golden row names its ID, and decisions.py checks it
+
+- **Status:** active
+- **Replaces:** DEC-041
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `tests/fixtures/golden/**`, `scripts/decisions.py`, `scripts/golden_diff.py`
+- **Decision:** A commit that changes a golden names, for every changed row, its defect ID (the findings spec's
+  section 2) or the DEC ID of the decision it follows, beside the row's SV key (`chr1:pos1>chr2:pos2`): on the same
+  line of the message, or on a line whose indented lines list the rows (an ID line above the pasted `golden_diff.py`
+  output). A changed row with neither is a bug: the code is fixed, not the golden. `scripts/decisions.py` checks it
+  in the commit-msg hook and in CI's `range` step, reading the rows through `scripts/golden_diff.py`; an Amends
+  commit may name the rows of the commit it names. A golden added or deleted is not checked, nor are columns (the
+  output rule, DEC-008). With the check in place, the prose copies of the rule are cut, as the owner's prune rule
+  asks.
+- **Why:** The owner, 2026-12-31: "Where a script or CI check can enforce a rule, write the check, show that it fails
+  on the past mistake, then delete the prose. Start with: every changed golden row names its defect or decision ID."
+  The check fails cae2c31 (eight cells in two SVs of the auto goldens changed, and no defect or DEC ID anywhere in its
+  message) and passes a4977f2 (each changed row named D20). Of the 14 commits that changed a golden before this one,
+  it also fails six fixes that named their defect in the subject or once below the rows (c4701ad, 0515b40, 58d070a,
+  8cb5568, 998ab74, 40fb93b); those wordings would now need the ID beside the rows.
+- **Not taken:** an ID anywhere in the message (a stray row in a commit that fixes one defect passes); an ID anywhere
+  in the row's paragraph (one ID in a list covers every item of the list).
+- **Source:** the owner's prune rule, quoted above, and the owner's answer of 2026-12-31, "Per row", over "One ID
+  covers all"; DEC-041's decision, kept with its check.

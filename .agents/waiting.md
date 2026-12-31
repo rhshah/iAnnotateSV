@@ -557,3 +557,51 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `iAnnotateSV/helper.py`
 - **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
 - **Date:** 2026-12-31
+
+## W-062 DEC-047's three kinds of change read as the whole list
+
+- **Label:** rare
+- **What happens:** DEC-047 and `git-flow.md` name three kinds of change (a defect fix, a decision, an opt-in feature
+  slice), and the list reads as complete, but many past pull requests fit none of them: a docs or chore change, a CI
+  or dependency change, a waiting-list fix, a bug with no D-ID (#83, #84, #94, #100). An agent may flag such a pull
+  request, or force a D-ID onto it.
+- **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`, `docs/development/git-flow.md`
+- **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31
+
+## W-063 DEC-047 does not say what product code covers
+
+- **Label:** rare
+- **What happens:** DEC-047 lists the agent files but never says what product code is, so it is unclear which side
+  `docs/`, `scripts/decisions.py`, `.githooks/`, `.claude/settings.json` and the CI workflows fall on.
+- **Where:** `.agents/rules/git-flow.md`, `.agents/decisions.md` (DEC-047)
+- **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31
+
+## W-064 "Based on develop" is stated two ways
+
+- **Label:** rare
+- **What happens:** `git-flow.md` says a dependent slice is based on `develop` after the one before has merged;
+  DEC-047 says only "based on `develop`". "Based on" can mean the pull request's target or the branch it was cut from,
+  so a branch cut from slice 1 with its pull request aimed at `develop` passes one reading.
+- **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`
+- **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31
+
+## W-065 DEC-047 does not say where an owner's new request during review goes
+
+- **Label:** rare
+- **What happens:** An owner's request during review (`Severity: request`, DEC-043) can be a second change, as DEC-044
+  was added to #98; DEC-047 does not say whether it joins the pull request or gets its own.
+- **Where:** `.agents/rules/git-flow.md`, `.agents/decisions.md` (DEC-047)
+- **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31
+
+## W-066 DEC-047's forced lines name only rule and contract lines
+
+- **Label:** rare
+- **What happens:** The exception names "a rule or contract line it makes stale", but a code change can also make an
+  `AGENTS.md` Layout or Commands line, or a skill step, stale; whether those may ride with the code is unclear.
+- **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`
+- **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31

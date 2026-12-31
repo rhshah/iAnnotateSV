@@ -629,7 +629,7 @@ Two of the four manifests, as they would read:
 - R50. hg18 runs pass `--profile legacy` (R23).
 - R51. RNA runs (`-rf references/ensembl_hg38.sv.table.txt.gz --rna`) pass `--profile legacy`, or
   `--profile msk-legacy -a` for 1.6.0's wording (R16). `docs/guides/rna.md` says so; the fit check warns about any other
-  choice.
+  choice when the list or table is the user's own (a package file logs at INFO).
 - R52. The versions (P10, P11). **Proposed:** the work reaches 2.0.0 in these releases, numbered in the order they are
   cut. If a step slips, the next release takes the next number; none is skipped.
 

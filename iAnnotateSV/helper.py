@@ -32,15 +32,13 @@ def RefuseLfsPointer(path, include):
 
 
 '''
-Whether `path` lies inside the package's data folder, compared as real paths, so a relative path or one with `..` to a
-package file counts. A file under IANNOTATESV_DATA_DIR is not package data. A package file is shipped: its sha256
-is compared when a manifest gives one (R19), and the fit check does not warn about it, also when -c or -rf names it
-(R17).
+Whether `path` is package data: a path under the package's data folder, made absolute (a relative or `..` path counts)
+with links not followed, so an install that links each file into a cache counts; IANNOTATESV_DATA_DIR files do not.
 '''
 
 
 def InPackageData(path):
-    return os.path.realpath(path).startswith(os.path.realpath(PACKAGE_DATA) + os.sep)
+    return os.path.abspath(path).startswith(PACKAGE_DATA + os.sep)
 
 
 '''

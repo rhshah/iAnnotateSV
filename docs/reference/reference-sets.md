@@ -128,7 +128,7 @@ the lists with the table. It reports the names that the table does not have. Eac
 - A kind with nothing to report writes no line. A misfit never stops the run.
 
 Only your own files get a warning. A file in the package's `data` folder is shipped, also when `-c` or `-rf` names it,
-by any path. A file in `IANNOTATESV_DATA_DIR` that you give with `-c` or `-rf` is your own.
+by an absolute or a relative path. A file in `IANNOTATESV_DATA_DIR` that you give with `-c` or `-rf` is your own.
 
 - With `-rf` and a table of your own, every kind is a warning, except the transcripts of the MSK kinase domains.
 - With `-c` and a list of your own, the transcript list or the breakpoint file is a warning.

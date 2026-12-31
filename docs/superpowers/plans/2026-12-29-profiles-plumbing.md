@@ -38,7 +38,7 @@ defaults, `--profile msk`, `--profile none` and every current golden keep their 
   owner says yes. Each commit carries the `Decisions:` trailer that the decision-record PR's commit-msg hook asks
   for (Task 0).
 - Security: no patient identifiers (placeholders `P-0000000`, `C-000000-L000`), and the OncoKB token is never logged.
-- Edits to `AGENTS.md` and `.agents/*` (Task 6 Steps 2 and 3) are made by the main session, never by a subagent:
+- Edits to `AGENTS.md` and `.agents/*` (Task 6 Step 2) are made by the main session, never by a subagent:
   auto mode refuses them from a subagent even with a relayed approval.
 - Python 3.11+ (since 1.7.0). Manifests are JSON, read with `json` (P2, R11).
 
@@ -68,8 +68,9 @@ quoted.
    the names at DEBUG. Default runs warn no more than they do today. This changes R17.
 2. R7, 2026-12-29: "B". Move the 2015 tables into `reference_sets/refseq-2015/`. This changes R7.
 3. Move timing, 2026-12-30: "A". The move waits for 2.0.0 and its other breaking changes. 1.8.0's
-   `refseq-2015/set.json` points at today's paths, which is R7 as written. This plan writes the decision entry for
-   the 2.0.0 move (Task 6). The move breaks documented `-rf` paths, and no bridge keeps them all working.
+   `refseq-2015/set.json` points at today's paths, which is R7 as written. Task 6 records the 2.0.0 move,
+   with its footprint, in the spec beside R7 (DEC-033). The move breaks documented `-rf` paths, and no bridge keeps
+   them all working.
 
 ## Rulings (calls this plan makes; the owner can overturn any)
 
@@ -115,30 +116,52 @@ quoted.
 
 ## Decisions that apply
 
-Cite by file name until Task 0 maps each one to its `DEC-` ID in `.agents/decisions.md`.
+`python3 scripts/decisions.py applies` on every path below printed the entries marked with a path; the others are
+cited for what they govern. Each has a stance (DEC-040's task-start step).
 
-| Decision | Governs | Here |
+| DEC | Decision | Paths here | Stance |
+|---|---|---|---|
+| DEC-001 | Do not merge `feature/index_fix_py3` | `AnnotationForKinaseDomain.py` (Task 1) | follows: the index lookups stay; no `isinstance(x, int)` check arrives |
+| DEC-004 | Data in the repository, in LFS at 1 MB or more | `iAnnotateSV/data/**`, `check_data.py` | follows: manifests are plain git; no LFS line changes |
+| DEC-005 | MSK profile on by default | `Profile.py`, `MskReport.py`, `data/profiles/**` | follows: `msk` stays the default; `none` is `legacy`, which drops the wording |
+| DEC-006 | OncoKB is a live call | none (`OncoKB.py` untouched) | follows: the no-token warning's MSK clause keys on "the profile has wording" |
+| DEC-008 | Output rule | `AnnotateFactsAndProfile.py`, `OutputColumns.py`, goldens | follows: no column moves; `hg19_legacy` is a new golden |
+| DEC-009 | Code hygiene, staging by name | every `.py`, `pyproject.toml` | follows: no new duplicated lines (cap 32); logging configured only in `main` |
+| DEC-010 | hg38 parity; split per build only when the size check fails | `check_data.py`, `pyproject.toml` | follows: the `include` adds the manifests; no split |
+| DEC-011 | Design and plan committed before code | `docs/superpowers/**` | follows: this plan (63dc9a9) precedes the code |
+| DEC-015 | The agent playbook pieces | `AGENTS.md` (Task 6) | follows: the layout line gains `ReferenceSet.py`; the blocks stay |
+| DEC-017 | Scripts may print | `pyproject.toml` | follows: unchanged |
+| DEC-018 | Goldens only through `regen_golden.sh` | goldens, `regen_golden.sh` | follows: `hg19_legacy` comes only from `regen_golden.sh` |
+| DEC-020 | The run log is kept | `iAnnotateSV.py` | follows: `basicConfig` is untouched; resolution logs into it |
+| DEC-025 | One pointer-and-hash check for `tree` and `dist` | `check_data.py` | follows: `check_manifests` reuses that helper (Task 5) |
+| DEC-031 | Test rules and budget; raising a cap needs an entry | `tests/**`, `test_budget.py` | **open**: `develop` has 40 of 40 test functions after the merge (Task 0), so `test_fit_check` makes 41. The owner chooses (Global Constraints) |
+| DEC-032 | Plotting removed | `iAnnotateSV.py`, `pyproject.toml` | follows: `-p` unchanged |
+| DEC-033 | The reference-sets spec holds the 1.8.0-2.0.0 decisions | the spec, `data/profiles/**` | follows: the spec's P, Q and R items below; owner answers 1-3 change R17 and R7, recorded in the spec (Task 6) |
+| DEC-034 | CI takes the LFS data from the release image | none | follows: nothing moves in 1.8.0; the 2.0.0 move's footprint names the fallback it needs |
+| DEC-035 | Finished specs and plans are deleted | `docs/superpowers/**` | follows: Task 7 deletes this plan; the spec stays (steps 3-6 remain) |
+| DEC-036 | A numpy interval index, not polars or Rust | `pyproject.toml` | follows: lookups unchanged |
+| DEC-037 | One test per behavior | `tests/**` | follows: rows, each proved by a break; the PR lists behavior, input and break |
+| DEC-038 | pandas 3 at the edges | `pyproject.toml` | follows: no new pandas reads; Task 1 drops the kinase step's second read of the list |
+| DEC-039 | One decision record | none | follows: no entry is added; under DEC-033 the four decisions of Task 6 Step 3 stay in the spec until it is deleted |
+| DEC-040 | Decisions read before work, checked after | `AGENTS.md` | follows: this table is the task-start step; every commit carries `Decisions:` |
+| DEC-041 | A changed golden row names its defect or DEC ID | goldens, `AGENTS.md` | follows: no existing golden row changes; the `hg19_legacy` commit names DEC-033 (spec R37) |
+| DEC-044 | Checks that cannot fail | `tests/**`, `pyproject.toml` | follows: every raise check of a broad error also checks its message or exit code |
+
+The spec's own items (DEC-033):
+
+| Spec item | Governs | Here |
 |---|---|---|
-| `2026-12-19-output-rule.md` | column names, order and values | follows: no column moves; `hg19_legacy` is a new golden |
-| `2026-12-19-msk-profile-default-on.md` | `msk` default, `none` drops the wording | follows: `msk` stays the default; `none` is `legacy` |
-| `2026-12-19-oncokb-live-call.md` | the no-token warning | follows: its MSK clause now keys on "the profile has wording" |
-| `2026-12-19-data-in-repo-lfs.md` | data in LFS, at least 1 MB | follows: manifests are plain git; no LFS line changes |
-| `2026-12-24-ci-data-from-release-image.md` | CI's data copy | follows: nothing moves in 1.8.0; the 2.0.0 move's entry records the fallback it needs |
-| `2026-12-20-test-rules-and-budget.md`, `2026-12-28-one-test-per-behavior.md` | test kinds, rows, caps | follows: 1 new function, 40 of 40 |
-| `2026-12-20-code-hygiene.md` | duplicates, unused code, logging | follows: no new duplicates; logging stays configured in `main` |
-| `2026-12-25-delete-finished-specs-and-plans.md` | plan lifetime | follows: Task 7 deletes this plan; the spec stays (steps 3-6 remain) |
-| `2026-12-28-pandas-3-at-the-edges.md` | pandas use | follows: no new pandas reads beyond the table already loaded |
-| Spec P1, P4, P5, P10, P11 | 2015 output, MSK columns, layouts, versions | follows |
-| Spec P2 | JSON manifests | follows (its reason is stale; see Rulings) |
-| Spec P3, P8, R48, R49 | the profiles; `msk` and `none` until 2.0.0 | follows: three of the four profiles; `none` is `legacy`; the 2.0.0 warnings are not built here |
-| Spec R1-R3, R44-R46 | layouts and output contract | follows |
-| Spec R4, R8, R9, R11-R15 | sets, manifests, the shipped table | follows, with the reader rulings above |
-| Spec R7 | where the 2015 tables live | follows in 1.8.0; **changes** in 2.0.0 (owner answers 2 and 3) |
-| Spec R16, R18-R23 | resolution, provenance, warnings, stops | follows, with the R18, R20 and R21 rulings above |
-| Spec R17 | fit check | **changes** (owner answer 1); the version line waits for step 4 |
-| Spec R37, R42, R43 | goldens and budget | follows; R38 does not arise, since `-a` is taken |
-| Spec R53, R54, R59, R60 | CHANGES, docs, packaging, release gate | follows: the 1.8.0 docs; R54's decision entries for answers 1-3, `-a` and R69 (Task 6) |
-| Spec R69 | list loader | follows, extended to the kinase step (ruling); D22 |
+| P1, P4, P5, P10, P11 | 2015 output, MSK columns, layouts, versions | follows |
+| P2 | JSON manifests | follows (its reason is stale; see Rulings) |
+| P3, P8, R48, R49 | the profiles; `msk` and `none` until 2.0.0 | follows: three of the four profiles; `none` is `legacy`; the 2.0.0 warnings are not built here |
+| R1-R3, R44-R46 | layouts and output contract | follows |
+| R4, R8, R9, R11-R15 | sets, manifests, the shipped table | follows, with the reader rulings above |
+| R7 | where the 2015 tables live | follows in 1.8.0; **changes** in 2.0.0 (owner answers 2 and 3) |
+| R16, R18-R23 | resolution, provenance, warnings, stops | follows, with the R18, R20 and R21 rulings above |
+| R17 | fit check | **changes** (owner answer 1); the version line waits for step 4 |
+| R37, R42, R43 | goldens and budget | follows; R38 does not arise, since `-a` is taken |
+| R53, R54, R59, R60 | CHANGES, docs, packaging, release gate | follows: the 1.8.0 docs; R54's last bullet (entries in `.agents/decisions.md`) waits for the spec's deletion (DEC-033) |
+| R69 | list loader | follows, extended to the kinase step (ruling); D22 |
 
 ---
 
@@ -796,7 +819,7 @@ git add -- scripts/check_data.py pyproject.toml iAnnotateSV/data/README.md tests
 git commit -m "build: ship and check the profile and reference-set manifests" -m "Decisions: <IDs>"
 ```
 
-### Task 6: Docs, rules and decision entries
+### Task 6: Docs, rules and the spec's decisions
 
 **Files:**
 - Create: `docs/guides/profiles.md`, `docs/reference/reference-sets.md`
@@ -808,8 +831,9 @@ git commit -m "build: ship and check the profile and reference-set manifests" -m
 - Modify: `iAnnotateSV/OutputColumns.py` (module docstring only)
 - Modify, **in the main session only**: `AGENTS.md`, `.agents/rules/architecture.md`,
   `.agents/rules/output-contract.md`, `.agents/rules/data-and-lfs.md`, `.agents/rules/validation-gates.md`,
-  `.agents/rules/docs.md`, `.agents/decisions.md` (four entries). Auto mode refuses a subagent's edits to `AGENTS.md`
-  and `.agents/*` even with a relayed approval, so with subagent-driven execution Steps 2 and 3 go to the controller.
+  `.agents/rules/docs.md`. Auto mode refuses a subagent's edits to `AGENTS.md`
+  and `.agents/*` even with a relayed approval, so with subagent-driven execution Step 2 goes to the controller.
+- Modify: `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md` (Step 3: R7, R16, R17 and R69 only)
 
 - [ ] **Step 1: User pages**
 
@@ -852,11 +876,13 @@ per fact).
 
 Then run the rules check in `.agents/evals/rules-qa.md`, as it instructs.
 
-- [ ] **Step 3: Decision entries**
+- [ ] **Step 3: The four decisions, in the spec**
 
-Add four entries to `.agents/decisions.md`, in its format, with the next free DEC IDs. R54 asks for one per
-**Proposed** item the owner accepts; the owner's go on this plan accepts entries 3 and 4, and the report that hands
-over the plan says so.
+Record these four decisions in the spec, beside the items they change or accept, with the owner's words and dates.
+DEC-033 keeps the spec's 1.8.0-2.0.0 decisions in the spec until it is deleted, and only then makes each one that
+still binds its own entry; R54's bullet for `.agents/decisions.md` entries waits for that. So this step adds no entry
+to `.agents/decisions.md`. A **Proposed** marker the owner accepted becomes "**Accepted** (the owner's go on the 1.8.0
+plan, relayed 2026-12-31: "Yes start")"; the owner's go on this plan accepts items 3 and 4.
 1. **Fit-check scope** (owner, 2026-12-29, "B"): owner answer 1 above, and that it changes spec R17.
 2. **The 2015 tables move into `reference_sets/refseq-2015/` in 2.0.0** (owner, 2026-12-29 "B" and 2026-12-30
    "A"). It changes R7 at 2.0.0. The move must carry all of the following:
@@ -887,7 +913,7 @@ Expected: exit 0, with no warning.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add -- docs/guides/profiles.md docs/reference/reference-sets.md mkdocs.yml docs/reference/api.md docs/guides/msk-profile.md docs/guides/transcripts.md docs/guides/builds.md docs/guides/rna.md docs/guides/dna.md docs/concepts/run-flow.md docs/reference/output.md docs/reference/glossary.md iAnnotateSV/OutputColumns.py AGENTS.md .agents/rules/architecture.md .agents/rules/output-contract.md .agents/rules/data-and-lfs.md .agents/rules/validation-gates.md .agents/rules/docs.md .agents/decisions.md
+git add -- docs/guides/profiles.md docs/reference/reference-sets.md mkdocs.yml docs/reference/api.md docs/guides/msk-profile.md docs/guides/transcripts.md docs/guides/builds.md docs/guides/rna.md docs/guides/dna.md docs/concepts/run-flow.md docs/reference/output.md docs/reference/glossary.md iAnnotateSV/OutputColumns.py AGENTS.md .agents/rules/architecture.md .agents/rules/output-contract.md .agents/rules/data-and-lfs.md .agents/rules/validation-gates.md .agents/rules/docs.md docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md
 git commit -m "docs: profiles and reference sets; decisions on the fit check and the 2.0.0 table move" -m "Decisions: <IDs>"
 ```
 

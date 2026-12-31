@@ -356,7 +356,10 @@ def processSV(svDF, refDF, txIndex, args, profile, resolved):
                 sys.exit(1)
         else:
             fallback = hp.ReadTranscriptFile(args.allCanonicalTranscriptsPath)
-    ReferenceSet.fit_check(refDF, ctDict, bkpDict, fallback, profile, "-c" in resolved.flags, "-rf" in resolved.flags)
+    # A -c list or -rf table from the package data is shipped, not the user's own (R17)
+    user_list, user_table = (flag in resolved.flags and not hp.InPackageData(path)
+                             for flag, path in (("-c", args.canonicalTranscripts), ("-rf", args.refFile)))
+    ReferenceSet.fit_check(refDF, ctDict, bkpDict, fallback, profile, user_list, user_table)
     rows = []  # one per SV, in input order; the table is built once from them
     sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
     for count, row in svDF.iterrows():

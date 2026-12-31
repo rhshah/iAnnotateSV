@@ -81,9 +81,11 @@ What differs:
 - The log. A 1.8.0 run also names its profile, its reference set and the files it reads, with their sha256
   ([The run-start log](../reference/reference-sets.md#the-run-start-log)), and has the fit check's lines
   ([The fit check](../reference/reference-sets.md#the-fit-check)).
-- The warnings. The default run, `--profile msk-legacy` and `--profile legacy` warn as their 1.7.0 forms did. A run
-  with `-c` or `-rf` can have fit-check warnings: `-c profiles/msk/canonical_transcripts.tsv` warns about the list,
-  where `--profile msk-legacy` logs them at INFO.
+- The warnings. The default run, `--profile msk-legacy` and `--profile legacy` warn as their 1.7.0 forms did.
+  `--profile msk-legacy -a` does too, but its MSK warning says to drop `-a`, where 1.7.0 said to pass `-c`. A run with
+  a `-c` list or an `-rf` table of your own can have fit-check warnings. A file in the package's `data` folder does not
+  count as your own: `-c` with `profiles/msk/canonical_transcripts.tsv` from that folder logs its misfits at INFO
+  level, as `--profile msk-legacy` does.
 - A gene list of your own that repeats a gene, or has spaces around a cell: 1.8.0 takes the first row of the gene
   and trims each cell, so the output can differ (D22, [A gene list](transcripts.md#a-gene-list)).
 - From 1.6.0 or 1.6.1, the repeat and DGV columns of some rows differ as well: 1.6.2 fixed them

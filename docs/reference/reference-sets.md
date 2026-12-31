@@ -127,22 +127,24 @@ the lists with the table. It reports the names that the table does not have. Eac
 - Transcripts are compared without their versions (D7).
 - A kind with nothing to report writes no line. A misfit never stops the run.
 
-Only what you give gets a warning:
+Only your own files get a warning. A file in the package's `data` folder is shipped, also when `-c` or `-rf` names it,
+by any path. A file in `IANNOTATESV_DATA_DIR` that you give with `-c` or `-rf` is your own.
 
-- With `-rf`, every kind is a warning, except the transcripts of the MSK kinase domains.
-- With `-c`, the transcript list or the breakpoint file is a warning.
+- With `-rf` and a table of your own, every kind is a warning, except the transcripts of the MSK kinase domains.
+- With `-c` and a list of your own, the transcript list or the breakpoint file is a warning.
 - Every other line is at INFO level. It gives the count, with `(names at DEBUG)` in place of the names; on the two
   lines of a list, `; CONSEQUENCE` or `; the list does not reach them` follows it. These are the known misfits of the
-  shipped files, so a run without `-c` and `-rf` warns as 1.7.0 did.
+  shipped files, so a run on shipped files only writes no fit-check warning.
 - The transcripts of the MSK kinase domains are always at INFO level. The run places a domain whose transcript the
   table lacks on the set's table ([Kinase domains](../guides/msk-profile.md#kinase-domains)).
 - A warning names the first 10 in sorted order, then `...` if there are more. After each line, a DEBUG line in the log
   file names all of them.
 
-The [first run](../get-started/first-run.md) gives `-c` the cv6 list on hg19. Its fit check warns once:
+The [first run](../get-started/first-run.md) gives `-c` the shipped cv6 list on hg19. Its fit check logs this line at
+INFO level, and the DEBUG line after it names the two genes, `C15orf55 (NUTM1 here)` and `MYCL1 (MYCL here)`:
 
 ```text
-iAnnotateSV: fit check, transcript list: 2 listed genes have another name in this table: C15orf55 (NUTM1 here), MYCL1 (MYCL here); the list does not reach them
+iAnnotateSV: fit check, transcript list: 2 listed genes have another name in this table (names at DEBUG); the list does not reach them
 ```
 
 To reach such a gene, list it under the name that the table uses.

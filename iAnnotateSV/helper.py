@@ -32,6 +32,18 @@ def RefuseLfsPointer(path, include):
 
 
 '''
+Whether `path` lies inside the package's data folder, compared as real paths, so a relative path or one with `..` to a
+package file counts. A file under IANNOTATESV_DATA_DIR is not package data. A package file is shipped: its sha256
+is compared when a manifest gives one (R19), and the fit check does not warn about it, also when -c or -rf names it
+(R17).
+'''
+
+
+def InPackageData(path):
+    return os.path.realpath(path).startswith(os.path.realpath(PACKAGE_DATA) + os.sep)
+
+
+'''
 Check the data paths given on the command line, as (option, path) pairs; a path of None is skipped.
 Exit when one is missing, and refuse one that is a Git LFS pointer (D12).
 '''

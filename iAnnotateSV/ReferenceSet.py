@@ -6,7 +6,6 @@ the run-start warnings about the transcript list (R16, R20), and stops for a set
 `fit_check` reports the listed transcripts and genes that the run's table lacks (R17)."""
 import hashlib
 import logging
-import os
 from typing import NamedTuple
 
 import helper as hp
@@ -47,7 +46,7 @@ def _read(field, path, manifest, expected):
     `expected` (R19); `expected` None has nothing to compare."""
     actual = _sha256(path)
     logger.info("iAnnotateSV: reads %s %s, sha256 %s", field, path, actual)
-    if expected and path.startswith(hp.PACKAGE_DATA + os.sep) and actual != expected:
+    if expected and hp.InPackageData(path) and actual != expected:
         logger.warning("iAnnotateSV: %s differs from its manifest %s: sha256 %s, expected %s",
                        path, manifest, actual, expected)
     return path
@@ -167,9 +166,9 @@ def _check_names(label, level, what, names, known, key=str):
 def fit_check(ref, listed, breakpoints, fallback, wording, user_list, user_table):
     """Report what misfits the table `ref` (columns `#name`, `name2`) of: `listed`, the transcript list's gene dict;
     `breakpoints`, the breakpoint file's id -> (gene, transcript), or None; `fallback`, the kinase fallback list's gene
-    dict; and `wording`, a Profile or None. Transcripts are compared without versions (D7). Only what the user gave
+    dict; and `wording`, a Profile or None. Transcripts are compared without versions (D7). Only what the user brought
     warns (the owner's change to R17): every kind with `user_table` (-rf), the transcript list and the breakpoint file
-    with `user_list` (-c). The kinase domains' transcripts never warn, since place_kinase_domains places them on the
+    with `user_list` (-c), each False for a file in the package data. The kinase domains' transcripts never warn, since place_kinase_domains places them on the
     set's table (R9)."""
     genes_of = {}
     for transcript, gene in zip(ref["#name"], ref["name2"]):

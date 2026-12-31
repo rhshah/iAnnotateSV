@@ -394,8 +394,9 @@ Two of the four manifests, as they would read:
   supplied: their own `-c` list, or their `-rf` table. When a run uses only shipped files, the known misfits are logged
   once, as counts at INFO, with the names at DEBUG. Default runs warn no more than they did in 1.6.0. As built in
   1.8.0 (`ReferenceSet.fit_check`): with `-rf` every kind warns; with `-c` the transcript list and the breakpoint file
-  warn; the kinase table's transcripts are always INFO, since `MskReport` places a domain that the table lacks on the
-  set's table (R9). The version line above waits for versioned tables (step 4).
+  warn; a `-c` or `-rf` path inside the package data counts as shipped, not as supplied (owner, 2026-12-31: "Shipped
+  lists: INFO"); the kinase table's transcripts are always INFO, since `MskReport` places a domain that the table lacks
+  on the set's table (R9). The version line above waits for versioned tables (step 4).
 - R18. Provenance: at run start the log gets one INFO line each for: the profile and its manifest path; the set's name
   and each source pin of the run's build; every file the run reads from the profile or the set (table, lists, wording
   files, COSMIC files) with its path and the sha256 of its bytes; and each flag that replaced a profile value.

@@ -56,7 +56,7 @@ The options:
 The release workflow then checks that `cv6_Annotated.txt` equals the golden
 `tests/fixtures/golden/hg19_cv6_annotated.tsv`. Without an OncoKB token, your run gives the same file, and its log
 has one warning that the OncoKB columns are empty ([Without a token](../guides/msk-profile.md#without-a-token)). The
-fit check adds one warning: the hg19 table calls two genes of the cv6 list by other names
+fit check adds no warning. At INFO level, it counts two genes of the cv6 list that the hg19 table calls by other names
 ([The fit check](../reference/reference-sets.md#the-fit-check)).
 
 !!! warning

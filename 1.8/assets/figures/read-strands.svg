@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 352" width="1080" height="528" role="img" aria-labelledby="read-strands-title read-strands-desc">
+  <title id="read-strands-title">Read strands at the two junctions of an inversion</title>
+  <desc id="read-strands-desc">Gene A on the plus strand and gene B on the minus strand each hold a breakpoint, bp1 in A and bp2 in B. Reads with str 0 lie on the top strand, left of a breakpoint, and point right to it; reads with str 1 lie on the bottom strand, right of it, and point left. The str 0 reads give the junction A:B, which joins the 5 prime part of A to the 3 prime part of B. The str 1 reads give the junction B:A, which joins the 5 prime part of B to the 3 prime part of A.</desc>
+  <defs>
+    <marker id="rs-head-top" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#ae3c03"/>
+    </marker>
+    <marker id="rs-head-bottom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#b10099"/>
+    </marker>
+  </defs>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919">
+    <!-- breakpoints -->
+    <line x1="328" y1="28" x2="328" y2="176" stroke="#e76975" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="328" y="20" text-anchor="middle" font-weight="600">bp1</text>
+    <line x1="536" y1="28" x2="536" y2="176" stroke="#e76975" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="536" y="20" text-anchor="middle" font-weight="600">bp2</text>
+    <text x="704" y="20" text-anchor="end">position →</text>
+    <!-- str 0: top strand, left of the breakpoint, pointing right -->
+    <text x="16" y="44" font-weight="600">str 0 reads</text>
+    <text x="16" y="60">top strand, plus</text>
+    <line x1="240" y1="52" x2="320" y2="52" stroke="#ae3c03" stroke-width="2" marker-end="url(#rs-head-top)"/>
+    <line x1="448" y1="52" x2="528" y2="52" stroke="#ae3c03" stroke-width="2" marker-end="url(#rs-head-top)"/>
+    <!-- reference: gene A (+) and gene B (-) -->
+    <text x="16" y="108" font-weight="600">reference</text>
+    <line x1="184" y1="104" x2="704" y2="104" stroke="#191919" stroke-width="1"/>
+    <line x1="224" y1="104" x2="272" y2="104" stroke="#9078ff" stroke-width="2"/>
+    <line x1="304" y1="104" x2="352" y2="104" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="244,99 250,104 244,109" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="312,99 318,104 312,109" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="192" y="92" width="32" height="24" fill="#3054d8"/>
+    <rect x="272" y="92" width="32" height="24" fill="#3054d8"/>
+    <rect x="352" y="92" width="32" height="24" fill="#3054d8"/>
+    <text x="208" y="132" text-anchor="middle">A1</text>
+    <text x="288" y="132" text-anchor="middle">A2</text>
+    <text x="368" y="132" text-anchor="middle">A3</text>
+    <line x1="512" y1="104" x2="560" y2="104" stroke="#9078ff" stroke-width="2"/>
+    <line x1="592" y1="104" x2="640" y2="104" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="620,99 614,104 620,109" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="556,99 550,104 556,109" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="480" y="92" width="32" height="24" fill="#3054d8"/>
+    <rect x="560" y="92" width="32" height="24" fill="#3054d8"/>
+    <rect x="640" y="92" width="32" height="24" fill="#3054d8"/>
+    <text x="496" y="132" text-anchor="middle">B3</text>
+    <text x="576" y="132" text-anchor="middle">B2</text>
+    <text x="656" y="132" text-anchor="middle">B1</text>
+    <text x="192" y="84" font-weight="600">gene A (+)</text>
+    <text x="672" y="84" text-anchor="end" font-weight="600">gene B (−)</text>
+    <!-- str 1: bottom strand, right of the breakpoint, pointing left -->
+    <text x="16" y="156" font-weight="600">str 1 reads</text>
+    <text x="16" y="172">bottom strand, minus</text>
+    <line x1="416" y1="164" x2="336" y2="164" stroke="#b10099" stroke-width="2" marker-end="url(#rs-head-bottom)"/>
+    <line x1="624" y1="164" x2="544" y2="164" stroke="#b10099" stroke-width="2" marker-end="url(#rs-head-bottom)"/>
+    <line x1="16" y1="196" x2="704" y2="196" stroke="#191919" stroke-width="0.5"/>
+    <!-- junction A:B, from the str 0 reads -->
+    <text x="16" y="236" font-weight="600">junction A:B</text>
+    <text x="16" y="252">str1 0, str2 0</text>
+    <line x1="224" y1="240" x2="272" y2="240" stroke="#9078ff" stroke-width="2"/>
+    <line x1="304" y1="240" x2="352" y2="240" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="244,235 250,240 244,245" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="312,235 318,240 312,245" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="336,235 342,240 336,245" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="192" y="228" width="32" height="24" fill="#3054d8"/>
+    <rect x="272" y="228" width="32" height="24" fill="#3054d8"/>
+    <rect x="352" y="228" width="32" height="24" fill="#3054d8"/>
+    <text x="208" y="268" text-anchor="middle">A1</text>
+    <text x="288" y="268" text-anchor="middle">A2</text>
+    <text x="368" y="268" text-anchor="middle">B3</text>
+    <line x1="328" y1="224" x2="328" y2="256" stroke="#e76975" stroke-width="3"/>
+    <text x="416" y="236">5′ partner A: + gene, str 0</text>
+    <text x="416" y="252">3′ partner B: − gene, str 0</text>
+    <!-- junction B:A, from the str 1 reads -->
+    <text x="16" y="300" font-weight="600">junction B:A</text>
+    <text x="16" y="316">str1 1, str2 1</text>
+    <line x1="224" y1="304" x2="272" y2="304" stroke="#9078ff" stroke-width="2"/>
+    <line x1="304" y1="304" x2="352" y2="304" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="244,299 250,304 244,309" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="312,299 318,304 312,309" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="336,299 342,304 336,309" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="192" y="292" width="32" height="24" fill="#3054d8"/>
+    <rect x="272" y="292" width="32" height="24" fill="#3054d8"/>
+    <rect x="352" y="292" width="32" height="24" fill="#3054d8"/>
+    <text x="208" y="332" text-anchor="middle">B1</text>
+    <text x="288" y="332" text-anchor="middle">B2</text>
+    <text x="368" y="332" text-anchor="middle">A3</text>
+    <line x1="328" y1="288" x2="328" y2="320" stroke="#e76975" stroke-width="3"/>
+    <text x="416" y="300">5′ partner B: − gene, str 1</text>
+    <text x="416" y="316">3′ partner A: + gene, str 1</text>
+  </g>
+</svg>

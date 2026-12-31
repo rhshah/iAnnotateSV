@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 408" width="1080" height="612" role="img" aria-labelledby="rna-edge-title rna-edge-desc">
+  <title id="rna-edge-title">RNA breakpoints on exon edges, with and without --rna</title>
+  <desc id="rna-edge-desc">An EML4 to ALK RNA fusion on hg38. EML4 is on the plus strand; its breakpoint 2:42295516 is the last base of exon 13. With --rna its site text is Junction of EML4(+): after exon 13; without --rna it is Exon 13 of EML4(+). ALK is on the minus strand; its breakpoint 2:29223528 is the highest base of exon 20, which is the first base of exon 20 along the transcript. With --rna its site text is Junction of ALK(-): before exon 20; without --rna it is Exon 20 of ALK(-). The fusion RNA joins EML4 exon 13 to ALK exon 20 at these two bases.</desc>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919">
+    <text x="704" y="20" text-anchor="end">position →</text>
+    <!-- EML4, plus strand: intron lines first, with chevrons pointing 5' to 3' -->
+    <text x="16" y="108" font-weight="600">EML4 (+)</text>
+    <text x="16" y="124">5' to 3' →</text>
+    <line x1="128" y1="112" x2="176" y2="112" stroke="#9078ff" stroke-width="2"/>
+    <line x1="336" y1="112" x2="496" y2="112" stroke="#9078ff" stroke-width="2"/>
+    <line x1="624" y1="112" x2="704" y2="112" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="148,107 154,112 148,117" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="412,107 418,112 412,117" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="660,107 666,112 660,117" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="176" y="96" width="160" height="32" fill="#3054d8"/>
+    <rect x="496" y="96" width="128" height="32" fill="#3054d8"/>
+    <text x="256" y="148" text-anchor="middle">exon 13</text>
+    <text x="560" y="148" text-anchor="middle">exon 14</text>
+    <!-- EML4 breakpoint: the last base of exon 13 -->
+    <line x1="336" y1="36" x2="336" y2="128" stroke="#e76975" stroke-width="2"/>
+    <circle cx="336" cy="112" r="4" fill="#e76975"/>
+    <text x="336" y="148" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2:42295516</text>
+    <text x="344" y="48">with --rna</text>
+    <text x="440" y="48" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Junction of EML4(+): after exon 13</text>
+    <text x="344" y="68">without --rna</text>
+    <text x="440" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Exon 13 of EML4(+)</text>
+    <!-- ALK, minus strand: chevrons point to lower positions, 5' to 3' -->
+    <text x="16" y="268" font-weight="600">ALK (−)</text>
+    <text x="16" y="284">← 5' to 3'</text>
+    <line x1="128" y1="272" x2="176" y2="272" stroke="#9078ff" stroke-width="2"/>
+    <line x1="336" y1="272" x2="496" y2="272" stroke="#9078ff" stroke-width="2"/>
+    <line x1="624" y1="272" x2="704" y2="272" stroke="#9078ff" stroke-width="2"/>
+    <polyline points="158,267 152,272 158,277" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="422,267 416,272 422,277" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <polyline points="670,267 664,272 670,277" fill="none" stroke="#9078ff" stroke-width="1.5"/>
+    <rect x="176" y="256" width="160" height="32" fill="#3054d8"/>
+    <rect x="496" y="256" width="128" height="32" fill="#3054d8"/>
+    <text x="256" y="308" text-anchor="middle">exon 20</text>
+    <text x="560" y="308" text-anchor="middle">exon 19</text>
+    <!-- ALK breakpoint: the highest base of exon 20, its first base along the transcript -->
+    <line x1="336" y1="196" x2="336" y2="288" stroke="#e76975" stroke-width="2"/>
+    <circle cx="336" cy="272" r="4" fill="#e76975"/>
+    <text x="336" y="308" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2:29223528</text>
+    <text x="344" y="208">with --rna</text>
+    <text x="440" y="208" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Junction of ALK(-): before exon 20</text>
+    <text x="344" y="228">without --rna</text>
+    <text x="440" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Exon 20 of ALK(-)</text>
+    <!-- the fusion RNA: EML4 exon 13 joined to ALK exon 20 at the two edge bases -->
+    <line x1="16" y1="332" x2="704" y2="332" stroke="#191919" stroke-width="0.5"/>
+    <text x="16" y="364" font-weight="600">fusion RNA</text>
+    <text x="16" y="380">5' to 3' →</text>
+    <rect x="176" y="356" width="160" height="24" fill="#3054d8"/>
+    <rect x="336" y="356" width="160" height="24" fill="#3054d8"/>
+    <line x1="336" y1="348" x2="336" y2="388" stroke="#e76975" stroke-width="2"/>
+    <text x="256" y="400" text-anchor="middle">EML4 exon 13</text>
+    <text x="416" y="400" text-anchor="middle">ALK exon 20</text>
+    <text x="512" y="364" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Protein Fusion: in frame</text>
+    <text x="512" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">{EML4:ALK}</text>
+  </g>
+</svg>

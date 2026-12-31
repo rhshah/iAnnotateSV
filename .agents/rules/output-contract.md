@@ -1,13 +1,13 @@
 # Output contract
 
-Source: spec section 4 "Output rule" and decision record `2026-12-19-output-rule.md`. Columns below are read from
+Source: spec section 4 "Output rule" and DEC-008. Columns below are read from
 `iAnnotateSV.py` (`processSV`), `AnnotationForKinaseDomain.run`, `AnnotateFactsAndProfile.run` (names in
 `OutputColumns.py`) and `AddExternalAnnotations.main`.
 
 ## The rule
 
 With today's input format, the existing columns of both files keep their **names, order and values**, except where a
-listed defect fix applies (a defect ID in the spec's section 2 table). Every changed golden row names its defect. New results go in **new
+listed defect fix applies (a defect ID in the spec's section 2 table). Every changed golden row names its defect ID or DEC ID (DEC-041). New results go in **new
 columns after all existing columns, in both files**: never inserted among them, never renamed, never reordered.
 New inputs get their own outputs (VCF in gives annotated VCF out; the API returns JSON).
 

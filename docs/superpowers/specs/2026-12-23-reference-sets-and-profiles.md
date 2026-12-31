@@ -261,8 +261,8 @@ iAnnotateSV/data/
   `references/hg19.sv.table.txt` and `references/hg38.sv.table.txt` where they are, names
   `canonicalInfo/canonical_transcripts.txt` as the kinase fallback list and today's `cosmic/` files, and has no default
   list. Their bytes and paths do not change (P1), so the paths that users pass to `-rf`, the LFS line of the hg19 table
-  and the plain-git exception of the hg18 and hg38 tables (`data-and-lfs.md` rule 2) all stay. Moving them would need a
-  decision record and would break those paths.
+  and the plain-git exception of the hg18 and hg38 tables (`data-and-lfs.md` rule 2) all stay. Moving them would need an
+  entry in `.agents/decisions.md` and would break those paths.
 - R8. The per-build shared files (repeat, DGV, UniProt, cytoband) stay where they are and outside sets; their flags
   and default paths do not change.
 - R9. `MskReport._shipped_table` reads the table of the profile's set for the build, not the fixed path
@@ -491,7 +491,7 @@ Two of the four manifests, as they would read:
   exception is 2.0.0's separators, which change their annotated goldens once (P23, R80).
 - R38. If R16's `-a` is not taken, no command writes `hg19_auto` any more. It is then replaced by `hg19_legacy` once:
   `golden_diff.py` shows the four `removed column` lines and the `oncokb_source` cells, nothing else. That is an
-  exception to gate 4's rule against removed columns, recorded in a decision record.
+  exception to gate 4's rule against removed columns, recorded in an entry in `.agents/decisions.md`.
 - R39. The goldens of new sets (`hg19_default`, `hg19_msk`) change only through `scripts/regen_golden.sh`, and the commit
   names the set or list release behind each change instead of a defect ID (`validation-gates.md`: "or the decision it
   follows").
@@ -638,7 +638,7 @@ Two of the four manifests, as they would read:
     the rule), `data-and-lfs.md`, `validation-gates.md` (the golden list, and at 2.0.0 a line for the separators'
     exception to its rule on external columns, R80), `docs.md` (manifests as the source of the profile facts); then
     the rules check in `.agents/evals/rules-qa.md`.
-  - Decision records in `.agents/memory/decisions/`: P1-P26, and each **Proposed** item the owner accepts.
+  - Entries in `.agents/decisions.md`: P1-P26, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -1367,8 +1367,7 @@ and the new data. **Proposed** (R52, amended 2026-12-25): step 1 is 1.6.1, the p
 are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
 
 1. **Speed.** A sorted interval index for the per-breakpoint lookups, shipped in 1.6.1; its spec was deleted when
-   done. Polars and a Rust core were measured and not taken (decision record
-   `2026-12-25-index-not-polars-or-rust.md`).
+   done. Polars and a Rust core were measured and not taken (DEC-036).
 2. **Profiles and reference-set plumbing.** Manifests for `refseq-2015`, `legacy` and `msk-legacy`; resolution, `-a`,
    the fit check and the provenance log; `--profile msk` and `none` keep their 1.6.0 meaning (R48, R49);
    `MskReport._shipped_table` takes its path; the `hg19_legacy` golden. The list loader's fix (R69) comes with it.

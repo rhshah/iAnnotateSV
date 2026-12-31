@@ -74,9 +74,11 @@ sv_annotator issues the merge removes:
 4. **RNA junction text.** In `--rna` mode an exon-edge breakpoint that has an intron on that side is described as `Junction of EML4(+): after exon 13` / `Junction of ALK(-): before exon 20`, keeps zone 2 (intron), and takes the frame of the adjacent intron, so `PredictFunction` calls the frame unchanged. Outer edges of the first and last exon are not junctions. DNA mode is unchanged.
 5. **Intergenic.** The breakpoint is "before" the nearest transcript that starts after it, or "after" the nearest transcript that ends before it, whichever is closer; ties go to "before".
 6. **Every behaviour change is visible.** A golden baseline is captured from `develop` before any fix (phase 0); each fix regenerates it and the commit pastes `scripts/golden_diff.py` output, naming the defect behind each changed row.
-7. **Do not merge `feature/index_fix_py3`** (§1).
+7. **Do not merge `feature/index_fix_py3`** (§1) (DEC-001).
 
 ## 4. Strategy (agreed 2026-12-19)
+
+Each subsection below is now an entry in `.agents/decisions.md` (Order DEC-007, Three layers DEC-005, Output rule DEC-008, OncoKB DEC-006, Borrowed DEC-002, Data DEC-003, DEC-004 and DEC-010), which is the source from now on; this section keeps the words agreed on 2026-12-19.
 
 ### Order
 

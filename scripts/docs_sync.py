@@ -41,8 +41,11 @@ EXTERNAL_EXAMPLE = ["repName-repClass-repFamily:-site1", "repName-repClass-repFa
 
 
 def cli_help(module: str) -> str:
-    """The `-h` output of iAnnotateSV/<module>.py, run as a file the way users run it (its flat imports resolve)."""
-    run = subprocess.run([sys.executable, str(PACKAGE / f"{module}.py"), "-h"], capture_output=True, text=True,
+    """The `-h` output of iAnnotateSV/<module>.py, run as a file the way users run it (its flat imports resolve).
+
+    Only stdout is captured: if the CLI fails to start, its traceback reaches stderr before the error is raised.
+    """
+    run = subprocess.run([sys.executable, str(PACKAGE / f"{module}.py"), "-h"], stdout=subprocess.PIPE, text=True,
                          check=True, env={**os.environ, "COLUMNS": "100"})
     return run.stdout.rstrip("\n")
 

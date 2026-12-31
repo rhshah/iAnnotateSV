@@ -491,3 +491,14 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `scripts/decisions.py`
 - **Found:** decision-record branch, review round 1 fix
 - **Date:** 2026-12-30
+
+## W-054 The git-level range test reads the developer's global git ignore file
+
+- **Label:** rare
+- **What happens:** `test_gained_decisions` turns off global and system git config, but git still reads its default
+  global ignore file (`$XDG_CONFIG_HOME/git/ignore`, else `~/.config/git/ignore`). If that file matches `a.py`,
+  `README.md`, `docs/` or `.agents/`, `git add` fails and all four rows fail with a `CalledProcessError`. It fails
+  loudly and never passes wrongly. Fix: `-c core.excludesFile=` set to `os.devnull` in the test's `git()` helper.
+- **Where:** `tests/test_decisions.py`
+- **Found:** decision-record branch, review round 4
+- **Date:** 2026-12-30

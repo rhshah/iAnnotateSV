@@ -18,7 +18,9 @@ defines the labels. A bent decision is reported at any round, with no label (Com
   points, messages current), comments current (`code-hygiene.md`).
 - **Compliance:** the change matches the spec, the plan and `.agents/rules/`, including the output contract
   (`output-contract.md`) and the LFS rule (`data-and-lfs.md`). A change that bends an active entry of
-  `.agents/decisions.md` is a finding: give it no label, and name the entry.
+  `.agents/decisions.md` is a finding: give it no label, and name the entry. A pull request that holds two changes,
+  or agent files with product code beyond the lines the change forces (`git-flow.md`, "One change per pull
+  request"), is a `rule` finding.
 
 ## Important means
 

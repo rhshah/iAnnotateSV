@@ -60,8 +60,8 @@ columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/int
    four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`. Details: `testing.md`.
 10. **Git (git flow).** Branch off `develop`; PR to `develop`. Releases go `release/X.Y.Z` → `master`, hotfixes
     `hotfix/X.Y.Z` → `master`; then `master` merges back into `develop`. Never push to `master`/`develop`; never
-    create tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`.
-    Details: `git-flow.md`.
+    create tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`. One change per
+    pull request; agent files and product code apart. Details: `git-flow.md`.
 11. **Code hygiene.** No duplicated or unused code; logging configured only at entry points; comments and messages
     kept current. Details: `code-hygiene.md`.
 12. **Decisions and corrections.** One record, `.agents/decisions.md`, holds every project decision; a conflict

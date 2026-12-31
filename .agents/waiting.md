@@ -554,3 +554,48 @@
 - **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`
 - **Found:** one-change-per-pull-request pull request, review round 1
 - **Date:** 2026-12-31
+
+## W-067 DEC-040 says range checks the commits not on develop
+
+- **Label:** rare
+- **What happens:** DEC-040 says CI checks each commit a pull request brings that is not already on `develop`, but
+  `ci.yml` runs `decisions.py range "origin/$BASE_REF"`, so a release pull request is checked against `master`.
+- **Where:** `.agents/decisions.md` (DEC-040)
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-068 decisions.py leaves Dependabot's commits out in two places
+
+- **Label:** rare
+- **What happens:** `gained_errors` and `range_errors` each filter out `dependabot[bot]` commits, so one behavior has
+  two code paths and two `dependabot` test rows (DEC-037: make the code one path).
+- **Where:** `scripts/decisions.py`, `tests/test_decisions.py`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-069 No test row catches an Amends commit judged with its own trailers
+
+- **Label:** rare
+- **What happens:** `commit_errors` keeps only `Amends` from an Amends commit's trailers; replacing that line with
+  `pass` fails no row of `tests/test_decisions.py`.
+- **Where:** `scripts/decisions.py`, `tests/test_decisions.py`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-070 git-flow.md gives step 5 to the owner and to an agent
+
+- **Label:** rare
+- **What happens:** the release steps say the owner does steps 4 and 5, but step 5 has the agent ask the owner and
+  then run the Docs workflow.
+- **Where:** `.agents/rules/git-flow.md`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-071 The git flow decision has no entry
+
+- **Label:** rare
+- **What happens:** the owner's 2026-12-21 decision to follow git flow is stated in `git-flow.md` and AGENTS.md, but
+  the record has no entry for it, though DEC-039 puts every project decision there.
+- **Where:** `.agents/decisions.md`, `.agents/rules/git-flow.md`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31

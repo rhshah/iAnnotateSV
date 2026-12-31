@@ -5,7 +5,9 @@ description: Check a change before reporting it done, and run the hygiene pass b
 
 # qa-check
 
-Run the commands in `AGENTS.md`, "Verifying your work", and paste their output.
+Run the commands in `AGENTS.md`, "Verifying your work", and paste their output. After a change to `AGENTS.md` or
+`.agents/rules/`, give a fresh agent only `AGENTS.md` and the files it points to, have it answer
+`.agents/evals/rules-qa.md`, and paste its answers (DEC-015).
 
 ## Hygiene pass (before review round 1)
 

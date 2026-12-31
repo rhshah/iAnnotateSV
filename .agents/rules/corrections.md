@@ -30,6 +30,13 @@ A `leak` or `user` finding is never parked. If the change at hand does not fix i
 - A fix for a required check that the change broke (ruff, the test budget, docs sync, a test) carries the label of the
   fix that broke it.
 
+## Commit trailers
+
+The trailers are the last paragraph of the commit message, one `Key: value` per line. `Decisions:` names every
+active entry that governs a changed path and every entry whose text the commit changes (DEC-040). From round 1 on,
+`Review-round: N` and `Severity:` (DEC-043). A commit that parks or fixes a waiting entry carries `Severity: rare`
+and `Waiting: W-nnn` (DEC-042). The commit-msg hook checks them, and CI checks every commit of a pull request.
+
 ## A pushed commit that fails the check
 
 Never rewrite pushed history. Add an empty commit (`git commit --allow-empty`) whose trailers are `Amends: <sha>` (7

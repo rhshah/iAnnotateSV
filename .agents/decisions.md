@@ -1,5 +1,8 @@
 # Decisions
 
+What does not belong here: operator HPC values (accounts, folders and hosts stay in the operator's local
+settings), patient identifiers, secrets.
+
 In the entries, "the findings spec" is `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`,
 "the roadmap" is `docs/superpowers/plans/2026-12-19-iannotatesv-roadmap-library-annotations-api.md`, "the
 reference-sets spec" is `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md`, and "the design" is
@@ -225,7 +228,7 @@ Before a change (the task-start step), before any design, plan or edit:
   `iAnnotateSV/data/references/hg38.sv.table.txt`
 - **Decision:** `references/hg18.sv.table.txt` and `references/hg38.sv.table.txt` stay in plain git, never LFS
   objects. They are the only exceptions to "1 MB or more goes in LFS", a rule that governs files added or changed
-  (`.agents/rules/data-and-lfs.md`, rule 1). Changing either table needs a new entry.
+  (`.agents/rules/data-and-lfs.md`, rule 2). Changing either table needs a new entry.
 - **Why:** Git history already holds them; moving them costs LFS bandwidth and would push hg38 tests onto slices.
 - **Not taken:** moving them into LFS.
 - **Source:** phase 0 ruling R14 (2026-12-20-phase0-rulings.md, in git history).
@@ -795,7 +798,6 @@ Before a change (the task-start step), before any design, plan or edit:
   #85, #98 and #99 had 25 to 38 commits and 30 to 64 files each, and #98 needed four review rounds.
 - **Not taken:** a line or file limit; pull requests stacked on other work branches; splitting #99 after the fact.
 - **Source:** the owner's three messages of 2026-12-31 quoted above.
-
 
 ## DEC-048 A changed golden row names its ID, and decisions.py checks it
 

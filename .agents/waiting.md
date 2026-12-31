@@ -1,5 +1,9 @@
 # Waiting list
 
+An ID is `W-` plus three digits and is never reused: the next is one more than the highest in this file's git
+history. The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
+`- **What happens:**`, `- **Where:**`, `- **Found:**` and `- **Date:**`.
+
 ## W-001 The `-v` help says "[default]", but verbose is off
 
 - **Label:** rare

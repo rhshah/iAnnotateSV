@@ -32,7 +32,7 @@ The plan behind these rules is `docs/superpowers/specs/2026-12-03-sv-annotation-
    LFS, listed by path in `.gitattributes`. Data never moves out of the repo (decided 2026-12-19). Every file in
    `dist/` is at most 90,000,000 bytes. Details: `data-and-lfs.md`.
 6. **Tests are lean.** One test per behavior, not per input, each proved by a break only it catches; rows in tables,
-   four kinds of test, caps (incl. duplicated lines) in `scripts/test_budget.py`. Details: `testing.md`.
+   four kinds of test (DEC-031), caps (incl. duplicated lines) in `scripts/test_budget.py`. Details: `testing.md`.
 7. **Git (git flow).** Branch off `develop`; PR to `develop`. Releases go `release/X.Y.Z` → `master`, hotfixes
    `hotfix/X.Y.Z` → `master`; then `master` merges back into `develop`. Never push to `master`/`develop`; never
    create tags (the owner tags releases). Stage files by name; never `git add -A` or `commit -a`. One change per

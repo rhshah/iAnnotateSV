@@ -50,6 +50,9 @@ Several hits in one cell are joined with `<=>`.
 A default data file that does not exist for the build (the hg38 repeat, DGV and UniProt files) leaves its columns
 present and empty (repeat, DGV, `kinase_domain1/2`), with one warning from `main` naming the file.
 
+An input with a header and no SV never fails the run (DEC-046): exit status 0, one warning, and every output a run
+with SVs writes, with the same columns in the same order and no row. No data file is read for the external columns.
+
 ## Appended columns (plan 2, 1.6.0)
 
 After the last column above, in both files (`_Annotated.txt` puts the ten external columns before them): the 9 fact

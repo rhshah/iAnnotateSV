@@ -170,7 +170,7 @@ def test_commit_checks(commits, expected):
 GAINED = doc(entry(1), entry(2, status='replaced by DEC-003', governs=('*.py',)),
              entry(3, replaces='DEC-002', governs=('*.py',)))
 GAINED_CASES = [
-    ('gained', 'a.py', 'A', False, 'DEC-003 came to origin/develop after this branch forked'),
+    ('gained', 'a.py', 'A', False, 'DEC-003 came to develop after this branch forked'),
     ('gained elsewhere', 'README.md', 'A', False, ''),
     ('merged in', 'a.py', 'A', True, ''),
     ('dependabot', 'a.py', 'dependabot[bot]', False, ''),
@@ -198,17 +198,17 @@ def test_gained_decisions(path, author, merged, expected, tmp_path):
 
     git('init', '-q', '-b', 'develop')
     save({decisions.RECORD: ONE, decisions.WAITING: doc(), 'docs/a.md': '', 'a.py': '', 'README.md': ''}, 'Fork')
+    git('update-ref', 'refs/remotes/origin/develop', 'develop')  # stays at the fork: only BASE gains DEC-003
     git('checkout', '-q', '-b', 'feature')
     save({path: 'changed'}, 'Change', author)
     git('checkout', '-q', 'develop')
     save({decisions.RECORD: GAINED}, 'Gain')
-    git('update-ref', 'refs/remotes/origin/develop', 'develop')
+    git('checkout', '-q', 'feature')  # the working tree holds the branch's record, not BASE's
     if merged:
-        git('checkout', '-q', 'feature')
         git('merge', '-q', '--no-edit', 'develop')
     (tmp_path / 'scripts').mkdir()
     shutil.copy(REPO / 'scripts' / 'decisions.py', tmp_path / 'scripts')  # untracked; its ROOT is this repository
-    result = subprocess.run([sys.executable, 'scripts/decisions.py', 'range', 'origin/develop', 'feature'],
+    result = subprocess.run([sys.executable, 'scripts/decisions.py', 'range', 'develop', 'feature'],
                             cwd=tmp_path, env=env, capture_output=True, encoding='utf-8')
     errors = result.stderr.splitlines()
     assert result.returncode == len(errors) == (1 if expected else 0) and expected in result.stderr, errors

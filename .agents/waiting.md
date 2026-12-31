@@ -631,3 +631,14 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `pyproject.toml`, `.agents/decisions.md` (DEC-049)
 - **Found:** TID251 pull request, review round 1
 - **Date:** 2026-12-31
+
+## W-075 docs_sync hides the CLI's own error when it fails to start
+
+- **Label:** rare
+- **What happens:** `docs_sync.cli_help` runs `iAnnotateSV/<module>.py -h` with `capture_output=True`, so when the CLI
+  fails to start (a bad import, say) the run ends with only `CalledProcessError ... exit status 1`; the child's
+  traceback is captured and dropped. Before DEC-049's cleanup the in-process load showed it. Letting stderr through
+  (capture stdout only) would fix it.
+- **Where:** `scripts/docs_sync.py`
+- **Found:** sys.path cleanup pull request, review round 1
+- **Date:** 2026-12-31

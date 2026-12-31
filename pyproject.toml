@@ -16,7 +16,6 @@ include = [
     "iAnnotateSV/data/*",
     "iAnnotateSV/data/cytoband/*",
     "iAnnotateSV/data/profiles/**",
-    "iAnnotateSV/data/reference_sets/**",
 ]
 
 [tool.poetry.dependencies]

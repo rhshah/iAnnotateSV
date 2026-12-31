@@ -25,9 +25,10 @@ defaults, `--profile msk`, `--profile none` and every current golden keep their 
 - Output separators stay as in 1.x: `<=>` between values, `-` inside an entry. They change only in 2.0.0 (R79).
 - The 2015 tables stay at `iAnnotateSV/data/references/{hg18,hg19,hg38}.sv.table.txt` (R7). The owner chose to
   move them into `reference_sets/refseq-2015/` in 2.0.0, not here (answers 2 and 3 below).
-- Test budget (`scripts/test_budget.py`): there are 37 test functions on `develop` at `bf8628c`, and the
-  decision-record PR adds 2. This plan adds 1 (`test_fit_check`), for 40 of 40. Every other case is a row of an
-  existing table. If Task 0 finds more than 39 functions after the merge, stop and ask the owner to raise the cap.
+- Test budget (`scripts/test_budget.py`): there are 40 test functions on `develop` at `db8879c`, after the
+  decision-record PR. This plan adds 1 (`test_fit_check`), for 41 of 41: the owner raised the cap to 41 for it
+  (DEC-045, 2026-12-30). Every other case is a row of an existing table. If Task 0 finds more than 40 functions after
+  the merge, stop and ask the owner to raise the cap.
 - Duplicated source lines are at their cap of 32 (`MAX_DUPLICATE_LINES`). New code adds no duplicated lines.
 - Goldens change only through `scripts/regen_golden.sh`. If a golden or a test fails, fix the code, never the test
   or the golden (AGENTS.md). Running `regen_golden.sh` and the full-data golden check needs the four hg19 LFS files
@@ -134,7 +135,7 @@ cited for what they govern. Each has a stance (DEC-040's task-start step).
 | DEC-018 | Goldens only through `regen_golden.sh` | goldens, `regen_golden.sh` | follows: `hg19_legacy` comes only from `regen_golden.sh` |
 | DEC-020 | The run log is kept | `iAnnotateSV.py` | follows: `basicConfig` is untouched; resolution logs into it |
 | DEC-025 | One pointer-and-hash check for `tree` and `dist` | `check_data.py` | follows: `check_manifests` reuses that helper (Task 5) |
-| DEC-031 | Test rules and budget; raising a cap needs an entry | `tests/**`, `test_budget.py` | **open**: `develop` has 40 of 40 test functions after the merge (Task 0), so `test_fit_check` makes 41. The owner chooses (Global Constraints) |
+| DEC-031 | Test rules and budget; raising a cap needs an entry | `tests/**`, `test_budget.py` | follows, as DEC-045 raises the cap: `develop` had 40 of 40 after the merge (Task 0); `test_fit_check` makes 41 of 41 |
 | DEC-032 | Plotting removed | `iAnnotateSV.py`, `pyproject.toml` | follows: `-p` unchanged |
 | DEC-033 | The reference-sets spec holds the 1.8.0-2.0.0 decisions | the spec, `data/profiles/**` | follows: the spec's P, Q and R items below; owner answers 1-3 change R17 and R7, recorded in the spec (Task 6) |
 | DEC-034 | CI takes the LFS data from the release image | none | follows: nothing moves in 1.8.0; the 2.0.0 move's footprint names the fallback it needs |
@@ -146,6 +147,7 @@ cited for what they govern. Each has a stance (DEC-040's task-start step).
 | DEC-040 | Decisions read before work, checked after | `AGENTS.md` | follows: this table is the task-start step; every commit carries `Decisions:` |
 | DEC-041 | A changed golden row names its defect or DEC ID | goldens, `AGENTS.md` | follows: no existing golden row changes; the `hg19_legacy` commit names DEC-033 (spec R37) |
 | DEC-044 | Checks that cannot fail | `tests/**`, `pyproject.toml` | follows: every raise check of a broad error also checks its message or exit code |
+| DEC-045 | The test-function cap is 41, for the 1.8.0 fit check | `test_budget.py`, `testing.md` | follows: added for this plan; `test_fit_check` is the 41st |
 
 The spec's own items (DEC-033):
 
@@ -189,7 +191,7 @@ Expected: the hook's `Decisions:` trailer rule. Use that exact form in every com
 
 For each file named in "Decisions that apply", find its entry in `.agents/decisions.md` and add the ID to the
 table. Then run `python scripts/test_budget.py --report-only`.
-Expected: "test functions" is at most 39. More than 39: stop and ask the owner to raise the cap (Global
+Expected: "test functions" is at most 40. More than 40: stop and ask the owner to raise the cap (Global
 Constraints).
 
 - [ ] **Step 4: Commit**
@@ -720,7 +722,7 @@ commit message.
 - [ ] **Step 6: Run every gate**
 
 Run: `python -m pytest tests -q --junitxml=report.xml && python scripts/test_budget.py --junit report.xml`
-Expected: all pass; test functions 40.
+Expected: all pass; test functions 41.
 Run: `IANNOTATESV_TEST_DATA=full python -m pytest tests/test_golden.py -q`
 Expected: 4 passed.
 Run: `python scripts/docs_sync.py --write && python scripts/docs_sync.py --check && ruff check .`, under Python
@@ -882,7 +884,7 @@ Record these four decisions in the spec, beside the items they change or accept,
 DEC-033 keeps the spec's 1.8.0-2.0.0 decisions in the spec until it is deleted, and only then makes each one that
 still binds its own entry; R54's bullet for `.agents/decisions.md` entries waits for that. So this step adds no entry
 to `.agents/decisions.md`. A **Proposed** marker the owner accepted becomes "**Accepted** (the owner's go on the 1.8.0
-plan, relayed 2026-12-31: "Yes start")"; the owner's go on this plan accepts items 3 and 4.
+plan, relayed 2026-12-30: "Yes start")"; the owner's go on this plan accepts items 3 and 4.
 1. **Fit-check scope** (owner, 2026-12-29, "B"): owner answer 1 above, and that it changes spec R17.
 2. **The 2015 tables move into `reference_sets/refseq-2015/` in 2.0.0** (owner, 2026-12-29 "B" and 2026-12-30
    "A"). It changes R7 at 2.0.0. The move must carry all of the following:
@@ -929,7 +931,7 @@ Run, and paste each output:
 `python -m pytest tests -q --junitxml=report.xml`; `python scripts/test_budget.py --junit report.xml`;
 `bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden`; `ruff check .`;
 `python scripts/docs_sync.py --check`; `.venv-docs/bin/zensical build --strict`.
-Expected: all pass. The golden status prints nothing. The budget shows 40 test functions and no more than 32
+Expected: all pass. The golden status prints nothing. The budget shows 41 test functions and no more than 32
 duplicated lines.
 
 - [ ] **Step 2: Delete the plan and fix the pointers**

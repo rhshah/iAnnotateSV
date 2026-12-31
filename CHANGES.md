@@ -134,7 +134,7 @@ RS:Log lines: each SV's progress line reads "Processing chr1:pos1>chr2:pos2 (gen
 
 ## Unreleased
 
-RS:A -c gene list is read once, for the transcript pick and the kinase step alike: each cell is trimmed of spaces, and a gene listed twice keeps its first row, with one warning naming the repeated genes. Before, the pick kept a repeated gene's last row and the kinase step its first, and a padded cell never matched (D22). No golden changes.
+RS:A -c gene list is read once, for the transcript pick and the kinase step alike: each cell is trimmed of spaces, and a gene listed twice keeps its first row, with one warning naming the repeated genes. Before, the pick kept a repeated gene's last row and the kinase step its first, and a padded cell never matched (D22). A list without columns named Gene and Transcripts (a header such as gene, transcript, or none) stopped a run with a UniProt file in the kinase step (AttributeError), and is now annotated. The kinase step now takes a list's second column as the transcript, where it read the column named Transcripts. No golden changes.
 
 RS:Profiles are manifests on a reference set, read at run start. Two new ones are opt-in: --profile legacy (the 2015 tables, no transcript list, no MSK wording: what --profile none gives) and --profile msk-legacy (--profile msk with sv_annotator's list, profiles/msk/canonical_transcripts.tsv: sv_annotator parity). A run without --profile, --profile msk and --profile none give the same output as before; none is now another name for legacy. The 2015 tables form the reference set refseq-2015 and stay where they are.
 
@@ -142,4 +142,4 @@ RS:-a now does something: it drops the profile's transcript list, so --profile m
 
 RS:At run start the log names the profile, the reference set and every file read from them, each with its sha256; a shipped file whose sha256 differs from its manifest gets one warning. A fit check compares the transcript lists and the MSK wording's gene lists with the table: a misfit in your own list passed with -c, or against your own table passed with -rf (a file in the package data counts as shipped), gets one warning per kind, with counts and up to 10 names; the known misfits of the shipped files are logged once, as counts at INFO, with the names at DEBUG. A misfit never stops the run.
 
-RS:A build other than hg18, hg19 or hg38 now stops the run with "Please enter correct reference file version", exit status 1, with or without -v; 1.6.0 went on without -v; with -rf and --no-external it wrote output, otherwise it crashed.
+RS:A build other than hg18, hg19 or hg38 now stops the run with "Please enter correct reference file version", exit status 1, with or without -v; before 1.8.0 a run without -v went on; with -rf and --no-external it wrote output, otherwise it crashed.

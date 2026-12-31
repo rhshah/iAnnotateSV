@@ -1,9 +1,10 @@
 """Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, an unknown build, and a build
 that lacks the hg19-only data files."""
+import os
 import re
 
 import pytest
-from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
+from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, PACKAGE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
 
 
 def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
@@ -21,11 +22,12 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     a versioned transcript id in a breakpoint file not matching (Review Focus 1), and an id missing from that file
     falling back with no warning naming it. The next (hg19 slices, with the kinase step) catches a breakpoint-mode `-c` file
     crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
-    row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7).
+    row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7),
+    and a user's own `-c` list that misfits the table drawing no fit-check warning (R17).
     The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
     anything, an `--oncokb-url` that is not https accepted, or refused with the token in the message, and a build
-    other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (1.6.0 went on
-    without `-v`; with `-rf` and `--no-external` it wrote output, otherwise it crashed)."""
+    other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (before 1.8.0 a
+    run without `-v` went on; with `-rf` and `--no-external` it wrote output, otherwise it crashed)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -75,9 +77,12 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {FIXTURES / 'kinase_ids.transcripts.txt'} -ofp k -o {tmp_path}")
     out = read_tsv(tmp_path / 'k_functional.txt')
     assert out.loc[0, 'kinase_domain2'] == 'Kinase Domain Included' and out.loc[0, 'kinase_domain1'] == ''
-    (tmp_path / 'genes.txt').write_text('Gene\tTranscripts\nBRAF\tNM_004333.4\n')
+    (tmp_path / 'genes.txt').write_text('Gene\tTranscripts\nBRAF\tNM_004333.4\nNOPE\tNM_999999\n')
+    caplog.clear()
     run_cli(f"-r hg19 -i {FIXTURES / 'kinase_ids.sv.txt'} -c {tmp_path / 'genes.txt'} -ofp g -o {tmp_path}")
     assert read_tsv(tmp_path / 'g_functional.txt').loc[0, 'kinase_domain2'] == 'Kinase Domain Included'
+    assert any('fit check, transcript list: 1 of 2 listed transcripts are not in this table: NOPE NM_999999'
+               in r.getMessage() for r in caplog.records if r.levelname == 'WARNING')
     with pytest.raises(SystemExit, match='-p/--plotSV was removed in 1.5.0'):
         run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp p -o {tmp_path} -p")
     with pytest.raises(SystemExit, match='--oncokb-url: .*https://') as stop:
@@ -90,7 +95,9 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
 
 def test_hg38_without_hg19_only_data(tmp_path, caplog):
     """Catches an hg38 run that stops on the missing repeat, DGV or UniProt file (D10), drops or reorders a column
-    instead of writing it empty, or warns twice (or not at all) for a missing file."""
+    instead of writing it empty, or warns twice (or not at all) for a missing file; a run that skips the fit check, or
+    takes the user's own `-rf` table for a shipped one (R17). The second run, on the package's table and cv6 list
+    (given by a relative path), catches a package file given with `-c` or `-rf` drawing a fit-check warning."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -c {CV6} -ofp t -o {tmp_path}")
     out = read_tsv(tmp_path / 't_Annotated.txt')
     assert list(out.columns) == list(read_tsv(GOLDEN / 'hg19_cv6_annotated.tsv').columns)
@@ -100,3 +107,9 @@ def test_hg38_without_hg19_only_data(tmp_path, caplog):
     warnings = [r.getMessage() for r in caplog.records if r.levelname == 'WARNING']
     for f in ['hg38_repeatRegion.tsv', 'hg38_DGv_Annotation.tsv', 'hg38.uniprot.spAnnot.table.txt']:
         assert sum(f in w for w in warnings) == 1
+    assert sum('fit check, transcript list:' in w for w in warnings) == 1
+    caplog.clear()
+    shipped = os.path.relpath(PACKAGE / 'data' / 'references' / 'hg38.sv.table.txt')
+    run_cli(f"-r hg38 -rf {shipped} -i {RNA_V1} -c {os.path.relpath(CV6)} -ofp s -o {tmp_path} --no-external")
+    assert not [r for r in caplog.records if r.levelname == 'WARNING' and 'fit check' in r.getMessage()]
+    assert 'fit check, transcript list:' in caplog.text

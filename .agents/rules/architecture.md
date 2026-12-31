@@ -19,8 +19,8 @@ For people: `docs/concepts/run-flow.md`.
    of the `geneStart`-`geneEnd` spans (`IntervalIndex.from_table`), once per run.
 2. `main` reads the SV file and calls `processSV(svDF, refDF, txIndex, args, profile, resolved)`. `processSV` reads
    the transcript list, if any, and with a gene list the kinase fallback list, then runs `ReferenceSet.fit_check`
-   (the listed transcripts and genes the table lacks: a WARNING for a `-c` list or an `-rf` table, else INFO, the
-   names at DEBUG). For every SV row it annotates both breakpoints through `annotateBreakpoint` (one path for both
+   (the listed transcripts and genes the table lacks: a WARNING for a `-c` list or an `-rf` table of the user's own,
+   else INFO, the names at DEBUG; a file under the package's data folder counts as shipped, `helper.InPackageData`). For every SV row it annotates both breakpoints through `annotateBreakpoint` (one path for both
    modes), then predicts the pair's effect.
 3. `AnnotateEachBreakpoint.AnnotateEachBreakpoint(chrom, pos, strand, refDF, txIndex, autoSelect)` finds through
    `txIndex` every transcript whose `geneStart`-`geneEnd` (the transcript or its promoter) holds the position and

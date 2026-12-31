@@ -811,14 +811,15 @@ After the change, a commit that touches a governed path names the entries it was
 - **Date:** 2026-12-31 (owner)
 - **Governs:** `.agents/rules/git-flow.md`, `REVIEW.md`
 - **Decision:** A pull request holds one change: one defect fix (one D-ID, or a pair the owner bundles), one decision,
-  or one opt-in feature slice that works end to end, never a layer that nothing calls yet. Agent files and product
-  code never share a pull request, except the agent-file lines the code change forces: the decision entry it adds
-  (DEC-039), a rule or contract line it makes stale, the waiting-list entries its own review parks, and the
-  waiting-list entry it fixes (DEC-042). A plan maps its tasks to pull requests before work starts. There is no line
-  or file limit. Dependent slices merge in order, each based on `develop`; a pull request is never based on another
-  work branch. A reviewer reports a pull request that mixes two changes as a `rule` finding. Release pull requests,
-  the merge of `master` back into `develop` and Dependabot pull requests are exempt. The rule applies to pull
-  requests opened after #99 merged; #99 was not split.
+  one opt-in feature slice that works end to end (never a layer that nothing calls yet), or one other change a
+  reviewer can take or refuse whole (a fix with no D-ID, a waiting-list fix, a docs change, a CI or dependency
+  update). Agent files and product code never share a pull request, except the agent-file lines the code change
+  forces: the decision entry it adds (DEC-039), a rule or contract line it makes stale, the waiting-list entries its
+  own review parks, and the waiting-list entry it fixes (DEC-042). A plan maps its tasks to pull requests before work
+  starts. There is no line or file limit. Dependent slices merge in order, each based on `develop`; a pull request is
+  never based on another work branch. A reviewer reports a pull request that mixes two changes as a `rule` finding.
+  Release pull requests, the merge of `master` back into `develop` and Dependabot pull requests are exempt. The rule
+  applies to pull requests opened after #99 merged; #99 was not split.
 - **Why:** The owner, 2026-12-31: "Discuss: Should we also think of adding: Split your work into multiple PRs. Each PR
   should atomically describe one small change.", then "Yes as proposed, should we add it to the work we discussed
   after #99 already?", and "Yes that order". Of the last 20 pull requests, the single fixes had 1 to 3 commits, while

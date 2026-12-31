@@ -558,17 +558,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
 - **Date:** 2026-12-31
 
-## W-062 DEC-047's three kinds of change read as the whole list
-
-- **Label:** rare
-- **What happens:** DEC-047 and `git-flow.md` name three kinds of change (a defect fix, a decision, an opt-in feature
-  slice), and the list reads as complete, but many past pull requests fit none of them: a docs or chore change, a CI
-  or dependency change, a waiting-list fix, a bug with no D-ID (#83, #84, #94, #100). An agent may flag such a pull
-  request, or force a D-ID onto it.
-- **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`, `docs/development/git-flow.md`
-- **Found:** one-change-per-pull-request pull request, review round 1
-- **Date:** 2026-12-31
-
 ## W-063 DEC-047 does not say what product code covers
 
 - **Label:** rare

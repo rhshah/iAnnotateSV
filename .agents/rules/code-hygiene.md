@@ -32,7 +32,7 @@
 `[tool.ruff.lint]` in `pyproject.toml`, run as `ruff check .` in the hook and in CI: `E9` syntax errors; `F63` invalid
 comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of
 unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print`;
-`TID251` an edit of the import path (`sys.path`, `site.addsitedir`; the files `per-file-ignores` lists are the
+`TID251` any use of `sys.path` or `site.addsitedir`, reads included (rule 6; the files `per-file-ignores` lists are the
 exceptions); and checks that cannot fail (`testing.md` rule 1): `B015` a comparison whose result is unused (a missing
 `assert`); `B017` `pytest.raises(Exception)`; `PLR0124` a name compared with itself (not a call such as `f() == f()`);
 `PLR0133` two constants compared; `PLW0129` an assert on a string literal; `PT011` `pytest.raises` of a broad exception

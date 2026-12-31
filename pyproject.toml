@@ -35,12 +35,12 @@ pylint = "*"
 select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201",
           # checks that cannot fail (testing.md rule 1)
           "B015", "B017", "PLR0124", "PLR0133", "PLW0129", "PT011", "PT017",
-          # no file edits the import path (code-hygiene.md)
+          # no file uses sys.path or site.addsitedir (code-hygiene.md rule 6)
           "TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"sys.path".msg = "Do not edit the import path in code. Tests get it from pytest's `pythonpath`; a child process gets PYTHONPATH or runs the CLI file."
-"site.addsitedir".msg = "Do not edit the import path in code. Tests get it from pytest's `pythonpath`; a child process gets PYTHONPATH or runs the CLI file."
+"sys.path".msg = "Set the import path where Python starts, not in code: pytest's `pythonpath` for tests; PYTHONPATH or the CLI run as a file for a child process."
+"site.addsitedir".msg = "Set the import path where Python starts, not in code: pytest's `pythonpath` for tests; PYTHONPATH or the CLI run as a file for a child process."
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["T201"]  # the scripts are CLIs whose output is their job; package code never prints
@@ -51,6 +51,9 @@ select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T
 "{scripts/docs_sync.py,tests/support.py,tests/test_decisions.py,tests/test_docs_sync.py,tests/test_golden_diff.py}" = ["TID251"]
 
 [tool.pytest.ini_options]
+# The package uses flat imports (`import helper as hp`) and the tests import scripts by name: pytest puts both
+# folders on the path (code-hygiene.md rule 6).
+pythonpath = ["iAnnotateSV", "scripts"]
 markers = [
     "full: needs the full LFS data files (full-assets tier)",
 ]

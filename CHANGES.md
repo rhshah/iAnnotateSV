@@ -131,3 +131,7 @@ RS:A DGV entry no longer covers the base before it (D21): the starts in a -dgv f
 RS:Needs Python 3.11 or newer, and runs on pandas 3.1.2 and numpy 2.4.6 (from pandas 2.2.2 and numpy 2.1.0). Output is unchanged: the TSV and JSON files byte for byte, and the XLSX files cell for cell. A repeat label keeps the -rr file's text where pandas 3 would read a column as numbers or booleans (a score written 007, a column of TRUE and false). A -rr start or end from 2^63 to 2^64 - 1 still stops the run with a message naming the file; the reason in that message is now pandas' own.
 
 RS:Log lines: each SV's progress line reads "Processing chr1:pos1>chr2:pos2 (gene1, gene2)"; an input with no SV logs "File ... does not have any structural variants to annotate." with the module's prefix; the "Reading Structural Variant File" line is gone; and the DGV read's "Finished Reading" line gets the module's prefix. AddExternalAnnotations.py run on its own, on a file whose data rows each have one field more than its header (so pandas makes the first column the row index), now gives each row its own annotations, where every row sharing an index value got the last such row's; iAnnotateSV.py never writes such a file.
+
+## Unreleased
+
+RS:A -c gene list is read once, for the transcript pick and the kinase step alike: each cell is trimmed of spaces, and a gene listed twice keeps its first row, with one warning naming the repeated genes. Before, the pick kept a repeated gene's last row and the kinase step its first, and a padded cell never matched (D22). No golden changes.

@@ -5,9 +5,11 @@ Created on 25/11/2014.
 
 """
 from __future__ import division
+import logging
 import os
 import re
 import pandas as pd
+logger = logging.getLogger(__name__)
 
 LFS_POINTER_START = b"version https://git-lfs.github.com/spec/v1"
 DATA_DIR_ENV = "IANNOTATESV_DATA_DIR"
@@ -63,6 +65,8 @@ def ReadFile(infile, dtype=None):
 
 '''
 Read the Human Canonical Transcript Files and return a dictionary of gene -> the fields after it.
+Every cell is trimmed of surrounding whitespace, and a gene listed twice keeps its first row, with one warning
+naming every such gene (D22). The transcript pick and the kinase step both read a list through this.
 A file with a Reported_Transcript column (the MSK profile's) gives only the transcript; its other columns are not
 transcripts.
 '''
@@ -70,9 +74,18 @@ transcripts.
 
 def ReadTranscriptFile(infile):
     with open(infile) as fin:
-        rows = [line.strip("\n").split('\t') for line in fin]
+        rows = [[cell.strip() for cell in line.split('\t')] for line in fin]
     end = 2 if rows and 'Reported_Transcript' in rows[0] else None
-    return({row[0]: row[1:end] for row in rows})
+    genes, repeated = {}, set()
+    for row in rows:
+        if row[0] not in genes:
+            genes[row[0]] = row[1:end]
+        elif row[0]:  # a second blank line is not a repeated gene
+            repeated.add(row[0])
+    if repeated:
+        logger.warning("iAnnotateSV: %s lists %d genes more than once; the first row of each is used: %s",
+                       infile, len(repeated), ", ".join(sorted(repeated)))
+    return(genes)
 
 '''
 A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed

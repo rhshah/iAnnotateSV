@@ -398,8 +398,8 @@ def processSV(svDF, refDF, txIndex, args, profile):
             'fusion'],
         dtype=object)
     if(args.canonicalTranscripts):
-        annDF = kda.run(annDF, args.refFile, args.canonicalTranscripts,
-                        args.allCanonicalTranscriptsPath, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
+        fallback = {} if bkpDict is not None else hp.ReadTranscriptFile(args.allCanonicalTranscriptsPath)
+        annDF = kda.run(annDF, args.refFile, ctDict, fallback, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
     given = next((svDF[name] for name in ('SV_Type', 'svtype') if name in svDF.columns), None)
     return(afp.run(annDF, sites, refDF, args.refVersion, profile, args.oncokbToken, args.oncokbUrl, given))
 

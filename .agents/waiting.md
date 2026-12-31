@@ -603,3 +603,21 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `.agents/decisions.md`, `.agents/rules/git-flow.md`
 - **Found:** harness prune audit
 - **Date:** 2026-12-31
+
+## W-072 The golden check accepts an ID that no entry or defect has
+
+- **Label:** rare
+- **What happens:** `_golden_errors` accepts any `Dnn` or `DEC-nnn` beside a changed row, so `D999` or `DEC-999`
+  passes, while the `Decisions:` trailer is checked against the record.
+- **Where:** `scripts/decisions.py`
+- **Found:** harness prune, review round 1
+- **Date:** 2026-12-31
+
+## W-073 DEC-048 does not govern the files that state its rule
+
+- **Label:** rare
+- **What happens:** DEC-048's Governs leaves out `AGENTS.md` and `.agents/skills/golden-diff/SKILL.md`, which state
+  and cite its rule, so `decisions.py applies` on them does not print it. DEC-041, which it replaced, governed them.
+- **Where:** `.agents/decisions.md` (DEC-048)
+- **Found:** harness prune, review round 1
+- **Date:** 2026-12-31

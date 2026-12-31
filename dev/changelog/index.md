@@ -168,7 +168,7 @@ RS:Needs Python 3.11 or newer, and runs on pandas 3.1.2 and numpy 2.4.6 (from pa
 
 RS:Log lines: each SV's progress line reads "Processing chr1:pos1\>chr2:pos2 (gene1, gene2)"; an input with no SV logs "File ... does not have any structural variants to annotate." with the module's prefix; the "Reading Structural Variant File" line is gone; and the DGV read's "Finished Reading" line gets the module's prefix. AddExternalAnnotations.py run on its own, on a file whose data rows each have one field more than its header (so pandas makes the first column the row index), now gives each row its own annotations, where every row sharing an index value got the last such row's; iAnnotateSV.py never writes such a file.
 
-## Unreleased
+## v1.8.0
 
 RS:A -c gene list is read once, for the transcript pick and the kinase step alike: each cell is trimmed of spaces, and a gene listed twice keeps its first row, with one warning naming the repeated genes. Before, the pick kept a repeated gene's last row and the kinase step its first, and a padded cell never matched (D22). A list without columns named Gene and Transcripts (a header such as gene, transcript, or none) stopped a run with a UniProt file in the kinase step (AttributeError), and is now annotated. The kinase step now takes a list's second column as the transcript, where it read the column named Transcripts. No golden changes.
 

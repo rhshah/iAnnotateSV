@@ -1,11 +1,6 @@
-import sys
-
 import pytest
 
-from support import REPO
-
-sys.path.insert(0, str(REPO / 'scripts'))
-import golden_diff  # noqa: E402
+import golden_diff
 
 HEADER = ['chr1', 'pos1', 'chr2', 'pos2', 'gene1', 'transcript1']
 ROW = ['1', '100', '2', '200', 'TP53', 'NM_1']

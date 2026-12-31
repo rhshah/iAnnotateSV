@@ -47,8 +47,6 @@ select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T
 # Entry points run as files and never imported, so the file itself is the runner; import_sv_annotator_oracle runs
 # under `python -I`, which ignores PYTHONPATH.
 "scripts/{build_msk_canonical,import_sv_annotator_oracle,kinase_to_cds,make_benchmark_svs,make_test_slices,slim_dgv}.py" = ["TID251"]
-# Baseline when TID251 came in; the list only shrinks (the cleanup pull request empties it).
-"{scripts/docs_sync.py,tests/support.py,tests/test_decisions.py,tests/test_docs_sync.py,tests/test_golden_diff.py}" = ["TID251"]
 
 [tool.pytest.ini_options]
 # The package uses flat imports (`import helper as hp`) and the tests import scripts by name: pytest puts both

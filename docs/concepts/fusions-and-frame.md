@@ -174,10 +174,8 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 - **TNFAIP3:** a deletion that ends in exon 3: `mid-exon`.
 - **SDHC:** both breakpoints have `str 1` on a `+` gene. Neither matches, so `-`.
 
-## For agents
+## In the code
 
-The rule file
-[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
-states the strand and frame rules for agents. In the API reference:
+In the API reference:
 [`PredictFunctionForSV`][PredictFunction.PredictFunctionForSV], [`describe_site`][SiteDescription.describe_site],
 [`SiteAnnotation`][SiteDescription.SiteAnnotation].

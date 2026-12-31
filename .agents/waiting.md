@@ -1,16 +1,7 @@
 # Waiting list
 
-Findings labelled `rare` that wait for a fix, one entry each. Only `rare` findings wait here; a `leak` or `user`
-finding is never parked (the labels are in `.agents/rules/corrections.md`). The owner picks which entries to fix.
-
-A commit that parks a finding carries `Severity: rare` and `Waiting: W-nnn` and adds the entry; the commit that fixes
-it carries the same two trailers and removes the entry. W-001 to W-043 came with the list's first commit, which moved
-them from the owner's tracker, the phase 0 rulings and this change's task reviews; that commit came before review
-round 1, so it carries neither `Severity:` nor `Waiting:`. Every entry added after it follows the parking rule. An ID
-is `W-` plus three digits and is never reused: the next is one more than the highest in this file's git history.
-`python3 scripts/decisions.py check` checks the form.
-
-The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
+An ID is `W-` plus three digits and is never reused: the next is one more than the highest in this file's git
+history. The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
 `- **What happens:**`, `- **Where:**`, `- **Found:**` and `- **Date:**`.
 
 ## W-001 The `-v` help says "[default]", but verbose is off
@@ -184,15 +175,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **What happens:** about 120 code breaks (mutations) that no test catches, listed in PR #89's body.
 - **Where:** `tests/`
 - **Found:** 1.6.2 mutation run (#89)
-- **Date:** 2026-12-29
-
-## W-023 Gate 1 says it cannot see duplication, which gate 3 measures
-
-- **Label:** rare
-- **What happens:** in the gates table, gate 1 (ruff) lists duplication under "What it cannot see", but gate 3 (the
-  test budget) now measures it.
-- **Where:** `.agents/rules/validation-gates.md`
-- **Found:** phase 0 final review
 - **Date:** 2026-12-29
 
 ## W-024 The patient-identifier scan rules are loose
@@ -447,24 +429,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** decision-record branch, task reviews
 - **Date:** 2026-12-30
 
-## W-051 Two lines that name a DEC ID run past 120 columns
-
-- **Label:** rare
-- **What happens:** line 10 of `.agents/rules/output-contract.md` (160 columns) and line 23 of
-  `.agents/skills/golden-diff/SKILL.md` (125) run past the width the rule files mostly keep.
-- **Where:** `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
-- **Found:** decision-record branch, task reviews
-- **Date:** 2026-12-30
-
-## W-052 The qa-check record check has no row in the gates table
-
-- **Label:** rare
-- **What happens:** the `qa-check` skill runs `decisions.py check` as its gate 10 and says it runs the gates of
-  `.agents/rules/validation-gates.md`, but that file's gates table has no row for it; only its intro names the CI step.
-- **Where:** `.agents/rules/validation-gates.md`, `.agents/skills/qa-check/SKILL.md`
-- **Found:** decision-record branch, task reviews
-- **Date:** 2026-12-30
-
 ## W-053 applies on a folder misses a decision that governs only a planned file in it
 
 - **Label:** rare
@@ -593,4 +557,67 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
   `AGENTS.md` Layout or Commands line, or a skill step, stale; whether those may ride with the code is unclear.
 - **Where:** `.agents/decisions.md` (DEC-047), `.agents/rules/git-flow.md`
 - **Found:** one-change-per-pull-request pull request, review round 1
+- **Date:** 2026-12-31
+
+## W-067 DEC-040 says range checks the commits not on develop
+
+- **Label:** rare
+- **What happens:** DEC-040 says CI checks each commit a pull request brings that is not already on `develop`, but
+  `ci.yml` runs `decisions.py range "origin/$BASE_REF"`, so a release pull request is checked against `master`.
+- **Where:** `.agents/decisions.md` (DEC-040)
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-068 decisions.py leaves Dependabot's commits out in two places
+
+- **Label:** rare
+- **What happens:** `gained_errors` and `range_errors` each filter out `dependabot[bot]` commits, so one behavior has
+  two code paths and two `dependabot` test rows (DEC-037: make the code one path).
+- **Where:** `scripts/decisions.py`, `tests/test_decisions.py`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-069 No test row catches an Amends commit judged with its own trailers
+
+- **Label:** rare
+- **What happens:** `commit_errors` keeps only `Amends` from an Amends commit's trailers; replacing that line with
+  `pass` fails no row of `tests/test_decisions.py`.
+- **Where:** `scripts/decisions.py`, `tests/test_decisions.py`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-070 git-flow.md gives step 5 to the owner and to an agent
+
+- **Label:** rare
+- **What happens:** the release steps say the owner does steps 4 and 5, but step 5 has the agent ask the owner and
+  then run the Docs workflow.
+- **Where:** `.agents/rules/git-flow.md`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-071 The git flow decision has no entry
+
+- **Label:** rare
+- **What happens:** the owner's 2026-12-21 decision to follow git flow is stated in `git-flow.md` and AGENTS.md, but
+  the record has no entry for it, though DEC-039 puts every project decision there.
+- **Where:** `.agents/decisions.md`, `.agents/rules/git-flow.md`
+- **Found:** harness prune audit
+- **Date:** 2026-12-31
+
+## W-072 The golden check accepts an ID that no entry or defect has
+
+- **Label:** rare
+- **What happens:** `_golden_errors` accepts any `Dnn` or `DEC-nnn` beside a changed row, so `D999` or `DEC-999`
+  passes, while the `Decisions:` trailer is checked against the record.
+- **Where:** `scripts/decisions.py`
+- **Found:** harness prune, review round 1
+- **Date:** 2026-12-31
+
+## W-073 DEC-048 does not govern the files that state its rule
+
+- **Label:** rare
+- **What happens:** DEC-048's Governs leaves out `AGENTS.md` and `.agents/skills/golden-diff/SKILL.md`, which state
+  and cite its rule, so `decisions.py applies` on them does not print it. DEC-041, which it replaced, governed them.
+- **Where:** `.agents/decisions.md` (DEC-048)
+- **Found:** harness prune, review round 1
 - **Date:** 2026-12-31

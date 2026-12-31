@@ -1,7 +1,5 @@
 # Security
 
-Sources: phase 0 plan Global Constraints; spec section 4 "OncoKB"; roadmap Global Constraints.
-
 ## Identifiers and secrets
 
 - **No patient identifiers anywhere in the repo**: code, tests, fixtures, goldens, docs, commit messages, logs.
@@ -14,6 +12,9 @@ Sources: phase 0 plan Global Constraints; spec section 4 "OncoKB"; roadmap Globa
   iAnnotateSV calls the SV a functional fusion, and the query's index in its batch (`id`, 0-99); never a position,
   a sample or patient identifier. With no token or no network the columns stay empty with one warning (spec
   section 4).
+
+## Branches and tags
+
 - Agents never push to `master` or `develop`, never create or delete tags, and never push a tag: a tag push publishes
   to PyPI and GHCR. `.claude/settings.json` denies these, though a bare `git push origin <tag>` is not matched. The
   owner tags releases. GitHub rulesets back this up. `develop` takes changes only through a pull request with

@@ -79,9 +79,23 @@ REC = doc(entry(1, governs=('docs/**',)), entry(2, governs=('*.py',)))
 
 
 def commit(message='Subject', *, paths=('docs/a.md',), before=REC, after=REC, waiting_before='', waiting_after='',
-           author='A', sha='1' * 40):
+           author='A', sha='1' * 40, goldens=()):
     return decisions.Commit(sha=sha, author=author, message=message, paths=paths, record_before=before,
-                            record_after=after, waiting_before=waiting_before, waiting_after=waiting_after)
+                            record_after=after, waiting_before=waiting_before, waiting_after=waiting_after,
+                            goldens=goldens)
+
+
+G = 'tests/fixtures/golden/a.tsv'
+TSV = 'chr1\tpos1\tchr2\tpos2\tgene1\n'
+ONE_ROW = TSV + '1\t100\t2\t200\tTP53\n'
+
+
+def golden(message, new, old=ONE_ROW):
+    """A commit whose golden goes from `old` to `new`."""
+    return commit('Subject\n\n' + message, paths=(G,), goldens=((G, old, new),))
+
+
+CELL = TSV + '1\t100\t2\t200\tBRCA1\n'
 
 
 def M(trailers):
@@ -128,8 +142,6 @@ COMMIT_CASES = [
      'W-001 is not added to or removed from .agents/waiting.md'),
     ('round 3 rare fix', [commit(M(D + 'Review-round: 3\nSeverity: rare\nWaiting: W-001'),
                                  paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], ''),
-    ('round 4 rare fix', [commit(M(D + 'Review-round: 4\nSeverity: rare\nWaiting: W-001'),
-                                 paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], CAPPED),
     ('round 4 rule', [commit(M(D + 'Review-round: 4\nSeverity: rule'))], ''),
     ('round 4 parks', [commit(M('Review-round: 4\nSeverity: rare\nWaiting: W-002'), paths=('.agents/waiting.md',),
                               waiting_before=doc(w1), waiting_after=doc(w1, w2))], ''),
@@ -156,13 +168,24 @@ COMMIT_CASES = [
                          commit(M(D + 'Review-round: 2\nSeverity: user'), sha='2' * 40)],
      'Review-round 2 after round 3'),
     ('dependabot', [commit(author='dependabot[bot]')], ''),
+    ('golden row unnamed', [golden('Fixes D3.\n1:100>2:200 gene1 changed\n', CELL)], f'{G}: row 1:100>2:200'),
+    ('golden row named', [golden('- 1:100>2:200 gene1 (D3)\n', CELL)], ''),
+    ('golden id above its rows', [golden('Every row DEC-001:\n\n    1:100>2:200\tgene1\tTP53\tBRCA1\n', CELL)], ''),
+    ('golden key inside a longer one', [golden('11:100>2:200 (D3)\n1:100>2:2000 (D3)\n', CELL)], 'row 1:100>2:200'),
+    ('golden row added', [golden('Adds a row.\n', ONE_ROW + '3\t300\t4\t400\tKRAS\n')], 'row 3:300>4:400'),
+    ('golden row removed', [golden('Drops a row.\n', TSV)], 'row 1:100>2:200'),
+    ('golden row cut short', [golden('Fixes D3.\n', TSV + '1\t100\t2\t200\n')], 'row 1:100>2:200'),
+    ('golden file added', [golden('New golden.\n', ONE_ROW, old='')], ''),
+    ('golden file deleted', [golden('Drops the golden.\n', '')], ''),
+    ('amends names a golden row', [golden('Changes a row.\n', CELL),
+                                   commit(M('- 1:100>2:200 (DEC-001)\n\nAmends: 1111111'), sha='2' * 40, paths=())], ''),
 ]
 
 
 @pytest.mark.parametrize('commits, expected', [c[1:] for c in COMMIT_CASES], ids=[c[0] for c in COMMIT_CASES])
 def test_commit_checks(commits, expected):
-    """A commit that skips a governing decision, a review-round rule or a waiting entry passes the hook and CI unseen;
-    only this reads commit messages and the commits of a range."""
+    """A commit that skips a governing decision, a review-round rule, a waiting entry or the defect or DEC ID of a
+    changed golden row passes the hook and CI unseen; only this reads commit messages and the commits of a range."""
     errors = decisions.range_errors(commits)
     assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
 
@@ -174,6 +197,7 @@ GAINED_CASES = [
     ('gained elsewhere', 'README.md', 'A', False, ''),
     ('merged in', 'a.py', 'A', True, ''),
     ('dependabot', 'a.py', 'dependabot[bot]', False, ''),
+    ('golden row', G, 'A', False, f'{G}: row 1:100>2:200 changed'),
 ]
 
 
@@ -181,7 +205,8 @@ GAINED_CASES = [
                          ids=[c[0] for c in GAINED_CASES])
 def test_gained_decisions(path, author, merged, expected, tmp_path):
     """A decision the base branch gains while a pull request is open passes that pull request unseen: its commits are
-    checked against their own record. Only this runs `range` on git history, where it reads the base's record now."""
+    checked against their own record. Only this runs `range` on git history, where it reads the base's record now
+    and the goldens a commit changes."""
     env = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')  # the user's hooks, signing and filters stay out
 
@@ -197,17 +222,19 @@ def test_gained_decisions(path, author, merged, expected, tmp_path):
         git('commit', '-q', '-m', message, f'--author={by} <a@example.com>')
 
     git('init', '-q', '-b', 'develop')
-    save({decisions.RECORD: ONE, decisions.WAITING: doc(), 'docs/a.md': '', 'a.py': '', 'README.md': ''}, 'Fork')
+    save({decisions.RECORD: ONE, decisions.WAITING: doc(), 'docs/a.md': '', 'a.py': '', 'README.md': '', G: ONE_ROW},
+         'Fork')
     git('update-ref', 'refs/remotes/origin/develop', 'develop')  # stays at the fork: only BASE gains DEC-003
     git('checkout', '-q', '-b', 'feature')
-    save({path: 'changed'}, 'Change', author)
+    save({path: CELL}, 'Change', author)
     git('checkout', '-q', 'develop')
     save({decisions.RECORD: GAINED}, 'Gain')
     git('checkout', '-q', 'feature')  # the working tree holds the branch's record, not BASE's
     if merged:
         git('merge', '-q', '--no-edit', 'develop')
     (tmp_path / 'scripts').mkdir()
-    shutil.copy(REPO / 'scripts' / 'decisions.py', tmp_path / 'scripts')  # untracked; its ROOT is this repository
+    for name in ('decisions.py', 'golden_diff.py'):  # untracked; ROOT is this repository
+        shutil.copy(REPO / 'scripts' / name, tmp_path / 'scripts')
     result = subprocess.run([sys.executable, 'scripts/decisions.py', 'range', 'develop', 'feature'],
                             cwd=tmp_path, env=env, capture_output=True, encoding='utf-8')
     errors = result.stderr.splitlines()

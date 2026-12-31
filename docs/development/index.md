@@ -47,7 +47,7 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
     ---
 
-    The layout of the package, the invariants and the commands.
+    The invariants, the commands and the checks to run before reporting work done.
 
     [:lucide-arrow-right: AGENTS.md](https://github.com/rhshah/iAnnotateSV/blob/develop/AGENTS.md)
 
@@ -55,7 +55,7 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
     ---
 
-    One file per topic: the output contract, coordinates, gates, data, Git flow, testing, security and code hygiene.
+    One file per topic: the output contract, data, Git flow, testing, security, code hygiene, corrections and docs.
 
     [:lucide-arrow-right: .agents/rules/](https://github.com/rhshah/iAnnotateSV/tree/develop/.agents/rules)
 
@@ -63,7 +63,7 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
     ---
 
-    `qa-check` runs the gates, `golden-diff` lists changed golden cells, and `explain-sv` traces one SV.
+    `qa-check` checks a change before it is reported done, and `golden-diff` lists changed golden cells.
 
     [:lucide-arrow-right: .agents/skills/](https://github.com/rhshah/iAnnotateSV/tree/develop/.agents/skills)
 

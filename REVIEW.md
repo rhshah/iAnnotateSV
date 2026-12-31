@@ -1,8 +1,5 @@
 # Review policy
 
-Applies to every pull request. Rules live in `AGENTS.md` and `.agents/rules/`; the spec is
-`docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`.
-
 ## Round and labels
 
 The agent tells the reviewer the review round. From round 4 the reviewer reads only the diff since the previous round
@@ -19,13 +16,11 @@ defines the labels. A bent decision is reported at any round, with no label (Com
 - **Compliance:** the change matches the spec, the plan and `.agents/rules/`, including the output contract
   (`output-contract.md`) and the LFS rule (`data-and-lfs.md`). A change that bends an active entry of
   `.agents/decisions.md` is a finding: give it no label, and name the entry. A pull request that holds two changes,
-  or agent files with product code beyond the lines the change forces (`git-flow.md`, "One change per pull
-  request"), is a `rule` finding.
+  or agent files with product code beyond the lines the change forces (DEC-047), is a `rule` finding.
 
 ## Important means
 
 - anything that changes annotation output without a defect ID or a DEC ID;
-- a golden change whose commit lacks `golden_diff.py` output;
 - an identifier or token leak;
 - a broken data or LFS rule;
 - a new duplicated logic block, logging configured at import, or a comment or log message that contradicts the code.

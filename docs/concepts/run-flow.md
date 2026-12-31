@@ -157,10 +157,9 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
   the other. The distance, `131bp`, is the same.
 - The `fusion` text is the same in both runs.
 
-## For agents
+## In the code
 
-The rule file [`architecture.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md)
-states this flow for agents. The steps in the API reference: [`main`][iAnnotateSV.main],
+The steps in the API reference: [`main`][iAnnotateSV.main],
 [`read_manifest`][Profile.read_manifest], [`resolve`][ReferenceSet.resolve], [`fit_check`][ReferenceSet.fit_check],
 [`processSV`][iAnnotateSV.processSV], [`AnnotateEachBreakpoint`][AnnotateEachBreakpoint.AnnotateEachBreakpoint],
 [`FindATranscript`][FindTranscript.FindATranscript], [`FindAllTranscripts`][FindTranscript.FindAllTranscripts],

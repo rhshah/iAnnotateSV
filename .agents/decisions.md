@@ -1,17 +1,8 @@
 # Decisions
 
-Every project decision, one entry each, oldest first. An entry's ID is `DEC-` plus three digits, numbered in order and
-never reused. `python3 scripts/decisions.py applies PATH...` prints the full text of every active entry that governs
-the paths, and `python3 scripts/decisions.py check` checks this file and the waiting list, `.agents/waiting.md`. The
-commit trailers, the correction labels and the review rounds are in `.agents/rules/corrections.md`.
+What does not belong here: operator HPC values (accounts, folders and hosts stay in the operator's local
+settings), patient identifiers, secrets.
 
-What belongs here: a decision a future agent could otherwise undo, such as a rejected option, a default the owner
-confirmed, a raised test-budget cap, or a ruling that outlives its pull request. What does not: how the code works (the
-rule files say that), anything a test proves, operator HPC values (accounts, folders and hosts stay in the operator's
-local settings), patient identifiers, secrets.
-
-This record replaced the 17 files of `.agents/memory/decisions/` and that folder's README on 2026-12-29. Each migrated
-entry's Source names its file; the full text stays readable with `git show bf8628c:.agents/memory/decisions/<file>`.
 In the entries, "the findings spec" is `docs/superpowers/specs/2026-12-03-sv-annotation-findings-and-strategy.md`,
 "the roadmap" is `docs/superpowers/plans/2026-12-19-iannotatesv-roadmap-library-annotations-api.md`, "the
 reference-sets spec" is `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md`, and "the design" is
@@ -31,22 +22,6 @@ with two spaces continues the field above it.
 - **Decision**, **Why** and **Source** are required; **Not taken** is required when an option was rejected. Source
   names the owner's message (quoted) or the ruling's plan and reason. An entry holds one decision.
 
-Adding, updating and settling:
-
-- A decision is added as a new entry with the next ID, in the same commit as the change it decides.
-- An active entry's Decision is never rewritten. A change to it is a new entry with `Replaces:`, and the old entry's
-  Status becomes `replaced by DEC-nnn` in the same commit. Only a typo, a broken link, or a Governs glob that follows a
-  file that moved or was deleted is fixed in place; narrowing what a decision governs takes a new entry. An entry not
-  yet on `develop` may still be edited in its own pull request.
-- Entries are never deleted.
-- A conflict between two decisions goes to the owner, with both entries quoted and what each would do to the change
-  at hand. The work that depends on it waits, other work goes on, and the answer becomes a new entry that replaces the
-  losing one, or both. The agent never picks a winner.
-- A rule file, spec, plan or doc that disagrees with an active entry is stale: the entry holds, and the other text is
-  fixed in the same change, citing the ID. If that text is a dated owner decision newer than the entry, the two are a
-  conflict between decisions, as above.
-- Raising a test-budget cap takes a new entry.
-
 Before a change (the task-start step), before any design, plan or edit:
 
 1. Name the files the change will touch and run `python3 scripts/decisions.py applies PATH...`.
@@ -57,9 +32,6 @@ Before a change (the task-start step), before any design, plan or edit:
 3. Write the list down. A design and a plan each have a "Decisions that apply" section (ID, title, stance, one line
    on why). A change with no design names them in its first message to the owner, and only when an entry would
    change. The pull request body lists every applicable ID with its stance.
-
-After the change, a commit that touches a governed path names the entries it was checked against in its
-`Decisions:` trailer; the commit hook and CI check it (`.agents/rules/corrections.md`).
 
 ## DEC-001 Do not merge `feature/index_fix_py3`
 
@@ -674,9 +646,9 @@ After the change, a commit that touches a governed path names the entries it was
 
 ## DEC-041 A changed golden row names its defect ID or a DEC ID
 
-- **Status:** active
+- **Status:** replaced by DEC-048
 - **Date:** 2026-12-29 (owner)
-- **Governs:** `tests/fixtures/golden/**`, `AGENTS.md`, `.agents/rules/validation-gates.md`, `REVIEW.md`,
+- **Governs:** `tests/fixtures/golden/**`, `AGENTS.md`, `REVIEW.md`,
   `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
 - **Decision:** A commit that changes a golden names, for every changed row, its defect ID (the findings spec's
   section 2) or the DEC ID of the decision it follows. A changed row with neither is a bug: the code is fixed, not the
@@ -826,3 +798,28 @@ After the change, a commit that touches a governed path names the entries it was
   #85, #98 and #99 had 25 to 38 commits and 30 to 64 files each, and #98 needed four review rounds.
 - **Not taken:** a line or file limit; pull requests stacked on other work branches; splitting #99 after the fact.
 - **Source:** the owner's three messages of 2026-12-31 quoted above.
+
+## DEC-048 A changed golden row names its ID, and decisions.py checks it
+
+- **Status:** active
+- **Replaces:** DEC-041
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `tests/fixtures/golden/**`, `scripts/decisions.py`, `scripts/golden_diff.py`
+- **Decision:** A commit that changes a golden names, for every changed row, its defect ID (the findings spec's
+  section 2) or the DEC ID of the decision it follows, beside the row's SV key (`chr1:pos1>chr2:pos2`): on the same
+  line of the message, or on a line whose indented lines list the rows (an ID line above the pasted `golden_diff.py`
+  output). A changed row with neither is a bug: the code is fixed, not the golden. `scripts/decisions.py` checks it
+  in the commit-msg hook and in CI's `range` step, reading the rows through `scripts/golden_diff.py`; an Amends
+  commit may name the rows of the commit it names. A golden added or deleted is not checked, nor are columns (the
+  output rule, DEC-008). With the check in place, the prose copies of the rule are cut, as the owner's prune rule
+  asks.
+- **Why:** The owner, 2026-12-31: "Where a script or CI check can enforce a rule, write the check, show that it fails
+  on the past mistake, then delete the prose. Start with: every changed golden row names its defect or decision ID."
+  The check fails cae2c31 (eight cells in two SVs of the auto goldens changed, and no defect or DEC ID anywhere in its
+  message) and passes a4977f2 (each changed row named D20). Of the 14 commits that changed a golden before this one,
+  it also fails six fixes that named their defect in the subject or once below the rows (c4701ad, 0515b40, 58d070a,
+  8cb5568, 998ab74, 40fb93b); those wordings would now need the ID beside the rows.
+- **Not taken:** an ID anywhere in the message (a stray row in a commit that fixes one defect passes); an ID anywhere
+  in the row's paragraph (one ID in a list covers every item of the list).
+- **Source:** the owner's prune rule, quoted above, and the owner's answer of 2026-12-31, "Per row", over "One ID
+  covers all"; DEC-041's decision, kept with its check.

@@ -9,11 +9,7 @@
     python3 scripts/decisions.py range BASE HEAD    CI: HEAD's record, its commits not on BASE or origin/develop, and
                                                     the decisions BASE gained since HEAD forked that govern their paths
 
-The record, `.agents/decisions.md`, holds one `## DEC-nnn Title` entry per project decision; its field lines say
-whether it is active, who decided and which paths it governs. The waiting list, `.agents/waiting.md`, holds one
-`## W-nnn Title` entry per finding that waits for a fix. A commit names the decisions its paths need in a
-`Decisions:` trailer. A `Review-round:` trailer needs a `Severity:`, and once one commit of a range carries a round,
-every later one carries one, no lower. Needs only the Python 3.9 standard library.
+Needs only the Python 3.9 standard library.
 """
 from __future__ import annotations
 
@@ -26,8 +22,10 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+import golden_diff
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORD = '.agents/decisions.md'
@@ -49,6 +47,8 @@ SEVERITIES = ('leak', 'user', 'rule', 'rare', 'request')
 ROUND = re.compile(r'[1-9][0-9]*')
 CAP = 4  # from this review round on, a rare finding is only parked
 DEPENDABOT = 'dependabot[bot]'  # its commits are not checked
+GOLDEN = re.compile(r'tests/fixtures/golden/[^/]+\.tsv')
+ROW_ID = re.compile(r'\b(?:D[0-9]+|DEC-[0-9]{3})\b')  # a defect ID (the findings spec, section 2) or a DEC ID
 
 
 @dataclass(frozen=True)
@@ -70,6 +70,7 @@ class Commit:
     record_after: str
     waiting_before: str
     waiting_after: str
+    goldens: tuple[tuple[str, str, str], ...] = ()  # each golden it changes: path, text before, text after
 
 
 def parse_entries(text: str, prefix: str) -> tuple[list[Entry], list[str]]:
@@ -227,14 +228,19 @@ def index_lines(record: str) -> list[str]:
                         for entry in entries if is_active(entry)]
 
 
-def parse_trailers(message: str) -> dict[str, list[str]]:
-    """The trailers of a commit message, by name, values in order. Lines starting with `#` and everything from the
-    scissors line on are left out. The trailers are the last paragraph, when it is not the first and every line in it
-    is `Key: value`. Decisions and Waiting values are split on commas."""
+def _message_lines(message: str) -> list[str]:
+    """The lines git keeps of a commit message: lines starting with `#` and everything from the scissors line on are
+    left out."""
     lines = message.splitlines()
     if SCISSORS in lines:
         lines = lines[:lines.index(SCISSORS)]
-    text = '\n'.join(line for line in lines if not line.startswith('#'))
+    return [line for line in lines if not line.startswith('#')]
+
+
+def parse_trailers(message: str) -> dict[str, list[str]]:
+    """The trailers of a commit message, by name, values in order. The trailers are the last paragraph, when it is
+    not the first and every line in it is `Key: value`. Decisions and Waiting values are split on commas."""
+    text = '\n'.join(_message_lines(message))
     paragraphs = re.split(r'\n\s*\n', text.strip())
     matches = [TRAILER.fullmatch(line) for line in paragraphs[-1].splitlines()]
     if len(paragraphs) < 2 or not all(matches):
@@ -285,6 +291,25 @@ def _named_decision_errors(commit: Commit, named: set[str]) -> list[str]:
     return errors
 
 
+def _golden_errors(commit: Commit) -> list[str]:
+    """The changed rows of a golden that this commit changes whose SV key the message does not give beside a defect
+    or DEC ID, on one line or on a line and the indented lines under it. A golden added or deleted is not checked."""
+    items: list[str] = []
+    for line in _message_lines(commit.message):
+        if not line.strip():
+            continue  # a blank line before the indented rows does not end the item
+        if line[:1].isspace() and items:
+            items[-1] += '\n' + line
+        else:
+            items.append(line)
+    named = '\n'.join(item for item in items if ROW_ID.search(item))
+    return [f'{path}: row {key} changed, and no line of the message names it with its defect ID (Dnn) or the DEC ID '
+            'of the decision it follows; a row with neither is a bug: fix the code, not the golden'
+            for path, before, after in commit.goldens if before and after
+            for key in golden_diff.changed_rows(before.splitlines(True), after.splitlines(True))
+            if not re.search(rf'(?<!\w){re.escape(key)}(?!\w)', named)]
+
+
 def commit_errors(commit: Commit, trailers: dict[str, list[str]] | None = None) -> list[str]:
     """What is wrong with one commit: the decisions it must name, its review trailers and its waiting entries.
     `trailers` defaults to the message's own; range_errors passes them merged with those of an Amends commit."""
@@ -295,7 +320,7 @@ def commit_errors(commit: Commit, trailers: dict[str, list[str]] | None = None) 
             return ['an Amends commit changes no files']
         trailers = {'Amends': trailers['Amends']}  # its other trailers are judged with the commit it names
     errors = [f'{name} appears {len(trailers[name])} times' for name in ONE_VALUE if len(trailers.get(name, [])) > 1]
-    errors += _named_decision_errors(commit, set(trailers.get('Decisions', [])))
+    errors += _named_decision_errors(commit, set(trailers.get('Decisions', []))) + _golden_errors(commit)
     number, severity = _round(trailers), _one(trailers, 'Severity')
     if 'Review-round' in trailers:
         if 'Severity' not in trailers:
@@ -321,24 +346,28 @@ def commit_errors(commit: Commit, trailers: dict[str, list[str]] | None = None) 
 
 def range_errors(commits: list[Commit]) -> list[str]:
     """What is wrong with the commits of a pull request, oldest first; Dependabot's are left out. A commit an Amends
-    commit names is judged with that commit's other trailers added: list values joined, one-value trailers
-    replaced."""
+    commit names is judged with that commit's other trailers added (list values joined, one-value trailers replaced)
+    and its message too, which may name golden rows."""
     commits = [commit for commit in commits if commit.author != DEPENDABOT]
     trailers = [parse_trailers(commit.message) for commit in commits]
+    notes: dict[str, str] = {}  # the messages of the Amends commits, by the sha they name
     errors = []
     for commit, own in zip(commits, trailers):
         value = _one(own, 'Amends')
         if value is None:
             continue
-        target = next((theirs for other, theirs in zip(commits, trailers) if other.sha.startswith(value)), None)
+        sha, target = next(((other.sha, theirs) for other, theirs in zip(commits, trailers)
+                            if other.sha.startswith(value)), ('', None))
         if len(value) < 7 or target is None:
             errors.append(f'{commit.sha[:7]}: Amends {value} names no commit of this range')
             continue
+        notes[sha] = notes.get(sha, '') + '\n' + commit.message
         for name, values in own.items():
             if name != 'Amends':
                 target[name] = values if name in ONE_VALUE else target.get(name, []) + values
     for commit, merged in zip(commits, trailers):
-        errors += [f'{commit.sha[:7]}: {error}' for error in commit_errors(commit, merged)]
+        judged = replace(commit, message=commit.message + notes.get(commit.sha, ''))
+        errors += [f'{commit.sha[:7]}: {error}' for error in commit_errors(judged, merged)]
     last = None  # the latest readable Review-round
     for commit, merged in zip(commits, trailers):
         if 'Amends' in merged:
@@ -370,10 +399,12 @@ def _git_file(revision: str, name: str) -> str:
 
 
 def _git_commit(sha: str, author: str, message: str, paths: list[str], before: str, after: str) -> Commit:
-    """A Commit whose record and waiting list are read at the revisions `before` and `after` ('' is the index)."""
+    """A Commit whose record, waiting list and goldens are read at the revisions `before` and `after` ('' is the
+    index)."""
+    goldens = tuple((path, _git_file(before, path), _git_file(after, path)) for path in paths if GOLDEN.fullmatch(path))
     return Commit(sha=sha, author=author, message=message, paths=tuple(paths),
                   record_before=_git_file(before, RECORD), record_after=_git_file(after, RECORD),
-                  waiting_before=_git_file(before, WAITING), waiting_after=_git_file(after, WAITING))
+                  waiting_before=_git_file(before, WAITING), waiting_after=_git_file(after, WAITING), goldens=goldens)
 
 
 def _file_text(name: str) -> str:

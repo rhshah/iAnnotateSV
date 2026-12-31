@@ -98,7 +98,8 @@ The format, as `helper.ReadTranscriptFile` reads it, in the first lines of `cano
 - A gene listed twice keeps its first row, and the run logs one warning that names every such gene. The transcript
   pick and the kinase-domain step read the list the same way. Before 1.8.0, the pick kept the last row, and a padded
   cell never matched (D22).
-- A list with the column `Reported_Transcript`, as the MSK list has, gives the run only the column `Transcripts`.
+- A list whose first line has a column named `Reported_Transcript`, as the MSK list has, gives the run only its
+  second column, whatever its name (`Transcripts` in the MSK list). So the transcript goes in the second column.
 - The first line is read as a line of the list too. Its header must not have a column named `id`, or the file is
   read as a breakpoint transcript file.
 - A gene with more than one transcript on its line gets the covering transcript with the lowest zone code, as an

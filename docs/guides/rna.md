@@ -91,8 +91,9 @@ another transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, 
 
 - The MSK columns need no `-c` in an RNA run.
 - With the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, given with `-c` or read by
-  `--profile msk-legacy`, each breakpoint falls back to its transcript with the lowest zone, and the run logs one
-  warning for each. The list names RefSeq transcripts, which the Ensembl table lacks. The fit check counts them too:
+  `--profile msk-legacy`, a breakpoint in a gene the list names falls back to the transcript with the lowest zone, and
+  the run logs one warning for each such breakpoint (a breakpoint in no listed gene takes that transcript without
+  one). The list names RefSeq transcripts, which the Ensembl table lacks. The fit check counts them too:
   at INFO level with the list and the table from the package, and as a warning when the list or the table is your own
   ([The fit check](../reference/reference-sets.md#the-fit-check)).
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one

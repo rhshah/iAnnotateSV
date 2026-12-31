@@ -697,8 +697,9 @@ Two of the four manifests, as they would read:
   puts every tracked file under `iAnnotateSV/` in the wheel. An `include` entry without a format applies to the sdist
   only (Poetry's docs, checked), so `iAnnotateSV/data/reference_sets/**` joins `profiles/**` in `include` and the sdist
   matches the wheel. The `Dockerfile` installs the wheel, so the image carries the same files. As built in 1.8.0:
-  `reference_sets/**` is not added to `include`, since `packages` already ships the manifests in the sdist and the wheel,
-  which `scripts/check_data.py dist` proves.
+  `reference_sets/**` is not added to `include`, since `packages` already ships the manifests in the sdist and the wheel
+  (it ships `canonicalInfo/`, which `include` does not name, in both). `scripts/check_data.py dist` checks the
+  manifests an archive holds but does not require any, so it cannot show one missing.
 - R60. `scripts/check_data.py` `tree` and `dist` check every manifest: each named file exists and its sha256 equals the
   manifest's.
 - R61. Licences go into `iAnnotateSV/data/README.md` before the data lands (`data-and-lfs.md` rule 7), each checked

@@ -99,7 +99,8 @@ file from the profile or the set, or the line of the flag that replaced it.
 `FIELD` is `table`, `transcript_list`, `kinase_fallback_list`, `cosmic_census`, `cosmic_fusion_counts` or
 `wording.NAME`. The run reads, and logs:
 
-- the set's table, unless `-rf` gives one;
+- the set's table, unless `-rf` gives one. With the MSK wording and an `-rf` table that lacks one of the kinase
+  transcripts (an Ensembl table), the kinase-domain step reads the set's table too, with no line in this log;
 - the profile's transcript list, unless `-c` or `-a` is given;
 - the kinase fallback list, when the run has a transcript list;
 - the COSMIC files, unless `--no-external` is given or `-cc` and `-cct` replace them;

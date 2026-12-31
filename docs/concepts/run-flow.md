@@ -61,8 +61,9 @@ before the appended ones and writes the three `PREFIX_Annotated` files, unless t
 5. A build other than `hg18`, `hg19` or `hg38` stops the run, with exit status 1.
 6. It resolves the files that come from the profile: the transcript table, the transcript list, the kinase fallback
    list and the COSMIC files. A flag wins, else the profile or its reference set
-   ([Override the profile](../guides/profiles.md#override-the-profile)). The log names the profile, the set and each
-   file, with its sha256 ([The run-start log](../reference/reference-sets.md#the-run-start-log)). A profile with the
+   ([Override the profile](../guides/profiles.md#override-the-profile)). The log names the profile, the set, each
+   file it reads from them with its sha256, and each flag's file without one
+   ([The run-start log](../reference/reference-sets.md#the-run-start-log)). A profile with the
    MSK wording and no list logs one warning
    ([The warning about auto mode](../guides/profiles.md#the-warning-about-auto-mode)).
 7. It fills each repeat, DGV and UniProt path that is not given with the package file of the build that `-r` names.

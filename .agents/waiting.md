@@ -22,15 +22,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** 1.6.0 help-text review (roadmap L1)
 - **Date:** 2026-12-29
 
-## W-002 A bad `-r` stops the run only with `-v`
-
-- **Label:** rare
-- **What happens:** a `-r` other than hg18, hg19 or hg38 logs a critical message and exits only when `-v` is given;
-  without `-v` the run goes on and fails later, with an error that does not name `-r`.
-- **Where:** `iAnnotateSV/iAnnotateSV.py`
-- **Found:** 1.6.0 help-text review (roadmap L1)
-- **Date:** 2026-12-29
-
 ## W-003 The repeat and DGV file help says "Bed File", but the files are TSV
 
 - **Label:** rare
@@ -92,15 +83,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** 1.7.0 review (#94)
 - **Date:** 2026-12-29
 
-## W-010 `chosenTranscript` filters the canonical lists for every breakpoint
-
-- **Label:** rare
-- **What happens:** `chosenTranscript` filters the canonical lists for every breakpoint, about 1 ms per cv6 SV; a
-  dictionary built once would do.
-- **Where:** `iAnnotateSV/AnnotationForKinaseDomain.py`
-- **Found:** 1.6.1 review (#85)
-- **Date:** 2026-12-29
-
 ## W-011 The `-rf` range check uses the derived gene bounds
 
 - **Label:** rare
@@ -139,8 +121,8 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 ## W-015 The goldens leave out several options and outputs
 
 - **Label:** rare
-- **What happens:** the goldens never run live OncoKB, `--profile none`, `--rna`, a breakpoint `-c` file or hg38;
-  the JSON and XLSX outputs have no golden.
+- **What happens:** the goldens never run live OncoKB, `--rna`, a breakpoint `-c` file or hg38; the JSON and XLSX
+  outputs have no golden. (`--profile none` has one since 1.8.0: `hg19_legacy` runs `--profile legacy`, its alias.)
 - **Where:** `tests/test_golden.py`
 - **Found:** 1.7.0 design
 - **Date:** 2026-12-29
@@ -502,3 +484,76 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `tests/test_decisions.py`
 - **Found:** decision-record branch, review round 4
 - **Date:** 2026-12-30
+
+## W-055 The run-start log says breakpoint mode reads the kinase fallback list
+
+- **Label:** rare
+- **What happens:** with a transcript list, `ReferenceSet.resolve` logs the provenance line for the set's
+  `kinase_fallback_list`, but a `-c` breakpoint file (transcripts by SV id) puts the kinase step in breakpoint mode,
+  which reads neither gene list, so the log names a file the run never reads. The output is right.
+- **Where:** `iAnnotateSV/ReferenceSet.py`
+- **Found:** 1.8.0 final review (minor 4)
+- **Date:** 2026-12-31
+
+## W-056 `check_data.py dist` holds each archive's package data in memory
+
+- **Label:** rare
+- **What happens:** `dist` reads every member under `iAnnotateSV/data/` of one archive into a dict before it checks
+  the manifests, so a check holds that archive's whole unpacked package data in memory (the hg19 table included). It
+  runs on a release machine, never in a user's run.
+- **Where:** `scripts/check_data.py`
+- **Found:** 1.8.0 final review (minor 8)
+- **Date:** 2026-12-31
+
+## W-057 A flag that names a package file skips the manifest compare
+
+- **Label:** rare
+- **What happens:** `ReferenceSet.resolve` compares a package file's sha256 with its manifest (R19) only when the run
+  reads the file from the profile or the set. A flag's file is logged without a sha256 and never compared, so `-rf`,
+  `-cc` or `-cct` that names the package's own file gets no warning when that file differs from its manifest. The
+  run reads the same bytes either way.
+- **Where:** `iAnnotateSV/ReferenceSet.py`
+- **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
+- **Date:** 2026-12-31
+
+## W-058 A breakpoint `-c` run stops when the kinase fallback list is missing
+
+- **Label:** rare
+- **What happens:** with a transcript list, `ReferenceSet.resolve` reads the set's `kinase_fallback_list` through
+  `helper.ManifestFile`, which stops the run when the file does not exist. A `-c` breakpoint file puts the kinase step
+  in breakpoint mode, which reads neither gene list, so that run stops for a file it never reads; 1.7.0 did not open
+  it. Only a broken install lacks the file, which ships in the package and is not in LFS. W-055 has the same cause.
+- **Where:** `iAnnotateSV/ReferenceSet.py`
+- **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
+- **Date:** 2026-12-31
+
+## W-059 `check_data.py` skips a named file that has no checksum entry
+
+- **Label:** rare
+- **What happens:** `check_manifests` finds a set's build files and a profile's wording files through their `sha256`
+  keys, so a file field with no `sha256` entry is never checked (R60 asks for every named file) and the check reports
+  0 problems. The run stops on such a manifest (`helper.CheckFileKeys`), and the tests resolve every shipped profile,
+  so a shipped manifest with that gap fails the test suite.
+- **Where:** `scripts/check_data.py`
+- **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
+- **Date:** 2026-12-31
+
+## W-060 A set manifest whose `builds` is not an object raises a Python error
+
+- **Label:** rare
+- **What happens:** `ReferenceSet.read_set` calls `.items()` on `builds` before it checks that `builds` is an object,
+  so `"builds": null` raises an `AttributeError` that names neither the manifest nor `builds` (R21 asks for a message
+  that names the manifest).
+- **Where:** `iAnnotateSV/ReferenceSet.py`
+- **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
+- **Date:** 2026-12-31
+
+## W-061 A manifest path that is not a string raises a Python error
+
+- **Label:** rare
+- **What happens:** `helper.ManifestFile` passes a manifest's path value to `DataPath` unchecked, so `null` (for
+  example `wording.hotspots`, or a set's file field) raises a `TypeError` from `os.path.join` that names neither the
+  manifest nor the field (R21 asks for a message that names the manifest).
+- **Where:** `iAnnotateSV/helper.py`
+- **Found:** 1.8.0 pull request, CodeRabbit's review (round 2)
+- **Date:** 2026-12-31

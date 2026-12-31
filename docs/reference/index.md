@@ -37,6 +37,14 @@ terms.
 
     [:lucide-arrow-right: Data files](data.md)
 
+-   :lucide-folder-tree:{ .lg .middle } __Reference sets__
+
+    ---
+
+    The set `refseq-2015`, the manifests, the run-start log and the fit check.
+
+    [:lucide-arrow-right: Reference sets](reference-sets.md)
+
 -   :lucide-braces:{ .lg .middle } __Python API__
 
     ---

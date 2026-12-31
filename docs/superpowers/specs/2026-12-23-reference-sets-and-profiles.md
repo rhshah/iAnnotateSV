@@ -223,8 +223,9 @@ of 40; 32 duplicated source lines of 32 (at the cap).
 - R2. The wording's four columns follow the fact columns, in `msk` and `msk-legacy` only (P4); only the new end columns
   of `default` and `msk` (R66, R78) come after them. So there are three column sets: 22, 24 and 28 functional columns
   before the end columns. R78's two (P22) make four sets: `default` 26, `msk` 30; with R66's two as well, 28 and 32.
-- R3. Flags change the layout as they do today: `-c` gives any profile a list and the kinase columns; `-a` (R16,
-  **Proposed**) takes the profile's list away and the kinase columns with it.
+- R3. Flags change the layout as they do today: `-c` gives any profile a list and the kinase columns; `-a` (R16)
+  takes the profile's list away and the kinase columns with it. `-a`: **Accepted** (the owner's go on the 1.8.0 plan,
+  relayed 2026-12-30: "Yes start").
 
 ## 7. Reference sets
 
@@ -232,6 +233,7 @@ of 40; 32 duplicated source lines of 32 (at the cap).
 iAnnotateSV/data/
   reference_sets/
     refseq-2015/set.json          points at references/hg18|hg19|hg38.sv.table.txt, which stay where they are
+                                  (in 1.8.0 and 1.9.0; they move in 2.0.0, see R7)
     refseq-YYYY-MM/               a new set (the first one gets its month when it is built)
       set.json
       hg19.sv.table.txt.gz        LFS
@@ -257,12 +259,33 @@ iAnnotateSV/data/
   list (for a new set, the default list itself: MANE Select covers the kinase genes the UniProt step needs); and the
   two COSMIC files with names translated to the set's (R35). **Proposed** for COSMIC: without it, renamed genes lose
   their COSMIC cells (section 5). The values are not changed.
-- R7. **Proposed.** `refseq-2015` is a manifest only. It points at `references/hg18.sv.table.txt`,
-  `references/hg19.sv.table.txt` and `references/hg38.sv.table.txt` where they are, names
-  `canonicalInfo/canonical_transcripts.txt` as the kinase fallback list and today's `cosmic/` files, and has no default
-  list. Their bytes and paths do not change (P1), so the paths that users pass to `-rf`, the LFS line of the hg19 table
-  and the plain-git exception of the hg18 and hg38 tables (`data-and-lfs.md` rule 2) all stay. Moving them would need an
-  entry in `.agents/decisions.md` and would break those paths.
+- R7. **Holds until 2.0.0; the owner changed it for 2.0.0** (below). `refseq-2015` is a manifest only. It points at
+  `references/hg18.sv.table.txt`, `references/hg19.sv.table.txt` and `references/hg38.sv.table.txt` where they are,
+  names `canonicalInfo/canonical_transcripts.txt` as the kinase fallback list and today's `cosmic/` files, and has no
+  default list. Their bytes and paths do not change (P1), so the paths that users pass to `-rf`, the LFS line of the
+  hg19 table and the plain-git exception of the hg18 and hg38 tables (`data-and-lfs.md` rule 2) all stay. Moving them
+  would need an entry in `.agents/decisions.md` and would break those paths.
+
+  **Decision: the 2015 tables move into `reference_sets/refseq-2015/` in 2.0.0** (owner, 2026-12-29: "B"; owner,
+  2026-12-30: "A"). "B" chose to move the tables into `reference_sets/refseq-2015/`. "A" chose when: the move waits for
+  2.0.0 and its other breaking changes. So 1.8.0's `refseq-2015/set.json` points at today's paths, which is R7 as
+  written above, and the move changes R7 at 2.0.0. Why 2.0.0: the move breaks documented `-rf` paths, and no bridge
+  keeps every reader of the old path working. The move must carry all of the following:
+  - `.gitattributes` line 1 (the hg19 LFS path), in the same commit as the move;
+  - `data-and-lfs.md` rule 2, the hg18/hg38 plain-git exception named by path;
+  - a two-path exception in `.githooks/pre-commit`, which blocks any staged non-LFS file of 1 MB or more, or else
+    hg18 and hg38 moved into LFS;
+  - `scripts/data_from_image.sh`, which needs an old-path fallback until an image of 1.8.0 or later is pinned;
+  - the defaults in `iAnnotateSV.py` and `MskReport.py`, through `set.json`;
+  - the slices layout (`scripts/make_test_slices.py`);
+  - `test_index.py`, `test_data_path.py`, `test_check_data.py`, `test_hg38_facts.py`;
+  - `kinase_to_cds.py`, `make_benchmark_svs.py`;
+  - the `explain-sv` and `qa-check` skills, and `AGENTS.md`'s `git lfs pull` include list;
+  - eight docs pages (`development/docs.md`, `first-run.md`, `install.md`, `builds.md`, `dna.md`,
+    `msk-profile.md`, `cli.md`, and `reference/reference-sets.md`, new in 1.8.0);
+  - a CHANGES line for users who pass the old path to `-rf`.
+
+  Under DEC-033 this decision stays in this spec; its entry in `.agents/decisions.md` comes when the spec is deleted.
 - R8. The per-build shared files (repeat, DGV, UniProt, cytoband) stay where they are and outside sets; their flags
   and default paths do not change.
 - R9. `MskReport._shipped_table` reads the table of the profile's set for the build, not the fixed path
@@ -336,15 +359,16 @@ Two of the four manifests, as they would read:
 | Input | From, first that applies |
 |---|---|
 | table | `-rf`; else the set's table for `-r`. A set without that build stops the run (R21). |
-| transcript list | `-c` (a gene list or a breakpoint file); else none when `-a` is given (**Proposed**, below); else the profile's list for the build; else none |
+| transcript list | `-c` (a gene list or a breakpoint file); else none when `-a` is given (**Accepted**, below); else the profile's list for the build; else none |
 | kinase fallback list | the set's, for the build (there is no flag; `-rf` does not change it) |
 | wording files | the profile's (no flags) |
 | COSMIC files | `-cc`, `-cct`; else the set's |
 | repeat, DGV, UniProt, cytoband | the flags; else today's per-build defaults |
 
-  `-a/--autoSelect` (**Proposed**): drops the profile's list, so the D16 pick applies. `-c` wins over `-a`, as today,
-  and one warning says that `-a` was ignored. The flag exists and does nothing today (section 4), so no command that
-  works today changes meaning. Two reasons:
+  `-a/--autoSelect`, **Accepted** (the owner's go on the 1.8.0 plan, relayed 2026-12-30: "Yes start"): drops the
+  profile's list, so the D16 pick applies. `-c` wins over `-a`, as today, and one warning says that `-a` was ignored.
+  With no list to drop (`msk`, `legacy`), `-a` does nothing. Built in 1.8.0 (`ReferenceSet.resolve`). The flag exists
+  and does nothing today (section 4), so no command that works today changes meaning. Two reasons:
 
   1. It keeps 1.6.0's default run (the wording on an auto pick) reachable as `--profile msk-legacy -a`, so the
      `hg19_auto` golden keeps its bytes (R38) until 2.0.0's separators change its annotated file (R80).
@@ -365,6 +389,14 @@ Two of the four manifests, as they would read:
   - for a breakpoint file, its transcripts that are not in the table.
 
   A run that fits writes no warning. A misfit never stops the run.
+
+  **Decision: the fit check's scope; it changes R17** (owner, 2026-12-29: "B"). Warnings go only to what the user
+  supplied: their own `-c` list, or their `-rf` table. When a run uses only shipped files, the known misfits are logged
+  once, as counts at INFO, with the names at DEBUG. Default runs warn no more than they did in 1.6.0. As built in
+  1.8.0 (`ReferenceSet.fit_check`): with `-rf` every kind warns; with `-c` the transcript list and the breakpoint file
+  warn; a `-c` or `-rf` path inside the package data counts as shipped, not as supplied (owner, 2026-12-31: "Shipped
+  lists: INFO"); the kinase table's transcripts are always INFO, since `MskReport` places a domain that the table lacks
+  on the set's table (R9). The version line above waits for versioned tables (step 4).
 - R18. Provenance: at run start the log gets one INFO line each for: the profile and its manifest path; the set's name
   and each source pin of the run's build; every file the run reads from the profile or the set (table, lists, wording
   files, COSMIC files) with its path and the sha256 of its bytes; and each flag that replaced a profile value.
@@ -597,7 +629,7 @@ Two of the four manifests, as they would read:
 - R50. hg18 runs pass `--profile legacy` (R23).
 - R51. RNA runs (`-rf references/ensembl_hg38.sv.table.txt.gz --rna`) pass `--profile legacy`, or
   `--profile msk-legacy -a` for 1.6.0's wording (R16). `docs/guides/rna.md` says so; the fit check warns about any other
-  choice.
+  choice when the list or table is the user's own (a package file logs at INFO).
 - R52. The versions (P10, P11). **Proposed:** the work reaches 2.0.0 in these releases, numbered in the order they are
   cut. If a step slips, the next release takes the next number; none is skipped.
 
@@ -645,7 +677,8 @@ Two of the four manifests, as they would read:
 - R55. LFS: the two new tables (1 MB or more) get their own path lines in `.gitattributes`, for example
   `iAnnotateSV/data/reference_sets/refseq-YYYY-MM/hg19.sv.table.txt.gz`, and `data-and-lfs.md` rule 2 lists them. The
   lists (about 0.5 MB each), the manifests and the translated COSMIC files stay plain git. The 2015 tables neither move
-  nor change (R7), so their LFS line and the plain-git exception stay as they are.
+  nor change (R7), so their LFS line and the plain-git exception stay as they are (in 1.8.0 and 1.9.0; they move in
+  2.0.0, see R7).
 - R56. The source files (UCSC tables, the MANE summary, any Ensembl or GENCODE file, the importer file as
   downloaded) are never committed. Only the builder's outputs and the profiles' own files are.
 - R57. Size: every file in `dist/` is at most 90,000,000 bytes. Today's estimated 86.5 MB plus the new tables (an
@@ -663,7 +696,10 @@ Two of the four manifests, as they would read:
 - R59. The wheel and the image ship the data, as decided on 2026-12-19. Poetry's `packages = [{include = "iAnnotateSV"}]`
   puts every tracked file under `iAnnotateSV/` in the wheel. An `include` entry without a format applies to the sdist
   only (Poetry's docs, checked), so `iAnnotateSV/data/reference_sets/**` joins `profiles/**` in `include` and the sdist
-  matches the wheel. The `Dockerfile` installs the wheel, so the image carries the same files.
+  matches the wheel. The `Dockerfile` installs the wheel, so the image carries the same files. As built in 1.8.0:
+  `reference_sets/**` is not added to `include`, since `packages` already ships the manifests in the sdist and the wheel
+  (it ships `canonicalInfo/`, which `include` does not name, in both). `scripts/check_data.py dist` checks the
+  manifests an archive holds but does not require any, so it cannot show one missing.
 - R60. `scripts/check_data.py` `tree` and `dist` check every manifest: each named file exists and its sha256 equals the
   manifest's.
 - R61. Licences go into `iAnnotateSV/data/README.md` before the data lands (`data-and-lfs.md` rule 7), each checked
@@ -956,15 +992,18 @@ Requirements for `msk`, all from the integration session's proposals:
   today's matching by gene name, and the fit check names its renamed genes (R17). Resolving every list this way at run
   time would also work, but it could change `msk-legacy`'s keys, so it is left out to keep P1 certain. On hg19 `msk` the
   table's `name2` already carries the importer's symbols (R74), so `Gene` is the same either way.
-- R69. **Proposed.** Additional transcripts and repeated genes. The column's additional transcripts
+- R69. Additional transcripts and repeated genes. The additional transcripts are **Proposed**; they come with the
+  list's conversion (step 6). The column's additional transcripts
   (`mskcc_canonical_transcript_additional`, with its version; today only CDKN2A's p16INK4A, ENST00000304494.10, or
   ENST00000304494.5 on GRCh37) are mapped as R72 maps a pick (taken as they are on hg19, R74) and kept in
-  `Additional_Transcripts`, which `ReadTranscriptFile` does not read; the wording may name them. For any `-c` list, the
-  loader trims each cell and keeps the first row of a repeated gene instead of the last, with one warning naming the
+  `Additional_Transcripts`, which `ReadTranscriptFile` does not read; the wording may name them. The loader is
+  **Accepted** (the owner's go on the 1.8.0 plan, relayed 2026-12-30: "Yes start"). For any `-c` list, the loader
+  trims each cell and keeps the first row of a repeated gene instead of the last, with one warning naming the
   repeated genes. No shipped list repeats a gene or has padded cells, so no golden changes. It is a defect fix for
   users' own lists (today a repeated gene silently keeps its last row, and a padded cell never matches; the transcripts
   repo's lists show both), so its `CHANGES.md` line names a defect ID (P11). It ships with the plumbing (section 18,
-  step 2).
+  step 2). One loader serves the transcript pick and the kinase step: before 1.8.0 the kinase step read the list again,
+  keeping a repeated gene's first row with no trim, so the two could disagree. The defect is D22, fixed in 1.8.0.
 - R70. **Proposed.** The wording's transcripts come from the profile. The transcripts that `MskReport`'s rules name (ERG
   `NM_004449`, EGFR `NM_005228`, CDKN2A `NM_058195` and `NM_000077`) move into the profile's wording entry
   (`special_transcripts`, R13). `msk-legacy` carries today's values, so its output stays as it is (P1); `msk` carries
@@ -1182,8 +1221,8 @@ reach (R17).
 |---|---|---|
 | R5 | sets named `<source>-<YYYY-MM>` | one release cannot name both builds |
 | R6, R35 | COSMIC files translated to each set's gene names | otherwise renamed genes lose their COSMIC cells (section 5) |
-| R7 | `refseq-2015` points at the tables where they are | keeps `-rf` paths, LFS lines and the plain-git exception |
-| R16 | `-a` drops the profile's list | keeps `hg19_auto` and 1.6.0's RNA wording reachable; the flag does nothing today |
+| R7 | `refseq-2015` points at the tables where they are; until 2.0.0, which moves them (owner, 2026-12-29 and 2026-12-30; R7) | keeps `-rf` paths, LFS lines and the plain-git exception |
+| R16 | `-a` drops the profile's list (**Accepted**, 2026-12-30) | keeps `hg19_auto` and 1.6.0's RNA wording reachable; the flag does nothing today |
 | R24 | the builder downloads (`fetch`, with the owner's OK) and builds (`build`, offline) in two steps | the Table Browser route as a script; UCSC replaces tables in place, so each download is pinned |
 | R26 | chr1-22, X, Y only; "reviewed" read as `NM_`/`NR_` | the other contigs are never annotated |
 | R28 | rows sorted by position | table order decides ties and the gene rule |
@@ -1196,7 +1235,7 @@ reach (R17).
 | R66 | `mane_pair1`, `mane_pair2` at the end of `default` and `msk` | mixed IDs under `msk`; Genome Nexus works in Ensembl IDs |
 | R67 | the builder converts the importer's column, by column name, to today's four columns plus `Additional_Transcripts`; panel names meet the file through `previous_symbols` | the file passed with `-c` as it is never gives the column's pick; 30 panel names are 2015's |
 | R68 | each converted row's gene is the table's `name2` for its accession, not the list's symbol | 30 renamed genes on the 2015 tables, STK19 and WHR1 on the new hg19 table; no HGNC table needed |
-| R69 | additional transcripts from the column's additional field; for `-c` lists the loader trims cells and keeps a repeated gene's first row, as a listed defect fix | CDKN2A's p16INK4A; users' lists repeat genes and pad cells, as the transcripts repo's lists do |
+| R69 | additional transcripts from the column's additional field; for `-c` lists the loader trims cells and keeps a repeated gene's first row, as a listed defect fix (the loader **Accepted**, 2026-12-30; D22) | CDKN2A's p16INK4A; users' lists repeat genes and pad cells, as the transcripts repo's lists do |
 | R70 | the transcripts the MSK rules test for come from the profile and are checked against its list | under the importer's column ERG's pick is NM_182918, so today's ERG rule would never fire |
 | R71 | `msk`'s list is the importer's `mskcc_canonical_transcript` for every gene; empty rows and unplaced picks get `FindCT`'s fallback | the transcripts Genome Nexus serves (P12, P13) |
 | R72 | MANE picks by their `NM_` pair; other picks by an R63 twin on exons from the importer's Ensembl release, else left out (`FindCT`'s fallback) and counted; no GENCODE rows for fallback genes | the set is RefSeq; one row per transcript; zones depend on UTRs; 31 of 120 protein-coding fallback genes have a full twin; hg38 only (P19) |

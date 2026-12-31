@@ -32,4 +32,4 @@ def test_kinase_rows_by_chromosome(tmp_path):
                 UP.replace({"chromStart": {8000: 9600}})):
         bad.to_csv(path, sep="\t", index=False)
         with pytest.raises(SystemExit, match=re.escape(str(path))):
-            kda.run(pd.DataFrame(columns=range(12)), "", "", "", str(path), False)
+            kda.run(pd.DataFrame(columns=range(12)), "", {}, {}, str(path), False)

@@ -141,31 +141,31 @@ def _name(event):
     return hp.SvName(event.bkp1.chrom, event.bkp1.pos, event.bkp2.chrom, event.bkp2.pos)
 
 
-def place_kinase_domains(ref, profile, build=None):
+def place_kinase_domains(ref, profile, set_table=None):
     """The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases,
     each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference
     table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts
-    (an Ensembl table), the domains are also placed on `build`'s shipped RefSeq table (`references/<build>.sv.table.txt`
-    through `helper.DataPath`, read only then; `ref` wins where both place a gene): a genomic range depends only on the
-    build. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown,
-    and `report` leaves the profile columns empty for an SV that needs it. A shipped table that is missing or a Git LFS
-    pointer (a clone without LFS) is skipped with one warning, never an error (`_shipped_table`). Called once per
-    run."""
+    (an Ensembl table), the domains are also placed on the set's table (R9): `set_table`, the reference set's table for
+    the build relative to the data folder, read through `helper.DataPath` only then; `ref` wins where both place a
+    gene. A genomic range depends only on the build, so either table places it. A gene placed on neither, or whose
+    transcript is shorter than the range, is left out: its domain is unknown, and `report` leaves the profile columns
+    empty for an SV that needs it. A set's table that is missing or a Git LFS pointer (a clone without LFS) is skipped
+    with one warning, never an error (`_shipped_table`). Called once per run."""
     kinase = profile.kinase_cds.assign(name=profile.kinase_cds["transcript"].map(hp.StripVersion))
     placed = _place_kinase_domains(ref, kinase)
     missing = set(kinase["name"]) - set(ref["#name"].map(hp.StripVersion))
-    shipped = _shipped_table(build) if build and missing else None
+    shipped = _shipped_table(set_table) if set_table and missing else None
     if shipped is not None:
         placed = {**_place_kinase_domains(shipped, kinase), **placed}
     return placed
 
 
-def _shipped_table(build):
-    """`build`'s shipped RefSeq table (`references/<build>.sv.table.txt` through `helper.DataPath`) passed through
+def _shipped_table(rel):
+    """The set's table at `rel` (relative to the data folder, through `helper.DataPath`) passed through
     `helper.ToOneBased`, or None with one warning naming the file when it is missing or a Git LFS pointer: the run goes
     on, and an SV that needs a domain only that table would place gets empty profile columns (`report`)."""
     try:
-        path = hp.DataPath("references/%s.sv.table.txt" % build)
+        path = hp.DataPath(rel)
     except RuntimeError as error:  # a Git LFS pointer; the message names the file and the git lfs pull that fetches it
         logger.warning("MskReport: kinase domains not placed from the build's RefSeq table: %s", error)
         return None

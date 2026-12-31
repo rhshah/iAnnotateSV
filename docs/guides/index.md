@@ -28,6 +28,15 @@ Each guide shows one kind of run, with the commands and what to check in the out
 
     [:lucide-arrow-right: Transcripts](transcripts.md)
 
+-   :lucide-sliders-horizontal:{ .lg .middle } __Profiles__
+
+    ---
+
+    `msk`, `msk-legacy` and `legacy`: the tables, transcript list and wording of a run, and the flags that
+    override them.
+
+    [:lucide-arrow-right: Profiles](profiles.md)
+
 -   :lucide-layers:{ .lg .middle } __External annotations__
 
     ---

@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "name": "refseq-2015",
+  "description": "RefSeq transcript tables of about 2015, without versions; the owner recalls UCSC's Table Browser as their source.",
+  "builds": {
+    "hg18": {
+      "table": "references/hg18.sv.table.txt",
+      "kinase_fallback_list": "canonicalInfo/canonical_transcripts.txt",
+      "cosmic_census": "cosmic/cancer_gene_census.tsv",
+      "cosmic_fusion_counts": "cosmic/cosmic_fusion_counts.tsv",
+      "sha256": {
+        "table": "dcafe884e31a4d850c4e3f91d6839a1871b2670ed0b2a3ec469ee9d932614855",
+        "kinase_fallback_list": "069bc07961c44b16275c540904efd66db3279b6c06e25672daf860debef6f694",
+        "cosmic_census": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365",
+        "cosmic_fusion_counts": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+      },
+      "sources": []
+    },
+    "hg19": {
+      "table": "references/hg19.sv.table.txt",
+      "kinase_fallback_list": "canonicalInfo/canonical_transcripts.txt",
+      "cosmic_census": "cosmic/cancer_gene_census.tsv",
+      "cosmic_fusion_counts": "cosmic/cosmic_fusion_counts.tsv",
+      "sha256": {
+        "table": "e3cb4593f77326b187121a6423f6accce083f2b459713eb878f08f89d6f43b84",
+        "kinase_fallback_list": "069bc07961c44b16275c540904efd66db3279b6c06e25672daf860debef6f694",
+        "cosmic_census": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365",
+        "cosmic_fusion_counts": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+      },
+      "sources": []
+    },
+    "hg38": {
+      "table": "references/hg38.sv.table.txt",
+      "kinase_fallback_list": "canonicalInfo/canonical_transcripts.txt",
+      "cosmic_census": "cosmic/cancer_gene_census.tsv",
+      "cosmic_fusion_counts": "cosmic/cosmic_fusion_counts.tsv",
+      "sha256": {
+        "table": "837700fc2f43c0174cd5f0e306f056a2217c72d13996ce205d5a5f35ffe5fc08",
+        "kinase_fallback_list": "069bc07961c44b16275c540904efd66db3279b6c06e25672daf860debef6f694",
+        "cosmic_census": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365",
+        "cosmic_fusion_counts": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+      },
+      "sources": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "name": "legacy",
+  "description": "The 2015 tables, no transcript list (the auto pick) and no MSK wording: 1.6.0's --profile none.",
+  "reference_set": "refseq-2015",
+  "transcript_list": null,
+  "wording": null
+}

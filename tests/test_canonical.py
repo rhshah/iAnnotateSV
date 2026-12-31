@@ -6,10 +6,11 @@ import FindCanonicalTranscript as fct
 import helper as hp
 
 
-def test_read_canonical_file(tmp_path):
+def test_read_canonical_file(tmp_path, caplog):
     """Catches a breakpoint file read as a gene list (a crash in the kinase step), ids read as numbers so
     `001` and `1` collide (D7), a breakpoint file without a gene or transcript column failing with a bare KeyError,
-    and an id listed twice silently keeping its last transcript."""
+    an id listed twice silently keeping its last transcript, and a gene list whose padded cells never match, or
+    whose repeated gene silently keeps its last row (D22)."""
     p = tmp_path / 'tx.txt'
     p.write_text('gene\ttranscript\tid\nEML4\tENST00000318522\tfusion_1A\n')
     assert hp.ReadCanonicalFile(str(p)) == ('breakpoint', {'fusion_1A': ('EML4', 'ENST00000318522')})
@@ -21,6 +22,9 @@ def test_read_canonical_file(tmp_path):
     p.write_text('gene\ttranscript\tid\nA\tT1\t1\nB\tT2\t1\nC\tT3\t2\n')
     with pytest.raises(SystemExit, match='more than once: 1:'):
         hp.ReadCanonicalFile(str(p))
+    p.write_text('Gene\tTranscripts\nABL1 \t NM_005157\nABL1\tNM_007313\n')
+    assert hp.ReadCanonicalFile(str(p)) == ('gene', {'Gene': ['Transcripts'], 'ABL1': ['NM_005157']})
+    assert [r.getMessage() for r in caplog.records if r.levelname == 'WARNING' and 'ABL1' in r.getMessage()] != []
 
 
 # Oracle row 33's site 2: LRRC14's promoter (790 bp upstream) and RECQL4 exon 4, LRRC14 first in the hg19 table.

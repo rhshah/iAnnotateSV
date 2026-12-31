@@ -60,7 +60,7 @@ def checkDomainTable(upDF, upPath):
                          % upPath)
 
 
-def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
+def run(svDFA, refPath, ctDict, fallbackDict, upPath, verbose, bkpMode=False):
     svDF = svDFA.copy()
     svDF.insert(loc=9, column='kinase_domain1', value=None)
     svDF.insert(loc=13, column='kinase_domain2', value=None)
@@ -69,22 +69,6 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
         return(svDF)
     upDF = hp.ReadFile(upPath)
     checkDomainTable(upDF, upPath)
-    if bkpMode:
-        ctDF = pd.DataFrame()  # a breakpoint file is not a gene list; each row's own transcript is used
-    elif(os.path.isfile(ctPath)):
-        ctDF = hp.ReadFile(ctPath)
-    else:
-        if(verbose):
-            logger.warning(
-                "iAnnotateSV::AnnotationForKinaseDomain: Location of assay specific canonical transcript file is incorrect!!!")
-        ctDF = pd.DataFrame()
-    if(os.path.isfile(allctPath)):
-        allctDF = hp.ReadFile(allctPath)
-    else:
-        if(verbose):
-            logger.critical(
-                "iAnnotateSV::AnnotationForKinaseDomain: Location of all canonical transcript file is incorrect!!!")
-        sys.exit(1)
     if(os.path.isfile(refPath)):
         refDF = hp.ReadFile(refPath)
         refDF.columns = refDF.columns.str.replace('#', '')
@@ -116,8 +100,8 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
         gene1 = str(row.loc['gene1'])
         gene2 = str(row.loc['gene2'])
 
-        transcript1 = chosenTranscript(gene1, row.loc['transcript1'], ctDF, allctDF, bkpMode)
-        transcript2 = chosenTranscript(gene2, row.loc['transcript2'], ctDF, allctDF, bkpMode)
+        transcript1 = chosenTranscript(gene1, row.loc['transcript1'], ctDict, fallbackDict, bkpMode)
+        transcript2 = chosenTranscript(gene2, row.loc['transcript2'], ctDict, fallbackDict, bkpMode)
         fusion = str(row.loc['fusion'])
 
         kanno1 = None
@@ -155,15 +139,16 @@ def run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False):
     return(svDF)
 
 
-def chosenTranscript(gene, rowTranscript, ctDF, allctDF, bkpMode):
-    '''Gene mode: the -c list, then the all-canonical list. Breakpoint mode: the transcript processSV chose for the row.'''
+def chosenTranscript(gene, rowTranscript, ctDict, fallbackDict, bkpMode):
+    '''Gene mode: the first transcript on the gene's row of the transcript list (-c or the profile's), else of the
+    kinase fallback list; the first list that names the gene decides. A row with the gene alone gives None; a row
+    whose transcript cell is empty (the gene, then a tab) gives ''. Breakpoint mode: the transcript processSV chose
+    for the row; None when it is empty or '-'.'''
     if bkpMode:
         return(None if pd.isna(rowTranscript) or str(rowTranscript) in ('', '-') else str(rowTranscript))
-    for df in (ctDF, allctDF):
-        try:
-            return(df.Transcripts[df.Gene[df.Gene == gene].index.tolist()[0]])
-        except IndexError:
-            pass
+    for genes in (ctDict, fallbackDict):
+        if gene in genes:
+            return(genes[gene][0] if genes[gene] else None)
     return(None)
 
 

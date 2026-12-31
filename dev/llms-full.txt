@@ -646,7 +646,7 @@ The wording rules, the MSK profile lists and the hg19 cytobands come from [sv\_a
 
 ## For agents
 
-The rule file [`output-contract.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/output-contract.md>) states the appended columns, and [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) what an OncoKB query sends.
+[Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists the appended columns, and the rule file [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) says what an OncoKB query sends.
 
 # Profiles
 
@@ -1033,9 +1033,9 @@ Row 16 of `tests/fixtures/golden/hg19_auto_functional.tsv`, an SV with both brea
 - `pos1`, 56493348, is in the intron between exon 23 (ends at 56492689) and exon 24. Exon 24 is nearer: 56493432 − 56493348 = 84. Before 1.4.0 the site text said `83bp`.
 - `pos2`, 56494163, is 134 bases after the end of exon 26 (56494029). An end is 1-based in the file, so this distance did not change in 1.4.0.
 
-## For agents
+## In the code
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states these conventions for agents. In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
+In the API reference: [`ToOneBased`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ToOneBased> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ToOneBased</span>"), [`ReadFile`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ReadFile> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ReadFile</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
 
 # Fusions and frame
 
@@ -1188,9 +1188,9 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 - **TNFAIP3:** a deletion that ends in exon 3: `mid-exon`.
 - **SDHC:** both breakpoints have `str 1` on a `+` gene. Neither matches, so `-`.
 
-## For agents
+## In the code
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand and frame rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").
+In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>").
 
 # How it works
 
@@ -1326,9 +1326,9 @@ With the cv6 list, row 30 of `tests/fixtures/golden/hg19_cv6_functional.tsv`:
 - The two transcripts number their exons differently, so the site text says `exon 10` in one run and `exon 11` in the other. The distance, `131bp`, is the same.
 - The `fusion` text is the same in both runs.
 
-## For agents
+## In the code
 
-The rule file [`architecture.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/architecture.md>) states this flow for agents. The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`read_manifest`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#Profile.read_manifest> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">read_manifest</span>"), [`resolve`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#ReferenceSet.resolve> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">resolve</span>"), [`fit_check`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#ReferenceSet.fit_check> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">fit_check</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AnnotateFactsAndProfile.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateFactsAndProfile.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
+The steps in the API reference: [`main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>"), [`read_manifest`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#Profile.read_manifest> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">read_manifest</span>"), [`resolve`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#ReferenceSet.resolve> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">resolve</span>"), [`fit_check`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#ReferenceSet.fit_check> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">fit_check</span>"), [`processSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#iAnnotateSV.processSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">processSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`FindATranscript`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindATranscript> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindATranscript</span>"), [`FindAllTranscripts`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindTranscript.FindAllTranscripts> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindAllTranscripts</span>"), [`FindCT`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#FindCanonicalTranscript.FindCT> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">FindCT</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotationForKinaseDomain.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotationForKinaseDomain.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AnnotateFactsAndProfile.run`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateFactsAndProfile.run> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">run</span>"), [`AddExternalAnnotations.main`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AddExternalAnnotations.main> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">main</span>").
 
 # Sites and zones
 
@@ -1445,9 +1445,9 @@ Rows 24, 1, 16, 12, 99, 96, 15, 28 and 53 of `tests/fixtures/golden/hg19_auto_fu
 - **ARNTL2-AS1**, `-`: a non-coding transcript, so the breakpoint is in the 3′-UTR. The distance, 20,728 bases, runs to the base after `txEnd`.
 - **ZNF37A** and **PMAIP1**: intergenic. ZNF37A starts 10,555 bases after the breakpoint; PMAIP1 ends 163 bases before it.
 
-## For agents
+## In the code
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states zones, site text and distances for agents. In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").
+In the API reference: [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>"), [`describe_site`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.describe_site> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">describe_site</span>"), [`SiteAnnotation`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#SiteDescription.SiteAnnotation> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">SiteAnnotation</span>"), [`bp2str`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.bp2str> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">bp2str</span>"), [`ExtendPromoterRegion`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#helper.ExtendPromoterRegion> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">ExtendPromoterRegion</span>").
 
 # Strands
 
@@ -1509,9 +1509,9 @@ Rows 41 and 23 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count f
 - **EWSR1 and ERG.** EWSR1 is on `+` with `str1 0`: it matches. ERG is on `-` with `str2 0`: it does not. EWSR1 is the 5′ partner, so the text is `{EWSR1:ERG}`. This is the junction A:B of the figure.
 - **GLTSCR1L and REL.** Both genes are on `+`. GLTSCR1L has `str1 1`, so it does not match. REL has `str2 0`, so it matches. REL is the 5′ partner and comes first, `{REL:GLTSCR1L}`, although it is breakpoint 2.
 
-## For agents
+## In the code
 
-The rule file [`coordinates-and-sites.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md>) states the strand rules for agents. In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
+In the API reference: [`PredictFunctionForSV`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#PredictFunction.PredictFunctionForSV> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">PredictFunctionForSV</span>"), [`AnnotateEachBreakpoint`](<https://rhshah.github.io/iAnnotateSV/dev/reference/api/index.md#AnnotateEachBreakpoint.AnnotateEachBreakpoint> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">AnnotateEachBreakpoint</span>").
 
 # Reference
 
@@ -3473,7 +3473,7 @@ Trailers are `Key: value` lines in the last paragraph of a commit message.
 | `Waiting: W-001` | the waiting entry the commit adds or removes |
 | `Amends: <sha>` | on a later empty commit (`git commit --allow-empty`), adds the trailers that a pushed commit lacks |
 
-A change gets three review rounds. After that, only some fixes are accepted. The rule [`corrections.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/corrections.md>) has the labels, the round cap and what the checks cannot see.
+A change gets three review rounds. After that, only some fixes are accepted. The rule [`corrections.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/corrections.md>) has the labels, the review rounds and the commit trailers.
 
 ## Commands
 
@@ -3679,7 +3679,7 @@ Each fact lives in one place. The site includes or generates it from there, or a
 | Data files | `iAnnotateSV/data/README.md` | a snippet include in `reference/data.md` | none needed |
 | Changes | `CHANGES.md` | a snippet include in `changelog.md` | none needed |
 | API | docstrings | mkdocstrings in `reference/api.md` | the strict build |
-| Coordinates, sites, strands, frame | `.agents/rules/*.md`, for agents | the pages under `concepts/`, for people | the rule [`docs.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/docs.md>): a change to one updates the other in the same commit |
+| Coordinates, sites, strands, frame | the pages under `concepts/` | the pages themselves | none needed |
 
 ## Rules
 
@@ -3796,17 +3796,17 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
   ---
 
-  The layout of the package, the invariants and the commands.
+  The invariants, the commands and the checks to run before reporting work done.
 - **Rules**
 
   ---
 
-  One file per topic: the output contract, coordinates, gates, data, Git flow, testing, security and code hygiene.
+  One file per topic: the output contract, data, Git flow, testing, security, code hygiene, corrections and docs.
 - **Skills**
 
   ---
 
-  `qa-check` runs the gates, `golden-diff` lists changed golden cells, and `explain-sv` traces one SV.
+  `qa-check` checks a change before it is reported done, and `golden-diff` lists changed golden cells.
 
 ## In this section
 
@@ -3937,7 +3937,7 @@ The gates, in the order to run them. CI runs the blue ones. Gates 1, 2 and 3 run
 
 ## The gates in order
 
-Each gate is cheaper than the next, and a later gate assumes that the earlier ones passed. The rule [`validation-gates.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/validation-gates.md>) gives each command, its pass condition and what it cannot see.
+Each gate is cheaper than the next, and a later gate assumes that the earlier ones passed. [`AGENTS.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/AGENTS.md>), under "Verifying your work", gives the commands to run before a change is reported done, and their pass conditions.
 
 CI also runs these:
 
@@ -3957,7 +3957,7 @@ A test is one of four kinds:
 | sv\_annotator oracle | the output with that of sv\_annotator, apart from a list of known differences. The suite has none yet. |
 | failure modes | one failure each, at most 5 per plan |
 
-A test at a network boundary is allowed in addition, and it is the only place for a mock. A new case is a row in a table, not a new function. The rule [`testing.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/testing.md>) gives each rule with its reason.
+A test at a network boundary is allowed in addition, and it is the only place for a mock. A new case is a row in a table, not a new function. The rule [`testing.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/testing.md>) and the decision record, DEC-031, give each rule with its reason.
 
 ## Budget
 

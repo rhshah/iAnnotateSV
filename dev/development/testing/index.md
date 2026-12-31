@@ -23,7 +23,7 @@ The gates, in the order to run them. CI runs the blue ones. Gates 1, 2 and 3 run
 
 ## The gates in order
 
-Each gate is cheaper than the next, and a later gate assumes that the earlier ones passed. The rule [`validation-gates.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/validation-gates.md>) gives each command, its pass condition and what it cannot see.
+Each gate is cheaper than the next, and a later gate assumes that the earlier ones passed. [`AGENTS.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/AGENTS.md>), under "Verifying your work", gives the commands to run before a change is reported done, and their pass conditions.
 
 CI also runs these:
 
@@ -43,7 +43,7 @@ A test is one of four kinds:
 | sv\_annotator oracle | the output with that of sv\_annotator, apart from a list of known differences. The suite has none yet. |
 | failure modes | one failure each, at most 5 per plan |
 
-A test at a network boundary is allowed in addition, and it is the only place for a mock. A new case is a row in a table, not a new function. The rule [`testing.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/testing.md>) gives each rule with its reason.
+A test at a network boundary is allowed in addition, and it is the only place for a mock. A new case is a row in a table, not a new function. The rule [`testing.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/testing.md>) and the decision record, DEC-031, give each rule with its reason.
 
 ## Budget
 

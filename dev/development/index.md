@@ -39,17 +39,17 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
   ---
 
-  The layout of the package, the invariants and the commands.
+  The invariants, the commands and the checks to run before reporting work done.
 - **Rules**
 
   ---
 
-  One file per topic: the output contract, coordinates, gates, data, Git flow, testing, security and code hygiene.
+  One file per topic: the output contract, data, Git flow, testing, security, code hygiene, corrections and docs.
 - **Skills**
 
   ---
 
-  `qa-check` runs the gates, `golden-diff` lists changed golden cells, and `explain-sv` traces one SV.
+  `qa-check` checks a change before it is reported done, and `golden-diff` lists changed golden cells.
 
 ## In this section
 

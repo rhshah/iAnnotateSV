@@ -193,7 +193,7 @@ Each fact lives in one place. The site includes or generates it from there, or a
 | Data files | `iAnnotateSV/data/README.md` | a snippet include in `reference/data.md` | none needed |
 | Changes | `CHANGES.md` | a snippet include in `changelog.md` | none needed |
 | API | docstrings | mkdocstrings in `reference/api.md` | the strict build |
-| Coordinates, sites, strands, frame | `.agents/rules/*.md`, for agents | the pages under `concepts/`, for people | the rule [`docs.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/docs.md>): a change to one updates the other in the same commit |
+| Coordinates, sites, strands, frame | the pages under `concepts/` | the pages themselves | none needed |
 
 ## Rules
 

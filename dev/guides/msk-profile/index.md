@@ -125,4 +125,4 @@ The wording rules, the MSK profile lists and the hg19 cytobands come from [sv\_a
 
 ## For agents
 
-The rule file [`output-contract.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/output-contract.md>) states the appended columns, and [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) what an OncoKB query sends.
+[Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists the appended columns, and the rule file [`security.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md>) says what an OncoKB query sends.

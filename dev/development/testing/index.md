@@ -5,8 +5,8 @@ What a test may be, how large the suite may grow, and which checks a change pass
 ```
 flowchart TB
   accTitle: The gates in order
-  accDescr: Gate 0 is the pre-commit hook on the staged files. Then come gate 1, ruff, gate 2, the fast tests, and gate 3, the test budget, which CI runs on every pull request. Then come gate 4, the goldens, gate 5, the full-assets tier, and gate 6, the data checks. Last come gate 7, the docs sync check, which CI runs in the test job on Python 3.11, and gate 8, the strict docs build, which the Docs workflow runs on every pull request.
-  hook["0. pre-commit hook"]
+  accDescr: Gate 0 is the commit hooks, pre-commit on the staged files and commit-msg on the message. Then come gate 1, ruff, gate 2, the fast tests, and gate 3, the test budget, which CI runs on every pull request. Then come gate 4, the goldens, gate 5, the full-assets tier, and gate 6, the data checks. Last come gate 7, the docs sync check, which CI runs in the test job on Python 3.11, and gate 8, the strict docs build, which the Docs workflow runs on every pull request.
+  hook["0. commit hooks"]
   lint["1. ruff"]:::exon
   fast["2. fast tests"]:::exon
   budget["3. test budget"]:::exon
@@ -57,4 +57,4 @@ A test at a network boundary is allowed in addition, and it is the only place fo
 | Duplicated lines in `iAnnotateSV/**/*.py` | at most 32 |
 | Test file names that match `(?i)(v\d\|task\|round\|review\|plan)` | none |
 
-Raising a cap needs a dated record in `.agents/memory/decisions/`, in the same change.
+Raising a cap needs a new entry in [`.agents/decisions.md`](<https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/decisions.md>), in the same change.

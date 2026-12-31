@@ -42,6 +42,7 @@ iAnnotateSV annotates structural variants (two breakpoints) with genes, transcri
 
 ## Development
 
+- [Decisions and reviews](<https://rhshah.github.io/iAnnotateSV/dev/development/decisions/index.md>)
 - [Writing docs](<https://rhshah.github.io/iAnnotateSV/dev/development/docs/index.md>)
 - [Git flow](<https://rhshah.github.io/iAnnotateSV/dev/development/git-flow/index.md>)
 - [Development](<https://rhshah.github.io/iAnnotateSV/dev/development/index.md>)

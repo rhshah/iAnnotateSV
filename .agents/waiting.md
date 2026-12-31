@@ -121,8 +121,8 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 ## W-015 The goldens leave out several options and outputs
 
 - **Label:** rare
-- **What happens:** the goldens never run live OncoKB, `--profile none`, `--rna`, a breakpoint `-c` file or hg38;
-  the JSON and XLSX outputs have no golden.
+- **What happens:** the goldens never run live OncoKB, `--rna`, a breakpoint `-c` file or hg38; the JSON and XLSX
+  outputs have no golden. (`--profile none` has one since 1.8.0: `hg19_legacy` runs `--profile legacy`, its alias.)
 - **Where:** `tests/test_golden.py`
 - **Found:** 1.7.0 design
 - **Date:** 2026-12-29

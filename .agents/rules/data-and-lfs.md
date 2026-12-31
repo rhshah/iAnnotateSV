@@ -1,7 +1,7 @@
 # Data and Git LFS
 
 Sources: spec section 1 "Bundled data" and section 4 "Data"; phase 0 plan Global Constraints and Tasks 2, 3, 5, 6;
-decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-split-per-build.md`.
+DEC-004 and DEC-010.
 
 ## Rules
 
@@ -15,8 +15,8 @@ decision records `2026-12-19-data-in-repo-lfs.md` and `2026-12-20-hg38-parity-sp
    **Exceptions:** `references/hg18.sv.table.txt` and `references/hg38.sv.table.txt` (13-14 MB) are the only files of
    1 MB or more that stay plain git. They were never LFS objects, git history already holds them, and moving them
    would cost LFS bandwidth and push hg38 tests onto slices. The rule governs files that are added or changed, and
-   the pre-commit hook enforces it on staged files; changing either table needs a decision record in
-   `.agents/memory/decisions/`.
+   the pre-commit hook enforces it on staged files; changing either table needs a new entry in
+   `.agents/decisions.md` (DEC-014).
 3. **Never run a full `git lfs pull`** (agents and ordinary CI). Use `git lfs pull --include <path>`, or use the LFS
    files already in the main checkout's `.git/lfs/objects`, which every worktree shares. The free LFS bandwidth is
    10 GiB a month for the whole account, and CI used 9 GB of it in December 2026. So no workflow checks out with

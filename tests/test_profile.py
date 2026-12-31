@@ -11,7 +11,7 @@ def test_load_profile(name, ok):
     """A profile name that silently loads nothing (a typo read as `none`), or a profile with an empty or misread
     gene list, would only show as missing MSK wording."""
     if not ok:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="unknown profile 'nope'"):
             Profile.load_profile(name)
         return
     p = Profile.load_profile(name)

@@ -1,7 +1,7 @@
 # Code hygiene
 
 Source: owner, 2026-12-20 (phase 0 plan, Global Constraints "Code hygiene" and Task 3b); the logging rule also
-serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.md`.
+serves spec D11 (importable package). Decisions: DEC-009; DEC-044 for the checks that cannot fail.
 
 ## Rules (each with its reason)
 
@@ -30,7 +30,7 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 
 | Check | By | Code and meaning |
 |---|---|---|
-| ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print` |
+| ruff `[tool.ruff.lint]` in `pyproject.toml` (Task 3b), run as `ruff check .` in the hook and CI | tool | `E9` syntax errors; `F63` invalid comparisons; `F7` syntax errors in statements; `F82` undefined names; `F401` unused import; `F811` redefinition of unused name; `F841` unused local variable; `B007` unused loop variable; `ERA001` commented-out code; `T201` `print`; and checks that cannot fail (`testing.md` rule 1): `B015` a comparison whose result is unused (a missing `assert`); `B017` `pytest.raises(Exception)`; `PLR0124` a name compared with itself (not a call such as `f() == f()`); `PLR0133` two constants compared; `PLW0129` an assert on a string literal; `PT011` `pytest.raises` of a broad exception (`ValueError`, `OSError` and its aliases, `Exception`, `BaseException`) with no `match`, though not `SystemExit`; `PT017` an assert on the caught exception inside `except`, which never runs when nothing is raised |
 | duplicated lines in `iAnnotateSV/**/*.py` | `scripts/test_budget.py` (symilar), capped at baseline | count of `duplicates=` on the TOTAL line of `symilar -d 4 --ignore-comments --ignore-docstrings --ignore-imports --ignore-signatures <files>`; CI fails if it rises above the cap |
 | new copies under the cap, accuracy of comments and log messages, message names its subject | review (`REVIEW.md`, Hygiene pass) | no tool sees these |
 
@@ -38,4 +38,4 @@ serves spec D11 (importable package). Decision record: `2026-12-20-code-hygiene.
 - Duplication cap: `pylint` is a dev dependency (its `symilar` script runs only the duplicate-code check). The cap (`MAX_DUPLICATE_LINES`) is the
   measured count: 72 after Task 3b's cleanup, then 61 (phase 0 ruling R47); plan 1 (1.4.0) left it at 61; removing
   plotting in 1.5.0 lowered it to 32. Lowering
-  it is free whenever a change removes duplicates; raising it needs a decision record.
+  it is free whenever a change removes duplicates; raising it needs a new entry in `.agents/decisions.md`.

@@ -16,6 +16,8 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
   as a broken release or a security update. It carries the fix, the version and its CHANGES section.
 - Merges into `develop` and `master` are merge commits, never squash or rebase. Reason: the tag sits on that history,
   and a squash drops the commits that the merge back into `develop` relies on.
+- A pull request's body lists every decision that applies, with its stance (the task-start step, `AGENTS.md`). Its
+  review rounds are counted by commit trailers (`corrections.md`).
 
 ## CHANGES.md
 

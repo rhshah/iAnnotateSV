@@ -6,7 +6,7 @@ import pytest
 from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
 
 
-def test_rna_cli(tmp_path, monkeypatch, caplog):
+def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
     without `-c` (D6). The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
@@ -46,6 +46,7 @@ def test_rna_cli(tmp_path, monkeypatch, caplog):
     for bad in ('-1', '1.5'):
         with pytest.raises(SystemExit):
             run_cli(f"-r hg38 -rf {MINI_TABLE} -i {tmp_path / 'up.txt'} -d {bad} -ofp bad -o {tmp_path}")
+        assert 'must be a whole number of bases' in capsys.readouterr().err
     assert not list(tmp_path.glob('bad_*'))
     huge = MINI_TABLE.read_text().replace('\t182695\t184174\t', '\t182695\t10000000000000000000\t')  # a uint64 txEnd
     (tmp_path / 'huge.txt').write_text(huge)

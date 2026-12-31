@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Checks the commit message against .agents/decisions.md (the Decisions trailer) and the review-round rules
+# (.agents/rules/corrections.md). CI runs the same checks over a pull request with decisions.py range.
+set -euo pipefail
+if ! command -v python3 >/dev/null; then
+  echo "commit-msg: python3 is needed to check the message (.agents/rules/corrections.md)" >&2
+  exit 1
+fi
+exec python3 "$(git rev-parse --show-toplevel)/scripts/decisions.py" commit-msg "$1"

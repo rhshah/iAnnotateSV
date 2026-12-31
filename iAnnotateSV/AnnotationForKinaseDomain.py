@@ -140,8 +140,10 @@ def run(svDFA, refPath, ctDict, fallbackDict, upPath, verbose, bkpMode=False):
 
 
 def chosenTranscript(gene, rowTranscript, ctDict, fallbackDict, bkpMode):
-    '''Gene mode: the gene's first transcript in the -c list, else in the all-canonical list; None for a gene listed
-    without one. Breakpoint mode: the transcript processSV chose for the row.'''
+    '''Gene mode: the first transcript on the gene's row of the transcript list (-c or the profile's), else of the
+    kinase fallback list; the first list that names the gene decides. A row with the gene alone gives None; a row
+    whose transcript cell is empty (the gene, then a tab) gives ''. Breakpoint mode: the transcript processSV chose
+    for the row; None when it is empty or '-'.'''
     if bkpMode:
         return(None if pd.isna(rowTranscript) or str(rowTranscript) in ('', '-') else str(rowTranscript))
     for genes in (ctDict, fallbackDict):

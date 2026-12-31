@@ -233,6 +233,7 @@ of 40; 32 duplicated source lines of 32 (at the cap).
 iAnnotateSV/data/
   reference_sets/
     refseq-2015/set.json          points at references/hg18|hg19|hg38.sv.table.txt, which stay where they are
+                                  (in 1.8.0 and 1.9.0; they move in 2.0.0, see R7)
     refseq-YYYY-MM/               a new set (the first one gets its month when it is built)
       set.json
       hg19.sv.table.txt.gz        LFS
@@ -675,7 +676,8 @@ Two of the four manifests, as they would read:
 - R55. LFS: the two new tables (1 MB or more) get their own path lines in `.gitattributes`, for example
   `iAnnotateSV/data/reference_sets/refseq-YYYY-MM/hg19.sv.table.txt.gz`, and `data-and-lfs.md` rule 2 lists them. The
   lists (about 0.5 MB each), the manifests and the translated COSMIC files stay plain git. The 2015 tables neither move
-  nor change (R7), so their LFS line and the plain-git exception stay as they are.
+  nor change (R7), so their LFS line and the plain-git exception stay as they are (in 1.8.0 and 1.9.0; they move in
+  2.0.0, see R7).
 - R56. The source files (UCSC tables, the MANE summary, any Ensembl or GENCODE file, the importer file as
   downloaded) are never committed. Only the builder's outputs and the profiles' own files are.
 - R57. Size: every file in `dist/` is at most 90,000,000 bytes. Today's estimated 86.5 MB plus the new tables (an

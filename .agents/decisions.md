@@ -823,3 +823,24 @@ Before a change (the task-start step), before any design, plan or edit:
   in the row's paragraph (one ID in a list covers every item of the list).
 - **Source:** the owner's prune rule, quoted above, and the owner's answer of 2026-12-31, "Per row", over "One ID
   covers all"; DEC-041's decision, kept with its check.
+
+## DEC-049 No file edits the import path
+
+- **Status:** active
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `**/*.py`, `pyproject.toml`, `.agents/rules/code-hygiene.md`
+- **Decision:** No file edits `sys.path` or calls `site.addsitedir`; ruff's `TID251` (`banned-api` in
+  `pyproject.toml`) flags it. Whoever starts Python sets the path: pytest's `pythonpath` (`iAnnotateSV` for the
+  package's flat imports, and `scripts`), and for a child process `PYTHONPATH` in its environment or the CLI run as a
+  file. The only exceptions are the files `per-file-ignores` lists: entry-point scripts run as files and never
+  imported (`import_sv_annotator_oracle.py` runs under `python -I`, which ignores `PYTHONPATH`), and the files that had
+  the edit when the rule came in, a baseline that only shrinks. Adding a file to either list needs a new entry.
+- **Why:** The owner, 2026-12-31: "Find one workaround that is repeated in this repo. Show me every place it appears
+  and the pattern we should use instead. Then plan two steps: 1) a lint rule that blocks new cases, 2) cleaning up
+  the old ones." 11 files edited `sys.path`, and 17 `# noqa: E402` comments silenced a rule that ruff does not run.
+- **Not taken:** package-relative imports (`python iAnnotateSV/iAnnotateSV.py` would stop working); `PYTHONPATH`
+  for the six entry-point scripts (moves the path to every caller and does not work under `python -I`); one shared
+  path module for the scripts (an import kept only for its side effect); `E402` instead of `TID251` (a `noqa`
+  silences it, and it misses an edit inside a function, as in `docs_sync.cli_help`).
+- **Source:** the owner's message of 2026-12-31 quoted above, and the owner's approval of the plan, 2026-12-31: "yes,
+  as planned".

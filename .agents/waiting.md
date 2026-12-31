@@ -22,15 +22,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** 1.6.0 help-text review (roadmap L1)
 - **Date:** 2026-12-29
 
-## W-002 A bad `-r` stops the run only with `-v`
-
-- **Label:** rare
-- **What happens:** a `-r` other than hg18, hg19 or hg38 logs a critical message and exits only when `-v` is given;
-  without `-v` the run goes on and fails later, with an error that does not name `-r`.
-- **Where:** `iAnnotateSV/iAnnotateSV.py`
-- **Found:** 1.6.0 help-text review (roadmap L1)
-- **Date:** 2026-12-29
-
 ## W-003 The repeat and DGV file help says "Bed File", but the files are TSV
 
 - **Label:** rare

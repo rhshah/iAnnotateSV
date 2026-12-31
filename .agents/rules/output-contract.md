@@ -100,8 +100,9 @@ never a Note saying the SV does not include the kinase domain. The Note's openin
 `(NM_…)` or `(ENST…)`; the `Annotation` keeps them.
 
 Without a transcript list (the default `msk` profile has none), iAnnotateSV picks transcripts itself, so the MSK columns
-can use transcripts sv_annotator does not (`ReferenceSet.resolve` warns once and prints the path of
-`profiles/msk/canonical_transcripts.tsv`; pass it as `-c`, or run `--profile msk-legacy`, to match sv_annotator). Even
+can use transcripts sv_annotator does not. `ReferenceSet.resolve` warns once and prints the path of
+`profiles/msk/canonical_transcripts.tsv`: pass it as `-c`, or run `--profile msk-legacy`, to match sv_annotator. When
+`-a` dropped msk-legacy's list, the warning says to drop `-a` instead and prints no path. Even
 with that list, FindCanonicalTranscript's gene rule (`FindCanonicalTranscript.FindCT`) takes the first gene the list
 names among the candidates with an exon, intron or UTR hit, not the lowest zone; with the MSK list's ~18,000 genes this
 can change `gene2`/`site2` where genes overlap (oracle row 10: FTSJ3 5'-UTR instead of PSMC5 exon 1). A listed gene

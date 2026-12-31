@@ -24,15 +24,15 @@ cosmic/                      the COSMIC files that refseq-2015 names
 
 ## refseq-2015
 
-| Build | Transcript table | Kinase fallback list | COSMIC files |
-|---|---|---|---|
-| hg18 | `references/hg18.sv.table.txt` | `canonicalInfo/canonical_transcripts.txt` | `cosmic/cancer_gene_census.tsv`, `cosmic/cosmic_fusion_counts.tsv` |
-| hg19 | `references/hg19.sv.table.txt` | the same | the same |
-| hg38 | `references/hg38.sv.table.txt` | the same | the same |
+The set's manifest, as the package holds it:
+
+```json
+--8<-- "iAnnotateSV/data/reference_sets/refseq-2015/set.json"
+```
 
 - The tables are RefSeq transcript tables of about 2015, without versions. Their source is not recorded
-  ([Data files](data.md)); the owner recalls UCSC's Table Browser, as the set's description says.
-- The kinase step reads the kinase fallback list for a gene that the transcript list does not name
+  ([Data files](data.md)), beyond what the owner recalls in the description.
+- The kinase step reads the kinase fallback list for a gene that a gene list does not name
   ([Kinase domains](../guides/external.md#kinase-domains)).
 - The set lists no sources and no default transcript list.
 
@@ -131,8 +131,9 @@ Only what you give gets a warning:
 
 - With `-rf`, every kind is a warning, except the transcripts of the MSK kinase domains.
 - With `-c`, the transcript list or the breakpoint file is a warning.
-- Every other line is at INFO level. It gives the count and ends with `(names at DEBUG)` in place of the names. These
-  are the known misfits of the shipped files, so a run on the shipped files warns no more than 1.6.0 did.
+- Every other line is at INFO level. It gives the count, with `(names at DEBUG)` in place of the names; on the two
+  lines of a list, `; CONSEQUENCE` or `; the list does not reach them` follows it. These are the known misfits of the
+  shipped files, so a run without `-c` and `-rf` warns as 1.7.0 did.
 - The transcripts of the MSK kinase domains are always at INFO level. The run places a domain whose transcript the
   table lacks on the set's table ([Kinase domains](../guides/msk-profile.md#kinase-domains)).
 - A warning names the first 10 in sorted order, then `...` if there are more. After each line, a DEBUG line in the log

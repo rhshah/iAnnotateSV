@@ -77,7 +77,7 @@ profile without a list ([Profiles](profiles.md)):
 | Columns | Profile |
 |---|---|
 | The gene, site and fact columns, without the MSK wording | `--profile legacy` |
-| The MSK wording as well, as in 1.6.0's default run | `--profile msk-legacy -a`; the default, `--profile msk`, gives the same output |
+| The MSK wording as well, as in 1.7.0's default run | `--profile msk-legacy -a`; the default, `--profile msk`, gives the same output |
 
 - `-a` drops the list of `msk-legacy`. With `-c`, as in the run above, `-a` is ignored with one warning: leave it out.
 - `--profile msk-legacy` without `-a` or `-c` reads the MSK list. The next section says what that does.

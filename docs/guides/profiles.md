@@ -5,7 +5,7 @@ A profile sets what a run uses: the transcript tables, the transcript list and t
 
 ## Choose a profile
 
-| Profile | Transcript list | MSK wording | Same output as this 1.6.0 run |
+| Profile | Transcript list | MSK wording | Same output as this 1.7.0 run |
 |---|---|---|---|
 | `msk`, the default | none: [auto mode](transcripts.md#auto-mode) | yes | the default run |
 | `msk-legacy` | `profiles/msk/canonical_transcripts.tsv`: sv_annotator's list, with cv6's transcript where the two differ | yes | `--profile msk -c profiles/msk/canonical_transcripts.tsv` |
@@ -16,7 +16,7 @@ A profile sets what a run uses: the transcript tables, the transcript list and t
 - Use `msk-legacy` to match sv_annotator: its transcripts and its wording
   ([Match sv_annotator](msk-profile.md#match-sv_annotator)).
 - Use `legacy` for the gene, site and fact columns without the MSK wording.
-- `none` is 1.6.0's way to leave out the MSK wording. It gives what `legacy` gives.
+- `none` is the name that 1.6.0 and 1.7.0 used to leave out the MSK wording. It gives what `legacy` gives.
 - Every profile uses the reference set `refseq-2015`: the 2015 transcript tables of hg18, hg19 and hg38
   ([Reference sets](../reference/reference-sets.md)).
 
@@ -57,28 +57,34 @@ A profile with the MSK wording logs one warning at the start of a run without a 
 
 ## The columns
 
-The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list adds two:
-`kinase_domain1` and `kinase_domain2`. The number of columns in `PREFIX_functional.txt` and in
-`PREFIX_Annotated.txt`:
+The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list, the
+profile's or `-c`, adds two: `kinase_domain1` and `kinase_domain2`. `msk` has a list only with `-c`; `msk-legacy` has
+one unless `-a` drops it.
 
-| Profile | No transcript list | A transcript list, the profile's or `-c` |
-|---|---|---|
-| `legacy`: no MSK wording | 22 and 32 | 24 and 34 |
-| `msk` and `msk-legacy`: the MSK wording | 26 and 36 | 28 and 38 |
+[Output](../reference/output.md) gives the number of columns in each case, in
+[`PREFIX_functional.txt`](../reference/output.md#functional-columns) and in
+[`PREFIX_Annotated.txt`](../reference/output.md#external-columns), and lists every column.
 
-- `msk` has a list only with `-c`. `msk-legacy` has one unless `-a` drops it.
-- Without an OncoKB answer, `oncokb_source` is `fallback-2019-01` with the MSK wording, and empty with `legacy`.
-- [Output](../reference/output.md) lists every column.
+## 1.7.0's runs
 
-## 1.6.0's runs
+Each of these 1.7.0 runs has a form in 1.8.0 that writes the same `PREFIX_functional.txt` and
+`PREFIX_Annotated.txt`, byte for byte:
 
-Each of these 1.6.0 runs has a form in 1.8.0 with the same output:
-
-| 1.6.0 | 1.8.0 |
+| 1.7.0 | 1.8.0 |
 |---|---|
 | no `--profile`, or `--profile msk` | the same, or `--profile msk-legacy -a` |
 | `--profile msk -c profiles/msk/canonical_transcripts.tsv` | the same, or `--profile msk-legacy` |
 | `--profile none` | the same, or `--profile legacy` |
 
-The log differs: a 1.8.0 run also names its profile, its reference set and the files it reads
-([The run-start log](../reference/reference-sets.md#the-run-start-log)).
+What differs:
+
+- The log. A 1.8.0 run also names its profile, its reference set and the files it reads, with their sha256
+  ([The run-start log](../reference/reference-sets.md#the-run-start-log)), and has the fit check's lines
+  ([The fit check](../reference/reference-sets.md#the-fit-check)).
+- The warnings. The default run, `--profile msk-legacy` and `--profile legacy` warn as their 1.7.0 forms did. A run
+  with `-c` or `-rf` can have fit-check warnings: `-c profiles/msk/canonical_transcripts.tsv` warns about the list,
+  where `--profile msk-legacy` logs them at INFO.
+- A gene list of your own that repeats a gene, or has spaces around a cell: 1.8.0 takes the first row of the gene
+  and trims each cell, so the output can differ (D22, [A gene list](transcripts.md#a-gene-list)).
+- From 1.6.0 or 1.6.1, the repeat and DGV columns of some rows differ as well: 1.6.2 fixed them
+  ([Changelog](../changelog.md#v162)).

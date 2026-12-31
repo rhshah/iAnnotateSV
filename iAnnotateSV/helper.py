@@ -150,7 +150,7 @@ def ReadTranscriptFile(infile):
 
 '''
 A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed
-in a -c file is matched this way on both sides, by FindCT and by the kinase step (D7).
+in a transcript list (-c or the profile's) is matched this way on both sides, by FindCT and by the kinase step (D7).
 '''
 
 
@@ -189,10 +189,11 @@ def BreakpointLabels(intervals, sv):
     return sites, [chrom for chrom, _ in breakpoints if len(index.rows(chrom)) == 0]
 
 '''
-Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
-('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
-A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message
-naming the file (and the ids), rather than failing on a missing column or keeping one of the transcripts silently.
+Read the transcript list (-c or the profile's). With an `id` column (any case) it lists one transcript per breakpoint
+id: ('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list:
+('gene', {gene: [transcripts]}). A breakpoint file without gene and transcript columns, or with an id listed more than
+once, exits with a message naming the file (and the ids), rather than failing on a missing column or keeping one of
+the transcripts silently.
 '''
 
 

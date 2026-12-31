@@ -21,16 +21,8 @@ columns.
 
 ## Choose the profile
 
-`--profile` names the profile. Two profiles write the MSK wording:
-
-| Value | Effect |
-|---|---|
-| `msk` | The default. The run writes `Note`, `Annotation`, `Position` and `oncokb_sv_type` in sv_annotator's wording, on the transcripts that it picks. |
-| `msk-legacy` | The same wording, on the transcripts of sv_annotator's list ([Match sv_annotator](#match-sv_annotator)). |
-| `legacy` | The run leaves out these four columns. The 9 fact columns stay. |
-| `none` | Another name for `legacy`. |
-
-[Profiles](profiles.md) compares the profiles and the flags that override them.
+Two profiles write the MSK wording, `msk`, the default, and `msk-legacy`; [Profiles](profiles.md) says what each
+profile reads and which flags override it.
 
 The MSK wording's files are in `data/profiles/msk/` of the package: the transcript list, the hotspot and
 tumour-suppressor genes, the kinase domains and the OncoKB fusion list of January 2019

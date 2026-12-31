@@ -4,7 +4,7 @@
 picks the transcript table and the repeat, DGV, UniProt and cytoband files. Only hg19 has all of them.
 
 Without `-rf`, the transcript table is the one that the profile's reference set names for the build. Every profile
-uses the set `refseq-2015`, whose tables are the ones below ([Reference sets](../reference/reference-sets.md)).
+uses the set `refseq-2015`, whose tables are the RefSeq tables below ([Reference sets](../reference/reference-sets.md)).
 
 === "hg19"
 

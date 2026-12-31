@@ -39,7 +39,7 @@ transcript list, from the profile or `-c`, it also adds two kinase-domain column
 With a transcript list, from the profile or `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2`
 after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`,
 `Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads the reference set's kinase
-fallback list, `canonicalInfo/canonical_transcripts.txt`, for a gene that the list does not name. Without a list, the
+fallback list, `canonicalInfo/canonical_transcripts.txt`, for a gene that a gene list does not name. Without a list, the
 two columns are absent.
 
 - Only a row whose `fusion` names partners in braces, `{A:B}`, can get a value. Every other row, a row with `fusion`

@@ -17,6 +17,11 @@ Each guide shows one kind of run, with the commands and what to check in the out
   ---
 
   Auto mode, a gene list, or one transcript per breakpoint with `-c`.
+- **Profiles**
+
+  ---
+
+  `msk`, `msk-legacy` and `legacy`: the tables, transcript list and wording of a run, and the flags that override them.
 - **External annotations**
 
   ---

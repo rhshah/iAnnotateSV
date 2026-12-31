@@ -64,7 +64,7 @@ A transcript's promoter is the `-d` bases upstream of its transcription start, 3
 
 - `helper.ExtendPromoterRegion` adds the promoter to each transcript's span, `geneStart` to `geneEnd`. `AnnotateEachBreakpoint` keeps a transcript when that span holds the breakpoint.
 - The downstream flank, past a transcript's 3′ end, is never a promoter. A breakpoint there is intergenic, or a site of another transcript.
-- A promoter has the highest zone code, 5. So an exon, intron or UTR of any transcript wins over another transcript's promoter in auto mode. With `-c`, a listed transcript wins even at its promoter ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)).
+- A promoter has the highest zone code, 5. So an exon, intron or UTR of any transcript wins over another transcript's promoter in auto mode. With a transcript list, the chosen gene's listed transcript wins even at its promoter, but a gene whose only hit is a promoter is chosen only when no candidate has an exon, intron or UTR hit ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)).
 - `-d 0` turns promoters off.
 - From 2017 to 1.5.0, `helper.ExtendPromoterRegion` copied `txStart` and `txEnd` and added nothing, so `-d` had no effect and zone 5 never occurred (D17).
 

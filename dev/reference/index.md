@@ -22,6 +22,11 @@ Exact facts about the command line, the input file, the output files, the data f
   ---
 
   The reference tables, annotation files and transcript lists that the package holds, with their sources.
+- **Reference sets**
+
+  ---
+
+  The set `refseq-2015`, the manifests, the run-start log and the fit check.
 - **Python API**
 
   ---

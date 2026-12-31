@@ -55,7 +55,7 @@ geneBodyHolds(refDF, label, pos)
 ### processSV
 
 ```python
-processSV(svDF, refDF, txIndex, args, profile)
+processSV(svDF, refDF, txIndex, args, profile, resolved)
 ```
 
 ## helper
@@ -70,10 +70,24 @@ Created on 25/11/2014.
 LFS_POINTER_START = b'version https://git-lfs.github.com/spec/v1'
 ```
 
+### PACKAGE\_DATA
+
+```python
+PACKAGE_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+```
+
+Find a bundled data file by its path under the package data folder. IANNOTATESV\_DATA\_DIR, when set and holding the file, wins over the package copy. A Git LFS pointer is refused: annotating with pointer text gives wrong output (D12).
+
 ### RefuseLfsPointer
 
 ```python
 RefuseLfsPointer(path, include)
+```
+
+### InPackageData
+
+```python
+InPackageData(path)
 ```
 
 ### CheckGivenPaths
@@ -86,6 +100,30 @@ CheckGivenPaths(options)
 
 ```python
 DataPath(rel)
+```
+
+### ReadManifest
+
+```python
+ReadManifest(rel, required)
+```
+
+### CheckKeys
+
+```python
+CheckKeys(obj, required, path, where='')
+```
+
+### CheckFileKeys
+
+```python
+CheckFileKeys(obj, files, others, path, where)
+```
+
+### ManifestFile
+
+```python
+ManifestFile(path, where, rel)
 ```
 
 ### ReadFile
@@ -387,16 +425,16 @@ This stops at the start of the run, where 1.6.0 completed a run whose lookups ne
 ### run
 
 ```python
-run(svDFA, refPath, ctPath, allctPath, upPath, verbose, bkpMode=False)
+run(svDFA, refPath, ctDict, fallbackDict, upPath, verbose, bkpMode=False)
 ```
 
 ### chosenTranscript
 
 ```python
-chosenTranscript(gene, rowTranscript, ctDF, allctDF, bkpMode)
+chosenTranscript(gene, rowTranscript, ctDict, fallbackDict, bkpMode)
 ```
 
-Gene mode: the -c list, then the all-canonical list. Breakpoint mode: the transcript processSV chose for the row.
+Gene mode: the first transcript on the gene's row of the transcript list (-c or the profile's), else of the kinase fallback list; the first list that names the gene decides. A row with the gene alone gives None; a row whose transcript cell is empty (the gene, then a tab) gives ''. Breakpoint mode: the transcript processSV chose for the row; None when it is empty or '-'.
 
 ### processData
 
@@ -437,14 +475,14 @@ FALLBACK = 'fallback-2019-01'
 ### run
 
 ```python
-run(annDF, sites, refDF, build, profile, token, url, given=None)
+run(annDF, sites, refDF, build, profile, token, url, given=None, set_table=None)
 ```
 
-`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None. `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`), `build` names the cytoband file and the kinase domains' fallback table, and `token` and `url` go to `OncoKB.annotate`. `given` is the SV file's type column (`SV_Type` or `svtype`, indexed as `annDF`), or None; see `_given_types`. The profile's kinase domains are placed once (`MskReport.place_kinase_domains`).
+`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None. `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`), `build` names the cytoband file, `set_table` (the set's table, relative to the data folder, or None) is the kinase domains' fallback table, and `token` and `url` go to `OncoKB.annotate`. `given` is the SV file's type column (`SV_Type` or `svtype`, indexed as `annDF`), or None; see `_given_types`. The profile's kinase domains are placed once (`MskReport.place_kinase_domains`).
 
 ## OutputColumns
 
-The columns a run appends after the 1.3.0 columns of `_functional.txt` and `_Annotated.txt`, in this order (spec section 4, "Output rule"): the facts, always written, then the MSK profile's columns (sv\_annotator's names), written unless `--profile none`.
+The columns a run appends after the 1.3.0 columns of `_functional.txt` and `_Annotated.txt`, in this order (spec section 4, "Output rule"): the facts, always written, then the MSK profile's columns (sv\_annotator's names), written with a profile that has the MSK wording.
 
 ### FACT
 
@@ -640,19 +678,67 @@ Return `{query: Result}` for queries `(geneA, geneB, svtype, functional_fusion)`
 
 ## Profile
 
-The MSK profile: the gene lists and canonical transcripts that sv\_annotator's wording depends on.
+Profiles: each is a manifest, `profiles/NAME/profile.json` (R13), naming its reference set, its transcript list and its wording. The wording's files are the gene lists and canonical transcripts that sv\_annotator's wording depends on.
 
 ### PROFILE\_NAMES
 
 ```python
-PROFILE_NAMES = ('msk', 'none')
+PROFILE_NAMES = ('msk', 'msk-legacy', 'legacy')
+```
+
+### PROFILE\_ALIASES
+
+```python
+PROFILE_ALIASES = {'none': 'legacy'}
+```
+
+### CHOICES
+
+```python
+CHOICES = PROFILE_NAMES + tuple(PROFILE_ALIASES)
+```
+
+### MANIFEST\_KEYS
+
+```python
+MANIFEST_KEYS = frozenset({'format', 'name', 'description', 'reference_set', 'transcript_list', 'wording'})
+```
+
+### WORDING\_FILES
+
+```python
+WORDING_FILES = ('transcripts', 'hotspots', 'tumour_suppressors', 'kinase_domains_cds', 'oncokb_fallback_fusions')
+```
+
+### Manifest
+
+Bases: `NamedTuple`
+
+A profile's manifest: `name` is the profile's name with any alias resolved, `path` the file read and `data` its fields.
+
+#### name
+
+```python
+name: str
+```
+
+#### path
+
+```python
+path: str
+```
+
+#### data
+
+```python
+data: dict
 ```
 
 ### Profile
 
 Bases: `NamedTuple`
 
-One profile's data. `canonical` is gene -\> (transcript, reported transcript); `kinase_cds` holds the kinase domains in c. numbers (columns `gene transcript cds_from cds_to`, the numbers as ints, built from the hg19 ranges by scripts/kinase\_to\_cds.py); `fallback_fusions` holds `A:B` names.
+One profile's wording data. `canonical` is gene -\> (transcript, reported transcript); `kinase_cds` holds the kinase domains in c. numbers (columns `gene transcript cds_from cds_to`, the numbers as ints, built from the hg19 ranges by scripts/kinase\_to\_cds.py); `fallback_fusions` holds `A:B` names.
 
 #### name
 
@@ -704,13 +790,117 @@ read_list(path)
 
 A list file with one name per line and no header, as the profile's gene lists are written.
 
+### read\_manifest
+
+```python
+read_manifest(name)
+```
+
+The named profile's manifest (an alias gives its profile's); an unknown name raises ValueError. A broken manifest (R11), or a wording file that does not exist, stops the run: `load_wording` reads every wording file, so checking them here keeps a run from meeting a missing one later.
+
+### load\_wording
+
+```python
+load_wording(manifest)
+```
+
+The wording data of a profile's manifest (from `read_manifest`), None for a profile without wording.
+
 ### load\_profile
 
 ```python
 load_profile(name)
 ```
 
-The named profile, None for `none`; an unknown name raises ValueError.
+The named profile's wording data, None for a profile without wording; an unknown name raises ValueError.
+
+## ReferenceSet
+
+Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for each build a table, a kinase fallback list and the two COSMIC files. `resolve` decides once, at run start, which files a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21). `fit_check` reports the listed transcripts and genes that the run's table lacks (R17).
+
+### SET\_KEYS
+
+```python
+SET_KEYS = frozenset({'format', 'name', 'description', 'builds'})
+```
+
+### SET\_FILES
+
+```python
+SET_FILES = ('table', 'kinase_fallback_list', 'cosmic_census', 'cosmic_fusion_counts')
+```
+
+### Resolved
+
+Bases: `NamedTuple`
+
+What `resolve` gives a run. `table`, `transcript_list` (None: no list), `kinase_fallback_list` and the two COSMIC files are the paths the run reads. `set_table` is the set's table for the build as its manifest writes it, relative to the data folder and not checked: MskReport reads it only when it needs it (R9). `flags` holds the flags, out of -rf -c -a -cc -cct, that set a value; -a only when it dropped the profile's list.
+
+#### table
+
+```python
+table: str
+```
+
+#### set\_table
+
+```python
+set_table: str
+```
+
+#### transcript\_list
+
+```python
+transcript_list: str | None
+```
+
+#### kinase\_fallback\_list
+
+```python
+kinase_fallback_list: str
+```
+
+#### cosmic\_census
+
+```python
+cosmic_census: str
+```
+
+#### cosmic\_fusion\_counts
+
+```python
+cosmic_fusion_counts: str
+```
+
+#### flags
+
+```python
+flags: tuple[str, ...]
+```
+
+### read\_set
+
+```python
+read_set(name)
+```
+
+The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names is checked.
+
+### resolve
+
+```python
+resolve(manifest, build, table=None, transcript_list=None, drop_list=False, cosmic_census=None, cosmic_fusion_counts=None, external=True)
+```
+
+The files a run on `build` reads, from a profile's `manifest` (Profile.read\_manifest), its set, and the values of -rf (`table`), -c (`transcript_list`), -a (`drop_list`), -cc and -cct; `external` is whether the run writes the external columns. Only the files the run reads from the profile or the set are checked and hashed: the set's table unless -rf, the profile's list unless -c or -a, the kinase fallback list when a list applies, and the COSMIC files when `external` and no flag replaced them; the wording files, which read\_manifest checked, are hashed. Only the run's build is looked at.
+
+### fit\_check
+
+```python
+fit_check(ref, listed, breakpoints, fallback, wording, user_list, user_table)
+```
+
+Report what misfits the table `ref` (columns `#name`, `name2`) of: `listed`, the transcript list's gene dict; `breakpoints`, the breakpoint file's id -\> (gene, transcript), or None; `fallback`, the kinase fallback list's gene dict; and `wording`, a Profile or None. Transcripts are compared without versions (D7). Only what the user brought warns (the owner's change to R17): every kind with `user_table` (-rf), the transcript list and the breakpoint file with `user_list` (-c), each False for a file in the package data. The kinase domains' transcripts never warn, since place\_kinase\_domains places them on the set's table (R9).
 
 ## MskReport
 
@@ -913,10 +1103,10 @@ report(event, profile)
 ### place\_kinase\_domains
 
 ```python
-place_kinase_domains(ref, profile, build=None)
+place_kinase_domains(ref, profile, set_table=None)
 ```
 
-The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases, each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts (an Ensembl table), the domains are also placed on `build`'s shipped RefSeq table (`references/<build>.sv.table.txt` through `helper.DataPath`, read only then; `ref` wins where both place a gene): a genomic range depends only on the build. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown, and `report` leaves the profile columns empty for an SV that needs it. A shipped table that is missing or a Git LFS pointer (a clone without LFS) is skipped with one warning, never an error (`_shipped_table`). Called once per run.
+The profile's kinase domains on the build in use (S5): {(gene, chrom without `chr`): (low, high)} genomic bases, each from the c. numbers on the kinase table's own transcript, found without its version in `ref` (a reference table passed through `helper.ToOneBased`), the first row per chromosome. When `ref` lacks one of those transcripts (an Ensembl table), the domains are also placed on the set's table (R9): `set_table`, the reference set's table for the build relative to the data folder, read through `helper.DataPath` only then; `ref` wins where both place a gene. A genomic range depends only on the build, so either table places it. A gene placed on neither, or whose transcript is shorter than the range, is left out: its domain is unknown, and `report` leaves the profile columns empty for an SV that needs it. A set's table that is missing or a Git LFS pointer (a clone without LFS) is skipped with one warning, never an error (`_shipped_table`). Called once per run.
 
 ## AddExternalAnnotations
 

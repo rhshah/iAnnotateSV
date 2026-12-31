@@ -73,6 +73,9 @@
         <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/</loc>
       </url>
       <url>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/</loc>
+      </url>
+      <url>
         <loc>https://rhshah.github.io/iAnnotateSV/dev/guides/rna/</loc>
       </url>
       <url>
@@ -98,5 +101,8 @@
       </url>
       <url>
         <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/output/</loc>
+      </url>
+      <url>
+        <loc>https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/</loc>
       </url>
 </urlset>

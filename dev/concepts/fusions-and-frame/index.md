@@ -95,11 +95,11 @@ The `Protein Fusion` texts have two spaces before `{`. The code writes them that
 
 Between two genes, a promoter breakpoint on the matching side is no fusion partner (D19). The read that matches its transcript keeps the gene's 5′ end ([Match](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#match>)). At a promoter, that piece holds only DNA upstream of the transcript. The transcription start and the exons go to the other piece. So that breakpoint is not active, and the row's `fusion` is `-`.
 
-- The exception: another transcript of the same gene, on the same chromosome and strand, holds the breakpoint between its `txStart` and `txEnd`. The side then counts as before. This happens only with `-c` or a breakpoint transcript file: without `-c`, a hit in a transcript's body is picked before a promoter.
+- The exception: another transcript of the same gene, on the same chromosome and strand, holds the breakpoint between its `txStart` and `txEnd`. The side then counts as before. This happens only with a gene list or a breakpoint transcript file: without a list, a hit in a transcript's body is picked before a promoter.
 - A promoter on the other side, the 3′ partner, counts, as in a promoter swap.
 - A promoter within one gene counts: a deletion from a gene's promoter into its intron stays `Deletion within transcript`.
 - The gene, transcript and site columns still describe the chosen transcript.
-- With `-c`, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an OncoKB token, its query says that the SV is not a functional fusion.
+- With a list, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an OncoKB token, its query says that the SV is not a functional fusion.
 
 `processSV` finds the exception with `geneBodyHolds`, and passes it to `PredictFunctionForSV` as `isoformBody1` and `isoformBody2`. They matter only for a promoter site. A caller that leaves them `False` gets no fusion for a promoter on the 5′ side between two genes.
 

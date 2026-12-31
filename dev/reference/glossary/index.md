@@ -36,19 +36,27 @@ With `--rna`, a breakpoint in the coding region, on the edge of an exon that fac
 
 **Transcript pick (auto mode)**
 
-Without `-c`, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest zone code, then the smallest distance in that zone, then the first in the table (D16). See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>).
+Without a transcript list, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest zone code, then the smallest distance in that zone, then the first in the table (D16). See [Run flow](<https://rhshah.github.io/iAnnotateSV/dev/concepts/run-flow/index.md#each-breakpoint>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>).
 
 **Canonical list (`-c`, cv6)**
 
-A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
+A file that lists the transcript of each gene, or one transcript per breakpoint. It is given with `-c`, or named by the profile, as `msk-legacy` names `data/profiles/msk/canonical_transcripts.tsv`. cv6 is the bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>) and the guide [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>).
 
 **Frame (in frame, out of frame)**
 
 The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints is `in frame` when the two frames are equal, and `out of frame` when they differ. The `fusion` column reports it for a protein fusion, and for a deletion or duplication of exons. See [Frame](<https://rhshah.github.io/iAnnotateSV/dev/concepts/fusions-and-frame/index.md#frame>).
 
-**MSK profile (`--profile`)**
+**Profile (`--profile`)**
 
-sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`. It is on by default; `--profile none` leaves the four columns out. See the guide [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>).
+What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the MSK wording. `msk-legacy` adds sv\_annotator's list. `legacy` has neither; `none` is another name for it. See the guide [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>).
+
+**MSK wording**
+
+sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`, by the profiles `msk` and `msk-legacy`. See the guide [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>).
+
+**Reference set**
+
+The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest, `data/reference_sets/NAME/set.json`. Every profile uses `refseq-2015`, the 2015 tables. See [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>).
 
 **OncoKB token**
 
@@ -84,4 +92,4 @@ The small text file that stands in for a Git LFS file that is not downloaded. It
 
 **Defect ID**
 
-The label of a confirmed defect, D1 to D19; there is no D14. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.
+The label of a confirmed defect, D1 to D22; there is no D14. A commit that changes a golden names a defect ID, or the decision it follows, for every changed row.

@@ -18,6 +18,7 @@ iAnnotateSV annotates structural variants (two breakpoints) with genes, transcri
 - [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md>)
 - [Guides](<https://rhshah.github.io/iAnnotateSV/dev/guides/index.md>)
 - [MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md>)
+- [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)
 - [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)
 - [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)
 
@@ -39,6 +40,7 @@ iAnnotateSV annotates structural variants (two breakpoints) with genes, transcri
 - [Reference](<https://rhshah.github.io/iAnnotateSV/dev/reference/index.md>)
 - [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md>)
 - [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)
+- [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)
 
 ## Development
 

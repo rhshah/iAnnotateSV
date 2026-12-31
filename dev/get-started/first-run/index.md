@@ -47,7 +47,7 @@ The options:
 | `-ofp` | `cv6` | The prefix of each output file name. |
 | `-o` | `out` | The output folder. It must exist. |
 
-The release workflow then checks that `cv6_Annotated.txt` equals the golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`. Without an OncoKB token, your run gives the same file, and its log has one warning that the OncoKB columns are empty ([Without a token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#without-a-token>)).
+The release workflow then checks that `cv6_Annotated.txt` equals the golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`. Without an OncoKB token, your run gives the same file, and its log has one warning that the OncoKB columns are empty ([Without a token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#without-a-token>)). The fit check adds no warning. At INFO level, it counts two genes of the cv6 list that the hg19 table calls by other names ([The fit check](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-fit-check>)).
 
 > [!WARNING]
 >

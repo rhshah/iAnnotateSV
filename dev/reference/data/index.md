@@ -4,6 +4,8 @@ The reference tables, annotation files, transcript lists and test SVs that the p
 
 One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's header and git history do not record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths below are relative to this folder.
 
+**Manifests.** `reference_sets/refseq-2015/set.json` names the 2015 tables, the kinase fallback list and the COSMIC files of each build, with their sha256. `profiles/<name>/profile.json` names a profile's reference set, its transcript list and its wording files. `scripts/check_data.py` checks both.
+
 Files marked sv\_annotator come from andurill/sv\_annotator at commit `de479f1`, under its MIT licence (`licenses/sv_annotator-LICENSE.txt` in the repo, `iAnnotateSV/licenses/` in the wheel). `scripts/export_sv_annotator_data.py` writes them from a clone of that commit, reading `main/constants.py` with `ast`; dates are the ones its source comments give.
 
 | Path | Source | Version or date | LFS | How it was built |

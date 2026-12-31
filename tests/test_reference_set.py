@@ -125,7 +125,7 @@ LISTED = {'Gene': ['Transcripts'], 'A': ['NM_1.3'], 'B': ['NM_2'], 'C': ['NM_9']
                  ['kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], {}, id='user-table'),
     pytest.param({}, {'x1': ('A', 'NM_7'), 'x2': ('A', '')}, False, True, False,
                  ['breakpoint file: 1 of 1 transcripts are not in this table: NM_7'], [], {}, id='breakpoints'),
-    pytest.param({'H': [], **{'G%02d' % i: ['NM_9'] for i in range(10, -1, -1)}}, None, False, False, True,
+    pytest.param({'H': [], 'I': [''], **{'G%02d' % i: ['NM_9'] for i in range(10, -1, -1)}}, None, False, False, True,
                  ['11 of 11 listed transcripts are not in this table: %s, ...; their genes'
                   % ', '.join('G%02d NM_9' % i for i in range(10))], [],
                  {'debug': [', '.join('G%02d NM_9' % i for i in range(11)) + '; their genes']}, id='long-list'),
@@ -139,19 +139,24 @@ LISTED = {'Gene': ['Transcripts'], 'A': ['NM_1.3'], 'B': ['NM_2'], 'C': ['NM_9']
                   'fallback fusions: 1 of 2 genes are not gene names in this table: F',
                   'kinase domains: 1 of 1 genes are not gene names in this table: K'], [],
                  {'wording': {'hotspots': {'H'}, 'tumour_suppressors': {'T'}, 'fallback_fusions': {'A:F'},
-                              'kinase_cds': pd.DataFrame({'gene': ['K'], 'transcript': ['NM_1']})}}, id='wording-lists'),
-    pytest.param({'A': ['NM_1']}, None, False, True, False, [], [],
+                              'kinase_cds': pd.DataFrame({'gene': ['K'], 'transcript': ['NM_1.4']})}}, id='wording-lists'),
+    pytest.param({'A': ['NM_1']}, {'x1': ('A', 'NM_1.5')}, False, True, False, [], [],
                  {'ref': pd.DataFrame({'#name': ['NM_1.2'], 'name2': ['A']})}, id='table-version'),
+    pytest.param({'B': ['NM_1'], 'C': ['NM_1']}, None, False, False, True,
+                 ['transcript list: 1 listed genes have another name in this table: C (A here)'], [],
+                 {'ref': pd.DataFrame({'#name': ['NM_1', 'NM_1'], 'name2': ['A', 'B']})}, id='shared-transcript'),
 ])
 def test_fit_check(listed, breakpoints, words, user_list, user_table, warn, info, more, caplog):
-    """Catches a list that misfits the table being applied without a word (R17), a version difference counted as a
-    misfit, shipped files (the list and the wording's gene lists) warning on every run instead of one INFO line each
-    (owner, 2026-12-29), wording lists left unchecked against a user's `-rf` table, the kinase table's transcripts
-    warning on an `-rf` table although the set's table places them (R9), a fitting list writing a line, breakpoint
-    transcripts left unchecked, an empty breakpoint transcript counted as one, a long list's WARNING naming every gene
-    or not its first 10 in order, a listed gene with no transcript field stopping the run, a line without its DEBUG line
-    of every name, the kinase fallback list or a wording gene list left unchecked (or one gene of an `A:B`), and the
-    fallback list warning with only `-c`."""
+    """Catches a list that misfits the table being applied without a word (R17), a version difference on either side
+    counted as a misfit (listed, breakpoint and kinase domain transcripts), a listed gene that is any one of its
+    transcript's gene names called renamed or a renamed one shown with another than the first, shipped files (the list
+    and the wording's gene lists) warning on every run instead of one INFO line each (owner, 2026-12-29), wording lists
+    left unchecked against a user's `-rf` table, the kinase table's transcripts warning on an `-rf` table although the
+    set's table places them (R9), a fitting list writing a line, breakpoint transcripts left unchecked, an empty
+    breakpoint transcript counted as one, a long list's WARNING naming every gene or not its first 10 in order, a listed
+    gene with no transcript field or an empty one checked, a line without its DEBUG line of every name, the kinase
+    fallback list or a wording gene list left unchecked (or one gene of an `A:B`), and the fallback list warning with
+    only `-c`."""
     caplog.set_level('DEBUG')
     kinase = pd.DataFrame({'gene': ['A'], 'transcript': ['NM_5']})
     wording = Profile.Profile('t', {}, {'P'}, set(), set(), kinase, set())._replace(**more.get('wording', {}))

@@ -64,7 +64,7 @@ reason.
 |---|---|
 | Time of the fast suite | at most 60 s |
 | Non-blank lines in `tests/**/*.py` | at most the non-blank lines in `iAnnotateSV/**/*.py` |
-| Test functions | at most 40 |
+| Test functions | at most 41 |
 | Duplicated lines in `iAnnotateSV/**/*.py` | at most 32 |
 | Test file names that match `(?i)(v\d|task|round|review|plan)` | none |
 <!-- docs_sync:end budget -->

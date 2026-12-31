@@ -769,3 +769,19 @@ After the change, a commit that touches a governed path names the entries it was
 - **Not taken:** a mutation-testing run, in CI (DEC-037) or before each release (offered, not asked for). `PT015`,
   which flags asserts that always fail, the opposite problem.
 - **Source:** the owner's two messages of 2026-12-30 quoted above.
+
+## DEC-045 The test-function cap is 41, for the 1.8.0 fit check
+
+- **Status:** active
+- **Date:** 2026-12-30 (owner)
+- **Governs:** `scripts/test_budget.py`, `.agents/rules/testing.md`
+- **Decision:** `MAX_TEST_FUNCTIONS` in `scripts/test_budget.py` is 41, up from 40, so the 1.8.0 fit check
+  (`test_fit_check`, the reference-sets spec's R17 as the owner changed it) keeps a test function of its own. The
+  other caps do not change.
+- **Why:** After the decision record merged, `develop` had 40 of 40 test functions, and the 1.8.0 plan adds one. The
+  fit check is a behavior of its own, so DEC-037 gives it its own function. The owner, 2026-12-30, chose "Raise to 41
+  (Recommended)", whose text read: "A new decision entry raises the limit to 41. The fit check is a behavior of its
+  own, so it keeps its own test function, as the one-test-per-behavior rule wants."
+- **Not taken:** the fit check as rows of an existing table, which would put a second behavior in that table.
+- **Source:** the owner's answer of 2026-12-30, quoted above, relayed by the main session; the 1.8.0 plan
+  (`docs/superpowers/plans/2026-12-29-profiles-plumbing.md`), Task 0.

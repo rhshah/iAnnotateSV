@@ -37,7 +37,7 @@ never ran (spec section 1), so the rules below keep a small suite that runs on e
 |---|---|
 | fast suite (`-m "not full"`, junit `time`) | 60 s |
 | non-blank lines in `tests/**/*.py` | no more than non-blank lines in `iAnnotateSV/**/*.py` |
-| test functions (`def test_*` at module or class level) | 40 |
+| test functions (`def test_*` at module or class level) | 41 |
 | duplicated lines in `iAnnotateSV/**/*.py` (`symilar`, see `code-hygiene.md`) | `MAX_DUPLICATE_LINES`, the baseline count kept by DEC-009; lowering is free |
 | test file name matching the banned pattern | none |
 

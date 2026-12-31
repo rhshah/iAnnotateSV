@@ -1114,6 +1114,18 @@ Created on 12/23/2015.
 
 @Ronak Shah
 
+### CENSUS
+
+```python
+CENSUS = ['CC_Chr_Band', 'CC_Tumour_Types(Somatic)', 'CC_Cancer_Syndrome', 'CC_Mutation_Type', 'CC_Translocation_Partner']
+```
+
+### EXTERNAL
+
+```python
+EXTERNAL = ['Cosmic_Fusion_Counts', 'repName-repClass-repFamily:-site1', 'repName-repClass-repFamily:-site2', *CENSUS, 'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']
+```
+
 ### main
 
 ```python
@@ -1124,12 +1136,6 @@ main(command=None)
 
 ```python
 WriteOutputs(data, args)
-```
-
-### ReadSVFile
-
-```python
-ReadSVFile(args)
 ```
 
 ## AnnotateForRepeatRegion

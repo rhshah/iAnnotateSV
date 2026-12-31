@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regenerate the six golden files from the full LFS data. Run from the repo root.
-# Goldens change only through this script (AGENTS.md invariant 6).
+# Goldens change only through this script (AGENTS.md, invariant "Goldens").
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

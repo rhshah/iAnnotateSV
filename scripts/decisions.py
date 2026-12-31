@@ -9,12 +9,7 @@
     python3 scripts/decisions.py range BASE HEAD    CI: HEAD's record, its commits not on BASE or origin/develop, and
                                                     the decisions BASE gained since HEAD forked that govern their paths
 
-The record, `.agents/decisions.md`, holds one `## DEC-nnn Title` entry per project decision; its field lines say
-whether it is active, who decided and which paths it governs. The waiting list, `.agents/waiting.md`, holds one
-`## W-nnn Title` entry per finding that waits for a fix. A commit names the decisions its paths need in a
-`Decisions:` trailer. A `Review-round:` trailer needs a `Severity:`, and once one commit of a range carries a round,
-every later one carries one, no lower. A commit that changes a golden names, beside each changed row's SV key, its
-defect ID or the DEC ID of the decision it follows. Needs only the Python 3.9 standard library.
+Needs only the Python 3.9 standard library.
 """
 from __future__ import annotations
 

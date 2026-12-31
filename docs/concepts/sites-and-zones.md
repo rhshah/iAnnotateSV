@@ -157,11 +157,9 @@ only. Rows count from the first row under the header.
 - **ZNF37A** and **PMAIP1**: intergenic. ZNF37A starts 10,555 bases after the breakpoint; PMAIP1 ends 163 bases
   before it.
 
-## For agents
+## In the code
 
-The rule file
-[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
-states zones, site text and distances for agents. In the API reference:
+In the API reference:
 [`AnnotateEachBreakpoint`][AnnotateEachBreakpoint.AnnotateEachBreakpoint],
 [`describe_site`][SiteDescription.describe_site], [`SiteAnnotation`][SiteDescription.SiteAnnotation],
 [`bp2str`][helper.bp2str], [`ExtendPromoterRegion`][helper.ExtendPromoterRegion].

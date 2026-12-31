@@ -63,7 +63,7 @@ The golden step prints nothing, unless the change fixes a listed defect or follo
 
     ---
 
-    `qa-check` runs the gates, `golden-diff` lists changed golden cells, and `explain-sv` traces one SV.
+    `qa-check` checks a change before it is reported done, and `golden-diff` lists changed golden cells.
 
     [:lucide-arrow-right: .agents/skills/](https://github.com/rhshah/iAnnotateSV/tree/develop/.agents/skills)
 

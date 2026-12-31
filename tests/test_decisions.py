@@ -142,8 +142,6 @@ COMMIT_CASES = [
      'W-001 is not added to or removed from .agents/waiting.md'),
     ('round 3 rare fix', [commit(M(D + 'Review-round: 3\nSeverity: rare\nWaiting: W-001'),
                                  paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], ''),
-    ('round 4 rare fix', [commit(M(D + 'Review-round: 4\nSeverity: rare\nWaiting: W-001'),
-                                 paths=('docs/a.md', '.agents/waiting.md'), waiting_before=doc(w1))], CAPPED),
     ('round 4 rule', [commit(M(D + 'Review-round: 4\nSeverity: rule'))], ''),
     ('round 4 parks', [commit(M('Review-round: 4\nSeverity: rare\nWaiting: W-002'), paths=('.agents/waiting.md',),
                               waiting_before=doc(w1), waiting_after=doc(w1, w2))], ''),

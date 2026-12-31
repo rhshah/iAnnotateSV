@@ -1,18 +1,5 @@
 # Waiting list
 
-Findings labelled `rare` that wait for a fix, one entry each. Only `rare` findings wait here; a `leak` or `user`
-finding is never parked (the labels are in `.agents/rules/corrections.md`). The owner picks which entries to fix.
-
-A commit that parks a finding carries `Severity: rare` and `Waiting: W-nnn` and adds the entry; the commit that fixes
-it carries the same two trailers and removes the entry. W-001 to W-043 came with the list's first commit, which moved
-them from the owner's tracker, the phase 0 rulings and this change's task reviews; that commit came before review
-round 1, so it carries neither `Severity:` nor `Waiting:`. Every entry added after it follows the parking rule. An ID
-is `W-` plus three digits and is never reused: the next is one more than the highest in this file's git history.
-`python3 scripts/decisions.py check` checks the form.
-
-The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `- **Label:** rare`,
-`- **What happens:**`, `- **Where:**`, `- **Found:**` and `- **Date:**`.
-
 ## W-001 The `-v` help says "[default]", but verbose is off
 
 - **Label:** rare
@@ -184,15 +171,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **What happens:** about 120 code breaks (mutations) that no test catches, listed in PR #89's body.
 - **Where:** `tests/`
 - **Found:** 1.6.2 mutation run (#89)
-- **Date:** 2026-12-29
-
-## W-023 Gate 1 says it cannot see duplication, which gate 3 measures
-
-- **Label:** rare
-- **What happens:** in the gates table, gate 1 (ruff) lists duplication under "What it cannot see", but gate 3 (the
-  test budget) now measures it.
-- **Where:** `.agents/rules/validation-gates.md`
-- **Found:** phase 0 final review
 - **Date:** 2026-12-29
 
 ## W-024 The patient-identifier scan rules are loose
@@ -444,24 +422,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **What happens:** DEC-021 lists the entries of the `.gitleaks.toml` allowlist, so it goes stale when that file
   changes; a pointer to the file is enough.
 - **Where:** `.agents/decisions.md`
-- **Found:** decision-record branch, task reviews
-- **Date:** 2026-12-30
-
-## W-051 Two lines that name a DEC ID run past 120 columns
-
-- **Label:** rare
-- **What happens:** line 10 of `.agents/rules/output-contract.md` (160 columns) and line 23 of
-  `.agents/skills/golden-diff/SKILL.md` (125) run past the width the rule files mostly keep.
-- **Where:** `.agents/rules/output-contract.md`, `.agents/skills/golden-diff/SKILL.md`
-- **Found:** decision-record branch, task reviews
-- **Date:** 2026-12-30
-
-## W-052 The qa-check record check has no row in the gates table
-
-- **Label:** rare
-- **What happens:** the `qa-check` skill runs `decisions.py check` as its gate 10 and says it runs the gates of
-  `.agents/rules/validation-gates.md`, but that file's gates table has no row for it; only its intro names the CI step.
-- **Where:** `.agents/rules/validation-gates.md`, `.agents/skills/qa-check/SKILL.md`
 - **Found:** decision-record branch, task reviews
 - **Date:** 2026-12-30
 

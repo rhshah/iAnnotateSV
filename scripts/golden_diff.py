@@ -19,19 +19,20 @@ from collections import Counter
 
 
 def read_rows(lines):
-    """Return (column names, {(sv key, occurrence): row dict}, [short row lines]), values kept as text."""
+    """Return (column names, {(sv key, occurrence): row dict}, {(sv key, occurrence): short row line}), values kept as
+    text."""
     reader = csv.reader(lines, delimiter="\t")
     header = next(reader)
     seen = Counter()
     rows = {}
-    short = []
+    short = {}
     for fields in reader:
         row = dict(zip(header, fields))
         sv = "{}:{}>{}:{}".format(*(row.get(c, "?") for c in ("chr1", "pos1", "chr2", "pos2")))
         rows[(sv, seen[sv])] = row
         seen[sv] += 1
         if len(fields) < len(header):
-            short.append("row %s: %d fields, header has %d" % (sv, len(fields), len(header)))
+            short[(sv, seen[sv] - 1)] = "row %s: %d fields, header has %d" % (sv, len(fields), len(header))
     return header, rows, short
 
 
@@ -75,7 +76,7 @@ def diff_lines(old_lines, new_lines):
     new_order = [name for name in new_cols if name in old_cols]
     for name in moved_columns(shared, new_order):
         yield ("moved column", "%s %d %d" % (name, old_cols.index(name) + 1, new_cols.index(name) + 1))
-    for line in old_short + new_short:
+    for line in [*old_short.values(), *new_short.values()]:
         yield (line,)
     for key, old in old_rows.items():
         if key not in new_rows:
@@ -90,11 +91,17 @@ def diff_lines(old_lines, new_lines):
 
 
 def changed_rows(old_lines, new_lines):
-    """The SV keys of the rows whose cells changed, or that were added or removed, once each, in order."""
+    """The SV keys of the rows whose cells changed, that were added or removed, or whose number of fields changed,
+    once each, in order."""
+    old_lines, new_lines = list(old_lines), list(new_lines)
     keys = {}
     for fields in diff_lines(old_lines, new_lines):
         if len(fields) == 4 or fields[0] in ("added row", "removed row"):
             keys[fields[0] if len(fields) == 4 else fields[1]] = None
+    old_short, new_short = read_rows(old_lines)[2], read_rows(new_lines)[2]
+    for key in {**old_short, **new_short}:
+        if old_short.get(key) != new_short.get(key):
+            keys[key[0]] = None
     return list(keys)
 
 

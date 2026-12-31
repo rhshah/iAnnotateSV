@@ -296,6 +296,8 @@ def _golden_errors(commit: Commit) -> list[str]:
     or DEC ID, on one line or on a line and the indented lines under it. A golden added or deleted is not checked."""
     items: list[str] = []
     for line in _message_lines(commit.message):
+        if not line.strip():
+            continue  # a blank line before the indented rows does not end the item
         if line[:1].isspace() and items:
             items[-1] += '\n' + line
         else:

@@ -171,11 +171,12 @@ COMMIT_CASES = [
     ('golden row unnamed', [golden('Fixes D3.\n1:100>2:200 gene1 changed\n', CELL)], f'{G}: row 1:100>2:200'),
     ('golden row named', [golden('- 1:100>2:200 gene1 (D3)\n', CELL)], ''),
     ('golden id above its rows', [golden('Every row DEC-001:\n\n    1:100>2:200\tgene1\tTP53\tBRCA1\n', CELL)], ''),
-    ('golden key inside a longer one', [golden('11:100>2:2000 (D3)\n', CELL)], 'row 1:100>2:200'),
+    ('golden key inside a longer one', [golden('11:100>2:200 (D3)\n1:100>2:2000 (D3)\n', CELL)], 'row 1:100>2:200'),
     ('golden row added', [golden('Adds a row.\n', ONE_ROW + '3\t300\t4\t400\tKRAS\n')], 'row 3:300>4:400'),
     ('golden row removed', [golden('Drops a row.\n', TSV)], 'row 1:100>2:200'),
     ('golden row cut short', [golden('Fixes D3.\n', TSV + '1\t100\t2\t200\n')], 'row 1:100>2:200'),
     ('golden file added', [golden('New golden.\n', ONE_ROW, old='')], ''),
+    ('golden file deleted', [golden('Drops the golden.\n', '')], ''),
     ('amends names a golden row', [golden('Changes a row.\n', CELL),
                                    commit(M('- 1:100>2:200 (DEC-001)\n\nAmends: 1111111'), sha='2' * 40, paths=())], ''),
 ]

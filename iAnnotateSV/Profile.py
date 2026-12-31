@@ -51,7 +51,7 @@ def read_manifest(name):
     manifest (R11), or a wording file that does not exist, stops the run: `load_wording` reads every wording file, so
     checking them here keeps a run from meeting a missing one later."""
     if name not in CHOICES:
-        raise ValueError("unknown profile %r; known profiles: %s" % (name, ", ".join(PROFILE_NAMES)))
+        raise ValueError("unknown profile %r; known profiles: %s" % (name, ", ".join(CHOICES)))
     name = PROFILE_ALIASES.get(name, name)
     path, data = hp.ReadManifest("profiles/%s/profile.json" % name, MANIFEST_KEYS)
     if not (data["transcript_list"] is None or isinstance(data["transcript_list"], str)):
@@ -59,8 +59,7 @@ def read_manifest(name):
                          % (path, data["transcript_list"]))
     wording = data["wording"]
     if wording is not None:
-        hp.CheckKeys(wording, frozenset(("rules", "sha256") + WORDING_FILES), path, "wording")
-        hp.CheckKeys(wording["sha256"], frozenset(WORDING_FILES), path, "wording.sha256")
+        hp.CheckFileKeys(wording, WORDING_FILES, ("rules",), path, "wording")
         if wording["rules"] != "msk":
             raise SystemExit("iAnnotateSV: manifest %s: wording.rules is %r, expected 'msk'" % (path, wording["rules"]))
         for field in WORDING_FILES:

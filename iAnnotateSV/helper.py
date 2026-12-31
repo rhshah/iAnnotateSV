@@ -93,6 +93,16 @@ def CheckKeys(obj, required, path, where=""):
             raise SystemExit("iAnnotateSV: manifest %s: %s %s%s" % (path, problem, prefix, min(keys)))
 
 '''
+Stop the run unless `obj`, the object at `where` in the manifest at `path`, holds exactly the file fields `files`, the
+other keys `others` and `sha256`, an object keyed exactly by `files`: a set's build (R12) or a profile's wording (R13).
+'''
+
+
+def CheckFileKeys(obj, files, others, path, where):
+    CheckKeys(obj, frozenset(files + others + ("sha256",)), path, where)
+    CheckKeys(obj["sha256"], frozenset(files), path, where + ".sha256")
+
+'''
 The path, through DataPath, of a file that a manifest at `path` names at `where` (for example wording.hotspots or
 builds.hg19.table) as `rel`. A file that does not exist stops the run; DataPath refuses a Git LFS pointer.
 '''

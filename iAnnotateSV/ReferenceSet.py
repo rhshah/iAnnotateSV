@@ -15,27 +15,20 @@ logger = logging.getLogger(__name__)
 
 SET_KEYS = frozenset({"format", "name", "description", "builds"})
 SET_FILES = ("table", "kinase_fallback_list", "cosmic_census", "cosmic_fusion_counts")
-BUILD_KEYS = frozenset(SET_FILES + ("sha256", "sources"))
 
 
 class Resolved(NamedTuple):
-    """What `resolve` gives a run. `table`, `transcript_list` (None: no list), `kinase_fallback_list`, the two COSMIC
-    files and the `wording` files (field -> path; None for a profile without wording) are the paths the run reads.
-    `set_table` is the set's table for the build as its manifest writes it, relative to the data folder and not
-    checked: MskReport reads it only when it needs it (R9). `flags` holds the flags, out of -rf -c -a -cc -cct, that
-    set a value; -a only when it dropped the profile's list."""
+    """What `resolve` gives a run. `table`, `transcript_list` (None: no list), `kinase_fallback_list` and the two
+    COSMIC files are the paths the run reads. `set_table` is the set's table for the build as its manifest writes it,
+    relative to the data folder and not checked: MskReport reads it only when it needs it (R9). `flags` holds the
+    flags, out of -rf -c -a -cc -cct, that set a value; -a only when it dropped the profile's list."""
 
-    profile: str
-    manifest: str
-    set_name: str
-    set_manifest: str
     table: str
     set_table: str
     transcript_list: str | None
     kinase_fallback_list: str
     cosmic_census: str
     cosmic_fusion_counts: str
-    wording: dict | None
     flags: tuple[str, ...]
 
 
@@ -64,8 +57,7 @@ def read_set(name):
     is checked."""
     path, data = hp.ReadManifest("reference_sets/%s/set.json" % name, SET_KEYS)
     for build, files in data["builds"].items():
-        hp.CheckKeys(files, BUILD_KEYS, path, "builds." + build)
-        hp.CheckKeys(files["sha256"], frozenset(SET_FILES), path, "builds.%s.sha256" % build)
+        hp.CheckFileKeys(files, SET_FILES, ("sources",), path, "builds." + build)
     return path, data
 
 
@@ -118,14 +110,14 @@ def resolve(manifest, build, table=None, transcript_list=None, drop_list=False, 
             cosmic[field] = from_flag(flag, "the set's " + field, given)
         else:
             cosmic[field] = from_set(field) if external else hp.DataPath(files[field])
-    wording, paths = manifest.data["wording"], None
+    wording = manifest.data["wording"]
     if wording is not None:  # read_manifest has checked that each wording file exists
-        paths = {field: _read("wording." + field, hp.DataPath(wording[field]), manifest.path, wording["sha256"][field])
-                 for field in WORDING_FILES}
+        for field in WORDING_FILES:
+            _read("wording." + field, hp.DataPath(wording[field]), manifest.path, wording["sha256"][field])
         if transcript_list is None and "-a" in flags:
             logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; drop -a to match sv_annotator")
         elif transcript_list is None:
             logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass -c %s to match "
-                           "sv_annotator", paths["transcripts"])
-    return Resolved(manifest.name, manifest.path, set_name, set_path, table, files["table"], transcript_list,
-                    fallback, cosmic["cosmic_census"], cosmic["cosmic_fusion_counts"], paths, tuple(flags))
+                           "sv_annotator", hp.DataPath(wording["transcripts"]))
+    return Resolved(table, files["table"], transcript_list, fallback, cosmic["cosmic_census"],
+                    cosmic["cosmic_fusion_counts"], tuple(flags))

@@ -5,7 +5,6 @@ Created on 12/23/2015.
 
 """
 
-import sys
 import argparse
 import pandas as pd
 import time
@@ -17,6 +16,10 @@ import AnnotateForDGv as afd
 import OutputColumns as oc
 import coloredlogs
 logger = logging.getLogger(__name__)
+# The ten external columns, in output order
+CENSUS = ['CC_Chr_Band', 'CC_Tumour_Types(Somatic)', 'CC_Cancer_Syndrome', 'CC_Mutation_Type', 'CC_Translocation_Partner']
+EXTERNAL = ['Cosmic_Fusion_Counts', 'repName-repClass-repFamily:-site1', 'repName-repClass-repFamily:-site2', *CENSUS,
+            'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']
 
 def main(command=None):
     parser = argparse.ArgumentParser(
@@ -101,8 +104,14 @@ def main(command=None):
                         ("-d", None if args.missingOk else args.dgvFilename), ("-c", args.ccFilename),
                         ("-cct", args.cctFilename), ("-s", args.svFilename)])
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.svFilename)
-    data = ReadSVFile(args)
+    data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na=True)
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.svFilename)
+    if data.empty:
+        # A header and no SV never fails the run (DEC-046): every column, no row, and no data file read
+        logger.warning("iAnnotateSV::AddExternalAnnotations: File %s does not have any structural variants to annotate.",
+                       args.svFilename)
+        WriteOutputs(data.reindex(columns=[*data.columns, *EXTERNAL]), args)
+        return
     logger.info("iAnnotateSV::AddExternalAnnotations: Reading %s...", args.rrFilename)
     repeats = afr.ReadRepeatFile(args.rrFilename, args.verbose)
     logger.info("iAnnotateSV::AddExternalAnnotations: Finished Reading %s", args.rrFilename)
@@ -112,11 +121,7 @@ def main(command=None):
     census = afc.ReadCosmicCensusFile(args.ccFilename)
     fusionCounts = afc.ReadCosmicFusionCountsFile(args.cctFilename)
     # One list per external column, filled row by row and assigned once after the loop, in output order
-    census_columns = ['CC_Chr_Band', 'CC_Tumour_Types(Somatic)', 'CC_Cancer_Syndrome', 'CC_Mutation_Type',
-                      'CC_Translocation_Partner']
-    columns = {name: [] for name in ['Cosmic_Fusion_Counts', 'repName-repClass-repFamily:-site1',
-                                     'repName-repClass-repFamily:-site2', *census_columns,
-                                     'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']}
+    columns = {name: [] for name in EXTERNAL}
     for count, row in data.iterrows():
         logger.info("iAnnotateSV::AddExternalAnnotations: Processing %s (%s, %s)",
                     hp.SvName(row.loc['chr1'], row.loc['pos1'], row.loc['chr2'], row.loc['pos2']),
@@ -127,7 +132,7 @@ def main(command=None):
         columns['repName-repClass-repFamily:-site2'].append("<=>".join(rr_loc2))
         # One census line per gene hit, its five fields tab separated
         census_fields = [cc.split('\t') for cc in afc.AnnotateFromCosmicCensusFile(census, args.verbose, count, row)]
-        for field, name in enumerate(census_columns):
+        for field, name in enumerate(CENSUS):
             columns[name].append("<=>".join(fields[field] for fields in census_fields))
         columns['Cosmic_Fusion_Counts'].append(
             afc.AnnotateFromCosmicFusionCountsFile(fusionCounts, args.verbose, count, row))
@@ -137,31 +142,17 @@ def main(command=None):
     for name, values in columns.items():
         # A count is an int or None; a bare list of those becomes float64 and writes 12.0
         data[name] = pd.Series(values, index=data.index, dtype=object) if name == 'Cosmic_Fusion_Counts' else values
-
-    # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
-    appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]
-    data = data[[column for column in data.columns if column not in appended] + appended]
     WriteOutputs(data, args)
 
 
 def WriteOutputs(data, args):
+    # The ten external columns go before the fact and profile columns, which stay last (spec section 4, output rule)
+    appended = [column for column in oc.FACT + oc.PROFILE if column in data.columns]
+    data = data[[column for column in data.columns if column not in appended] + appended]
     prefix = args.outDir + "/" + args.outFilePrefix
     data.to_csv(prefix + ".txt", sep='\t', index=False)
     data.to_json(prefix + ".json")
     data.to_excel(prefix + ".xlsx", sheet_name='Annotated_SVs', index=False)
-
-
-def ReadSVFile(args):
-    with open(args.svFilename) as handle:
-        lines = len(handle.readlines())
-    data = pd.read_csv(args.svFilename, sep='\t', header=0, keep_default_na=True)
-    if lines > 1:
-        return data
-    # A header and no SV: the outputs are the input as it is, and the run ends here
-    logger.warning("iAnnotateSV::AddExternalAnnotations: File %s does not have any structural variants to annotate.",
-                   args.svFilename)
-    WriteOutputs(data, args)
-    sys.exit()
 
 
 if __name__ == "__main__":

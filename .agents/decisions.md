@@ -786,3 +786,21 @@ After the change, a commit that touches a governed path names the entries it was
 - **Source:** the owner's answer of 2026-12-30, quoted above, relayed by the main session; the 1.8.0 plan
   (`docs/superpowers/plans/2026-12-29-profiles-plumbing.md`, deleted by the pull request that finished it; git history
   keeps it), Task 0.
+
+## DEC-046 An input with no SV never fails the run
+
+- **Status:** active
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `iAnnotateSV/AddExternalAnnotations.py`, `.agents/rules/output-contract.md`
+- **Decision:** An input with a header and no SV ends with exit status 0 and one warning ("does not have any
+  structural variants to annotate"), and writes every output a run with SVs writes: `_functional.txt` and, unless
+  `--no-external`, `_Annotated.txt`, `.json` and `.xlsx`, each with the same columns in the same order as a run with
+  SVs and no row. The external step reads no data file for such an input, so a data file cannot fail it either.
+- **Why:** The owner, 2026-12-31: "there is a reason no SV files are passed as it is and that has to do with the not
+  having the larger workflow fail just because no sv were reported". Until then the external step copied the
+  header-only file as it was, so `_Annotated.txt` had 26 columns where a run with SVs has 36, and a later step that
+  reads an external column by name failed on that sample. The owner then answered "Yes, write the full header and
+  record the decision".
+- **Not taken:** stopping the run with an error for an input with no SV; keeping the header-only copy without the ten
+  external columns.
+- **Source:** the owner's two messages of 2026-12-31 quoted above.

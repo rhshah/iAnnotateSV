@@ -22,11 +22,13 @@ repeat, DGV, COSMIC and kinase-domain annotations. The plan behind these rules i
 
 `iAnnotateSV.py` (CLI, `main`, `processSV`) | `AnnotateEachBreakpoint.py` (zone per transcript) |
 `FindTranscript.py` (pick transcript) | `SiteDescription.py` (site text, intron number and frame) |
-`FindCanonicalTranscript.py` (`-c` list) |
-`PredictFunction.py` (fusion text) | `AnnotationForKinaseDomain.py` (`-c` only) | `AddExternalAnnotations.py` with
+`FindCanonicalTranscript.py` (pick from a transcript list: `-c` or the profile's) |
+`PredictFunction.py` (fusion text) | `AnnotationForKinaseDomain.py` (with a transcript list only) |
+`Profile.py` (profile manifests and the MSK wording files) | `ReferenceSet.py` (reference sets: which files a run reads,
+the fit check) | `AddExternalAnnotations.py` with
 `AnnotateForRepeatRegion.py`, `AnnotateForDGv.py`, `AnnotateForCosmic.py` | `AnnotateFactsAndProfile.py` (appended
 columns, named in `OutputColumns.py`) with `SiteFacts.py` (c. position, exon/intron, SV type), `Cytoband.py`,
-`OncoKB.py` (the only network call), `Profile.py` and `MskReport.py` (MSK wording) | `helper.py` |
+`OncoKB.py` (the only network call), `MskReport.py` (MSK wording) | `helper.py` |
 `IntervalIndex.py` (sorted interval lookups) | `models.py` | `data/` (reference tables, see
 `.agents/rules/data-and-lfs.md`). Tests, scripts and goldens: `tests/`, `scripts/`.
 

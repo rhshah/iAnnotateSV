@@ -19,7 +19,7 @@ For people: `docs/concepts/coordinates.md`, `sites-and-zones.md`, `strands.md`.
   1-based. `ReadRepeatFile` and `ReadDGvFile` add 1 to every start, so repeats and DGV entries are 1-based closed too
   (D20, D21, fixed in 1.6.2).
 - A chromosome is accepted with or without `chr`; only `chr1-22`, `chrX`, `chrY` are annotated, anything else is a
-  `ChrError` (a `-` row, never a crash, with or without `-c`; D6 fixed in 1.4.0).
+  `ChrError` (a `-` row, never a crash, with or without a transcript list; D6 fixed in 1.4.0).
 
 ## Zones (`zone` column of the internal series)
 
@@ -34,7 +34,7 @@ transcript. The site's distance is from the TSS: `txStart - position` on `+`, `p
 base next to the TSS). The downstream side (after `txEnd` on `+`, before `txStart` on `-`) is never a promoter: that
 position is intergenic or another transcript's site. `-d 0` turns promoters off; a negative or fractional `-d` stops
 the run with argparse's usage error. A promoter is the highest zone, so in auto mode any transcript's exon, intron or
-UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` step 4.
+UTR beats another transcript's promoter (D16); with a transcript list, see `architecture.md` step 4.
 
 ## Site text (the grammar does not change except the RNA junction)
 
@@ -69,10 +69,10 @@ UTR beats another transcript's promoter (D16); with `-c`, see `architecture.md` 
   and its TSS and exons go to the other piece (D19, fixed in 1.6.0; with promoters back (D17) it gave
   `Transcript Fusion`, `Antisense Fusion` or `Protein Fusion`, as sv_annotator's iAnnotateSV did). The exception:
   the side still counts when another transcript of the same gene (same `name2`, `chrom` and `strand`) has the
-  breakpoint between its `txStart` and `txEnd` (`geneBodyHolds` in `iAnnotateSV.py`; this can happen with `-c` or a
-  breakpoint file only). The site and the other columns stay those of the chosen transcript. A promoter on the other
-  side (the 3' partner, as in a promoter swap) still counts, and so does a promoter within one gene (a deletion from
-  a gene's promoter into its intron stays `Deletion within transcript`).
+  breakpoint between its `txStart` and `txEnd` (`geneBodyHolds` in `iAnnotateSV.py`; this can happen with a transcript
+  list or a breakpoint file only). The site and the other columns stay those of the chosen transcript. A promoter on the
+  other side (the 3' partner, as in a promoter swap) still counts, and so does a promoter within one gene (a deletion
+  from a gene's promoter into its intron stays `Deletion within transcript`).
 - Exon and intron numbers are counted along the transcript. For a `-` transcript the table lists exons in genomic
   order, so the number is `exonCount - k + 1`, and "after"/"before" swap relative to the genomic side. Intron i lies
   between exons i and i + 1, so `describe_site`'s intron number is the smaller of its two exon numbers

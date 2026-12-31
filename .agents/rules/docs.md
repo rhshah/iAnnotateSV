@@ -13,6 +13,7 @@ pages under `docs/`. The guide for people, with the palette and one of each page
 | Output columns and their order | the goldens | a hand-written table in `docs/reference/output.md` | the same script: names and order equal the golden headers |
 | Example rows | the goldens | `example-*` tables that `scripts/docs_sync.py --write` writes | `scripts/docs_sync.py --check` in CI |
 | Data files | `iAnnotateSV/data/README.md` | a snippet include | none needed |
+| Profiles and reference sets | the manifests, `iAnnotateSV/data/profiles/*/profile.json` and `iAnnotateSV/data/reference_sets/*/set.json` | snippet includes of the manifests and the text of `docs/guides/profiles.md` and `docs/reference/reference-sets.md` | `scripts/check_data.py` checks the files the manifests name; the pages' text by eye |
 | Changes | `CHANGES.md` | a snippet include | none needed |
 | API | docstrings | mkdocstrings | the strict build |
 | Coordinates, sites, strands, frame | `.agents/rules/*.md` (for agents) | the pages under `docs/concepts/` (for people) | this rule: a change to one updates the other in the same commit |

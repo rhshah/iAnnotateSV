@@ -184,7 +184,7 @@ def main(command=None):
         action="store",
         dest="profile",
         default="msk",
-        choices=Profile.PROFILE_NAMES,
+        choices=("msk", "none"),  # 1.6.0's two names: run start does not resolve the other profiles yet
         help="Wording profile for the Note, Annotation, Position and oncokb_sv_type columns [msk]; none omits them")
     parser.add_argument(
         "--oncokb-token",

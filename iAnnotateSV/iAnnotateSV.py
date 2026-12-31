@@ -258,10 +258,7 @@ def main(command=None):
         ccPath = args.ccFilename
         cctPath = args.cctFilename
     else:
-        if(args.verbose):
-            logger.critical(
-                "iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
-            sys.exit()
+        sys.exit("iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38")
     refDF = hp.ToOneBased(hp.ReadFile(args.refFile))
     NewRefDF = hp.ExtendPromoterRegion(refDF, args.distance)
     try:  # a transcript span (promoter included) that int64 cannot hold exactly stops the run; 1.6.0 compared it as is

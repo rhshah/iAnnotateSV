@@ -1,5 +1,5 @@
-"""Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, and a build that lacks the
-hg19-only data files."""
+"""Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, an unknown build, and a build
+that lacks the hg19-only data files."""
 import re
 
 import pytest
@@ -23,7 +23,9 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
     row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7).
     The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
-    anything, and an `--oncokb-url` that is not https accepted, or refused with the token in the message."""
+    anything, an `--oncokb-url` that is not https accepted, or refused with the token in the message, and a build
+    other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (1.6.0 went on
+    without `-v`, and crashed unless the external columns were off)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -81,6 +83,9 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     with pytest.raises(SystemExit, match='--oncokb-url: .*https://') as stop:
         run_cli(f"-r hg38 -i {RNA_V1} -ofp p -o {tmp_path} --oncokb-token tok-123 --oncokb-url http://oncokb.example")
     assert 'tok-123' not in str(stop.value) and not list(tmp_path.glob('p_*'))
+    with pytest.raises(SystemExit, match='Please enter correct reference file version'):
+        run_cli(f"-r hg17 -rf {MINI_TABLE} -i {RNA_V1} -ofp h17 -o {tmp_path} --no-external")
+    assert not (tmp_path / 'h17_functional.txt').exists()
 
 
 def test_hg38_without_hg19_only_data(tmp_path, caplog):

@@ -137,7 +137,8 @@ def main(command=None):
         dest="uniprot",
         required=False,
         metavar='uniprot.txt',
-        help="Location of the UniProt protein-domain table, read for the kinase-domain columns (with -c)")
+        help="Location of the UniProt protein-domain table, read for the kinase-domain columns (with a transcript "
+             "list, from -c or the profile)")
     parser.add_argument(
         "-rr",
         "--repeatFile",
@@ -284,7 +285,8 @@ def main(command=None):
 
 
 '''
-Annotate one breakpoint, in both modes: auto picks the transcript; with -c, FindCT picks it from the candidates.
+Annotate one breakpoint, in both modes: auto picks the transcript; with a transcript list (from -c or the profile),
+FindCT picks it from the candidates.
 Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe, row), `row` being the chosen transcript's
 label in refDF (the nearest transcript's for an intergenic site), or None when the breakpoint cannot be annotated (a
 chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and fusion '-' (D6).

@@ -25,7 +25,7 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
     anything, an `--oncokb-url` that is not https accepted, or refused with the token in the message, and a build
     other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (1.6.0 went on
-    without `-v`, and crashed unless the external columns were off)."""
+    without `-v`; with `-rf` and `--no-external` it wrote output, otherwise it crashed)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'

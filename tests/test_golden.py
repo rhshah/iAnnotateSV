@@ -8,7 +8,8 @@ from support import BIG_TEST_DATA, CV6, GOLDEN, TEST_DATA, read_tsv, run_cli, us
 
 @pytest.mark.parametrize('name,svs,flags', [
     ('hg19_cv6', TEST_DATA, f'-c {CV6}'), ('hg19_auto', BIG_TEST_DATA, ''),
-    ('hg19_legacy', BIG_TEST_DATA, '--profile legacy'), ('hg19_cv6', TEST_DATA, '--profile msk-legacy')])
+    ('hg19_legacy', BIG_TEST_DATA, '--profile legacy'), ('hg19_cv6', TEST_DATA, '--profile msk-legacy'),
+    ('hg19_auto', BIG_TEST_DATA, '--profile msk-legacy -a')])
 def test_golden(name, svs, flags, tmp_path, monkeypatch):
     use_test_data(monkeypatch)
     run_cli(f'-r hg19 -i {svs} {flags} -ofp t -o {tmp_path}')

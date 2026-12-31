@@ -58,7 +58,7 @@ options:
                         id1 and id2 columns).
   -u uniprot.txt, --uniprotFile uniprot.txt
                         Location of the UniProt protein-domain table, read for the kinase-domain
-                        columns (with -c)
+                        columns (with a transcript list, from -c or the profile)
   -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
                         Location of the Repeat Region Bed File
   -dgv DGvFile.tsv, --dgvFile DGvFile.tsv

@@ -23,12 +23,13 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
 
 Applies to pull requests opened after 1.8.0's (#99) merged (DEC-047).
 
-- A pull request holds one change: one defect fix (one D-ID, or a set the owner bundles, as D20 with D21), one
+- A pull request holds one change: one defect fix (one D-ID, or a pair the owner bundles, as D20 with D21), one
   decision, or one opt-in feature slice that works end to end. A slice that adds code nothing calls yet is not one
   (`code-hygiene.md`: no unused code).
 - Agent files (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `.agents/**`) and product code never share a pull request,
   except the agent-file lines the code change itself forces: the decision entry it adds (DEC-039), a rule or
-  contract line it makes stale, and the waiting-list entries its own review parks.
+  contract line it makes stale, the waiting-list entries its own review parks, and the waiting-list entry it fixes
+  (removed in the fixing commit, DEC-042).
 - A plan maps its tasks to pull requests before work starts.
 - There is no line or file limit.
 - Slices that depend on each other merge in order, each based on `develop` after the one before has merged. A pull

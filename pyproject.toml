@@ -34,12 +34,26 @@ pylint = "*"
 [tool.ruff.lint]
 select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "B007", "ERA001", "T201",
           # checks that cannot fail (testing.md rule 1)
-          "B015", "B017", "PLR0124", "PLR0133", "PLW0129", "PT011", "PT017"]
+          "B015", "B017", "PLR0124", "PLR0133", "PLW0129", "PT011", "PT017",
+          # no file uses sys.path or site.addsitedir (code-hygiene.md rule 6)
+          "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"sys.path".msg = "Set the import path where Python starts, not in code: pytest's `pythonpath` for tests; PYTHONPATH or the CLI run as a file for a child process."
+"site.addsitedir".msg = "Set the import path where Python starts, not in code: pytest's `pythonpath` for tests; PYTHONPATH or the CLI run as a file for a child process."
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["T201"]  # the scripts are CLIs whose output is their job; package code never prints
+# Entry points run as files and never imported, so the file itself is the runner; import_sv_annotator_oracle runs
+# under `python -I`, which ignores PYTHONPATH.
+"scripts/{build_msk_canonical,import_sv_annotator_oracle,kinase_to_cds,make_benchmark_svs,make_test_slices,slim_dgv}.py" = ["TID251"]
+# Baseline when TID251 came in; the list only shrinks (the cleanup pull request empties it).
+"{scripts/docs_sync.py,tests/support.py,tests/test_decisions.py,tests/test_docs_sync.py,tests/test_golden_diff.py}" = ["TID251"]
 
 [tool.pytest.ini_options]
+# The package uses flat imports (`import helper as hp`) and the tests import scripts by name: pytest puts both
+# folders on the path (code-hygiene.md rule 6).
+pythonpath = ["iAnnotateSV", "scripts"]
 markers = [
     "full: needs the full LFS data files (full-assets tier)",
 ]

@@ -5,10 +5,8 @@ import sys
 
 import pytest
 
+import decisions
 from support import REPO
-
-sys.path.insert(0, str(REPO / 'scripts'))
-import decisions  # noqa: E402
 
 
 def entry(n, *, status='active', replaces='', date='2026-12-29 (owner)', governs=('docs/a.md',), drop=(), extra=''):

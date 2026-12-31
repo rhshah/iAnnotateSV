@@ -1,11 +1,6 @@
-import sys
-
 import pytest
 
-from support import REPO
-
-sys.path.insert(0, str(REPO / 'scripts'))
-import docs_sync as ds  # noqa: E402
+import docs_sync as ds
 
 PAGE = ("x\n<!-- docs_sync:begin a -->\n| Column | With |\n|---|---|\n| `chr1` | always |\n"
         "| `kinase_domain1` | `-c` only |\n<!-- docs_sync:end a -->\n"

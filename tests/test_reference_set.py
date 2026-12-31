@@ -111,35 +111,55 @@ REF = pd.DataFrame({'#name': ['NM_1', 'NM_2'], 'name2': ['A', 'B2']})
 LISTED = {'Gene': ['Transcripts'], 'A': ['NM_1.3'], 'B': ['NM_2'], 'C': ['NM_9']}
 
 
-@pytest.mark.parametrize('listed,breakpoints,words,user_list,user_table,warn,info', [
+@pytest.mark.parametrize('listed,breakpoints,words,user_list,user_table,warn,info,more', [
     pytest.param(LISTED, None, False, True, False,
                  ['transcript list: 1 of 3 listed transcripts are not in this table: C NM_9; their genes fall back',
-                  'transcript list: 1 listed genes have another name in this table: B (B2 here)'], [], id='user-list'),
+                  'transcript list: 1 listed genes have another name in this table: B (B2 here)'], [], {}, id='user-list'),
     pytest.param(LISTED, None, True, False, False, [],
                  ['transcript list: 1 of 3 listed transcripts are not in this table (names at DEBUG)',
                   'transcript list: 1 listed genes have another name in this table (names at DEBUG)',
                   'panel: 1 of 1 genes are not gene names in this table (names at DEBUG)',
-                  'kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], id='shipped'),
+                  'kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], {}, id='shipped'),
     pytest.param({'A': ['NM_1']}, None, True, True, True,
                  ['panel: 1 of 1 genes are not gene names in this table: P'],
-                 ['kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], id='user-table'),
-    pytest.param({}, {'x1': ('A', 'NM_7')}, False, True, False,
-                 ['breakpoint file: 1 of 1 transcripts are not in this table: NM_7'], [], id='breakpoints'),
+                 ['kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], {}, id='user-table'),
+    pytest.param({}, {'x1': ('A', 'NM_7'), 'x2': ('A', '')}, False, True, False,
+                 ['breakpoint file: 1 of 1 transcripts are not in this table: NM_7'], [], {}, id='breakpoints'),
     pytest.param({'H': [], **{'G%02d' % i: ['NM_9'] for i in range(10, -1, -1)}}, None, False, False, True,
                  ['11 of 11 listed transcripts are not in this table: %s, ...; their genes'
-                  % ', '.join('G%02d NM_9' % i for i in range(10))], [], id='long-list'),
+                  % ', '.join('G%02d NM_9' % i for i in range(10))], [],
+                 {'debug': [', '.join('G%02d NM_9' % i for i in range(11)) + '; their genes']}, id='long-list'),
+    pytest.param({}, None, False, True, False, [],
+                 ['kinase fallback list: 1 of 1 listed transcripts are not in this table (names at DEBUG); their genes '
+                  'get no kinase domain'], {'fallback': {'C': ['NM_9']}}, id='fallback-list'),
+    pytest.param({}, None, True, False, True,
+                 ['panel: 1 of 1 genes are not gene names in this table: P',
+                  'hotspots: 1 of 1 genes are not gene names in this table: H',
+                  'tumour suppressors: 1 of 1 genes are not gene names in this table: T',
+                  'fallback fusions: 1 of 2 genes are not gene names in this table: F',
+                  'kinase domains: 1 of 1 genes are not gene names in this table: K'], [],
+                 {'wording': {'hotspots': {'H'}, 'tumour_suppressors': {'T'}, 'fallback_fusions': {'A:F'},
+                              'kinase_cds': pd.DataFrame({'gene': ['K'], 'transcript': ['NM_1']})}}, id='wording-lists'),
+    pytest.param({'A': ['NM_1']}, None, False, True, False, [], [],
+                 {'ref': pd.DataFrame({'#name': ['NM_1.2'], 'name2': ['A']})}, id='table-version'),
 ])
-def test_fit_check(listed, breakpoints, words, user_list, user_table, warn, info, caplog):
+def test_fit_check(listed, breakpoints, words, user_list, user_table, warn, info, more, caplog):
     """Catches a list that misfits the table being applied without a word (R17), a version difference counted as a
     misfit, shipped files (the list and the wording's gene lists) warning on every run instead of one INFO line each
     (owner, 2026-12-29), wording lists left unchecked against a user's `-rf` table, the kinase table's transcripts
     warning on an `-rf` table although the set's table places them (R9), a fitting list writing a line, breakpoint
-    transcripts left unchecked, a long list's WARNING naming every gene or not its first 10 in order, and a listed
-    gene with no transcript field stopping the run."""
+    transcripts left unchecked, an empty breakpoint transcript counted as one, a long list's WARNING naming every gene
+    or not its first 10 in order, a listed gene with no transcript field stopping the run, a line without its DEBUG line
+    of every name, the kinase fallback list or a wording gene list left unchecked (or one gene of an `A:B`), and the
+    fallback list warning with only `-c`."""
     caplog.set_level('DEBUG')
     kinase = pd.DataFrame({'gene': ['A'], 'transcript': ['NM_5']})
-    wording = Profile.Profile('t', {}, {'P'}, set(), set(), kinase, set())
-    ReferenceSet.fit_check(REF, listed, breakpoints, {}, wording if words else None, user_list, user_table)
+    wording = Profile.Profile('t', {}, {'P'}, set(), set(), kinase, set())._replace(**more.get('wording', {}))
+    ReferenceSet.fit_check(more.get('ref', REF), listed, breakpoints, more.get('fallback', {}),
+                           wording if words else None, user_list, user_table)
     by_level = {lvl: [r.getMessage() for r in caplog.records if r.levelname == lvl] for lvl in ('WARNING', 'INFO')}
     assert len(by_level['WARNING']) == len(warn) and all(any(w in m for m in by_level['WARNING']) for w in warn)
     assert len(by_level['INFO']) == len(info) and all(any(i in m for m in by_level['INFO']) for i in info)
+    followed = [r.getMessage() for r in caplog.records][1::2]
+    assert [r.levelname for r in caplog.records][1::2] == ['DEBUG'] * len(warn + info)
+    assert all(any(d in m for m in followed) for d in more.get('debug', []))

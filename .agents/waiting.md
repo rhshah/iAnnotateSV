@@ -621,3 +621,13 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `.agents/decisions.md` (DEC-048)
 - **Found:** harness prune, review round 1
 - **Date:** 2026-12-31
+
+## W-074 TID251 misses unusual spellings of sys.path
+
+- **Label:** rare
+- **What happens:** ruff's `TID251` does not flag `from sys import *` followed by `path.append(...)`,
+  `getattr(sys, "path")`, `sys.__dict__["path"]` or `importlib.import_module("sys").path`, so DEC-049's ban holds
+  only for the plain forms; review covers the rest.
+- **Where:** `pyproject.toml`, `.agents/decisions.md` (DEC-049)
+- **Found:** TID251 pull request, review round 1
+- **Date:** 2026-12-31

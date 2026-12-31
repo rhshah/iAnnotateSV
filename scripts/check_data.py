@@ -6,15 +6,20 @@
 tree: for each `oid  path` in `git lfs ls-files -l`, the working file's sha256 must equal the oid.
 dist: each wheel (zip) or sdist (tar.gz) is at most --max-bytes; no member under `iAnnotateSV/data/`
 starts with the LFS pointer line; a member that is an LFS file has the sha256 of its oid.
+Both: each manifest among the data files (`profiles/*/profile.json`, `reference_sets/*/set.json`) names a set and
+files that are there, and each file has the sha256 that its manifest gives (R60).
 --lfs-list FILE replaces the `git lfs ls-files -l` output (for tests).
 Exits 1 and lists every problem.
 """
 import argparse
 import hashlib
+import io
+import json
 import subprocess
 import sys
 import tarfile
 import zipfile
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +41,30 @@ def check_content(fin, where, oid, hint=""):
     if oid and sha256(fin, head) != oid:
         return f"{where}: sha256 differs from its LFS oid"
     return None
+
+
+def check_manifests(names, read):
+    """Return the problems of the manifests among `names`, the data files present, relative to iAnnotateSV/data/;
+    read(rel) gives the bytes of one, or None."""
+    problems = []
+    for manifest in names:
+        if fnmatch(manifest, "reference_sets/*/set.json"):
+            named, hashed = [], list(json.loads(read(manifest))["builds"].values())
+        elif fnmatch(manifest, "profiles/*/profile.json"):
+            profile = json.loads(read(manifest))
+            named = [f"reference_sets/{profile['reference_set']}/set.json", profile["transcript_list"]]
+            hashed = [profile["wording"]] if profile["wording"] else []
+        else:
+            continue
+        files = [(rel, None) for rel in named if rel]
+        files += [(entry[field], oid) for entry in hashed for field, oid in entry["sha256"].items()]
+        for rel, oid in files:
+            content = read(rel)
+            if content is None:
+                problems.append(f"{manifest}: names {rel}, which is missing")
+            elif oid and sha256(io.BytesIO(content)) != oid:
+                problems.append(f"{manifest}: {rel}: sha256 differs from the manifest's")
+    return problems
 
 
 def lfs_files(listing_file=None):
@@ -69,6 +98,9 @@ def check_tree():
             problem = check_content(fin, path, oid, f"; run `git lfs pull --include {path}`")
         if problem:
             problems.append(problem)
+    data = ROOT / "iAnnotateSV/data"
+    names = [path.relative_to(data).as_posix() for path in data.rglob("*") if path.is_file()]
+    problems += check_manifests(names, lambda rel: (data / rel).read_bytes() if (data / rel).is_file() else None)
     return report(problems, f"{len(files)} LFS files checked")
 
 
@@ -94,13 +126,17 @@ def check_dist(archives, max_bytes, listing_file):
         size = Path(archive).stat().st_size
         if size > max_bytes:
             problems.append(f"{archive}: {size} bytes, over the limit of {max_bytes}")
+        data = {}
         for name, fin in archive_members(archive):
-            if "iAnnotateSV/data/" not in name:
+            rel = name.partition("iAnnotateSV/data/")[2]
+            if not rel:
                 continue
+            data[rel] = fin.read()
             oid = next((o for path, o in lfs.items() if name == path or name.endswith("/" + path)), None)
-            problem = check_content(fin, f"{archive}: {name}", oid)
+            problem = check_content(io.BytesIO(data[rel]), f"{archive}: {name}", oid)
             if problem:
                 problems.append(problem)
+        problems += [f"{archive}: {problem}" for problem in check_manifests(data, data.get)]
     return report(problems, f"{len(archives)} files checked")
 
 

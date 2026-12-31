@@ -784,4 +784,5 @@ After the change, a commit that touches a governed path names the entries it was
   own, so it keeps its own test function, as the one-test-per-behavior rule wants."
 - **Not taken:** the fit check as rows of an existing table, which would put a second behavior in that table.
 - **Source:** the owner's answer of 2026-12-30, quoted above, relayed by the main session; the 1.8.0 plan
-  (`docs/superpowers/plans/2026-12-29-profiles-plumbing.md`), Task 0.
+  (`docs/superpowers/plans/2026-12-29-profiles-plumbing.md`, deleted by the pull request that finished it; git history
+  keeps it), Task 0.

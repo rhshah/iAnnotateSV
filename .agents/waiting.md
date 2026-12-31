@@ -493,3 +493,23 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Where:** `tests/test_decisions.py`
 - **Found:** decision-record branch, review round 4
 - **Date:** 2026-12-30
+
+## W-055 The run-start log says breakpoint mode reads the kinase fallback list
+
+- **Label:** rare
+- **What happens:** with a transcript list, `ReferenceSet.resolve` logs the provenance line for the set's
+  `kinase_fallback_list`, but a `-c` breakpoint file (transcripts by SV id) puts the kinase step in breakpoint mode,
+  which reads neither gene list, so the log names a file the run never reads. The output is right.
+- **Where:** `iAnnotateSV/ReferenceSet.py`
+- **Found:** 1.8.0 final review (minor 4)
+- **Date:** 2026-12-31
+
+## W-056 `check_data.py dist` holds each archive's package data in memory
+
+- **Label:** rare
+- **What happens:** `dist` reads every member under `iAnnotateSV/data/` of one archive into a dict before it checks
+  the manifests, so a check holds that archive's whole unpacked package data in memory (the hg19 table included). It
+  runs on a release machine, never in a user's run.
+- **Where:** `scripts/check_data.py`
+- **Found:** 1.8.0 final review (minor 8)
+- **Date:** 2026-12-31

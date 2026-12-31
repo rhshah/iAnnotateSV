@@ -50,7 +50,7 @@ commit.</figcaption>
 |---|---|---|---|
 | `master` | | | what is released |
 | `develop` | | | the next release |
-| `feature/*`, `fix/*`, `docs/*`, `chore/*` | `develop` | `develop` | one concern |
+| `feature/*`, `fix/*`, `docs/*`, `chore/*` | `develop` | `develop` | one change: one fix, one decision, one feature slice that works end to end, or one docs, CI or dependency change |
 | `release/X.Y.Z` | `develop` | `master` | the release itself: the version, the CHANGES heading, doc fixes |
 | `hotfix/X.Y.Z` | `master` | `master` | a fix to the released version that cannot wait |
 | `chore/back-merge-X.Y.Z` | the tagged commit on `master` | `develop` | nothing new: it brings `master` back into `develop` |

@@ -1,19 +1,13 @@
-import sys
-
 import pytest
 
-from support import REPO
-
-sys.path.insert(0, str(REPO / 'scripts'))
-import golden_diff  # noqa: E402
+import golden_diff
 
 HEADER = ['chr1', 'pos1', 'chr2', 'pos2', 'gene1', 'transcript1']
 ROW = ['1', '100', '2', '200', 'TP53', 'NM_1']
 
 
-def table(path, header, *rows):
-    path.write_text('\n'.join('\t'.join(r) for r in (header,) + rows) + '\n')
-    return str(path)
+def table(header, *rows):
+    return ['\t'.join(r) + '\n' for r in (header,) + rows]
 
 
 SWAP = ['chr1', 'pos1', 'chr2', 'pos2', 'transcript1', 'gene1']
@@ -28,8 +22,6 @@ CASES = [
 
 
 @pytest.mark.parametrize('header, row, expected', [c[1:] for c in CASES], ids=[c[0] for c in CASES])
-def test_golden_diff_reports(tmp_path, header, row, expected):
+def test_golden_diff_reports(header, row, expected):
     """A column reorder or a mid-table insert must be reported: before, both passed the golden gate unseen."""
-    old = table(tmp_path / 'old.tsv', HEADER, ROW)
-    new = table(tmp_path / 'new.tsv', header, row)
-    assert list(golden_diff.diff_lines(old, new)) == expected
+    assert list(golden_diff.diff_lines(table(HEADER, ROW), table(header, row))) == expected

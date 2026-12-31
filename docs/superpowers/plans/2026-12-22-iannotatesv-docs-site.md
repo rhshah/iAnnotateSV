@@ -238,7 +238,7 @@ nav:
      - `uvx poetry@2.5.3 check --lock` passes.
 
 - [ ] **Step 6: Update the references.** Edit `.gitignore`, `code-hygiene.md` and `git-flow.md`. Then
-  `git grep -n -i -E 'docs/conf\.py|sphinx|docs/_build' -- . ':!docs/superpowers' ':!.agents/memory'` prints
+  `git grep -n -i -E 'docs/conf\.py|sphinx|docs/_build' -- . ':!docs/superpowers' ':!.agents/decisions.md'` prints
   nothing. Specs, plans and decision records are history: leave them unchanged.
 
 - [ ] **Step 7: Add `.github/workflows/docs.yml`** with the build job:
@@ -609,7 +609,7 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
 - [ ] **Step 3: Write the six pages.**
 
 - [ ] **Step 4: Delete `docs/iAnnotateSV.rst` and update the references.** Edit `mkdocs.yml`, `AGENTS.md` and the two
-  rule files. Then `git grep -n 'iAnnotateSV\.rst' -- . ':!docs/superpowers' ':!.agents/memory'` prints nothing.
+  rule files. Then `git grep -n 'iAnnotateSV\.rst' -- . ':!docs/superpowers' ':!.agents/decisions.md'` prints nothing.
 
 - [ ] **Step 5: Build and check visually.**
   1. `zensical build --strict` exits 0.
@@ -667,7 +667,7 @@ disagree, stop and report it: that is a bug, not a choice for the docs.
   listed Markdown fixes. `release.yml` reads `CHANGES.md` and still finds its `## vVERSION` section.
 
 - [ ] **Step 5: Delete the old README files.** `git rm README.rst docs/README.md`. Then
-  `git grep -n -E 'README\.rst|docs/README\.md' -- . ':!docs/superpowers' ':!.agents/memory'` prints nothing; point
+  `git grep -n -E 'README\.rst|docs/README\.md' -- . ':!docs/superpowers' ':!.agents/decisions.md'` prints nothing; point
   any match to the new page.
 
 - [ ] **Step 6: Build and check the includes.** Run `zensical build --strict`; expected exit 0.

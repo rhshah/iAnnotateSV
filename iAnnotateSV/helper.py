@@ -5,12 +5,16 @@ Created on 25/11/2014.
 
 """
 from __future__ import division
+import json
+import logging
 import os
 import re
 import pandas as pd
+logger = logging.getLogger(__name__)
 
 LFS_POINTER_START = b"version https://git-lfs.github.com/spec/v1"
 DATA_DIR_ENV = "IANNOTATESV_DATA_DIR"
+PACKAGE_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 '''
 Find a bundled data file by its path under the package data folder.
@@ -25,6 +29,16 @@ def RefuseLfsPointer(path, include):
             raise RuntimeError(
                 "%s is a Git LFS pointer, not data. Fetch it with: "
                 "git lfs pull --include \"%s\"" % (path, include))
+
+
+'''
+Whether `path` is package data: a path under the package's data folder, made absolute (a relative or `..` path counts)
+with links not followed, so an install that links each file into a cache counts; IANNOTATESV_DATA_DIR files do not.
+'''
+
+
+def InPackageData(path):
+    return os.path.abspath(path).startswith(PACKAGE_DATA + os.sep)
 
 
 '''
@@ -43,13 +57,72 @@ def CheckGivenPaths(options):
 
 
 def DataPath(rel):
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", rel)
+    path = os.path.join(PACKAGE_DATA, rel)
     override_dir = os.environ.get(DATA_DIR_ENV)
     if override_dir and os.path.isfile(os.path.join(override_dir, rel)):
         path = os.path.join(override_dir, rel)
     if os.path.isfile(path):
         RefuseLfsPointer(path, "iAnnotateSV/data/" + rel)
     return path
+
+'''
+Read a manifest (a profile's profile.json or a reference set's set.json, R11) at `rel` under the data folder, through
+DataPath, and return (its path, its data). `required` is every top-level key it must have and may have. A missing
+file, bad JSON, a format other than 1, or an unknown or missing key stops the run with a message naming the manifest.
+The format is checked before the keys, which another format may change.
+'''
+
+
+def ReadManifest(rel, required):
+    path = DataPath(rel)
+    if not os.path.isfile(path):
+        raise SystemExit("iAnnotateSV: manifest %s: does not exist" % path)
+    with open(path, encoding="utf-8") as fin:
+        try:
+            data = json.load(fin)
+        except ValueError as error:  # a JSONDecodeError, or bytes that are not UTF-8
+            raise SystemExit("iAnnotateSV: manifest %s: not valid JSON (%s)" % (path, error)) from None
+    if isinstance(data, dict) and data.get("format", 1) != 1:  # a missing format is a missing key, below
+        raise SystemExit("iAnnotateSV: manifest %s: format is %r, expected 1" % (path, data["format"]))
+    CheckKeys(data, required, path)
+    return path, data
+
+'''
+Stop the run unless `obj`, the object at `where` in the manifest at `path` ("" for the top level), is a JSON object
+whose keys are exactly `required`. The message names an unknown key, else a missing one (the first in sort order), as
+WHERE.KEY.
+'''
+
+
+def CheckKeys(obj, required, path, where=""):
+    if not isinstance(obj, dict):
+        raise SystemExit("iAnnotateSV: manifest %s: %s is not an object" % (path, where or "the top level"))
+    prefix = where + "." if where else ""
+    for problem, keys in (("unknown key", set(obj) - required), ("missing key", required - set(obj))):
+        if keys:
+            raise SystemExit("iAnnotateSV: manifest %s: %s %s%s" % (path, problem, prefix, min(keys)))
+
+'''
+Stop the run unless `obj`, the object at `where` in the manifest at `path`, holds exactly the file fields `files`, the
+other keys `others` and `sha256`, an object keyed exactly by `files`: a set's build (R12) or a profile's wording (R13).
+'''
+
+
+def CheckFileKeys(obj, files, others, path, where):
+    CheckKeys(obj, frozenset(files + others + ("sha256",)), path, where)
+    CheckKeys(obj["sha256"], frozenset(files), path, where + ".sha256")
+
+'''
+The path, through DataPath, of a file that a manifest at `path` names at `where` (for example wording.hotspots or
+builds.hg19.table) as `rel`. A file that does not exist stops the run; DataPath refuses a Git LFS pointer.
+'''
+
+
+def ManifestFile(path, where, rel):
+    found = DataPath(rel)
+    if not os.path.isfile(found):
+        raise SystemExit("iAnnotateSV: manifest %s: %s names %s, which does not exist" % (path, where, found))
+    return found
 
 '''
 Read a tab-separated file with a header line (a reference table, an SV file, a list); `dtype` fixes the types of
@@ -63,6 +136,8 @@ def ReadFile(infile, dtype=None):
 
 '''
 Read the Human Canonical Transcript Files and return a dictionary of gene -> the fields after it.
+Every cell is trimmed of surrounding whitespace, and a gene listed twice keeps its first row, with one warning
+naming every such gene (D22). The transcript pick and the kinase step both read a list through this.
 A file with a Reported_Transcript column (the MSK profile's) gives only the transcript; its other columns are not
 transcripts.
 '''
@@ -70,13 +145,22 @@ transcripts.
 
 def ReadTranscriptFile(infile):
     with open(infile) as fin:
-        rows = [line.strip("\n").split('\t') for line in fin]
+        rows = [[cell.strip() for cell in line.split('\t')] for line in fin]
     end = 2 if rows and 'Reported_Transcript' in rows[0] else None
-    return({row[0]: row[1:end] for row in rows})
+    genes, repeated = {}, set()
+    for row in rows:
+        if row[0] not in genes:
+            genes[row[0]] = row[1:end]
+        elif row[0]:  # a second blank line is not a repeated gene
+            repeated.add(row[0])
+    if repeated:
+        logger.warning("iAnnotateSV: %s lists %d genes more than once; the first row of each is used: %s",
+                       infile, len(repeated), ", ".join(sorted(repeated)))
+    return(genes)
 
 '''
 A transcript id without its trailing .N version, so ENST00000318522.14 equals ENST00000318522. A transcript listed
-in a -c file is matched this way on both sides, by FindCT and by the kinase step (D7).
+in a transcript list (-c or the profile's) is matched this way on both sides, by FindCT and by the kinase step (D7).
 '''
 
 
@@ -115,10 +199,11 @@ def BreakpointLabels(intervals, sv):
     return sites, [chrom for chrom, _ in breakpoints if len(index.rows(chrom)) == 0]
 
 '''
-Read the -c file. With an `id` column (any case) it lists one transcript per breakpoint id:
-('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list: ('gene', {gene: [transcripts]}).
-A breakpoint file without gene and transcript columns, or with an id listed more than once, exits with a message
-naming the file (and the ids), rather than failing on a missing column or keeping one of the transcripts silently.
+Read the transcript list (-c or the profile's). With an `id` column (any case) it lists one transcript per breakpoint
+id: ('breakpoint', {id: (gene, transcript)}), ids as strings. Otherwise it is the gene list:
+('gene', {gene: [transcripts]}). A breakpoint file without gene and transcript columns, or with an id listed more than
+once, exits with a message naming the file (and the ids), rather than failing on a missing column or keeping one of
+the transcripts silently.
 '''
 
 

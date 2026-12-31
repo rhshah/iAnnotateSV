@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Commit guard for iAnnotateSV. Runs for whoever drives the commit: a person,
-# Claude, or any other tool. Enable once per clone:
-#   git config core.hooksPath .githooks
-#
-# Scope is the STAGED DIFF only: fast, and it never looks at local files that
-# are not part of the commit. Heavy checks stay in CI.
+# Commit guard for iAnnotateSV.
 set -euo pipefail
 
 # Added, copied, modified and renamed paths, NUL-separated so names with spaces

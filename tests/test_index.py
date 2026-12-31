@@ -24,7 +24,7 @@ def test_index_matches_scan():
         assert index.within(c, p - 5000, p + 5000).tolist() == np.flatnonzero(
             on & (starts >= p - 5000) & (ends <= p + 5000)).tolist()
         assert index.rows(c).tolist() == np.flatnonzero(on).tolist()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='needs a table indexed'):
         IntervalIndex.from_table(table.iloc[1:], chrom, start, end)
     holed = table.astype({start: float, end: float})
     holed.loc[0, start] = holed.loc[1, end] = np.nan

@@ -1,15 +1,11 @@
 # Git flow
 
-Source: owner, 2026-12-21 ("can we follow git flow going forward"), after 1.4.0 shipped. Modelled on krewlyzer's
-release guide (`docs/development/release-guide.md` in msk-access/krewlyzer), with a hotfix path added (that guide has
-none). Who may push, tag and publish is in `security.md`; what the release workflow checks is in `data-and-lfs.md`.
+Source: owner, 2026-12-21 ("can we follow git flow going forward"), after 1.4.0 shipped.
 
 ## Branches
 
 - `master` holds what is released. From 1.4.0 on it takes only release and hotfix merges, and every release is a tag
   on one of those merge commits.
-- `develop` holds the next release. Work branches come off it, one concern each, and return to it by pull request:
-  `feature/*`, `fix/*`, `docs/*`, `chore/*`.
 - `release/X.Y.Z` comes off `develop` when it is ready to ship. It carries only the release itself: the version, the
   CHANGES heading, and doc fixes found while checking the release.
 - `hotfix/X.Y.Z` comes off `master` for a change to the released version that cannot wait for the next release, such
@@ -30,14 +26,14 @@ each one is its own paragraph on the page. Put a name in angle brackets, such as
 
 ## A release, step by step
 
-Agents do steps 1-3, 6 and 7, and ask the owner before each merge, each manual workflow run and each branch deletion.
+Agents do steps 1-3 and 6, and ask the owner before each merge, each manual workflow run and each branch deletion.
 The owner does steps 4 and 5 (`security.md`).
 
 1. Cut the branch: `release/X.Y.Z` from `develop`, or `hotfix/X.Y.Z` from `master`. Set the version in all four places:
    `pyproject.toml`, `iAnnotateSV/__init__.py`, `setup.cfg` (`current_version`) and `setup.py` (`download_url`). The
    release workflow checks only `pyproject.toml` against the tag. Rename `## Unreleased` to `## vX.Y.Z` (a hotfix
    writes its own section).
-2. Open the PR to `master`. CI runs the gates (`validation-gates.md`). Merge it with a merge commit.
+2. Open the PR to `master`. CI runs the required checks. Merge it with a merge commit.
 3. Run `release.yml` on `master` with `publish` off. It builds, checks and smoke-tests the wheel, the sdist and the
    image, and publishes nothing.
 4. The owner tags the merge commit on `master` with an annotated tag and pushes it:
@@ -54,11 +50,6 @@ The owner does steps 4 and 5 (`security.md`).
 6. Merge `master` back into `develop`: push a branch at the tagged commit
    (`git push origin <sha>:refs/heads/chore/back-merge-X.Y.Z`) and open its PR to `develop`. Once it is merged,
    `git merge-base --is-ancestor origin/master origin/develop` succeeds.
-   - Merge `master`, not the release branch. Merging the release branch leaves a merge commit on `master` that
-     `develop` never gets, so `master` stays ahead and the check above never passes (krewlyzer, 0.9.0).
-   - The PR's head is a branch at `master`'s commit, never `master` itself: Auto-fix pushes its fixes to the head
-     branch, and nothing pushes to `master`.
-7. Delete the release or hotfix branch and the back-merge branch.
 
 ## Dependabot
 

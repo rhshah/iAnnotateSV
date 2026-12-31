@@ -39,14 +39,15 @@ Junction (RNA) { #junction }
 ## Transcripts and frame
 
 Transcript pick (auto mode) { #transcript-pick }
-:   Without `-c`, the run describes each breakpoint on one of the transcripts that cover it: the one with the lowest
-    zone code, then the smallest distance in that zone, then the first in the table (D16). See
+:   Without a transcript list, the run describes each breakpoint on one of the transcripts that cover it: the one with
+    the lowest zone code, then the smallest distance in that zone, then the first in the table (D16). See
     [Run flow](../concepts/run-flow.md#each-breakpoint) and the guide [Transcripts](../guides/transcripts.md#auto-mode).
 
 Canonical list (`-c`, cv6) { #canonical-list }
-:   A file, given with `-c`, that lists the transcript of each gene, or one transcript per breakpoint. cv6 is the
-    bundled gene list `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](cli.md#notes) and the
-    guide [Transcripts](../guides/transcripts.md).
+:   A file that lists the transcript of each gene, or one transcript per breakpoint. It is given with `-c`, or named
+    by the profile, as `msk-legacy` names `data/profiles/msk/canonical_transcripts.tsv`. cv6 is the bundled gene list
+    `data/canonicalInfo/canonical_transcripts_cv6.txt`. See [Command line](cli.md#notes) and the guide
+    [Transcripts](../guides/transcripts.md).
 
 Frame (in frame, out of frame) { #frame }
 :   The frame of an intron comes from the `exonFrames` column of the transcript table. A pair of intron breakpoints
@@ -54,10 +55,19 @@ Frame (in frame, out of frame) { #frame }
     it for a protein fusion, and for a deletion or duplication of exons. See
     [Frame](../concepts/fusions-and-frame.md#frame).
 
-MSK profile (`--profile`) { #msk-profile }
-:   sv_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`. It is
-    on by default; `--profile none` leaves the four columns out. See the guide
-    [MSK profile and OncoKB](../guides/msk-profile.md).
+Profile (`--profile`) { #profile }
+:   What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the
+    MSK wording. `msk-legacy` adds sv_annotator's list. `legacy` has neither; `none` is another name for it. See the
+    guide [Profiles](../guides/profiles.md).
+
+MSK wording { #msk-wording }
+:   sv_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`, by
+    the profiles `msk` and `msk-legacy`. See the guide [MSK profile and OncoKB](../guides/msk-profile.md).
+
+Reference set { #reference-set }
+:   The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest,
+    `data/reference_sets/NAME/set.json`. Every profile uses `refseq-2015`, the 2015 tables. See
+    [Reference sets](reference-sets.md).
 
 OncoKB token { #oncokb-token }
 :   The API token that the OncoKB lookup needs, from `--oncokb-token` or `ONCOKB_TOKEN`. Without it, the OncoKB
@@ -94,5 +104,5 @@ LFS pointer file { #lfs-pointer-file }
     [Builds](../guides/builds.md) lists the LFS files of each build.
 
 Defect ID { #defect-id }
-:   The label of a confirmed defect, D1 to D19; there is no D14. A commit that changes a golden names a defect ID,
+:   The label of a confirmed defect, D1 to D22; there is no D14. A commit that changes a golden names a defect ID,
     or the decision it follows, for every changed row.

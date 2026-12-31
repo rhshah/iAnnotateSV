@@ -44,7 +44,8 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     `SV_Type` column: a known type (any case) that loses to the read strands in `svtype` or the Note, or an unknown
     one (CNV) that raises instead of being inferred. Also the run-level messages (the MSK profile without `-c`, no
     OncoKB token, the unknown SV types) missing or repeated. Also output rows reordered or dropped, a duplicated SV
-    collapsed into one, and a header-only input crashing or writing different files."""
+    collapsed into one, and a header-only input that stops the run or gets an Annotated file without the ten
+    external columns (DEC-046)."""
     use_test_data(monkeypatch)
     run_cli(f'-r hg19 -i {EDGE_SVS} -ofp t -o {tmp_path}')
     out = read_tsv(tmp_path / 't_Annotated.txt')
@@ -63,8 +64,7 @@ def test_error_rows_and_gating(tmp_path, monkeypatch, caplog):
     assert out[["chr1", "pos1", "chr2", "pos2"]].equals(given[["chr1", "pos1", "chr2", "pos2"]])
     empty = tmp_path / "empty.txt"
     empty.write_text("\t".join(["chr1", "pos1", "str1", "chr2", "pos2", "str2"]) + "\n")
-    with pytest.raises(SystemExit) as stop:
-        run_cli(f"-r hg19 -i {empty} -ofp e -o {tmp_path}")
-    assert stop.value.code is None
-    header = "\t".join(COLUMNS_1_3["functional", False] + oc.FACT + oc.PROFILE) + "\n"
-    assert (tmp_path / "e_functional.txt").read_text() == (tmp_path / "e_Annotated.txt").read_text() == header
+    run_cli(f"-r hg19 -i {empty} -ofp e -o {tmp_path}")
+    for kind, name in [("functional", "e_functional.txt"), ("annotated", "e_Annotated.txt")]:
+        assert (tmp_path / name).read_text() == "\t".join(COLUMNS_1_3[kind, False] + oc.FACT + oc.PROFILE) + "\n"
+    assert caplog.text.count("does not have any structural variants to annotate") == 1

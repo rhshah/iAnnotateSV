@@ -109,13 +109,13 @@ the transcript. The transcription start and the exons go to the other piece. So 
 row's `fusion` is `-`.
 
 - The exception: another transcript of the same gene, on the same chromosome and strand, holds the breakpoint between
-  its `txStart` and `txEnd`. The side then counts as before. This happens only with `-c` or a breakpoint transcript
-  file: without `-c`, a hit in a transcript's body is picked before a promoter.
+  its `txStart` and `txEnd`. The side then counts as before. This happens only with a gene list or a breakpoint
+  transcript file: without a list, a hit in a transcript's body is picked before a promoter.
 - A promoter on the other side, the 3′ partner, counts, as in a promoter swap.
 - A promoter within one gene counts: a deletion from a gene's promoter into its intron stays
   `Deletion within transcript`.
 - The gene, transcript and site columns still describe the chosen transcript.
-- With `-c`, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an
+- With a list, the row's `kinase_domain1` and `kinase_domain2` are empty, as for any row with `fusion` `-`. With an
   OncoKB token, its query says that the SV is not a functional fusion.
 
 `processSV` finds the exception with `geneBodyHolds`, and passes it to `PredictFunctionForSV` as `isoformBody1` and
@@ -174,10 +174,8 @@ Rows 41, 23, 44, 29, 2, 1, 43, 26 and 3 of `tests/fixtures/golden/hg19_auto_func
 - **TNFAIP3:** a deletion that ends in exon 3: `mid-exon`.
 - **SDHC:** both breakpoints have `str 1` on a `+` gene. Neither matches, so `-`.
 
-## For agents
+## In the code
 
-The rule file
-[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
-states the strand and frame rules for agents. In the API reference:
+In the API reference:
 [`PredictFunctionForSV`][PredictFunction.PredictFunctionForSV], [`describe_site`][SiteDescription.describe_site],
 [`SiteAnnotation`][SiteDescription.SiteAnnotation].

@@ -6,7 +6,7 @@ iAnnotateSV annotates structural variants (SVs) with genes, transcripts, sites, 
 ```mermaid
 flowchart TB
   accTitle: What a run reads and writes
-  accDescr: The SV table and the data of the build go into iAnnotateSV.py, and with a token the run asks OncoKB. The data are the transcript table, an optional transcript list given with -c, the cytobands, the MSK profile, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, appends the fact and MSK profile columns, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
+  accDescr: The SV table and the data of the build go into iAnnotateSV.py, and with a token the run asks OncoKB. The data are the transcript table, an optional transcript list from the profile or -c, the cytobands, the MSK profile, and the repeat, DGV, COSMIC and UniProt files. The run finds the gene, transcript and site of each breakpoint and the fusion text of each SV, appends the fact and MSK profile columns, and writes PREFIX_functional.txt. The external step adds 10 columns and writes PREFIX_Annotated.txt, .xlsx and .json.
   sv[/"SV table"/]
   data[/"Data of the build:<br/>transcripts, cytobands, MSK profile,<br/>repeat, DGV, COSMIC, UniProt"/]
   oncokb(["OncoKB, with a token"])
@@ -21,8 +21,9 @@ flowchart TB
   classDef breakpoint fill:#e76975,stroke:#e76975,color:#ffffff
 ```
 <figcaption>What a run reads and writes. Files are parallelograms. The data of the build are the transcript table
-(<code>-r</code>, <code>-rf</code>), the transcript list (<code>-c</code>, optional), the cytobands, the MSK profile
-and the repeat, DGV, COSMIC and UniProt files. <code>PREFIX</code> is the value of <code>-ofp</code>.</figcaption>
+(<code>-r</code>, <code>-rf</code>), the transcript list (the profile's or <code>-c</code>, optional), the cytobands,
+the MSK profile and the repeat, DGV, COSMIC and UniProt files. <code>PREFIX</code> is the value of
+<code>-ofp</code>.</figcaption>
 </figure>
 
 ## What you give
@@ -31,7 +32,8 @@ and the repeat, DGV, COSMIC and UniProt files. <code>PREFIX</code> is the value 
   ([Input](reference/input.md)).
 - A build: `-r hg19`, `hg38` or `hg18`. The build picks the transcript table and the data files that the package
   holds ([Builds](guides/builds.md)).
-- Optionally, a transcript list with `-c`, such as the bundled cv6 list ([Transcripts](guides/transcripts.md)).
+- Optionally, a transcript list: give one with `-c`, such as the bundled cv6 list, or run a profile that has one
+  ([Transcripts](guides/transcripts.md), [Profiles](guides/profiles.md)).
 - Optionally, an OncoKB token ([MSK profile and OncoKB](guides/msk-profile.md#give-an-oncokb-token)).
 
 ## What you get

@@ -123,6 +123,7 @@ nav:
       - DNA SVs: guides/dna.md
       - RNA fusions: guides/rna.md
       - Transcripts: guides/transcripts.md
+      - Profiles: guides/profiles.md
       - External annotations: guides/external.md
       - MSK profile and OncoKB: guides/msk-profile.md
       - Builds: guides/builds.md
@@ -139,11 +140,13 @@ nav:
       - Input: reference/input.md
       - Output: reference/output.md
       - Data files: reference/data.md
+      - Reference sets: reference/reference-sets.md
       - Python API: reference/api.md
       - Glossary: reference/glossary.md
   - Development:
       - development/index.md
       - Git flow: development/git-flow.md
+      - Decisions and reviews: development/decisions.md
       - Testing: development/testing.md
       - Benchmarks: benchmarks.md
       - Releases: development/releases.md

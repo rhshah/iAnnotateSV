@@ -4,15 +4,16 @@ Add sv_annotator's report wording and OncoKB's answer to each SV, and match sv_a
 
 ## The appended columns
 
-A run appends 13 columns after all the other columns, 9 with `--profile none`, in `PREFIX_functional.txt` and
-in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
+A run appends 13 columns after all the other columns, 9 with `--profile legacy` (or `none`), in
+`PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external
+columns.
 
 | Columns | Written |
 |---|---|
 | `svtype`, `cdna1`, `cdna2`, `cytoband1`, `cytoband2` | always |
 | `oncokb_known_fusion`, `oncokb_oncogenic`, `oncokb_highest_level` | always; empty without an OncoKB token |
-| `oncokb_source` | always; empty with `--profile none` and no OncoKB answer |
-| `Note`, `Annotation`, `Position`, `oncokb_sv_type` | with the MSK profile, the default |
+| `oncokb_source` | always; empty with `--profile legacy` (or `none`) and no OncoKB answer |
+| `Note`, `Annotation`, `Position`, `oncokb_sv_type` | with `--profile msk`, the default, or `msk-legacy` |
 
 - The run computes all 13 on the transcript that it chose for each site, the one that `site1` and `site2` describe.
 - A row with a `-` breakpoint, such as one on chromosome `MT`, has all 13 cells empty.
@@ -20,33 +21,31 @@ in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 exte
 
 ## Choose the profile
 
-`--profile` names the wording profile:
+Two profiles write the MSK wording, `msk`, the default, and `msk-legacy`; [Profiles](profiles.md) says what each
+profile reads and which flags override it.
 
-| Value | Effect |
-|---|---|
-| `msk` | The default. The run writes `Note`, `Annotation`, `Position` and `oncokb_sv_type` in sv_annotator's wording. |
-| `none` | The run leaves out these four columns. The 9 fact columns stay. |
-
-The MSK profile's files are in `data/profiles/msk/` of the package: the transcript list, the hotspot and
+The MSK wording's files are in `data/profiles/msk/` of the package: the transcript list, the hotspot and
 tumour-suppressor genes, the kinase domains and the OncoKB fusion list of January 2019
-([Data files](../reference/data.md)).
+([Data files](../reference/data.md)). `msk` and `msk-legacy` both read them.
 
 ## Match sv_annotator
 
-The MSK columns describe the transcripts that the run picked. To use sv_annotator's transcripts, give its list with
-`-c`:
+The MSK columns describe the transcripts that the run picked. To use sv_annotator's transcripts, run the profile
+`msk-legacy`:
 
 ```bash
-python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out  # (1)!
+python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt --profile msk-legacy -ofp sample -o out  # (1)!
 ```
 
-1. `$pkg` is the package folder ([Install](../get-started/install.md#call-the-command-line)). In a clone, the list
-   is `iAnnotateSV/data/profiles/msk/canonical_transcripts.tsv`.
+1. `$pkg` is the package folder ([Install](../get-started/install.md#call-the-command-line)).
 
+- `msk-legacy` reads the list `data/profiles/msk/canonical_transcripts.tsv`. It gives the same output as
+  `--profile msk -c "$pkg/data/profiles/msk/canonical_transcripts.tsv"`.
 - The list names sv_annotator's RefSeq transcript for each gene. Where cv6 names another transcript, the list takes
   cv6's.
-- Without `-c`, the run picks each transcript itself ([Auto mode](transcripts.md#auto-mode)). With the MSK profile,
-  the log then has one warning that prints the installed path of the list.
+- Without a list, the run picks each transcript itself ([Auto mode](transcripts.md#auto-mode)). With `--profile msk`,
+  the log then has one warning that prints the installed path of the list
+  ([The warning about auto mode](profiles.md#the-warning-about-auto-mode)).
 - In auto mode, the two coding breakpoints of an SV within one gene can fall on two transcripts of that gene. The
   four profile columns of that SV are then empty, and one warning says to give `-c` with one transcript of the gene
   that covers both (D16).
@@ -96,13 +95,14 @@ Two more cases are new in iAnnotateSV:
 - Once per run, the run places each domain on the build in use, on the transcript that the profile names for the
   gene. So the kinase sentence of the `Note` works on hg19 and on hg38.
 - Where the transcript table in use lacks that transcript, as the Ensembl table of the [RNA workflow](rna.md) does,
-  the run places the domain on the RefSeq table of the build, `references/BUILD.sv.table.txt`.
+  the run places the domain on the table of the profile's reference set for the build,
+  `references/BUILD.sv.table.txt` ([Reference sets](../reference/reference-sets.md)).
 - A RefSeq table that is missing, or a Git LFS pointer in a clone without LFS, is skipped with one warning that names
   it. The run goes on.
 - Where neither table has the transcript, the domain is not placed. An SV with a coding site in that gene gets empty
   profile columns, and one warning says to give `-rf` a table that has the transcript.
-- These domains are not the `kinase_domain1` and `kinase_domain2` columns. Those come from the UniProt file, with `-c`
-  only ([Kinase domains](external.md#kinase-domains)).
+- These domains are not the `kinase_domain1` and `kinase_domain2` columns. Those come from the UniProt file, with a
+  transcript list only ([Kinase domains](external.md#kinase-domains)).
 
 ## Give an OncoKB token
 
@@ -110,7 +110,7 @@ The three OncoKB value columns need an OncoKB API token. Set it in the environme
 
 ```bash
 read -rs ONCOKB_TOKEN && export ONCOKB_TOKEN  # (1)!
-python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out
+python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt --profile msk-legacy -ofp sample -o out
 ```
 
 1. Reads the token without showing it, so it stays out of the terminal and the shell history.
@@ -139,8 +139,8 @@ A query holds no position and no sample or patient identifier.
 ### Without a token
 
 - `oncokb_known_fusion`, `oncokb_oncogenic` and `oncokb_highest_level` are empty, and the log has one warning.
-- With the MSK profile, `oncokb_source` is `fallback-2019-01`. The MSK wording then reads the known fusions from the
-  bundled OncoKB list of January 2019, `profiles/msk/oncokb_fusions_2019-01.tsv`.
+- With the MSK wording (`msk` or `msk-legacy`), `oncokb_source` is `fallback-2019-01`. The MSK wording then reads
+  the known fusions from the bundled OncoKB list of January 2019, `profiles/msk/oncokb_fusions_2019-01.tsv`.
 - The goldens and the [first run](../get-started/first-run.md) are made without a token.
 
 ## The SV type
@@ -165,6 +165,6 @@ The wording rules, the MSK profile lists and the hg19 cytobands come from
 
 ## For agents
 
-The rule file [`output-contract.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/output-contract.md)
-states the appended columns, and [`security.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md)
-what an OncoKB query sends.
+[Output](../reference/output.md) lists the appended columns, and the rule file
+[`security.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/security.md) says what an OncoKB
+query sends.

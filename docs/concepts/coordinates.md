@@ -102,9 +102,7 @@ strand). Rows count from the first row under the header.
 - `pos2`, 56494163, is 134 bases after the end of exon 26 (56494029). An end is 1-based in the file, so this distance
   did not change in 1.4.0.
 
-## For agents
+## In the code
 
-The rule file
-[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
-states these conventions for agents. In the API reference: [`ToOneBased`][helper.ToOneBased],
+In the API reference: [`ToOneBased`][helper.ToOneBased],
 [`ReadFile`][helper.ReadFile], [`AnnotateEachBreakpoint`][AnnotateEachBreakpoint.AnnotateEachBreakpoint].

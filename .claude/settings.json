@@ -24,6 +24,27 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.agents/decisions.md\" ] && command -v python3 >/dev/null && python3 \"$CLAUDE_PROJECT_DIR/scripts/decisions.py\" index --hook; exit 0"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.agents/decisions.md\" ] && command -v python3 >/dev/null && python3 \"$CLAUDE_PROJECT_DIR/scripts/decisions.py\" show; exit 0"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",

@@ -77,10 +77,8 @@ Rows 41 and 23 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count f
 - **GLTSCR1L and REL.** Both genes are on `+`. GLTSCR1L has `str1 1`, so it does not match. REL has `str2 0`, so it
   matches. REL is the 5′ partner and comes first, `{REL:GLTSCR1L}`, although it is breakpoint 2.
 
-## For agents
+## In the code
 
-The rule file
-[`coordinates-and-sites.md`](https://github.com/rhshah/iAnnotateSV/blob/develop/.agents/rules/coordinates-and-sites.md)
-states the strand rules for agents. In the API reference:
+In the API reference:
 [`PredictFunctionForSV`][PredictFunction.PredictFunctionForSV],
 [`AnnotateEachBreakpoint`][AnnotateEachBreakpoint.AnnotateEachBreakpoint].

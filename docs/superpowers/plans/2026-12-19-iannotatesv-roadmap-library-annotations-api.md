@@ -20,7 +20,7 @@
 - `Config` holds: `build`, `mode` (`dna`/`rna`), `profile` (`msk` default/`none`), `canonical` (path or `None`), `external` (bool), `oncokb_token`, `data_dir`, `population` (list of sources), engine options.
 - Data (decided 2026-12-19 and 2026-12-20): data files stay in this repo; files of 1 MB or more are in Git LFS; the PyPI packages and the GHCR image both carry the data; nothing is fetched at run time. Every `dist/` file is at most 90 MB (`scripts/check_data.py dist`). When that check fails, the large per-build files move into `iannotatesv-data-hg19` and `iannotatesv-data-hg38` (Task L4), which the code package requires. Data lookup order: `IANNOTATESV_DATA_DIR`, then the build's data package, then the code package's own `data/` folder. Missing optional data → the matching columns empty and one warning, never a crash (plan 1's missing-file rule).
 - New data sources: confirm the licence allows redistribution inside a PyPI package and an image before adding the data; record source, version, date and licence in `iAnnotateSV/data/README.md`.
-- Tests follow `.agents/rules/testing.md`. 31 test functions exist after 1.6.0 and the cap is 40, so each phase's plan prunes to make room or records a decision in `.agents/memory/decisions/` to raise the cap before it adds tests.
+- Tests follow `.agents/rules/testing.md`. 31 test functions existed after 1.6.0; the cap is 41 (DEC-045), so each phase's plan prunes to make room or adds an entry to `.agents/decisions.md` to raise the cap before it adds tests.
 - The HTTP service never logs request bodies or tokens; the OncoKB token comes only from the server's environment.
 - HPC work follows the HPC rules in `.agents/rules/security.md`: SLURM jobs named `auto-…`, nothing on the login node, clinical files read in place and only with the operator's approval, only aggregates come back. Operator folders, accounts and hosts come from the operator's local settings and never enter this repo.
 
@@ -40,9 +40,9 @@
 
 **Files:** modify every `iAnnotateSV/*.py` (package-relative imports), `pyproject.toml` (scripts `iannotatesv = "iAnnotateSV.cli:main"`), create `iAnnotateSV/cli.py`, `iAnnotateSV/__main__.py`, `iAnnotateSV/api.py` (`annotate`, `Config`); `iAnnotateSV/__init__.py` exports `annotate`, `Config`, `__version__`. `helper.DataPath` becomes `Config`'s data lookup.
 
-**When:** after 2.0.0 (`.agents/memory/decisions/2026-12-28-pandas-3-at-the-edges.md`). 1.7.0 already builds the
-external columns from one list per column and the fact columns from one list per row, and writes the three outputs in
-one function. What an API still needs, each with its risk:
+**When:** after 2.0.0 (DEC-038). 1.7.0 already builds the external columns from one list per column and the fact
+columns from one list per row, and writes the three outputs in one function. What an API still needs, each with its
+risk:
 
 - package imports, one `iannotatesv` command (today's `igv` entry points to nothing, D11), and no path workaround in
   `tests/support.py`: mechanical;
@@ -95,7 +95,7 @@ Done in 1.6.1 (`docs/benchmarks.md`).
 
 ### Task L5: Polars trial (measured and parked, 2026-12-25)
 
-Not built. A lookup test on the real hg19 tables found polars `join_where` no faster than a numpy sorted index at 100k breakpoints (4 and 17 µs against 7 and 18 µs per breakpoint) and 60 to 80 times slower at 1k, and a polars port would rewrite every module. A Rust core was measured against the same numbers and not taken. Decision record `2026-12-25-index-not-polars-or-rust.md` says what would reopen either.
+Not built. A lookup test on the real hg19 tables found polars `join_where` no faster than a numpy sorted index at 100k breakpoints (4 and 17 µs against 7 and 18 µs per breakpoint) and 60 to 80 times slower at 1k, and a polars port would rewrite every module. A Rust core was measured against the same numbers and not taken. DEC-036 says what would reopen either.
 
 ---
 
@@ -202,7 +202,7 @@ No task here blocks any phase above. Each starts only when the owner asks for it
 
 Today `generate_fusion_peptides/` holds an R script (Helen Xie, added for 1.3.0). It reads IMPACT and ARCHER fusion calls, an hg19 RefSeq exon BED file kept next to it (`data/Ucsc_mRNA/hg19/ucsc_refseq_hg19_mrna.txt`) and an hg19 FASTA. It uses `bedtools getfasta` and Biostrings, and writes each fusion's DNA and peptide sequence around the breakpoint to an RDS file. It is not in the wheel or the image, no test or CI job runs it, and it covers hg19 and RefSeq only.
 
-- [ ] Decide between two options and record the choice in `.agents/memory/decisions/`:
+- [ ] Decide between two options and record the choice in `.agents/decisions.md`:
   - port it to Python on the library (Task L1), reusing the transcripts, exons and frame iAnnotateSV already computes, for hg19 and hg38, as an optional extra so the core keeps its dependencies;
   - move it, with its data, to its own repository.
 - [ ] **Done when:** the choice is recorded. If ported, a golden of peptide sequences for the cv6 test input exists, and the output rule holds (any new columns go after all existing ones).
@@ -217,8 +217,8 @@ vFlank (`github.com/rhshah/vFlank`, `vflank` on PyPI and GHCR) designs ddPCR ass
 
 ### Task X3: Read-based confidence for manual review
 
-Added by the owner, 2026-12-21, when plotting was dropped (decision `2026-12-21-plotting-removed-in-1-5-0.md`): the plots were meant to help manual review, and a score from the reads would help more. targetSeqView (`github.com/Eitan177/targetSeqView`, R and Bioconductor, last developed around 2013) is the example: for each SV it takes the read pairs at both breakpoints from the BAM, realigns them to the junction sequence and to each reference locus alone, and scores how much more likely the SV is than no rearrangement; its review plots come from the same realignment.
+Added by the owner, 2026-12-21, when plotting was dropped (DEC-032): the plots were meant to help manual review, and a score from the reads would help more. targetSeqView (`github.com/Eitan177/targetSeqView`, R and Bioconductor, last developed around 2013) is the example: for each SV it takes the read pairs at both breakpoints from the BAM, realigns them to the junction sequence and to each reference locus alone, and scores how much more likely the SV is than no rearrangement; its review plots come from the same realignment.
 
-- [ ] Decide where it runs and record the choice in `.agents/memory/decisions/`. It needs the BAM and iAnnotateSV reads only the breakpoint table, so it is a step next to the annotator (in the pipeline or a separate tool) that writes a confidence column, not part of `annotate`. Compare targetSeqView with current read-based SV genotypers before choosing.
+- [ ] Decide where it runs and record the choice in `.agents/decisions.md`. It needs the BAM and iAnnotateSV reads only the breakpoint table, so it is a step next to the annotator (in the pipeline or a separate tool) that writes a confidence column, not part of `annotate`. Compare targetSeqView with current read-based SV genotypers before choosing.
 - [ ] Any run on clinical BAMs is a new kind of HPC job: ask the owner first (`.agents/rules/security.md`, HPC).
 - [ ] **Done when:** the choice is recorded. If built, the confidence column comes after all existing ones (output rule), and on SVs with known validation results the score separates validated from failed calls.

@@ -69,17 +69,33 @@ The rows of `tests/cases/fusions.tsv`:
 With `--rna`, both breakpoints are junctions, and the fusion is `in frame`. Without `--rna`, they are in the exons,
 and the fusion is `mid-exon`.
 
+## Choose a profile
+
+The Ensembl table has Ensembl ids, and the MSK list names RefSeq transcripts. So give an RNA run on this table a
+profile without a list ([Profiles](profiles.md)):
+
+| Columns | Profile |
+|---|---|
+| The gene, site and fact columns, without the MSK wording | `--profile legacy` |
+| The MSK wording as well, as in 1.7.0's default run | `--profile msk-legacy -a`; the default, `--profile msk`, gives the same output |
+
+- `-a` drops the list of `msk-legacy`. With `-c`, as in the run above, `-a` is ignored with one warning: leave it out.
+- `--profile msk-legacy` without `-a` or `-c` reads the MSK list. The next section says what that does.
+
 ## Without `-c`
 
-Without `-c`, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site
-([Transcript pick](../reference/glossary.md#transcript-pick)). So a junction comes before an intron of another
-transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `ENST00000318522` and
-`ENST00000389048`, and gets its MSK columns.
+Without `-c` and without a profile's list, the run picks the transcript of each breakpoint: the lowest zone, then the
+nearest site ([Transcript pick](../reference/glossary.md#transcript-pick)). So a junction comes before an intron of
+another transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `ENST00000318522` and
+`ENST00000389048`. With the MSK wording, it gets its MSK columns.
 
 - The MSK columns need no `-c` in an RNA run.
-- With `-c` and the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, each breakpoint falls back to its
-  transcript with the lowest zone, and the run logs one warning for each. The list names RefSeq transcripts, which
-  the Ensembl table lacks.
+- With the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, given with `-c` or read by
+  `--profile msk-legacy`, a breakpoint in a gene the list names falls back to the transcript with the lowest zone, and
+  the run logs one warning for each such breakpoint (a breakpoint in no listed gene takes that transcript without
+  one). The list names RefSeq transcripts, which the Ensembl table lacks. The fit check counts them too:
+  at INFO level with the list and the table from the package, and as a warning when the list or the table is your own
+  ([The fit check](../reference/reference-sets.md#the-fit-check)).
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one
   warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
 
@@ -106,7 +122,7 @@ or UniProt file, so these columns are present and empty:
 
 - `repName-repClass-repFamily:-site1` and `-site2`;
 - `DGv_Name-DGv_VarType-site1` and `-site2`;
-- with `-c`, `kinase_domain1` and `kinase_domain2`.
+- with a transcript list, `kinase_domain1` and `kinase_domain2`.
 
 The COSMIC columns do not depend on the build: they are matched by gene name, so they are filled on hg38 too. The run
 logs one warning for each missing file ([Builds](builds.md)). hg38 gets these files in roadmap L4.

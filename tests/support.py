@@ -2,10 +2,17 @@
 import functools
 import importlib.util
 import os
-import sys
 from pathlib import Path
 
 import pandas as pd
+
+import AnnotateEachBreakpoint as aeb
+import Cytoband
+import helper as hp
+from IntervalIndex import IntervalIndex
+import MskReport
+import PredictFunction as pf
+from Profile import load_profile
 
 REPO = Path(__file__).resolve().parent.parent
 PACKAGE = REPO / "iAnnotateSV"
@@ -37,18 +44,6 @@ COLUMNS_1_3 = {(kind, c): _FUNCTIONAL[c] + (_EXTERNAL if kind == "annotated" els
 RNA_V1 = FIXTURES / "rna_v1.sv.txt"
 RNA_IDS = FIXTURES / "rna_ids.sv.txt"
 RNA_IDS_TX = FIXTURES / "rna_ids.transcripts.txt"
-
-# The package uses flat imports (`import helper as hp`), so its folder must be on the path.
-if str(PACKAGE) not in sys.path:
-    sys.path.insert(0, str(PACKAGE))
-
-import AnnotateEachBreakpoint as aeb  # noqa: E402
-import Cytoband  # noqa: E402
-import helper as hp  # noqa: E402
-from IntervalIndex import IntervalIndex  # noqa: E402
-import MskReport  # noqa: E402
-import PredictFunction as pf  # noqa: E402
-from Profile import load_profile  # noqa: E402
 
 MSK = load_profile("msk")
 

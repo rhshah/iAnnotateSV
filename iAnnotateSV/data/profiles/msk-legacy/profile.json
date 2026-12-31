@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "name": "msk-legacy",
+  "description": "The 2015 tables, the MSK list of sv_annotator with cv6 winning, and the MSK wording (sv_annotator parity).",
+  "reference_set": "refseq-2015",
+  "transcript_list": "profiles/msk/canonical_transcripts.tsv",
+  "wording": {
+    "rules": "msk",
+    "transcripts": "profiles/msk/canonical_transcripts.tsv",
+    "hotspots": "profiles/msk/hotspots.txt",
+    "tumour_suppressors": "profiles/msk/tumour_suppressors.txt",
+    "kinase_domains_cds": "profiles/msk/kinase_domains_cds.tsv",
+    "oncokb_fallback_fusions": "profiles/msk/oncokb_fusions_2019-01.tsv",
+    "sha256": {
+      "transcripts": "ede643d2c143353c6bfb620c9bbfbcb66424b12b59a185a3555e2d7736abb98c",
+      "hotspots": "39a5a5501578f3712efbb84a51cf5bd809b01ea8930430d090900d99afd35a8d",
+      "tumour_suppressors": "e7fe09eb7a595bb9c0fcd5387ff53f41d3cb1a355d443d8f02de13d87e906ef7",
+      "kinase_domains_cds": "8c8addd7833e75a0085f93096304acb3dcfaaa72c4f45cf62160f1257eddff1d",
+      "oncokb_fallback_fusions": "b00cd56e2971b264e79c25bf4035c5604c25467b2ac57f2549592a9531a27c56"
+    }
+  }
+}

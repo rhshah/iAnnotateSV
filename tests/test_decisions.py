@@ -1,3 +1,6 @@
+import os
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -167,17 +170,45 @@ def test_commit_checks(commits, expected):
 GAINED = doc(entry(1), entry(2, status='replaced by DEC-003', governs=('*.py',)),
              entry(3, replaces='DEC-002', governs=('*.py',)))
 GAINED_CASES = [
-    ('gained', ONE, GAINED, [commit(paths=('a.py',))], 'DEC-003 came to origin/develop after this branch forked'),
-    ('gained elsewhere', ONE, GAINED, [commit(paths=('README.md',))], ''),
-    ('merged in', GAINED, GAINED, [commit(paths=('a.py',))], ''),
-    ('dependabot', ONE, GAINED, [commit(paths=('a.py',), author='dependabot[bot]')], ''),
+    ('gained', 'a.py', 'A', False, 'DEC-003 came to origin/develop after this branch forked'),
+    ('gained elsewhere', 'README.md', 'A', False, ''),
+    ('merged in', 'a.py', 'A', True, ''),
+    ('dependabot', 'a.py', 'dependabot[bot]', False, ''),
 ]
 
 
-@pytest.mark.parametrize('fork, latest, commits, expected', [c[1:] for c in GAINED_CASES],
+@pytest.mark.parametrize('path, author, merged, expected', [c[1:] for c in GAINED_CASES],
                          ids=[c[0] for c in GAINED_CASES])
-def test_gained_decisions(fork, latest, commits, expected):
+def test_gained_decisions(path, author, merged, expected, tmp_path):
     """A decision the base branch gains while a pull request is open passes that pull request unseen: its commits are
-    checked against their own record. Only this compares the base branch's record now."""
-    errors = decisions.gained_errors(fork, latest, commits, 'origin/develop')
-    assert (errors == []) if not expected else (len(errors) == 1 and expected in errors[0]), errors
+    checked against their own record. Only this runs `range` on git history, where it reads the base's record now."""
+    env = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')  # the user's hooks, signing and filters stay out
+
+    def git(*args):
+        subprocess.run(['git', '-c', 'user.name=A', '-c', 'user.email=a@example.com', *args], cwd=tmp_path, env=env,
+                       check=True, capture_output=True)
+
+    def save(files, message, by='A'):
+        for name, text in files.items():
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).write_text(text)
+        git('add', *files)
+        git('commit', '-q', '-m', message, f'--author={by} <a@example.com>')
+
+    git('init', '-q', '-b', 'develop')
+    save({decisions.RECORD: ONE, decisions.WAITING: doc(), 'docs/a.md': '', 'a.py': '', 'README.md': ''}, 'Fork')
+    git('checkout', '-q', '-b', 'feature')
+    save({path: 'changed'}, 'Change', author)
+    git('checkout', '-q', 'develop')
+    save({decisions.RECORD: GAINED}, 'Gain')
+    git('update-ref', 'refs/remotes/origin/develop', 'develop')
+    if merged:
+        git('checkout', '-q', 'feature')
+        git('merge', '-q', '--no-edit', 'develop')
+    (tmp_path / 'scripts').mkdir()
+    shutil.copy(REPO / 'scripts' / 'decisions.py', tmp_path / 'scripts')  # untracked; its ROOT is this repository
+    result = subprocess.run([sys.executable, 'scripts/decisions.py', 'range', 'origin/develop', 'feature'],
+                            cwd=tmp_path, env=env, capture_output=True, encoding='utf-8')
+    errors = result.stderr.splitlines()
+    assert result.returncode == len(errors) == (1 if expected else 0) and expected in result.stderr, errors

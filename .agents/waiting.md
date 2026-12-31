@@ -92,15 +92,6 @@ The entry form: a heading line, `## W-nnn` and one line on what is wrong, then `
 - **Found:** 1.7.0 review (#94)
 - **Date:** 2026-12-29
 
-## W-010 `chosenTranscript` filters the canonical lists for every breakpoint
-
-- **Label:** rare
-- **What happens:** `chosenTranscript` filters the canonical lists for every breakpoint, about 1 ms per cv6 SV; a
-  dictionary built once would do.
-- **Where:** `iAnnotateSV/AnnotationForKinaseDomain.py`
-- **Found:** 1.6.1 review (#85)
-- **Date:** 2026-12-29
-
 ## W-011 The `-rf` range check uses the derived gene bounds
 
 - **Label:** rare

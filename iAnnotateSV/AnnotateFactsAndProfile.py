@@ -18,15 +18,16 @@ LIVE = "live"
 FALLBACK = "fallback-2019-01"
 
 
-def run(annDF, sites, refDF, build, profile, token, url, given=None):
+def run(annDF, sites, refDF, build, profile, token, url, given=None, set_table=None):
     """`annDF` with the `OutputColumns.FACT` columns appended, then `OutputColumns.PROFILE` unless `profile` is None.
     `sites[i]` is the pair of `annotateBreakpoint` results of row `i` of `annDF`; a row with a `-` site (None) gets
     every new column empty. `refDF` is the table the sites were found in (1-based, with `geneStart`/`geneEnd`),
-    `build` names the cytoband file and the kinase domains' fallback table, and `token` and `url` go to
-    `OncoKB.annotate`. `given` is the SV file's type column (`SV_Type` or `svtype`, indexed as `annDF`), or None; see
-    `_given_types`. The profile's kinase domains are placed once (`MskReport.place_kinase_domains`)."""
+    `build` names the cytoband file, `set_table` (the set's table, relative to the data folder, or None) is the kinase
+    domains' fallback table, and `token` and `url` go to `OncoKB.annotate`. `given` is the SV file's type column
+    (`SV_Type` or `svtype`, indexed as `annDF`), or None; see `_given_types`. The profile's kinase domains are placed
+    once (`MskReport.place_kinase_domains`)."""
     bands = Cytoband.load(build)
-    kinases = MskReport.place_kinase_domains(refDF, profile, build) if profile is not None else {}
+    kinases = MskReport.place_kinase_domains(refDF, profile, set_table) if profile is not None else {}
     rows = [i for i, pair in sites.items() if all(pair)]
     types = _given_types(given, rows)
     svs = {i: _Sv(annDF.loc[i], sites[i], refDF, types[i]) for i in rows}

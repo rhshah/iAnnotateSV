@@ -18,6 +18,7 @@ import AnnotateFactsAndProfile as afp
 import Cytoband
 import OncoKB
 import Profile
+import ReferenceSet
 from IntervalIndex import IntervalIndex
 from models import *
 import os
@@ -112,9 +113,9 @@ def main(command=None):
         "-a",
         "--autoSelect",
         action="store_true",
-        dest="autoSelect",
-        default=True,
-        help="Auto Select which transcript to be used[default]")
+        dest="dropList",
+        default=False,
+        help="Drop the profile's transcript list, so each breakpoint takes the auto pick; -c wins over it")
     parser.add_argument(
         "-c",
         "--canonicalTranscripts",
@@ -184,8 +185,10 @@ def main(command=None):
         action="store",
         dest="profile",
         default="msk",
-        choices=("msk", "none"),  # 1.6.0's two names: run start does not resolve the other profiles yet
-        help="Wording profile for the Note, Annotation, Position and oncokb_sv_type columns [msk]; none omits them")
+        choices=Profile.CHOICES,
+        help="Profile: the reference set, transcript list and wording a run uses [msk]: msk (2015 tables, no list, MSK "
+             "wording), msk-legacy (msk with sv_annotator's list), legacy (2015 tables, no list, no wording); none is "
+             "legacy")
     parser.add_argument(
         "--oncokb-token",
         action="store",
@@ -221,34 +224,31 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
-    profile = Profile.load_profile(args.profile)  # here, so a broken install stops the run before any annotation
-    # Check if file for canonical transcript is given or not
-    if(args.canonicalTranscripts):
-        args.autoSelect = False
-    args.oncokbToken = args.oncokbToken or os.environ.get("ONCOKB_TOKEN")
-    if not args.oncokbToken:
-        logger.warning("iAnnotateSV: no OncoKB token (--oncokb-token or ONCOKB_TOKEN): the OncoKB columns are empty%s",
-                       "; the MSK wording reads known fusions from the January 2019 list" if args.profile == "msk" else "")
-    if args.profile == "msk" and not args.canonicalTranscripts:
-        logger.warning("iAnnotateSV: the MSK columns use auto-selected transcripts; pass -c %s to match sv_annotator",
-                       hp.DataPath("profiles/msk/canonical_transcripts.tsv"))
-
     hp.CheckGivenPaths([
         ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),
         ("-cct", args.cctFilename), ("-u", args.uniprot), ("-c", args.canonicalTranscripts)])
+    # Here, so a broken install stops the run before any annotation
+    manifest = Profile.read_manifest(args.profile)
+    profile = Profile.load_wording(manifest)
+    args.oncokbToken = args.oncokbToken or os.environ.get("ONCOKB_TOKEN")
+    if not args.oncokbToken:
+        logger.warning("iAnnotateSV: no OncoKB token (--oncokb-token or ONCOKB_TOKEN): the OncoKB columns are empty%s",
+                       "; the MSK wording reads known fusions from the January 2019 list" if profile is not None else "")
+
     if(args.refVersion == 'hg18' or args.refVersion == 'hg19' or args.refVersion == 'hg38'):
-        if not args.refFile:
-            args.refFile = hp.DataPath("references/" + args.refVersion + ".sv.table.txt")
+        # The files the run reads: a flag wins, else the profile or its reference set; resolve logs where each comes from
+        resolved = ReferenceSet.resolve(manifest, args.refVersion, args.refFile, args.canonicalTranscripts,
+                                        args.dropList, args.ccFilename, args.cctFilename, external=not args.noExternal)
+        args.refFile, args.canonicalTranscripts = resolved.table, resolved.transcript_list
+        args.ccFilename, args.cctFilename = resolved.cosmic_census, resolved.cosmic_fusion_counts
+        args.allCanonicalTranscriptsPath = resolved.kinase_fallback_list
+        args.autoSelect = resolved.transcript_list is None
         if not args.rrFilename:
             args.rrFilename = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
             WarnIfMissing(args.rrFilename, not args.noExternal)
         if not args.dgvFilename:
             args.dgvFilename = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")
             WarnIfMissing(args.dgvFilename, not args.noExternal)
-        if not args.ccFilename:
-            args.ccFilename = hp.DataPath("cosmic/cancer_gene_census.tsv")
-        if not args.cctFilename:
-            args.cctFilename = hp.DataPath("cosmic/cosmic_fusion_counts.tsv")
         if not args.uniprot:
             args.uniprot = hp.DataPath("UcscUniprotdomainInfo/" + args.refVersion + ".uniprot.spAnnot.table.txt")
             WarnIfMissing(args.uniprot, args.canonicalTranscripts and not args.noExternal)
@@ -257,7 +257,6 @@ def main(command=None):
         dgvPath = args.dgvFilename
         ccPath = args.ccFilename
         cctPath = args.cctFilename
-        args.allCanonicalTranscriptsPath = hp.DataPath("canonicalInfo/canonical_transcripts.txt")
     else:
         if(args.verbose):
             logger.critical(
@@ -270,7 +269,7 @@ def main(command=None):
     except ValueError as error:
         raise SystemExit("iAnnotateSV: reference file has %s: %s" % (error, args.refFile))
     svDF = hp.ReadFile(args.svFilename, dtype={'id1': str, 'id2': str})
-    annDF = processSV(svDF, NewRefDF, txIndex, args, profile)
+    annDF = processSV(svDF, NewRefDF, txIndex, args, profile, resolved)
     # Print to TSV file
     outFilePrefixPath = args.outDir + "/" + args.outFilePrefix + "_functional.txt"
     annDF.to_csv(outFilePrefixPath, sep='\t', index=False)
@@ -335,17 +334,19 @@ def geneBodyHolds(refDF, label, pos):
 
 
 '''
-Process Each Structural Variant: annotate both breakpoints, predict the fusion, add the kinase columns with -c, then
+Process Each Structural Variant: read the transcript list and the kinase fallback list, run the fit check
+(ReferenceSet.fit_check), annotate both breakpoints, predict the fusion, add the kinase columns with a list, then
 append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site, with
-`profile` from Profile.load_profile and the SV file's own type column, SV_Type (or else svtype), when it has one.
+`profile` from Profile.load_wording and the SV file's own type column, SV_Type (or else svtype), when it has one.
+`resolved` is ReferenceSet.resolve's answer, whose paths main has copied into `args`.
 '''
 
 
-def processSV(svDF, refDF, txIndex, args, profile):
+def processSV(svDF, refDF, txIndex, args, profile, resolved):
     if args.verbose:
         logger.info("iAnnotateSV: Processing Each Structural Variants...")
-    # Read Canonical Transcript if the file is given in the cmdline
-    ctDict, bkpDict = {}, None
+    # Read the transcript list (-c, or the profile's) when there is one
+    ctDict, bkpDict, fallback = {}, None, {}
     if(args.canonicalTranscripts):
         ctMode, ctDict = hp.ReadCanonicalFile(args.canonicalTranscripts)
         if ctMode == 'breakpoint':
@@ -354,6 +355,9 @@ def processSV(svDF, refDF, txIndex, args, profile):
             if not {'id1', 'id2'} <= set(svDF.columns):
                 logger.critical("iAnnotateSV: breakpoint transcript file given but the SV file has no id1/id2 columns")
                 sys.exit(1)
+        else:
+            fallback = hp.ReadTranscriptFile(args.allCanonicalTranscriptsPath)
+    ReferenceSet.fit_check(refDF, ctDict, bkpDict, fallback, profile, "-c" in resolved.flags, "-rf" in resolved.flags)
     rows = []  # one per SV, in input order; the table is built once from them
     sites = {}  # row -> both annotateBreakpoint results, for the fact and profile columns
     for count, row in svDF.iterrows():
@@ -398,10 +402,10 @@ def processSV(svDF, refDF, txIndex, args, profile):
             'fusion'],
         dtype=object)
     if(args.canonicalTranscripts):
-        fallback = {} if bkpDict is not None else hp.ReadTranscriptFile(args.allCanonicalTranscriptsPath)
         annDF = kda.run(annDF, args.refFile, ctDict, fallback, None if args.noExternal else args.uniprot, args.verbose, bkpMode=bkpDict is not None)
     given = next((svDF[name] for name in ('SV_Type', 'svtype') if name in svDF.columns), None)
-    return(afp.run(annDF, sites, refDF, args.refVersion, profile, args.oncokbToken, args.oncokbUrl, given))
+    return(afp.run(annDF, sites, refDF, args.refVersion, profile, args.oncokbToken, args.oncokbUrl, given,
+                   set_table=resolved.set_table))
 
 
 '''

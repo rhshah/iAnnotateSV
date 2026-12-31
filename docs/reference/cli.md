@@ -49,7 +49,8 @@ options:
                         Promoter length: the bases upstream of each transcript's transcription
                         start (before txStart on +, after txEnd on -) that count as its promoter;
                         0 turns promoter sites off [3000]
-  -a, --autoSelect      Auto Select which transcript to be used[default]
+  -a, --autoSelect      Drop the profile's transcript list, so each breakpoint takes the auto
+                        pick; -c wins over it
   -c canonicalExons.txt, --canonicalTranscripts canonicalExons.txt
                         Location of canonical transcript list for each gene. Use only if you want
                         the output for specific transcripts for each gene. A file with an id
@@ -70,8 +71,11 @@ options:
                         junction (use with an Ensembl reference)
   --no-external         Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the
                         _functional.txt file
-  --profile {msk,none}  Wording profile for the Note, Annotation, Position and oncokb_sv_type
-                        columns [msk]; none omits them
+  --profile {msk,msk-legacy,legacy,none}
+                        Profile: the reference set, transcript list and wording a run uses [msk]:
+                        msk (2015 tables, no list, MSK wording), msk-legacy (msk with
+                        sv_annotator's list), legacy (2015 tables, no list, no wording); none is
+                        legacy
   --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment
                         variable]; never logged
   --oncokb-url URL      OncoKB structural-variant annotation endpoint, https only

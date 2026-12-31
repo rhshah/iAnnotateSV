@@ -135,3 +135,9 @@ RS:Log lines: each SV's progress line reads "Processing chr1:pos1>chr2:pos2 (gen
 ## Unreleased
 
 RS:A -c gene list is read once, for the transcript pick and the kinase step alike: each cell is trimmed of spaces, and a gene listed twice keeps its first row, with one warning naming the repeated genes. Before, the pick kept a repeated gene's last row and the kinase step its first, and a padded cell never matched (D22). No golden changes.
+
+RS:Profiles are manifests on a reference set, read at run start. Two new ones are opt-in: --profile legacy (the 2015 tables, no transcript list, no MSK wording: what --profile none gives) and --profile msk-legacy (--profile msk with sv_annotator's list, profiles/msk/canonical_transcripts.tsv: sv_annotator parity). A run without --profile, --profile msk and --profile none give the same output as before; none is now another name for legacy. The 2015 tables form the reference set refseq-2015 and stay where they are.
+
+RS:-a now does something: it drops the profile's transcript list, so --profile msk-legacy -a gives the default run's output. -c wins over -a, with one warning.
+
+RS:At run start the log names the profile, the reference set and every file read from them, each with its sha256; a shipped file whose sha256 differs from its manifest gets one warning. A fit check compares the transcript lists and the MSK wording's gene lists with the table: a misfit in a list passed with -c, or against a table passed with -rf, gets one warning per kind, with counts and up to 10 names; the known misfits of the shipped files are logged once, as counts at INFO, with the names at DEBUG. A misfit never stops the run.

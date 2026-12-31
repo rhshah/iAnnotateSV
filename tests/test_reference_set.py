@@ -2,6 +2,7 @@
 sha256 warning (R19), the provenance lines (R18) and the run-start warnings (R16, R20)."""
 import json
 
+import pandas as pd
 import pytest
 from support import CV6, MINI_TABLE, PACKAGE, PROFILES, use_test_data
 
@@ -104,3 +105,41 @@ def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog
     info = [x.getMessage() for x in caplog.records if x.levelname == 'INFO']
     assert all(any(s in line for line in info) for s in expect.get('log', []))
     assert not any(s in line for line in info for s in expect.get('no_log', []))
+
+
+REF = pd.DataFrame({'#name': ['NM_1', 'NM_2'], 'name2': ['A', 'B2']})
+LISTED = {'Gene': ['Transcripts'], 'A': ['NM_1.3'], 'B': ['NM_2'], 'C': ['NM_9']}
+
+
+@pytest.mark.parametrize('listed,breakpoints,words,user_list,user_table,warn,info', [
+    pytest.param(LISTED, None, False, True, False,
+                 ['transcript list: 1 of 3 listed transcripts are not in this table: C NM_9; their genes fall back',
+                  'transcript list: 1 listed genes have another name in this table: B (B2 here)'], [], id='user-list'),
+    pytest.param(LISTED, None, True, False, False, [],
+                 ['transcript list: 1 of 3 listed transcripts are not in this table (names at DEBUG)',
+                  'transcript list: 1 listed genes have another name in this table (names at DEBUG)',
+                  'panel: 1 of 1 genes are not gene names in this table (names at DEBUG)',
+                  'kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], id='shipped'),
+    pytest.param({'A': ['NM_1']}, None, True, True, True,
+                 ['panel: 1 of 1 genes are not gene names in this table: P'],
+                 ['kinase domains: 1 of 1 transcripts are not in this table (names at DEBUG)'], id='user-table'),
+    pytest.param({}, {'x1': ('A', 'NM_7')}, False, True, False,
+                 ['breakpoint file: 1 of 1 transcripts are not in this table: NM_7'], [], id='breakpoints'),
+    pytest.param({'H': [], **{'G%02d' % i: ['NM_9'] for i in range(10, -1, -1)}}, None, False, False, True,
+                 ['11 of 11 listed transcripts are not in this table: %s, ...; their genes'
+                  % ', '.join('G%02d NM_9' % i for i in range(10))], [], id='long-list'),
+])
+def test_fit_check(listed, breakpoints, words, user_list, user_table, warn, info, caplog):
+    """Catches a list that misfits the table being applied without a word (R17), a version difference counted as a
+    misfit, shipped files (the list and the wording's gene lists) warning on every run instead of one INFO line each
+    (owner, 2026-12-29), wording lists left unchecked against a user's `-rf` table, the kinase table's transcripts
+    warning on an `-rf` table although the set's table places them (R9), a fitting list writing a line, breakpoint
+    transcripts left unchecked, a long list's WARNING naming every gene or not its first 10 in order, and a listed
+    gene with no transcript field stopping the run."""
+    caplog.set_level('DEBUG')
+    kinase = pd.DataFrame({'gene': ['A'], 'transcript': ['NM_5']})
+    wording = Profile.Profile('t', {}, {'P'}, set(), set(), kinase, set())
+    ReferenceSet.fit_check(REF, listed, breakpoints, {}, wording if words else None, user_list, user_table)
+    by_level = {lvl: [r.getMessage() for r in caplog.records if r.levelname == lvl] for lvl in ('WARNING', 'INFO')}
+    assert len(by_level['WARNING']) == len(warn) and all(any(w in m for m in by_level['WARNING']) for w in warn)
+    assert len(by_level['INFO']) == len(info) and all(any(i in m for m in by_level['INFO']) for i in info)

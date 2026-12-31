@@ -2,7 +2,8 @@
 each build a table, a kinase fallback list and the two COSMIC files. `resolve` decides once, at run start, which files
 a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run
 with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives
-the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21)."""
+the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21).
+`fit_check` reports the listed transcripts and genes that the run's table lacks (R17)."""
 import hashlib
 import logging
 import os
@@ -121,3 +122,72 @@ def resolve(manifest, build, table=None, transcript_list=None, drop_list=False, 
                            "sv_annotator", hp.DataPath(wording["transcripts"]))
     return Resolved(table, files["table"], transcript_list, fallback, cosmic["cosmic_census"],
                     cosmic["cosmic_fusion_counts"], tuple(flags))
+
+
+def _report(label, level, head, names, tail=""):
+    """One kind's lines of the fit check, none when `names` is empty. A WARNING names the first 10 in sorted order,
+    another level names none; a DEBUG line then names all."""
+    if not names:
+        return
+    line = "iAnnotateSV: fit check, %s: %s" % (label, head)
+    names = sorted(names)
+    if level == logging.WARNING:
+        logger.warning("%s: %s%s", line, ", ".join(names[:10] + ["..."] * (len(names) > 10)), tail)
+    else:
+        logger.log(level, "%s (names at DEBUG)%s", line, tail)
+    logger.debug("%s: %s%s", line, ", ".join(names), tail)
+
+
+def _check_list(label, level, listed, genes_of, consequence):
+    """Report the rows of the gene list `listed` whose first transcript the table lacks, or has under other gene names
+    only; `genes_of` is the table's transcript, without version, -> its gene names. A header row and a row with no
+    transcript are left out."""
+    absent, renamed, total = [], [], 0
+    for gene, fields in listed.items():
+        if gene.lower() == "gene" or not fields or not fields[0]:
+            continue
+        total += 1
+        here = genes_of.get(hp.StripVersion(fields[0]))
+        if here is None:
+            absent.append("%s %s" % (gene, fields[0]))
+        elif gene not in here:
+            renamed.append("%s (%s here)" % (gene, here[0]))
+    _report(label, level, "%d of %d listed transcripts are not in this table" % (len(absent), total), absent,
+            "; " + consequence)
+    _report(label, level, "%d listed genes have another name in this table" % len(renamed), renamed,
+            "; the list does not reach them")
+
+
+def _check_names(label, level, what, names, known, key=str):
+    """Report those of the set `names` whose `key` is not in `known`; `what` words the count's sentence."""
+    missing = [name for name in names if key(name) not in known]
+    _report(label, level, "%d of %d %s in this table" % (len(missing), len(names), what), missing)
+
+
+def fit_check(ref, listed, breakpoints, fallback, wording, user_list, user_table):
+    """Report what misfits the table `ref` (columns `#name`, `name2`) of: `listed`, the transcript list's gene dict;
+    `breakpoints`, the breakpoint file's id -> (gene, transcript), or None; `fallback`, the kinase fallback list's gene
+    dict; and `wording`, a Profile or None. Transcripts are compared without versions (D7). Only what the user gave
+    warns (the owner's change to R17): every kind with `user_table` (-rf), the transcript list and the breakpoint file
+    with `user_list` (-c). The kinase domains' transcripts never warn, since place_kinase_domains places them on the
+    set's table (R9)."""
+    genes_of = {}
+    for transcript, gene in zip(ref["#name"], ref["name2"]):
+        genes_of.setdefault(hp.StripVersion(transcript), []).append(gene)
+    genes = set(ref["name2"])
+    table_level = logging.WARNING if user_table else logging.INFO
+    own_level = logging.WARNING if user_table or user_list else logging.INFO
+    _check_list("transcript list", own_level, listed, genes_of, "their genes fall back to the lowest zone")
+    _check_list("kinase fallback list", table_level, fallback, genes_of, "their genes get no kinase domain")
+    not_genes, not_transcripts = "genes are not gene names", "transcripts are not"
+    if wording:
+        fused = {gene for fusion in wording.fallback_fusions for gene in fusion.split(":")}
+        for label, names in (("panel", wording.panel), ("hotspots", wording.hotspots),
+                             ("tumour suppressors", wording.tumour_suppressors), ("fallback fusions", fused),
+                             ("kinase domains", set(wording.kinase_cds["gene"]))):
+            _check_names(label, table_level, not_genes, names, genes)
+        _check_names("kinase domains", logging.INFO, not_transcripts, set(wording.kinase_cds["transcript"]), genes_of,
+                     hp.StripVersion)
+    if breakpoints:
+        _check_names("breakpoint file", own_level, not_transcripts,
+                     {transcript for _, transcript in breakpoints.values() if transcript}, genes_of, hp.StripVersion)

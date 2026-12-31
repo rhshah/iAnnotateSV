@@ -33,10 +33,10 @@ The options of a DNA run:
 | `-i` | required | The SV table. |
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
-| `-c` | none: auto mode | A transcript list. Without it, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](transcripts.md)). |
-| `-rf` | `data/references/BUILD.sv.table.txt` | Another transcript table. |
+| `-c` | the profile's list | A transcript list. It replaces the profile's list. Without a list, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](transcripts.md)). |
+| `-rf` | the reference set's table: `data/references/BUILD.sv.table.txt` | Another transcript table ([Reference sets](../reference/reference-sets.md)). |
 | `-d` | `3000` | The promoter length: the bases upstream of each transcript's transcription start that count as its promoter. `0` turns promoters off ([Promoter](../reference/glossary.md#promoter-region)). |
-| `--profile` | `msk` | The MSK profile's four report columns. `none` leaves them out ([MSK profile and OncoKB](msk-profile.md)). |
+| `--profile` | `msk` | The profile: `msk` (no list, the MSK wording), `msk-legacy` (sv_annotator's list and the MSK wording) or `legacy` (no list, no MSK wording); `none` is `legacy` ([Profiles](profiles.md)). |
 | `--oncokb-token` | `ONCOKB_TOKEN` | The OncoKB token. Without one, the OncoKB columns are empty ([Give an OncoKB token](msk-profile.md#give-an-oncokb-token)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 
@@ -50,8 +50,8 @@ The options of a DNA run:
     python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -ofp sample -o out  # (1)!
     ```
 
-    1. No `-c`: the run picks the transcript of each breakpoint itself. `sample_functional.txt` has 26 columns: the
-       kinase-domain columns are absent.
+    1. No `-c`, and the default profile, `msk`, has no list: the run picks the transcript of each breakpoint itself.
+       `sample_functional.txt` has 26 columns: the kinase-domain columns are absent.
 
 === "Own transcript list"
 
@@ -74,11 +74,11 @@ The options of a DNA run:
 === "sv_annotator's transcripts"
 
     ```bash
-    python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt -c "$pkg/data/profiles/msk/canonical_transcripts.tsv" -ofp sample -o out  # (1)!
+    python "$pkg/iAnnotateSV.py" -r hg19 -i svs.txt --profile msk-legacy -ofp sample -o out  # (1)!
     ```
 
-    1. The MSK profile's transcript list, so that the MSK columns use sv_annotator's transcripts
-       ([Match sv_annotator](msk-profile.md#match-sv_annotator)).
+    1. The profile `msk-legacy` reads sv_annotator's transcript list, so that the MSK columns use sv_annotator's
+       transcripts ([Match sv_annotator](msk-profile.md#match-sv_annotator)).
 
 ## Read the output
 

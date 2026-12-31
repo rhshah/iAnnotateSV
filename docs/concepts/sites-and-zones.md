@@ -92,7 +92,7 @@ A transcript's promoter is the `-d` bases upstream of its transcription start, 3
 - The downstream flank, past a transcript's 3′ end, is never a promoter. A breakpoint there is intergenic, or a site of
   another transcript.
 - A promoter has the highest zone code, 5. So an exon, intron or UTR of any transcript wins over another transcript's
-  promoter in auto mode. With `-c`, a listed transcript wins even at its promoter
+  promoter in auto mode. With a transcript list, a listed transcript wins even at its promoter
   ([A gene list](../guides/transcripts.md#a-gene-list)).
 - `-d 0` turns promoters off.
 - From 2017 to 1.5.0, `helper.ExtendPromoterRegion` copied `txStart` and `txEnd` and added nothing, so `-d` had no

@@ -1,7 +1,8 @@
 # External annotations
 
-A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before the appended columns. With `-c`, it
-also adds two kinase-domain columns from a UniProt file, right after `site1` and `site2`.
+A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before the appended columns. With a
+transcript list, from the profile or `-c`, it also adds two kinase-domain columns from a UniProt file, right after
+`site1` and `site2`.
 
 ## Sources
 
@@ -11,11 +12,12 @@ also adds two kinase-domain columns from a UniProt file, right after `site1` and
 | `DGv_Name-DGv_VarType-site1`, `-site2` | `database_of_genomic_variants/BUILD_DGv_Annotation.tsv` | `-dgv` | Chromosome and position: the DGV entries that contain each breakpoint. |
 | `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type`, `CC_Translocation_Partner` | `cosmic/cancer_gene_census.tsv` (COSMIC Cancer Gene Census) | `-cc` | Gene name: `gene1` and `gene2` against the Census symbol. |
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
-| `kinase_domain1`, `kinase_domain2` (with `-c`) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in the `-c` list, else in `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
+| `kinase_domain1`, `kinase_domain2` (with a transcript list) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in that list, else in the kinase fallback list, `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
 
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are
   empty ([Builds](builds.md)).
-- The COSMIC files are the same for every build.
+- The COSMIC files are the same for every build. The reference set names them
+  ([Reference sets](../reference/reference-sets.md)).
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS
   pointer.
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the
@@ -34,20 +36,21 @@ also adds two kinase-domain columns from a UniProt file, right after `site1` and
 
 ## Kinase domains
 
-With `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` after `site2`. They say whether each
-partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or
-`Kinase Domain Not Included`. The kinase step also reads `canonicalInfo/canonical_transcripts.txt`. Without `-c`, the
+With a transcript list, from the profile or `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2`
+after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`,
+`Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads the reference set's kinase
+fallback list, `canonicalInfo/canonical_transcripts.txt`, for a gene that the list does not name. Without a list, the
 two columns are absent.
 
 - Only a row whose `fusion` names partners in braces, `{A:B}`, can get a value. Every other row, a row with `fusion`
   `-` included, gets two empty cells.
 - These columns are not the kinase sentence of the MSK profile's `Note`. The profile places its own kinase domains on
-  the build in use, with or without `-c` ([Kinase domains](msk-profile.md#kinase-domains)).
+  the build in use, with or without a list ([Kinase domains](msk-profile.md#kinase-domains)).
 
 ## Skip them
 
 `--no-external` skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `PREFIX_functional.txt`
-and its log only. With `-c`, the two kinase-domain columns are present and empty.
+and its log only. With a transcript list, the two kinase-domain columns are present and empty.
 
 ## Add them later
 
@@ -71,6 +74,6 @@ python "$pkg/AddExternalAnnotations.py" \
   golden `tests/fixtures/golden/hg19_cv6_annotated.tsv`.
 - `--missing-ok` reads a missing repeat or DGV file as empty. `iAnnotateSV.py` passes it, so a build without those
   files still runs.
-- It does not add the kinase-domain columns: `iAnnotateSV.py` adds those with `-c`.
+- It does not add the kinase-domain columns: `iAnnotateSV.py` adds those with a transcript list.
 
 [AddExternalAnnotations.py](../reference/cli.md#addexternalannotationspy) lists every option.

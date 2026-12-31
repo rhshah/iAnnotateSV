@@ -8,8 +8,8 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
 
 - `master` holds what is released. From 1.4.0 on it takes only release and hotfix merges, and every release is a tag
   on one of those merge commits.
-- `develop` holds the next release. Work branches come off it, one concern each, and return to it by pull request:
-  `feature/*`, `fix/*`, `docs/*`, `chore/*`.
+- `develop` holds the next release. Work branches come off it, one change each (below), and return to it by pull
+  request: `feature/*`, `fix/*`, `docs/*`, `chore/*`.
 - `release/X.Y.Z` comes off `develop` when it is ready to ship. It carries only the release itself: the version, the
   CHANGES heading, and doc fixes found while checking the release.
 - `hotfix/X.Y.Z` comes off `master` for a change to the released version that cannot wait for the next release, such
@@ -18,6 +18,22 @@ none). Who may push, tag and publish is in `security.md`; what the release workf
   and a squash drops the commits that the merge back into `develop` relies on.
 - A pull request's body lists every decision that applies, with its stance (the task-start step, `AGENTS.md`). Its
   review rounds are counted by commit trailers (`corrections.md`).
+
+## One change per pull request
+
+Applies to pull requests opened after 1.8.0's (#99) merged (DEC-047).
+
+- A pull request holds one change: one defect fix (one D-ID, or a set the owner bundles, as D20 with D21), one
+  decision, or one opt-in feature slice that works end to end. A slice that adds code nothing calls yet is not one
+  (`code-hygiene.md`: no unused code).
+- Agent files (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `.agents/**`) and product code never share a pull request,
+  except the agent-file lines the code change itself forces: the decision entry it adds (DEC-039), a rule or
+  contract line it makes stale, and the waiting-list entries its own review parks.
+- A plan maps its tasks to pull requests before work starts.
+- There is no line or file limit.
+- Slices that depend on each other merge in order, each based on `develop` after the one before has merged. A pull
+  request is never based on another work branch.
+- Release pull requests, the merge of `master` back into `develop`, and Dependabot pull requests are exempt.
 
 ## CHANGES.md
 

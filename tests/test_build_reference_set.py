@@ -48,16 +48,20 @@ BASE = {
     # hg19's source lacks NM_000080, a MANE Select, which is fatal only on hg38 (R31); its chrUn row is another.
     'ucsc': {'hg19': UCSC[:-1] + [_tx('NM_000081.1', 'chrUn_gl000220', 100, 'GENEH')], 'hg38': UCSC},
     # MANE's symbol for NM_000010 is not the table's: the default list takes the table's.
-    'mane': [['#NCBI_GeneID', 'symbol', 'RefSeq_nuc', 'MANE_status'],
-             ['GeneID:10', 'GENEA1', 'NM_000010.3', 'MANE Select'], ['GeneID:20', 'NEWB', 'NM_000020.1', 'MANE Select'],
-             ['GeneID:50', 'GENEE', 'NM_000050.4', 'MANE Plus Clinical'],
-             ['GeneID:80', 'GENEH', 'NM_000080.1', 'MANE Select']],
+    'mane': [['#NCBI_GeneID', 'symbol', 'RefSeq_nuc', 'MANE_status', 'GRCh38_chr'],
+             ['GeneID:10', 'GENEA1', 'NM_000010.3', 'MANE Select', 'NC_000001.11'],
+             ['GeneID:20', 'NEWB', 'NM_000020.1', 'MANE Select', 'NC_000001.11'],
+             ['GeneID:50', 'GENEE', 'NM_000050.4', 'MANE Plus Clinical', 'NC_000023.11'],
+             ['GeneID:80', 'GENEH', 'NM_000080.1', 'MANE Select', 'NT_187633.1']],
     # Identical, renamed (OLDC), changed (other exons), and on hg19 gone, on hg38 identical.
     'old': {b: [HEADER_2015, _old(UCSC[6]), _old(_tx('NM_000030.2', 'chr2', 1000, 'OLDC')),
                 _old(_tx('NM_000060.1', 'chr10', 1000, 'GENEF', span=500)), last]
             for b, last in (('hg19', _old(_tx('NM_000077.1', 'chr3', 100, 'GONE'))), ('hg38', _old(UCSC[5])))},
-    'census': [['Symbol', 'Name', 'GeneID', 'Tumour Types', ''], ['NEWB', 'b', '20', '"CML, ALL"', ''],
-               ['GENEA', 'a', '10', 'AML', ''], ['LOST1', 'l', '999', '', '']],
+    # GENEE's row names X and Y, and MANE puts it on X. OLDC, without a Gene ID, is GENEC by its 2015 accession, so
+    # two census symbols share GENEC.
+    'census': [['Symbol', 'Name', 'GeneID', 'Chr', 'Tumour Types', ''], ['NEWB', 'b', '20', '1', '"CML, ALL"', ''],
+               ['GENEA', 'a', '10', '1', 'AML', ''], ['LOST1', 'l', '999', '9', '', ''],
+               ['GENEE', 'e', '50', '"X,Y"', '', ''], ['OLDC', 'c', '', '2', '', ''], ['GENEC', 'c', '', '2', '', '']],
     'fusion': [['Gene1', 'Gene2', 'lung', 'Counts'], ['GENEC', 'GENEA', '3', '3'], ['GENEF', 'NEWB', '', '1']],
     'kinase': [['Chr', 'Start', 'End', 'Refseq_transcriptID', 'HUGO'], ['1', '1', '2', 'NM_000010', 'GENEA'],
                ['2', '1', '2', 'NM_000030', 'GENEC']],
@@ -71,7 +75,8 @@ COUNTS_HG19 = {'rows': {'NM_': 7, 'NR_': 1}, 'dropped_prefix': {'XM_': 1}, 'drop
                'vs_2015': {'identical': 1, 'changed': 2, 'new': 5, 'gone': 1}, 'renamed_genes': 1,
                'required': {'kinase table': {'transcripts': 2, 'version_differences': 0},
                             'MSK list': {'transcripts': 3, 'version_differences': 2}},
-               'cosmic_untranslated': ['LOST1']}
+               'cosmic_untranslated': ['LOST1'], 'cosmic_other_chromosome': [],
+               'cosmic_shared_names': {'GENEC': ['GENEC', 'OLDC']}}
 # hg38's 2015 table has NM_000025, identical, where hg19's has NM_000077, gone.
 COUNTS = {'hg19': COUNTS_HG19, 'hg38': {**COUNTS_HG19, 'vs_2015': {'identical': 2, 'changed': 2, 'new': 4, 'gone': 0}}}
 LIST = 'Gene\tTranscripts\nGENEA\tNM_000010.3\nNEWB\tNM_000020.1\n'
@@ -152,6 +157,13 @@ def _set(accession, builds=BUILDS, **columns):
     return edit
 
 
+def _gene_id(symbol, gene_id):
+    """An edit: the census row of `symbol` takes `gene_id`."""
+    def edit(data):
+        next(row for row in data['census'] if row[0] == symbol)[2] = gene_id
+    return edit
+
+
 def _old_names(*rows):
     """An edit: the census and the fusion counts name NEWB and GENEC by their old symbols, and each build's 2015
     table gains `rows`."""
@@ -162,7 +174,7 @@ def _old_names(*rows):
 
 
 @pytest.mark.parametrize('edit,expect', [
-    pytest.param(None, {'ok': True}, id='ok'),
+    pytest.param(None, {'ok': True, 'cosmic': 'GENEC'}, id='ok'),
     pytest.param(_set('NM_000010.3', exonCount='1'), {'stop': r'hg19 NM_000010\.3: exonCount 1, with 2 starts'},
                  id='structure'),
     pytest.param(_set('NM_000010.3', exonStarts='1000,1050,'),
@@ -186,6 +198,8 @@ def _old_names(*rows):
     pytest.param(_old_names(), {'cosmic': 'GENEC'}, id='cosmic'),
     # OLDC's 2015 accessions, NM_000030 and NM_000025, carry two new names, GENEC and GENEB: it stays OLDC.
     pytest.param(_old_names(_old(_tx('NM_000025.1', 'chr1', 1000, 'OLDC'))), {'cosmic': 'OLDC'}, id='cosmic-split'),
+    # OLDC's row carries NEWB's Gene ID, but MANE puts NEWB on chromosome 1, not 2: OLDC takes its 2015 name.
+    pytest.param(_gene_id('OLDC', '20'), {'cosmic': 'GENEC', 'other_chromosome': ['OLDC']}, id='cosmic-chromosome'),
     pytest.param(_set('NM_000060.1', builds=('hg38',), name2='GENEF2'),
                  {'stop': r'COSMIC symbol GENEF: GENEF on hg19, GENEF2 on hg38'}, id='cosmic-clash'),
 ])
@@ -196,7 +210,8 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
     not of MANE Select, not keyed by the table's name2 or not with the table's accession, and a kinase fallback list
     other than it (R30); a wrong count (R34); a source without R12's fields, or a sha256 that is not its file's;
     bytes that differ between two builds, or a gzip time stamp (R33); a COSMIC name not translated by its Gene ID or
-    its 2015 accessions, a name taken from 2015 accessions that carry two, or any other text changed (R35); a build
+    its 2015 accessions, a Gene ID trusted where MANE puts its gene on another chromosome than the census row's, or
+    not listed, a name taken from 2015 accessions that carry two, or any other text changed (R35); a build
     reading another build's 2015 table; `built_by` naming HEAD, not the builder's commit; a source named by its
     absolute path; `read_set` refusing a built set. And a build that goes on past a row failing a structure check or
     differing from its 2015 row in more than name2 (R32), a missing MANE Select on hg38 or a missing kinase
@@ -221,9 +236,11 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
         assert next(row for row in rows if row[0] == 'NM_000010')[12:] == ['NM_000010.2', 'MANE Select']
         assert manifest['counts']['hg19']['mane_version_differences'] == 1
         assert (root / files['default_list']).read_text() == LIST.replace('NM_000010.3', 'NM_000010.2')
-    if 'cosmic' in expect:  # the census's OLDB is NEWB by its Gene ID; the fusion counts' OLDC is expect's name
-        expected = [BASE['fusion'][0], [expect['cosmic'], *BASE['fusion'][1][1:]], BASE['fusion'][2]]
-        assert (census, fusion) == (_tsv(BASE['census']), _tsv(expected))
+    if 'cosmic' in expect:  # the census's OLDB is NEWB by its Gene ID; OLDC, in both files, is expect's name
+        names = {'OLDB': 'NEWB', 'OLDC': expect['cosmic']}
+        assert census == _tsv([[names.get(row[0], row[0]), *row[1:]] for row in data['census']])
+        assert fusion == _tsv([[names.get(gene, gene) for gene in row[:2]] + row[2:] for row in data['fusion']])
+        assert manifest['counts']['hg19']['cosmic_other_chromosome'] == expect.get('other_chromosome', [])
     if 'ok' not in expect:
         return
     assert rows[:2] == [HEADER_2015 + ['accession', 'mane'],
@@ -232,7 +249,6 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
     assert [row[0] for row in rows[1:]] == SORTED
     assert manifest['counts'] == COUNTS and manifest['built_by'] == f'{brs.SCRIPT} at {commit[:7]}'
     assert (root / files['default_list']).read_text() == LIST and files['kinase_fallback_list'] == files['default_list']
-    assert (census, fusion) == (_tsv(BASE['census']), _tsv(BASE['fusion']))
     pinned = [dict({k: pin[k] for k in ('name', 'url', 'release')}, **fetched, size=pin['size'], sha256=pin['sha256'])
               for pin, fetched in ((pins[0], FETCHED), (pins[2], {'last_modified': None, 'downloaded': None}))]
     assert files['sources'] == pinned + [_given(repo, f'{inputs.name}/{name}') for name in ('old.hg19', *GIVEN)]

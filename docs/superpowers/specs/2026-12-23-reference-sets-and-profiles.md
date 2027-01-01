@@ -502,12 +502,23 @@ Two of the four manifests, as they would read:
   sha256.
 - R34. The build report is printed, stored in `set.json` (`counts`) and summarised in `iAnnotateSV/data/README.md`:
   rows per prefix; rows dropped by prefix and by chromosome; MANE Select and Plus Clinical marked; rows identical to,
-  changed from, new since and gone since `refseq-2015`; gene renames; version differences; MSK list coverage.
+  changed from, new since and gone since `refseq-2015`; gene renames; version differences; MSK list coverage; and
+  R35's COSMIC lists: the symbols left as they are, the census symbols whose Gene ID MANE places on another
+  chromosome, and the names that two or more census symbols share.
 - R35. COSMIC translation: a census `Symbol` takes the MANE `symbol` of its `GeneID` (the census has an NCBI Gene ID
   column; the MANE summary maps `#NCBI_GeneID` to `symbol`), when the set's table uses that name. A fusion-count gene,
   which has no ID, takes the new name of its 2015 accessions: a symbol whose 2015 transcripts carry another `name2` in
   the new table takes that name. A symbol that neither route translates stays as
   it is and is listed in the report. No count or text changes.
+  **Amended 2027-01-01 (owner, Q13): the chromosome check.** A census `GeneID` counts only when MANE places that gene
+  on the census row's chromosome: MANE's `GRCh38_chr` (`NC_000001` to `NC_000022` as 1 to 22, `NC_000023` as X,
+  `NC_000024` as Y) is one of the row's `Chr` values (`X,Y` names both); a gene MANE places on a patch matches none.
+  Otherwise the symbol takes the 2015 route, as a fusion-count gene does, and the report lists it
+  (`cosmic_other_chromosome`): HIST1H3B, on chromosome 6, carries H3F3A's Gene ID 3020, on chromosome 1, and becomes
+  H3C2, not H3-3A. A fusion-count gene that is not in the census has no chromosome and is translated as before. Census
+  symbols that share a name after translation stay, as each pair is one gene under an old and a new name (CCDC6 and
+  D10S170 as CCDC6, CDKN2A and CDKN2a(p14) as CDKN2A, EVI1 and MDS1 as MECOM), and the report lists each shared name
+  with its symbols (`cosmic_shared_names`).
 - R36. **Proposed.** The versioned accession does not go out as a new output column now. Three reasons:
   1. Any column added at the end of every profile's output would change `legacy` and `msk-legacy` output, which P1
      keeps as is. Adding it for the new sets only would make four column sets instead of three.
@@ -1450,6 +1461,20 @@ happens to a transcript that does not place.
     or intron hit already beats a model without a coding region, and the problem is mostly hg19's. P21 and P22 answer
     them differently: the fallback keeps its zones, and the gene rule prefers coding picks by the coding-region test
     R27's columns already carry, so no column is added to any table.
+- **Q13.** Answered 2027-01-01: "Check chromosome" (R35). The question was which name a census symbol takes when its
+  Gene ID belongs to another gene. The review of the first build of `refseq-2026-12` found that COSMIC's census row for
+  HIST1H3B (chromosome 6) carries Gene ID 3020, which is H3F3A's: MANE v1.5 names it H3-3A, on chromosome 1. R35 as
+  first written took the Gene ID, so HIST1H3B became H3-3A, like H3F3A. Its 2015 accession, NM_003537, is `H3C2` in the
+  new table, and MANE's H3C2 is Gene ID 8358, on chromosome 6. The same build gave three pairs of census symbols one
+  name each, correctly, as each pair is one gene: D10S170 and CCDC6 (Gene ID 8030), CDKN2a(p14) and CDKN2A (1029),
+  EVI1 and MDS1 as MECOM (2122); the report did not list them. What was weighed:
+  - **Check chromosome** (chosen): trust a census Gene ID only when MANE puts that gene on the census row's
+    chromosome; otherwise use the 2015-accession route (HIST1H3B becomes H3C2). Rows that share a name after
+    translation stay, since each is the same gene under an old name, and `set.json`'s counts list them.
+  - **The accession route only**: every census symbol takes the new name of its 2015 accessions, as a fusion-count
+    gene does, and the census Gene ID is not read.
+  - **Stop on disagreement**: the build stops when a census symbol's Gene ID and its 2015 accessions give different
+    names.
 
 ## 18. Order of work
 

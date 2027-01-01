@@ -23,7 +23,8 @@ OUT/NAME/: per build the table `BUILD.sv.table.txt.gz` (R26-R29, R33) and the de
 and `set.json` (R12), whose paths are relative to the data folder, so OUT is its `reference_sets` folder. A row that
 fails R32's checks or a transcript that must be there and is not (R31), on either build, or a COSMIC symbol that
 takes different names on two builds stops the build with a line for each. The report (R34) is printed and kept in
-set.json as `counts`.
+set.json as `counts`; it names the census symbols whose Gene ID MANE places on another chromosome, and the names
+that two or more census symbols share after translation.
 """
 import argparse
 import gzip
@@ -217,9 +218,17 @@ def _stop(problems):
     raise SystemExit("build_reference_set: %d problems:\n%s" % (len(problems), "\n".join(problems)))
 
 
-def _translations(symbols, gene_ids, mane_symbols, rows, olds):
-    """Each COSMIC symbol's name on one build (R35): the MANE symbol of its census Gene ID, when the table uses it;
-    else the one name2 that the table gives its 2015 accessions; else the symbol itself."""
+def _chromosome(accession):
+    """MANE's GRCh38_chr as the census writes a chromosome: NC_000001 to NC_000022 as 1 to 22, NC_000023 as X and
+    NC_000024 as Y; any other sequence (a patch) as None."""
+    match = re.fullmatch(r"NC_0000(\d\d)\.\d+", accession)
+    return {23: "X", 24: "Y"}.get(int(match[1]), str(int(match[1]))) if match else None
+
+
+def _translations(symbols, by_gene_id, rows, olds):
+    """Each COSMIC symbol's name on one build (R35): the MANE symbol that `by_gene_id` gives it (its census Gene ID,
+    on the census row's chromosome), when the table uses it; else the one name2 that the table gives its 2015
+    accessions; else the symbol itself."""
     names = {row["name2"] for row in rows}
     name2 = {row["#name"]: row["name2"] for row in rows}
     accessions = {}
@@ -227,7 +236,7 @@ def _translations(symbols, gene_ids, mane_symbols, rows, olds):
         accessions.setdefault(old["name2"], set()).add(old["#name"])
 
     def translate(symbol):
-        new = mane_symbols.get(gene_ids.get(symbol))
+        new = by_gene_id.get(symbol)
         if new in names:
             return new
         news = {name2[accession] for accession in accessions.get(symbol, ()) if accession in name2}
@@ -235,23 +244,41 @@ def _translations(symbols, gene_ids, mane_symbols, rows, olds):
     return {symbol: translate(symbol) for symbol in symbols}
 
 
-def _cosmic(census, fusion_counts, built, olds, mane_symbols):
-    """The COSMIC symbols' one set of names (R35), and per build the symbols that are not its table's gene names. A
-    symbol that takes different names on two builds stops the build: the set holds one COSMIC pair."""
-    gene_ids = {row["Symbol"]: row["GeneID"] for row in _read_tsv(census)}
-    symbols = set(gene_ids) | {row[c] for row in _read_tsv(fusion_counts) for c in ("Gene1", "Gene2")}
-    translated = {build: _translations(symbols, gene_ids, mane_symbols, rows, olds[build])
-                  for build, (rows, _) in built.items()}
+def _cosmic(census, fusion_counts, built, olds, mane_genes):
+    """The COSMIC symbols' one set of names (R35), and per build its report: the symbols that are not its table's gene
+    names, the census symbols whose Gene ID MANE places on another chromosome than the census row's (they take the
+    2015 route), and each name that two or more census symbols share. `mane_genes` maps a Gene ID to its MANE symbol
+    and chromosome. A symbol that takes different names on two builds stops the build: the set holds one COSMIC
+    pair."""
+    census_rows, by_gene_id, other_chromosome = _read_tsv(census), {}, set()
+    for row in census_rows:
+        symbol, chromosomes = row["Symbol"], row["Chr"].strip('"').split(",")  # "X,Y" for a pseudoautosomal gene
+        if row["GeneID"] in mane_genes:
+            mane_symbol, chromosome = mane_genes[row["GeneID"]]
+            if chromosome in chromosomes:
+                by_gene_id[symbol] = mane_symbol
+            else:
+                other_chromosome.add(symbol)
+    census_symbols = {row["Symbol"] for row in census_rows}
+    symbols = census_symbols | {row[c] for row in _read_tsv(fusion_counts) for c in ("Gene1", "Gene2")}
+    translated = {build: _translations(symbols, by_gene_id, rows, olds[build]) for build, (rows, _) in built.items()}
     clashes = ["COSMIC symbol %s: %s; the set holds one COSMIC pair"
                % (symbol, ", ".join("%s on %s" % (translated[build][symbol], build) for build in translated))
                for symbol in sorted(symbols) if len({names[symbol] for names in translated.values()}) > 1]
     if clashes:
         _stop(clashes)
-    untranslated = {}
+    report = {}
     for build, (rows, _) in built.items():
-        names = {row["name2"] for row in rows}
-        untranslated[build] = sorted(symbol for symbol in symbols if translated[build][symbol] not in names)
-    return next(iter(translated.values())), untranslated
+        names, shared = {row["name2"] for row in rows}, {}
+        for symbol in census_symbols:
+            shared.setdefault(translated[build][symbol], set()).add(symbol)
+        report[build] = {
+            "cosmic_untranslated": sorted(symbol for symbol in symbols if translated[build][symbol] not in names),
+            "cosmic_other_chromosome": sorted(other_chromosome),
+            "cosmic_shared_names": {name: sorted(sources) for name, sources in sorted(shared.items())
+                                    if len(sources) > 1},
+        }
+    return next(iter(translated.values())), report
 
 
 def _renamed(path, columns, mapping):
@@ -319,7 +346,8 @@ def build(args):
     olds = {build: _read_tsv(REPO / path) for build, path in paths.items()}
     summary = _read_tsv(cache / mane_pins[0]["file"], gzip.open)
     mane = {_unversioned(row["RefSeq_nuc"]): (row["RefSeq_nuc"], row["MANE_status"]) for row in summary}
-    mane_symbols = {row["#NCBI_GeneID"].removeprefix("GeneID:"): row["symbol"] for row in summary}
+    mane_genes = {row["#NCBI_GeneID"].removeprefix("GeneID:"): (row["symbol"], _chromosome(row["GRCh38_chr"]))
+                  for row in summary}
     required = {"kinase table": {row["Refseq_transcriptID"] for row in _read_tsv(REPO / kinase)}}
     if msk:
         required["MSK list"] = {row["Transcripts"] for row in _read_tsv(REPO / msk)}
@@ -332,7 +360,7 @@ def build(args):
         problems += found
     if problems:  # every build's, so one run names them all
         _stop(problems)
-    mapping, untranslated = _cosmic(REPO / census, REPO / fusion_counts, built, olds, mane_symbols)
+    mapping, cosmic_report = _cosmic(REPO / census, REPO / fusion_counts, built, olds, mane_genes)
 
     out = Path(args.out) / args.name
     (out / "cosmic").mkdir(parents=True, exist_ok=True)
@@ -358,7 +386,7 @@ def build(args):
                                 fetched.get("downloaded"), cache / pin["file"]) for pin, fetched in pinned]
             + [_source(path, None, None, None, None, REPO / path) for path in [paths[build]] + given],
         }
-        report[build] = {**counts, "cosmic_untranslated": untranslated[build]}
+        report[build] = {**counts, **cosmic_report[build]}
     manifest = {"format": 1, "name": args.name, "description": DESCRIPTION, "builds": manifest_builds,
                 "built_by": "%s at %s" % (SCRIPT, commit), "counts": report}
     (out / "set.json").write_text(json.dumps(manifest, indent=2) + "\n")

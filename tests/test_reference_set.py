@@ -53,6 +53,8 @@ def _edit(rel, change):
                  {'stop': r'profiles/legacy/profile\.json: unknown key colour'}, id='unknown-key'),
     pytest.param('legacy', 'hg38', {}, _edit(SET, lambda m: m['builds']['hg38']['sha256'].pop('table')),
                  {'stop': r'set\.json: missing key builds\.hg38\.sha256\.table'}, id='build-sha256-key'),
+    pytest.param('legacy', 'hg38', {}, _edit(SET, lambda m: m.update(built_by='x', counts={})),
+                 {'stop': r'set\.json: missing key builds\.hg18\.default_list'}, id='built-set-keys'),
     pytest.param('legacy', 'hg38', {}, _edit(LEGACY, lambda m: m.update(format=2)),
                  {'stop': 'format is 2, expected 1'}, id='format'),
     pytest.param('legacy', 'hg38', {}, _edit(LEGACY, lambda m: m.update(transcript_list=1)),
@@ -73,8 +75,8 @@ def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog
     kinase fallback list; hg18 runs stopped by R23 on a set that has hg18; `-a` logged or warned when there is no list;
     `-a` not dropping a list or not logging the drop; `-c` losing to `-a`, with no warning or no log line; `-rf`, `-cc`
     or `-cct` ignored or unlogged, or `-rf` changing the set's other files; provenance lines missing; a set without the
-    build, an unknown or missing key, another format, a `transcript_list` or `wording` of the wrong type, other wording
-    rules, or a missing named file not stopping the run; a changed package file without its warning; `--profile`
+    build, an unknown or missing key, a built set's build without a default list, another format, a `transcript_list`
+    or `wording` of the wrong type, other wording rules, or a missing named file not stopping the run; a changed package file without its warning; `--profile`
     names that differ from the folders holding a `profile.json` (R15), and `none` not being `legacy` (R49)."""
     (edit or (lambda t, m: use_test_data(m)))(tmp_path, monkeypatch)
     caplog.set_level('INFO')

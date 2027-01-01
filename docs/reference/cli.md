@@ -61,11 +61,12 @@ options:
                         columns (with a transcript list, from -c or the profile)
   -rr RepeatRegionFile, --repeatFile RepeatRegionFile
                         Repeat file: six tab-separated fields (chrom start end repName score
-                        strand), or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)
-  -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
+                        strand), 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-
+                        npz repeat)
+  -dgv DGvFile, --dgvFile DGvFile
                         DGV file: tab-separated, with a header line naming chrom, chromStart,
-                        chromEnd, name and varType, or its .npz (iAnnotateSV/ResourceIntervals.py
-                        to-npz dgv)
+                        chromEnd, name and varType, 0-based starts, or its .npz
+                        (iAnnotateSV/ResourceIntervals.py to-npz dgv)
   -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
@@ -102,11 +103,12 @@ options:
   -h, --help            show this help message and exit
   -r RepeatRegionFile, --repeatFile RepeatRegionFile
                         Repeat file: six tab-separated fields (chrom start end repName score
-                        strand), or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)
-  -d DGvFile.tsv, --dgvFile DGvFile.tsv
+                        strand), 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-
+                        npz repeat)
+  -d DGvFile, --dgvFile DGvFile
                         DGV file: tab-separated, with a header line naming chrom, chromStart,
-                        chromEnd, name and varType, or its .npz (iAnnotateSV/ResourceIntervals.py
-                        to-npz dgv)
+                        chromEnd, name and varType, 0-based starts, or its .npz
+                        (iAnnotateSV/ResourceIntervals.py to-npz dgv)
   -c CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv

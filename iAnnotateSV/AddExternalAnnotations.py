@@ -34,17 +34,17 @@ def main(command=None):
         dest="rrFilename",
         required=True,
         metavar='RepeatRegionFile',
-        help="Repeat file: six tab-separated fields (chrom start end repName score strand), or its .npz "
-             "(iAnnotateSV/ResourceIntervals.py to-npz repeat)")
+        help="Repeat file: six tab-separated fields (chrom start end repName score strand), 0-based starts, "
+             "or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)")
     parser.add_argument(
         "-d",
         "--dgvFile",
         action="store",
         dest="dgvFilename",
         required=True,
-        metavar='DGvFile.tsv',
-        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType, or "
-             "its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
+        metavar='DGvFile',
+        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType, 0-based "
+             "starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
     parser.add_argument(
         "-c",
         "--cosmicConsensusFile",

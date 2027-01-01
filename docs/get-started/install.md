@@ -14,7 +14,7 @@ runs.
     - The package needs Python 3.11 or newer. `pyproject.toml` sets no upper bound, but the pinned numpy 2.4.6 has
       wheels for Python 3.14 at most (pandas 3.1.2 has them up to 3.15). CI tests Python 3.11, 3.12, 3.13 and 3.14.
     - The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and
-      UniProt files, the cytobands, the profiles and the reference set ([Reference sets](../reference/reference-sets.md)),
+      UniProt files, the cytobands, the profiles and the reference sets ([Reference sets](../reference/reference-sets.md)),
       the transcript lists and the test SVs. A run downloads no data.
       Its only network call is the OncoKB lookup, and only with a token
       ([MSK profile and OncoKB](../guides/msk-profile.md#give-an-oncokb-token)).
@@ -37,13 +37,14 @@ runs.
     GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rhshah/iAnnotateSV.git  # (1)!
     cd iAnnotateSV
     pip install poetry && poetry install  # (2)!
-    git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"  # (3)!
+    git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*,iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz"  # (3)!
     ```
 
     1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading
        them: each one stays a small pointer file.
     2. Installs the package, its dependencies and the development tools in a Poetry environment.
-    3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files.
+    3. Downloads the five hg19 files: the transcript table, the repeat, DGV and UniProt files, and the table that
+       `--profile default` reads.
        [Builds](../guides/builds.md) lists the files of each build. Never run a full `git lfs pull`: every download
        of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every
        build's files.

@@ -57,8 +57,9 @@ Frame (in frame, out of frame) { #frame }
 
 Profile (`--profile`) { #profile }
 :   What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the
-    MSK wording. `msk-legacy` adds sv_annotator's list. `legacy` has neither; `none` is another name for it. See the
-    guide [Profiles](../guides/profiles.md).
+    MSK wording. `msk-legacy` adds sv_annotator's list. `legacy` has neither; `none` is another name for it.
+    `default`, opt-in until 2.0.0, has the MANE Select list and no wording. See the guide
+    [Profiles](../guides/profiles.md).
 
 MSK wording { #msk-wording }
 :   sv_annotator's report wording, written as the columns `Note`, `Annotation`, `Position` and `oncokb_sv_type`, by
@@ -66,7 +67,8 @@ MSK wording { #msk-wording }
 
 Reference set { #reference-set }
 :   The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest,
-    `data/reference_sets/NAME/set.json`. Every profile uses `refseq-2015`, the 2015 tables. See
+    `data/reference_sets/NAME/set.json`. `msk`, `msk-legacy` and `legacy` use `refseq-2015`, the 2015 tables;
+    `default` uses `refseq-2026-12`, which has a default transcript list too. See
     [Reference sets](reference-sets.md).
 
 OncoKB token { #oncokb-token }

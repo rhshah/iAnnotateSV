@@ -680,3 +680,24 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `iAnnotateSV/FindCanonicalTranscript.py` (the warning when `ListedIndex` finds no listed transcript)
 - **Found:** 1.9.0 D23 (issue #62), review round 2
 - **Date:** 2027-01-01
+
+## W-084 `build` takes a source's dates from `fetch.json` without checking its sha256
+
+- **Label:** rare
+- **What happens:** `build` copies each pinned source's `last_modified` and `downloaded` from the cache's
+  `fetch.json` by file name, without checking that the record's sha256 is the pin's. A maintainer who puts a newer
+  file in the cache by hand, under the same name, without rerunning `fetch`, gets the old file's dates in `set.json`
+  `sources`; `fetch` itself refreshes a record whose sha256 differs.
+- **Where:** `scripts/build_reference_set.py` (`pinned`, in `build`)
+- **Found:** 1.9.0 refseq-2026-12 (PR 3), review round 2
+- **Date:** 2027-01-01
+
+## W-085 "Byte for byte" for the rebuilt tables needs the same zlib
+
+- **Label:** rare
+- **What happens:** the reference-sets page says the same inputs give the same tables, lists and COSMIC files byte
+  for byte. The tables are gzip, and deflate output can differ between zlib builds, so a rebuild elsewhere can
+  change the `.gz` bytes and their sha256 in `set.json` while the decompressed tables stay the same.
+- **Where:** `docs/reference/reference-sets.md` (how to rebuild a set)
+- **Found:** 1.9.0 refseq-2026-12 (PR 3), review round 2
+- **Date:** 2027-01-01

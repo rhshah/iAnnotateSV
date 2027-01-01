@@ -637,3 +637,13 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `tests/test_external.py`, `scripts/make_test_slices.py`
 - **Found:** 1.9.0 compact repeat file, task reviews and review round 1
 - **Date:** 2027-01-01
+
+## W-078 A `.npz` interval file does not record whether it holds repeat or DGV rows
+
+- **Label:** rare
+- **What happens:** `ResourceIntervals.Read` takes any `.npz` with the expected arrays, so a DGV `.npz` passed to
+  `-rr` (or a repeat `.npz` to `-dgv`) gives wrong labels with no message, and `to-text dgv` on a repeat `.npz`
+  writes six columns under a five-name header. It needs a swapped path; R82 fixes the format.
+- **Where:** `iAnnotateSV/ResourceIntervals.py` (`NpzColumns`, `main`)
+- **Found:** 1.9.0 compact repeat file, review round 3
+- **Date:** 2027-01-01

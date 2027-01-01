@@ -156,7 +156,8 @@ def main(command=None):
         dest="dgvFilename",
         required=False,
         metavar='DGvFile.tsv',
-        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType")
+        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType, or "
+             "its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
     parser.add_argument(
         "-cc",
         "--cosmicConsensusFile",

@@ -16,7 +16,7 @@ docker pull ghcr.io/rhshah/iannotatesv:latest        # or a version tag
 
 To run iAnnotateSV, install it with pip or pull the image: both carry the reference data. Clone the repository only to
 work on the code. Its data files are in Git LFS, and every download of them counts against the repository's free LFS
-bandwidth (10 GiB a month); a plain clone with Git LFS installed downloads all of them, about 236 MB. Clone with
+bandwidth (10 GiB a month); a plain clone with Git LFS installed downloads all of them, about 94 MB. Clone with
 `GIT_LFS_SKIP_SMUDGE=1` and fetch only the files you need, as
 [Install](https://rhshah.github.io/iAnnotateSV/stable/get-started/install/) shows.
 

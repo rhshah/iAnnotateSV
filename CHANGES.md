@@ -148,11 +148,10 @@ RS:An input with no SV now gets an _Annotated file (TSV, JSON and XLSX) with all
 
 ## Unreleased
 
-RS:The hg19 repeat file now ships in a compact form, data/repeat_region/hg19_repeatRegion.npz, and it is the default -rr file; hg19_repeatRegion.tsv is no longer in the package. Output is unchanged. Until 2.0.0, a -rr path (or AddExternalAnnotations.py -r) to a hg19_repeatRegion.tsv that does not exist reads the hg19_repeatRegion.npz beside it, with one warning.
+RS:The hg19 repeat file now ships in a compact form, data/repeat_region/hg19_repeatRegion.npz, and it is the default -rr file; hg19_repeatRegion.tsv is no longer in the package. The bundled files give the same output as before. Until 2.0.0, a -rr path (or AddExternalAnnotations.py -r) to a hg19_repeatRegion.tsv that does not exist reads the hg19_repeatRegion.npz beside it, with one warning.
 
-RS:-rr and AddExternalAnnotations.py -r take a .npz file as well as the six-field text. iAnnotateSV/ResourceIntervals.py converts a repeat or DGV file both ways (to-npz and to-text); to-text gives the bundled hg19 repeat file's text back byte for byte.
+RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as well as the text form. iAnnotateSV/ResourceIntervals.py converts a repeat or DGV file both ways (to-npz and to-text); to-text gives the bundled hg19 repeat file's text back byte for byte.
 
-RS:Your own hg19_repeatRegion.tsv in IANNOTATESV_DATA_DIR is no longer read by default, as the default file name now ends in .npz. Convert it (ResourceIntervals.py to-npz repeat, to hg19_repeatRegion.npz in the same folder), or pass it with -rr.
+RS:Your own repeat_region/BUILD_repeatRegion.tsv in IANNOTATESV_DATA_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD_repeatRegion.npz in the same folder, or pass it with -rr.
 
-RS:The wheel is smaller: the hg19 repeat file is 36 MB as .npz, where the text was 178 MB.
-
+RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.

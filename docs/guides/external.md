@@ -45,6 +45,12 @@ python "$pkg/ResourceIntervals.py" to-text repeat "$pkg/data/repeat_region/hg19_
 python "$pkg/ResourceIntervals.py" to-npz repeat my_repeats.tsv my_repeats.npz
 ```
 
+`-dgv` (`-d` in `AddExternalAnnotations.py`) takes a `.npz` too, made with `to-npz dgv`.
+
+The default `-rr` file name ends in `.npz`. So a `repeat_region/BUILD_repeatRegion.tsv` of your own in
+`IANNOTATESV_DATA_DIR` is not read by default: convert it to `BUILD_repeatRegion.npz` in the same folder, or pass it
+with `-rr`.
+
 Until 2.0.0, the old path still works: when you give a path to a `hg19_repeatRegion.tsv` that does not exist and
 `hg19_repeatRegion.npz` is beside it, the run reads the `.npz` and logs one warning.
 

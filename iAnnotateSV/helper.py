@@ -67,9 +67,10 @@ def DataPath(rel):
 
 '''
 Read a manifest (a profile's profile.json or a reference set's set.json, R11) at `rel` under the data folder, through
-DataPath, and return (its path, its data). `required` is every top-level key it must have and may have. A missing
-file, bad JSON, a format other than 1, or an unknown or missing key stops the run with a message naming the manifest.
-The format is checked before the keys, which another format may change.
+DataPath, and return (its path, its data). `required` is every top-level key it must have and may have; None leaves
+the key check to the caller, for a manifest whose keys depend on its content (a built set). A missing file, bad JSON,
+a format other than 1, or an unknown or missing key stops the run with a message naming the manifest. The format is
+checked before the keys, which another format may change.
 '''
 
 
@@ -84,7 +85,8 @@ def ReadManifest(rel, required):
             raise SystemExit("iAnnotateSV: manifest %s: not valid JSON (%s)" % (path, error)) from None
     if isinstance(data, dict) and data.get("format", 1) != 1:  # a missing format is a missing key, below
         raise SystemExit("iAnnotateSV: manifest %s: format is %r, expected 1" % (path, data["format"]))
-    CheckKeys(data, required, path)
+    if required is not None:
+        CheckKeys(data, required, path)
     return path, data
 
 '''

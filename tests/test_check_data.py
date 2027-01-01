@@ -44,13 +44,16 @@ def manifests(set_json=SET, transcript_list='null', wording='null'):
     pytest.param('dist', manifests(SET.replace('"00"', f'"{SHA_X}"'),
                                    wording='{"rules": "msk", "hotspots": "t.txt", "sha256": {"hotspots": "00"}}'),
                  90_000_000, False, 'profiles/p/profile.json: t.txt: sha256 differs', id='wording-differs'),
+    pytest.param('dist', manifests(SET.replace('"00"', f'"{SHA_X}"'), transcript_list='"reference-set"'), 90_000_000,
+                 True, ', 0 problems', id='reference-set'),
     pytest.param('tree', {member: content for member, content in manifests(SET.replace('"00"', f'"{SHA_X}"')).items()
                           if not member.endswith('t.txt')},
                  90_000_000, False, 'names t.txt, which is missing', id='tree'),
 ])
 def test_check_data(mode, members, max_bytes, ok, message, tmp_path):
     """Catches an archive with an LFS pointer, a file over the size cap, or a manifest, in an archive or in the working
-    tree, naming a set, or a file, that is not there or has other bytes (R60)."""
+    tree, naming a set, or a file, that is not there or has other bytes (R60), and a `transcript_list` of "reference-set"
+    checked as a file."""
     if mode == 'tree':  # the script checks the repository it sits in, so copy it into one holding `members`
         script = tmp_path / 'scripts/check_data.py'
         files = {**members, 'scripts/check_data.py': (REPO / 'scripts/check_data.py').read_bytes()}

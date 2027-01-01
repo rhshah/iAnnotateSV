@@ -3,6 +3,7 @@
 *[CDS]: Coding sequence: from the coding start (cdsStart) to the coding stop (cdsEnd)
 *[IGR]: Intergenic region: a breakpoint outside every transcript
 *[HGVS]: Human Genome Variation Society: the standard names for sequence variants
+*[MANE]: Matched Annotation from NCBI and EMBL-EBI: Select is one transcript per gene
 *[DGV]: Database of Genomic Variants, read from a UCSC table
 *[COSMIC]: Catalogue Of Somatic Mutations In Cancer: Cancer Gene Census and fusion counts
 *[LFS]: Git Large File Storage: holds the data files of 1 MB or more

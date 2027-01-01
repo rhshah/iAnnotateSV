@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the six golden files from the full LFS data. Run from the repo root.
+# Regenerate the eight golden files from the full LFS data. Run from the repo root.
 # Goldens change only through this script (AGENTS.md, invariant "Goldens").
 set -euo pipefail
 
@@ -18,6 +18,8 @@ python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/bigTestData.t
     -ofp auto -o "$out"
 python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/bigTestData.txt \
     --profile legacy -ofp legacy -o "$out"
+python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/bigTestData.txt \
+    --profile default -ofp default -o "$out"
 
 mkdir -p "$golden"
 cp "$out/cv6_functional.txt" "$golden/hg19_cv6_functional.tsv"
@@ -26,3 +28,5 @@ cp "$out/auto_functional.txt" "$golden/hg19_auto_functional.tsv"
 cp "$out/auto_Annotated.txt" "$golden/hg19_auto_annotated.tsv"
 cp "$out/legacy_functional.txt" "$golden/hg19_legacy_functional.tsv"
 cp "$out/legacy_Annotated.txt" "$golden/hg19_legacy_annotated.tsv"
+cp "$out/default_functional.txt" "$golden/hg19_default_functional.tsv"
+cp "$out/default_Annotated.txt" "$golden/hg19_default_annotated.tsv"

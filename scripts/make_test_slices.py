@@ -1,11 +1,13 @@
-"""Build the small plain-git slices of the four LFS data files that the tests read.
+"""Build the small plain-git slices of the five LFS data files that the tests read.
 
     python scripts/make_test_slices.py --build hg19 --svs FILE... --out DIR [--check]
 
 A slice keeps only the rows the test SVs can reach, so ordinary tests and CI never need the LFS files.
-`--check` rebuilds into a temp folder, compares byte for byte with DIR and exits 1 on any difference.
+`--check` rebuilds into a temp folder, compares byte for byte with DIR (a `.gz` slice by its decompressed bytes) and
+exits 1 on any difference.
 """
 import argparse
+import gzip
 import os
 import sys
 import tempfile
@@ -23,12 +25,13 @@ from ResourceIntervals import NpzColumns, WriteNpz  # noqa: E402
 REACH = 100000  # a transcript within this distance of a breakpoint is kept
 NEAREST = 3  # nearest transcripts kept per breakpoint, by start and by end
 
-REL_PATHS = (
-    "references/{build}.sv.table.txt",
-    "repeat_region/{build}_repeatRegion.npz",
-    "database_of_genomic_variants/{build}_DGv_Annotation.tsv",
-    "UcscUniprotdomainInfo/{build}.uniprot.spAnnot.table.txt",
-)
+REL_PATHS = {  # each sliced file's path under the data folder, by its role
+    "references": "references/{build}.sv.table.txt",
+    "repeat": "repeat_region/{build}_repeatRegion.npz",
+    "dgv": "database_of_genomic_variants/{build}_DGv_Annotation.tsv",
+    "uniprot": "UcscUniprotdomainInfo/{build}.uniprot.spAnnot.table.txt",
+    "set_table": "reference_sets/refseq-2026-12/{build}.sv.table.txt.gz",
+}
 
 
 def bare(chrom):
@@ -59,8 +62,23 @@ def full_path(rel):
 
 
 def read_lines(path):
-    with open(path, "rb") as fin:
+    """A file's lines as bytes; a `.gz` file's decompressed."""
+    with (gzip.open if str(path).endswith(".gz") else open)(path, "rb") as fin:
         return fin.readlines()
+
+
+def write_lines(target, lines):
+    """Write a slice; a `.gz` one through gzip without a time stamp, so a rebuild gives the same bytes."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    data = b"".join(lines)
+    target.write_bytes(gzip.compress(data, mtime=0) if target.suffix == ".gz" else data)
+
+
+def slice_bytes(path):
+    """A slice's bytes as `--check` compares them: a `.gz` slice's decompressed, as zlib's output may differ between
+    builds."""
+    data = path.read_bytes()
+    return gzip.decompress(data) if path.suffix == ".gz" else data
 
 
 def hits_point(points, start, end):
@@ -122,7 +140,7 @@ def slice_npz(path, points):
 
 def slice_uniprot(lines, transcripts):
     """Keep the header, then the `domain` rows (the only ones the kinase step reads) overlapping a kept transcript's
-    [txStart, txEnd]."""
+    [txStart, txEnd]; `transcripts` holds the kept rows of every sliced table."""
     spans = defaultdict(list)
     for chrom, start, end in transcripts:
         spans[chrom].append((start, end))
@@ -138,23 +156,24 @@ def slice_uniprot(lines, transcripts):
 
 def build_slices(build, sv_files, out_dir):
     points = read_breakpoints(sv_files)
-    ref_rel, repeat_rel, dgv_rel, uniprot_rel = (rel.format(build=build) for rel in REL_PATHS)
-    ref_lines, transcripts = slice_references(read_lines(full_path(ref_rel)), points)
+    rel = {role: path.format(build=build) for role, path in REL_PATHS.items()}
+    ref_lines, ref_transcripts = slice_references(read_lines(full_path(rel["references"])), points)
+    set_lines, set_transcripts = slice_references(read_lines(full_path(rel["set_table"])), points)
     slices = {
-        ref_rel: ref_lines,
-        dgv_rel: slice_by_points(read_lines(full_path(dgv_rel)), points),
-        uniprot_rel: slice_uniprot(read_lines(full_path(uniprot_rel)), transcripts),
+        rel["references"]: ref_lines,
+        rel["set_table"]: set_lines,
+        rel["dgv"]: slice_by_points(read_lines(full_path(rel["dgv"])), points),
+        # both tables' kept transcripts, so a run on either table reads the UniProt rows it reads on the full data
+        rel["uniprot"]: slice_uniprot(read_lines(full_path(rel["uniprot"])), ref_transcripts + set_transcripts),
     }
-    for rel, lines in slices.items():
-        target = Path(out_dir) / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(b"".join(lines))
-    repeat_target = Path(out_dir) / repeat_rel
+    for path, lines in slices.items():
+        write_lines(Path(out_dir) / path, lines)
+    repeat_target = Path(out_dir) / rel["repeat"]
     repeat_target.parent.mkdir(parents=True, exist_ok=True)
     # Uncompressed: deflate output can differ between zlib builds, which would fail --check's byte comparison on
     # another machine; stored members are byte-stable.
-    WriteNpz(repeat_target, *slice_npz(full_path(repeat_rel), points), compress=False)
-    return [*slices, repeat_rel]
+    WriteNpz(repeat_target, *slice_npz(full_path(rel["repeat"]), points), compress=False)
+    return [*slices, rel["repeat"]]
 
 
 def main():
@@ -171,7 +190,7 @@ def main():
         differ = [
             rel for rel in build_slices(args.build, args.svs, fresh)
             if not (Path(args.out) / rel).is_file()
-            or (Path(args.out) / rel).read_bytes() != (Path(fresh) / rel).read_bytes()
+            or slice_bytes(Path(args.out) / rel) != slice_bytes(Path(fresh) / rel)
         ]
     for rel in differ:
         print(f"differs: {Path(args.out) / rel}")

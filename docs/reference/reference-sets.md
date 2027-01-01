@@ -1,7 +1,8 @@
 # Reference sets
 
 A reference set names, for each build, the transcript table and the files that go with it. Each profile names one
-set ([Profiles](../guides/profiles.md)). The package has one set, `refseq-2015`, and every profile uses it.
+set ([Profiles](../guides/profiles.md)). The package has two sets: `refseq-2015`, which `msk`, `msk-legacy` and
+`legacy` use, and `refseq-2026-12`, which `default` uses.
 
 ## Where the files are
 
@@ -10,17 +11,26 @@ The paths are relative to `iAnnotateSV/data/`:
 ```text
 reference_sets/
   refseq-2015/set.json       the set: its files for hg18, hg19 and hg38
+  refseq-2026-12/
+    set.json                 the set: its files for hg19 and hg38
+    hg19.sv.table.txt.gz     the transcript tables
+    hg38.sv.table.txt.gz
+    hg19.transcripts.tsv     the default lists, MANE Select; also the kinase fallback lists
+    hg38.transcripts.tsv
+    cosmic/                  the COSMIC files, with the gene names of these tables
 profiles/
   msk/profile.json           the msk profile; the MSK wording files are in this folder
   msk-legacy/profile.json    names the files in profiles/msk/
   legacy/profile.json
+  default/profile.json
 references/                  the 2015 transcript tables that refseq-2015 names
 canonicalInfo/               the gene lists; refseq-2015 names canonical_transcripts.txt
 cosmic/                      the COSMIC files that refseq-2015 names
 ```
 
 - The 2015 tables are where they were in 1.6.0, so a path given to `-rf` still works.
-- The manifests, `set.json` and `profile.json`, are plain git. A clone has them without an LFS download.
+- The manifests, `set.json` and `profile.json`, are plain git. A clone has them without an LFS download. The two
+  tables of `refseq-2026-12` are in Git LFS; its lists and COSMIC files are plain git ([Builds](../guides/builds.md)).
 
 ## refseq-2015
 
@@ -36,6 +46,85 @@ The set's manifest, as the package holds it:
   ([Kinase domains](../guides/external.md#kinase-domains)).
 - The set lists no sources and no default transcript list.
 
+## refseq-2026-12
+
+`scripts/build_reference_set.py` builds this set from pinned downloads. It covers hg19 and hg38.
+
+- The tables hold the `NM_` and `NR_` transcripts of UCSC's `ncbiRefSeqCurated` on chr1-22, X and Y. `#name` is the
+  accession without its version. Two columns follow the 12 of the 2015 tables: `accession`, with the version, and
+  `mane` (`MANE Select`, `MANE Plus Clinical` or empty).
+- The default list of a build is its MANE Select transcripts, by the table's gene names. It is the kinase fallback
+  list too.
+- The COSMIC files are the 2015 set's, with gene names translated to the ones of these tables. No count or other text
+  changes. A Census `GeneID` counts only when MANE places that gene on the Census row's chromosome.
+- The sources are UCSC's two tables and NCBI's MANE v1.5 summary, pinned in `scripts/pins/refseq-2026-12.json`.
+  [Data files](data.md) gives their releases, their terms, how each file was built and the row counts.
+
+The manifest, as the package holds it:
+
+??? note "refseq-2026-12/set.json"
+
+    ```json
+    --8<-- "iAnnotateSV/data/reference_sets/refseq-2026-12/set.json"
+    ```
+
+- `sources`, per build, names each download (url, release, Last-Modified, download date, size and sha256) and each
+  input file of the repository (its path there, size and sha256).
+- `built_by` is the builder script and its last commit, 7 characters.
+- `counts`, per build, is the build report:
+
+    | Key | Holds |
+    |---|---|
+    | `rows` | the table's rows, by accession prefix |
+    | `dropped_prefix`, `dropped_chromosome` | the source rows left out: another prefix, or off chr1-22, X and Y |
+    | `mane_select`, `mane_plus_clinical` | how many rows have each mark |
+    | `mane_version_differences` | how many MANE accessions the table has at another version |
+    | `mane_left_out` | the MANE Select transcripts that the table lacks |
+    | `vs_2015` | how many rows are `identical` to, `changed` from and `new` since the 2015 table, and how many of its rows are `gone` |
+    | `renamed_genes` | how many different pairs of an old and a new gene name there are, over the accessions that both tables hold |
+    | `required` | per list of transcripts that the build requires (here the MSK kinase table): how many it names (`transcripts`), and how many of those it names with a version are at another one in the table (`version_differences`) |
+    | `cosmic_untranslated` | the COSMIC symbols that are not gene names of the table |
+    | `cosmic_other_chromosome` | the Census symbols whose `GeneID` MANE places on another chromosome |
+    | `cosmic_shared_names` | each name that two or more Census symbols share after translation |
+
+### Rebuild the set
+
+Run the two steps from the root of a clone, with the builder committed and unchanged. The 2015 hg19 table is an LFS
+file, so fetch it first ([Builds](../guides/builds.md)). `CACHE` is a folder outside the repository, for the
+downloads.
+
+```bash
+python scripts/build_reference_set.py fetch --pins scripts/pins/refseq-2026-12.json --cache CACHE  # (1)!
+python scripts/build_reference_set.py build --name refseq-2026-12 \
+    --pins scripts/pins/refseq-2026-12.json --cache CACHE \
+    --table-2015 hg19=iAnnotateSV/data/references/hg19.sv.table.txt \
+                 hg38=iAnnotateSV/data/references/hg38.sv.table.txt \
+    --kinase-table iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv \
+    --census iAnnotateSV/data/cosmic/cancer_gene_census.tsv \
+    --fusion-counts iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv \
+    --out iAnnotateSV/data/reference_sets  # (2)!
+```
+
+1. Downloads each pinned file that `CACHE` lacks, checks its sha256 and records the download in `CACHE/fetch.json`.
+   Run it by hand: in this project, each file not downloaded before needs the owner's OK.
+2. Reads only `CACHE` and the files given. It writes the folder `refseq-2026-12/` and prints the build report.
+
+- The build stops when a cached file's sha256 differs from its pin, when the builder differs from its last commit,
+  and when an input path is not a file of the repository. `set.json` names each input by its path there.
+- It also stops, with one line per problem, in each of these cases:
+    - A row fails the checks of its structure.
+    - A row has the accession, chromosome, strand, exon starts and ends and coding bounds of a 2015 row, but not its
+      `txStart`, `txEnd`, `exonCount` and `exonFrames`. The gene name is not compared.
+    - A required transcript is not in the table.
+    - On hg38, a MANE Select transcript is not in the UCSC source table.
+    - A COSMIC symbol takes different names on the two builds.
+- The same inputs give the same lists and COSMIC files byte for byte, and the same tables once decompressed. The
+  `.gz` tables are the same bytes only with the same zlib: another zlib can compress them differently, which
+  changes their sha256 in `set.json`. `set.json` also records the download dates and the server's Last-Modified
+  from your `fetch`, and the builder's commit.
+- A Python without a certificate store, such as one that uv installed on macOS, fails `fetch` with
+  `CERTIFICATE_VERIFY_FAILED`. Set `SSL_CERT_FILE` to a CA bundle. Do not turn certificate verification off.
+
 ## The manifests
 
 A manifest is a JSON file. A run reads the manifest of its profile and of that profile's set at the start.
@@ -47,7 +136,12 @@ A manifest is a JSON file. A run reads the manifest of its profile and of that p
 | `format` | `1` |
 | `name` | the folder name |
 | `description` | one sentence |
-| `builds` | one object per build. Each holds the paths `table`, `kinase_fallback_list`, `cosmic_census` and `cosmic_fusion_counts`; `sha256`, the sha256 of each of those four files; and `sources`, empty in `refseq-2015`. |
+| `builds` | one object per build. Each holds the paths `table`, `kinase_fallback_list`, `cosmic_census` and `cosmic_fusion_counts`, and in a built set `default_list`; `sha256`, the sha256 of each of those files; and `sources`, empty in `refseq-2015`. |
+| `built_by` | in a built set only: the builder script and its commit |
+| `counts` | in a built set only: the build report, per build |
+
+A built set is one with `built_by`, such as `refseq-2026-12`. It must have `counts` and a `default_list` for each
+build; another set has none of the three.
 
 `profile.json` has these fields:
 
@@ -57,11 +151,13 @@ A manifest is a JSON file. A run reads the manifest of its profile and of that p
 | `name` | the folder name |
 | `description` | one sentence |
 | `reference_set` | the name of a set |
-| `transcript_list` | a path, or `null` for no list |
+| `transcript_list` | a path; `"reference-set"` for the set's default list of the build; or `null` for no list |
 | `wording` | `null` for no MSK wording, or an object: `rules`, which is `"msk"`; the paths `transcripts`, `hotspots`, `tumour_suppressors`, `kinase_domains_cds` and `oncokb_fallback_fusions`; and `sha256`, the sha256 of each of those five files |
 
 - Each path is relative to `iAnnotateSV/data/`. When the environment variable `IANNOTATESV_DATA_DIR` is set and holds
   the file, the run reads that copy.
+- A profile with `"reference-set"` on a set without a default list stops the run; the message says to give a list with
+  `-c`.
 - Another key, a missing key, a `format` other than `1`, or a file that is not JSON stops the run. The message
   names the manifest, as in `iAnnotateSV: manifest PATH: unknown key KEY`.
 - A file that a manifest names and the run reads must exist, or the run stops:
@@ -96,12 +192,12 @@ file from the profile or the set, or the line of the flag that replaced it.
 | `iAnnotateSV: -cc replaces the set's cosmic_census: PATH` | with `-cc` |
 | `iAnnotateSV: -cct replaces the set's cosmic_fusion_counts: PATH` | with `-cct` |
 
-`FIELD` is `table`, `transcript_list`, `kinase_fallback_list`, `cosmic_census`, `cosmic_fusion_counts` or
-`wording.NAME`. The run reads, and logs:
+`FIELD` is `table`, `transcript_list`, `default_list`, `kinase_fallback_list`, `cosmic_census`,
+`cosmic_fusion_counts` or `wording.NAME`. With `--profile default`, the list's line is `reads default_list`. The run reads, and logs:
 
 - the set's table, unless `-rf` gives one. With the MSK wording and an `-rf` table that lacks one of the kinase
   transcripts (an Ensembl table), the kinase-domain step reads the set's table too, with no line in this log;
-- the profile's transcript list, unless `-c` or `-a` is given;
+- the profile's transcript list (for `default`, the set's default list), unless `-c` or `-a` is given;
 - the kinase fallback list, when the run has a transcript list;
 - the COSMIC files, unless `--no-external` is given or `-cc` and `-cct` replace them;
 - the profile's wording files, when it has the MSK wording.

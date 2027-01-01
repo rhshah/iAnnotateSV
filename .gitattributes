@@ -3,3 +3,5 @@ iAnnotateSV/data/repeat_region/** filter=lfs diff=lfs merge=lfs -text
 iAnnotateSV/data/database_of_genomic_variants/** filter=lfs diff=lfs merge=lfs -text
 iAnnotateSV/data/UcscUniprotdomainInfo/** filter=lfs diff=lfs merge=lfs -text
 iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz filter=lfs diff=lfs merge=lfs -text
+iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz filter=lfs diff=lfs merge=lfs -text
+iAnnotateSV/data/reference_sets/refseq-2026-12/hg38.sv.table.txt.gz filter=lfs diff=lfs merge=lfs -text

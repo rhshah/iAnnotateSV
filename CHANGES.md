@@ -154,6 +154,12 @@ RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as we
 
 RS:Your own repeat_region/BUILD_repeatRegion.tsv in IANNOTATESV_DATA_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD_repeatRegion.npz in the same folder, or pass it with -rr.
 
-RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.
+RS:The hg19 repeat file saves about 23 MB in the wheel: its text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB. The new set refseq-2026-12 adds about 9 MB, compressed.
 
 RS:With --rna, where genes on both strands cover a breakpoint between their txStart and txEnd, the read strands now pick the gene that can pair with the other breakpoint (D23, issue #62); before, the strands played no part in the pick. A transcript the breakpoint file lists still wins, and runs without --rna do not change.
+
+RS:--profile default is new, and opt-in until 2.0.0: the transcript tables of the new set refseq-2026-12, its MANE Select transcripts as the transcript list, and no MSK wording. The set has hg19 and hg38; on hg18 the run stops. A run without --profile, and --profile msk, msk-legacy, legacy and none, do not use the new set. In a clone, --profile default needs the set's table of the build from Git LFS.
+
+RS:The new reference set refseq-2026-12 holds the NM_ and NR_ transcripts of UCSC's ncbiRefSeqCurated on chr1-22, X and Y for hg19 and hg38, with each transcript's versioned accession and MANE mark (MANE v1.5), a MANE Select list per build, and the COSMIC files with this set's gene names.
+
+RS:scripts/build_reference_set.py builds a reference set: fetch downloads the pinned files and checks their sha256, and build writes the tables, the lists, the COSMIC files and set.json from them and from files of the repository.

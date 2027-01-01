@@ -1,8 +1,10 @@
 """Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for
-each build a table, a kinase fallback list and the two COSMIC files. `resolve` decides once, at run start, which files
+each build a table, a kinase fallback list and the two COSMIC files; a set that scripts/build_reference_set.py built
+gives a default list too, and its `built_by` and `counts`. `resolve` decides once, at run start, which files
 a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run
 with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives
-the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21).
+the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21) or
+without the default list that its profile takes.
 `fit_check` reports the listed transcripts and genes that the run's table lacks (R17)."""
 import hashlib
 import logging
@@ -15,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 SET_KEYS = frozenset({"format", "name", "description", "builds"})
 SET_FILES = ("table", "kinase_fallback_list", "cosmic_census", "cosmic_fusion_counts")
+BUILT_KEYS = SET_KEYS | {"built_by", "counts"}
+BUILT_FILES = SET_FILES + ("default_list",)
 
 
 class Resolved(NamedTuple):
@@ -54,10 +58,13 @@ def _read(field, path, manifest, expected):
 
 def read_set(name):
     """The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names
-    is checked."""
-    path, data = hp.ReadManifest("reference_sets/%s/set.json" % name, SET_KEYS)
+    is checked. A set with `built_by` is a built set, which has `counts` too and a default list in each build (R12);
+    any other set has neither, as `refseq-2015`."""
+    path, data = hp.ReadManifest("reference_sets/%s/set.json" % name, None)
+    built = isinstance(data, dict) and "built_by" in data
+    hp.CheckKeys(data, BUILT_KEYS if built else SET_KEYS, path)
     for build, files in data["builds"].items():
-        hp.CheckFileKeys(files, SET_FILES, ("sources",), path, "builds." + build)
+        hp.CheckFileKeys(files, BUILT_FILES if built else SET_FILES, ("sources",), path, "builds." + build)
     return path, data
 
 
@@ -98,6 +105,11 @@ def resolve(manifest, build, table=None, transcript_list=None, drop_list=False, 
     elif listed and drop_list:
         flags.append("-a")
         logger.info("iAnnotateSV: -a drops the profile's transcript list")
+    elif listed == "reference-set":
+        if "default_list" not in files:
+            raise SystemExit("iAnnotateSV: profile %s takes the reference-set transcript list, but reference set %s has "
+                             "no default list; give a list with -c" % (manifest.name, set_name))
+        transcript_list = from_set("default_list")
     elif listed:
         transcript_list = _read("transcript_list", hp.ManifestFile(manifest.path, "transcript_list", listed),
                                 manifest.path, None)

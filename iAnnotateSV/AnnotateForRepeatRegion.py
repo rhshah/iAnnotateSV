@@ -6,28 +6,13 @@ Created on 12/23/2015
 
 import csv
 import io
-import os
 import logging
 import numpy as np
 import pandas as pd
 import helper as hp
-from IntervalIndex import IntervalIndex
+import ResourceIntervals
 logger = logging.getLogger(__name__)
 READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
-
-
-class RepeatLabels:
-    """Repeat labels by row: label i joins row i's fields after the end column with '-'.
-
-    The fields are kept as category codes, so a label costs a few bytes until a hit asks for its text.
-    """
-
-    def __init__(self, columns):
-        """`columns`: the label columns, as categorical Series in file column order."""
-        self._columns = [(column.cat.codes.to_numpy(), column.cat.categories.tolist()) for column in columns]
-
-    def __getitem__(self, row):
-        return '-'.join(names[codes[row]] for codes, names in self._columns)
 
 
 def DataLineTabs(filename):
@@ -90,15 +75,22 @@ def FirstLineIsHeader(filename):
 
 
 def ReadRepeatFile(filename, verbose):
-    """Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an
-    empty index.
+    """Return (IntervalIndex of the repeats, their Labels) through ResourceIntervals.Read, which adds 1 to every start
+    (D20, fixed in 1.6.2); a missing file, or one with no data line, gives an empty index. A repeat's label is every
+    field after the end column, joined with '-'.
+    """
+    if(verbose):
+        logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
+    return ResourceIntervals.Read(filename, RepeatColumns, "repeat file")
+
+
+def RepeatColumns(filename):
+    """The values of a repeat file as written, as ResourceIntervals.FromColumns takes them: (chroms, starts, ends,
+    labels), the chromosomes and each label column as (codes, names); all empty for a file with no data line.
 
     Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`);
     1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported
-    (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose
-    'chr'. Starts are 0-based in the file, as in UCSC's `rmsk` table, so each gets 1 added and every repeat is 1-based
-    closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the
-    base before each repeat was reported inside it (D20, fixed in 1.6.2).
+    (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them.
 
     A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was.
     A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a
@@ -106,15 +98,13 @@ def ReadRepeatFile(filename, verbose):
     A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared
     the number as it was and kept the NUL in the field.
     """
-    if(verbose):
-        logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
-    lines, tabs, first = DataLineTabs(filename) if os.path.isfile(filename) else (0, set(), None)
+    lines, tabs, first = DataLineTabs(filename)
     header = first is None or FirstLineIsHeader(filename)
     if not header:
         lines += 1
         tabs.add(first)
     if not lines:
-        return IntervalIndex([], [], []), RepeatLabels([])
+        return ResourceIntervals.Coded([]), [], [], []
     if len(tabs) > 1:
         raise SystemExit("iAnnotateSV: repeat file has lines with different numbers of fields (%d to %d): %s"
                          % (min(tabs) + 1, max(tabs) + 1, filename))
@@ -141,8 +131,8 @@ def ReadRepeatFile(filename, verbose):
             text = pd.read_csv(handle, usecols=inferred, dtype=str, **options)
         for column in inferred:
             names[column] = text[column].astype('category')
-    repeats = IntervalIndex(names[0].map(hp.StripChr), bounds[1] + 1, bounds[2])
-    return repeats, RepeatLabels([names[column] for column in names.columns[1:]])
+    chroms, *labels = [ResourceIntervals.Coded(names[column]) for column in names.columns]
+    return chroms, bounds[1], bounds[2], labels
 
 
 def AnnotateRepeatRegion(verbose, count, sv, repeats):

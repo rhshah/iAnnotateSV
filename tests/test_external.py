@@ -21,8 +21,8 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     CRLF file with no last line end; every field after the end column in the repeat label, keeping the file's text (a
     score written `007`, a column of `TRUE` and `false`) where pandas 3 reads such columns as numbers and booleans; chr
     prefixes ignored; the missing-chromosome log line; a malformed repeat file (lines of different widths, even when
-    their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range;
-    its first line checked like the rest) stops the run with a message naming the file, and so does a DGV file with an
+    their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range, a
+    start of int64's maximum; its first line checked like the rest) stops the run with a message naming the file, and so does a DGV file with an
     end past int64's range; a census gene listed twice, both genes the same, gene names that contain `-`; fusion counts
     from the first row that forms either gene order (1-Y with X forms row 4's 1-Y-X first and row 0's X-1-Y second, and
     row 0 wins); a fusion counts file without Counts stops the run with a message naming the file."""
@@ -43,7 +43,8 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
                  "cancel.tsv": b"1\t5\t9\tA\t1\t+\n1\t15\t25\tL2\n1\t12\t30\tMIR\t7\t-\tE1\tE2\n",  # 15 tabs, 3 x 5
                  "start.tsv": b"1\t5\t9\tA\t1\t+\n1\tNA\t9\tB\t1\t+\n",
                  "latin1.tsv": b"1\t5\t9\tCaf\xe9\t1\t+\n", "nul.tsv": b"1\t0\t10\tA\t1\t+\n1\x00x\t-10\t10\tB\t1\t+\n",
-                 "uint64.tsv": b"1\t9\t10000000000000000000\tB\t1\t+\n1\t5\t9\tA\t1\t+\n"}  # end past int64, on line 1
+                 "uint64.tsv": b"1\t9\t10000000000000000000\tB\t1\t+\n1\t5\t9\tA\t1\t+\n",  # end past int64, on line 1
+                 "max.tsv": b"1\t9223372036854775807\t9223372036854775807\tB\t1\t+\n"}  # the +1 would wrap it (W-017)
     for name, data in malformed.items():
         (tmp_path / name).write_bytes(data)
         with pytest.raises(SystemExit, match=re.escape(str(tmp_path / name))):

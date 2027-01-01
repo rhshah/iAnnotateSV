@@ -60,7 +60,7 @@ def _edit(rel, change):
     pytest.param('legacy', 'hg38', {}, _edit(LEGACY, lambda m: m.update(format=2)),
                  {'stop': 'format is 2, expected 1'}, id='format'),
     pytest.param('legacy', 'hg38', {}, _edit(LEGACY, lambda m: m.update(transcript_list=1)),
-                 {'stop': 'transcript_list is 1, expected null or a path'}, id='list-type'),
+                 {'stop': 'transcript_list is 1, expected null, "reference-set" or a path'}, id='list-type'),
     pytest.param('legacy', 'hg38', {}, _edit(LEGACY, lambda m: m.update(wording='x')),
                  {'stop': 'wording is not an object'}, id='wording-type'),
     pytest.param('msk', 'hg38', {}, _edit(MSK, lambda m: m['wording'].update(rules='x')),

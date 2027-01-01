@@ -55,7 +55,8 @@ def read_manifest(name):
     name = PROFILE_ALIASES.get(name, name)
     path, data = hp.ReadManifest("profiles/%s/profile.json" % name, MANIFEST_KEYS)
     if not (data["transcript_list"] is None or isinstance(data["transcript_list"], str)):
-        raise SystemExit("iAnnotateSV: manifest %s: transcript_list is %r, expected null or a path"
+        raise SystemExit("iAnnotateSV: manifest %s: transcript_list is %r, expected null, "
+                         '"reference-set" or a path'
                          % (path, data["transcript_list"]))
     wording = data["wording"]
     if wording is not None:

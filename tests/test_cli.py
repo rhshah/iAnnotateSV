@@ -12,7 +12,8 @@ import ResourceIntervals
 def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
-    without `-c` (D6). The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
+    without `-c` (D6). It also catches a side whose `--rna` restriction keeps no body row (D23: its partner is the MT breakpoint) left with
+    an empty choice instead of no restriction, and so annotated on another gene. The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
     the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
     facts found the transcript again by name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
     upstream of a + transcript is its promoter, one base further is not, and -d 0 turns promoters off) and a negative
@@ -40,6 +41,7 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
     assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
+    assert out.loc[1, 'gene2'] == 'ALK'  # the partner of the MT breakpoint, which offers no strand state
     assert not (tmp_path / 't_Annotated.txt').exists()
     (tmp_path / 'dup.txt').write_text(MINI_TABLE.read_text().replace('ENST00000401738', 'ENST00000318522'))
     (tmp_path / 'sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n2\t42264930\t0\t2\t29223529\t0\n')

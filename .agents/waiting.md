@@ -235,7 +235,7 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Label:** rare
 - **What happens:** no test checks the warning when a DGV header does not name its columns (the UCSC positions are
   used then), nor the oid-mismatch and sdist-prefix paths of `check_data.py`.
-- **Where:** `tests/test_dgv.py`, `tests/test_check_data.py`
+- **Where:** `tests/test_intervals.py`, `tests/test_check_data.py`
 - **Found:** phase 0 final review
 - **Date:** 2026-12-29
 

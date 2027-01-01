@@ -151,7 +151,8 @@ def build_slices(build, sv_files, out_dir):
         target.write_bytes(b"".join(lines))
     repeat_target = Path(out_dir) / repeat_rel
     repeat_target.parent.mkdir(parents=True, exist_ok=True)
-    # Uncompressed: np.savez dates every member 1980-01-01, so the bytes are stable and --check can compare them.
+    # Uncompressed: deflate output can differ between zlib builds, which would fail --check's byte comparison on
+    # another machine; stored members are byte-stable.
     WriteNpz(repeat_target, *slice_npz(full_path(repeat_rel), points), compress=False)
     return [*slices, repeat_rel]
 

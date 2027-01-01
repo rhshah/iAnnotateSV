@@ -65,7 +65,9 @@ python scripts/make_benchmark_svs.py --n 100000 --seed 3 --build hg19 -o $S/sv10
 head -2 $S/sv1k.txt > $S/sv1.txt
 ```
 
-Get the 1.6.0 code. Both versions read the data of the current checkout.
+Get the 1.6.0 code. Both versions read the data of the current checkout, except the repeat file
+in the 1.6.0 run: the checkout holds it as `.npz`, so 1.6.0 reads the `.tsv` archived with its code, which has the same
+rows.
 
 ```bash
 mkdir $S/old

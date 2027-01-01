@@ -19,7 +19,8 @@ transcript list, from the profile or `-c`, it also adds two kinase-domain column
 - The COSMIC files are the same for every build. The reference set names them
   ([Reference sets](../reference/reference-sets.md)).
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS
-  pointer.
+  pointer; until 2.0.0 the old hg19 repeat path is an exception
+  ([see below](#repeat-file-formats)).
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the
   [Changelog](../changelog.md) lists what counts as malformed.
 - A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields

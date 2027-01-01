@@ -614,3 +614,26 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `pyproject.toml`, `.agents/decisions.md` (DEC-049)
 - **Found:** TID251 pull request, review round 1
 - **Date:** 2026-12-31
+
+## W-076 Bad input to the `.npz` reader and the converter gives unclear messages
+
+- **Label:** rare
+- **What happens:** a text file named `.npz` stops the run with numpy's message, which advises loading the file
+  unsafely with `allow_pickle`, an option iAnnotateSV does not have. `ResourceIntervals.py to-npz` with a missing
+  input file, or with a DGV value past int64, ends in a Python traceback instead of a message that names the file;
+  `to-text` exits cleanly.
+- **Where:** `iAnnotateSV/ResourceIntervals.py` (`NpzColumns`, `main`)
+- **Found:** 1.9.0 compact repeat file, review round 1
+- **Date:** 2027-01-01
+
+## W-077 Test and slice-script polish left by the compact repeat file
+
+- **Label:** rare
+- **What happens:** the `format2.npz` row of `tests/test_external.py` passes on any stop that names the file, so it
+  passed before the `.npz` check existed (its break still fails it); no row catches a bridge widened to other file
+  names; two docstring lines of `tests/test_external.py` run to about 150 characters; `scripts/make_test_slices.py`
+  does not say why it keeps the repeat file's first row (the D13 repeat the tests use) and writes its `mkdir` pair
+  twice.
+- **Where:** `tests/test_external.py`, `scripts/make_test_slices.py`
+- **Found:** 1.9.0 compact repeat file, task reviews and review round 1
+- **Date:** 2027-01-01

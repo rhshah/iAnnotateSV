@@ -657,3 +657,24 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md` (R82), `iAnnotateSV/ResourceIntervals.py`
 - **Found:** 1.9.0 compact repeat file, review round 4 (CodeRabbit)
 - **Date:** 2027-01-01
+
+## W-080 Read strands are never checked to be 0 or 1
+
+- **Label:** rare
+- **What happens:** `str1` and `str2` are used as given. `strandmatch` is true only for `+` with 0 and `-` with 1,
+  so with `--rna` any other value is a mismatch on every transcript: the junction rule and the D23 step both read it
+  that way, and the D23 step can then narrow the other breakpoint by it. This predates D23.
+- **Where:** `iAnnotateSV/PredictFunction.py` (`strandmatch`), `iAnnotateSV/iAnnotateSV.py` (`pairByStrand`)
+- **Found:** 1.9.0 D23 (issue #62), review round 1
+- **Date:** 2027-01-01
+
+## W-081 A false "does not cover" warning after the `--rna` step
+
+- **Label:** rare
+- **What happens:** in an `--rna` run with a gene list, where one gene name has body rows on both strands at a
+  breakpoint and the read strands keep only the unlisted one, `FindCanonicalTranscript` logs that the listed
+  transcript "does not cover the coordinates; using the lowest zone". It does cover them: the D23 step left it out.
+  The pick follows the D23 rule; only the message is wrong.
+- **Where:** `iAnnotateSV/FindCanonicalTranscript.py` (the warning when `ListedIndex` finds no listed transcript)
+- **Found:** 1.9.0 D23 (issue #62), review round 2
+- **Date:** 2027-01-01

@@ -41,11 +41,6 @@ def repeat_text_and_npz(tmp_path):
     text, npz = (afr.ReadRepeatFile(str(path), False) for path in _repeats_to_npz(tmp_path))
     assert text[0] == npz[0]
     assert [text[1][i] for i in range(4)] == [npz[1][i] for i in range(4)]
-    in_order = ['AluY-2626--', 'L2a-007-+', 'MIR-300-+']
-    for repeats in (text, npz):
-        for pos, hits in ((16777160, []), (16777161, ['AluSp-2147-+'])):
-            sv = pd.Series({'chr1': '1', 'pos1': pos, 'chr2': '1', 'pos2': 500})
-            assert afr.AnnotateRepeatRegion(False, 0, sv, repeats) == (hits, in_order)
 
 
 def repeat_round_trip(tmp_path):

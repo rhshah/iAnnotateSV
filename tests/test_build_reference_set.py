@@ -1,5 +1,6 @@
 """The reference-set builder (R24-R35) on a small input: its table, checks, default list, COSMIC names and set.json."""
 import copy
+import datetime
 import gzip
 import hashlib
 import json
@@ -53,10 +54,11 @@ BASE = {
              ['GeneID:20', 'NEWB', 'NM_000020.1', 'MANE Select', 'NC_000001.11'],
              ['GeneID:50', 'GENEE', 'NM_000050.4', 'MANE Plus Clinical', 'NC_000023.11'],
              ['GeneID:80', 'GENEH', 'NM_000080.1', 'MANE Select', 'NT_187633.1']],
-    # Identical, renamed (OLDC), changed (other exons), and on hg19 gone, on hg38 identical.
+    # Identical, renamed (OLDC), changed (other exons), and on hg19 gone, in two rows, on hg38 identical.
     'old': {b: [HEADER_2015, _old(UCSC[6]), _old(_tx('NM_000030.2', 'chr2', 1000, 'OLDC')),
-                _old(_tx('NM_000060.1', 'chr10', 1000, 'GENEF', span=500)), last]
-            for b, last in (('hg19', _old(_tx('NM_000077.1', 'chr3', 100, 'GONE'))), ('hg38', _old(UCSC[5])))},
+                _old(_tx('NM_000060.1', 'chr10', 1000, 'GENEF', span=500)), *last]
+            for b, last in (('hg19', [_old(_tx('NM_000077.1', 'chr3', at, 'GONE')) for at in (100, 500)]),
+                            ('hg38', [_old(UCSC[5])]))},
     # GENEE's row names X and Y, and MANE puts it on X. OLDC, without a Gene ID, is GENEC by its 2015 accession, so
     # two census symbols share GENEC.
     'census': [['Symbol', 'Name', 'GeneID', 'Chr', 'Tumour Types', ''], ['NEWB', 'b', '20', '1', '"CML, ALL"', ''],
@@ -72,12 +74,12 @@ GIVEN = ('kinase', 'census', 'fusion', 'msk')
 COUNTS_HG19 = {'rows': {'NM_': 7, 'NR_': 1}, 'dropped_prefix': {'XM_': 1}, 'dropped_chromosome': 1,
                'mane_select': 2, 'mane_plus_clinical': 1, 'mane_version_differences': 0,
                'mane_left_out': ['NM_000080.1'],
-               'vs_2015': {'identical': 1, 'changed': 2, 'new': 5, 'gone': 1}, 'renamed_genes': 1,
+               'vs_2015': {'identical': 1, 'changed': 2, 'new': 5, 'gone': 2}, 'renamed_genes': 1,
                'required': {'kinase table': {'transcripts': 2, 'version_differences': 0},
                             'MSK list': {'transcripts': 3, 'version_differences': 2}},
                'cosmic_untranslated': ['LOST1'], 'cosmic_other_chromosome': [],
                'cosmic_shared_names': {'GENEC': ['GENEC', 'OLDC']}}
-# hg38's 2015 table has NM_000025, identical, where hg19's has NM_000077, gone.
+# hg38's 2015 table has NM_000025, identical, where hg19's has NM_000077's two rows, gone.
 COUNTS = {'hg19': COUNTS_HG19, 'hg38': {**COUNTS_HG19, 'vs_2015': {'identical': 2, 'changed': 2, 'new': 4, 'gone': 0}}}
 LIST = 'Gene\tTranscripts\nGENEA\tNM_000010.3\nNEWB\tNM_000020.1\n'
 
@@ -107,6 +109,7 @@ def builder(tmp_path_factory):
     (repo / 'scripts').mkdir()
     shutil.copy(brs.__file__, repo / brs.SCRIPT)
     _git(repo, 'init', '-q')
+    _git(repo, 'config', 'core.abbrev', '12')  # this clone's `%h` is longer than built_by's seven
     _git(repo, 'add', brs.SCRIPT)
     _git(repo, 'commit', '-q', '-m', 'builder')
     _git(repo, 'commit', '-q', '--allow-empty', '-m', 'later')
@@ -133,6 +136,8 @@ def _write(tmp_path, repo, data):
         flipped = bytearray((cache / data['flip']).read_bytes())
         flipped[-1] ^= 1
         (cache / data['flip']).write_bytes(flipped)
+    if 'mane_twice' in data:
+        pins.append(pins[-1])
     (tmp_path / 'PINS.json').write_text(json.dumps({'format': 1, 'sources': pins}))
     (cache / 'fetch.json').write_text(json.dumps({file: FETCHED for file in downloads if 'ncbiRefSeq' in file}))
     for name in GIVEN:
@@ -164,6 +169,38 @@ def _gene_id(symbol, gene_id):
     return edit
 
 
+def _with(**items):
+    """An edit: the data takes `items`, which `_write` or `test_build` reads."""
+    return lambda data: data.update(items)
+
+
+def _check_fetch(tmp_path, repo, pins):
+    """Run `fetch` on the cache with file:// pins: the first file stays cached, the second is downloaded, and the
+    third's download differs from its pin."""
+    cache, server = tmp_path / 'cache', tmp_path / 'server'
+    server.mkdir()
+    (cache / 'fetch.json').unlink()
+    modified = 1726653600  # 2024-09-18 10:00 UTC
+    os.utime(cache / pins[0]['file'], (modified, modified))
+    for pin in pins[1:]:
+        (cache / pin['file']).rename(server / pin['file'])
+        os.utime(server / pin['file'], (modified, modified))
+        pin['url'] = (server / pin['file']).as_uri()
+    served, wrong = pins[2]['sha256'], '0' * 64
+    pins[2]['sha256'] = wrong
+    (tmp_path / 'PINS.json').write_text(json.dumps({'format': 1, 'sources': pins}))
+    args = ['fetch', '--pins', str(tmp_path / 'PINS.json'), '--cache', str(cache)]
+    run = subprocess.run([sys.executable, repo / brs.SCRIPT, *args], env=ENV, capture_output=True, text=True)
+    assert run.returncode == 1 and f'{pins[2]["file"]}.part: sha256 {served}, pinned {wrong}' in run.stderr, run.stderr
+    assert (cache / f'{pins[2]["file"]}.part').is_file() and not (cache / pins[2]['file']).exists()
+    assert (cache / pins[1]['file']).read_bytes() == (server / pins[1]['file']).read_bytes()
+    dates = (datetime.date.fromtimestamp(modified).isoformat(), datetime.date.today().isoformat())
+    answers = (None, FETCHED['last_modified'])  # a file cached before has no server answer
+    assert json.loads((cache / 'fetch.json').read_text()) == {
+        pin['file']: {'url': pin['url'], 'downloaded': day, 'last_modified': answer, 'size': pin['size'],
+                      'sha256': pin['sha256']} for pin, day, answer in zip(pins[:2], dates, answers)}
+
+
 def _old_names(*rows):
     """An edit: the census and the fusion counts name NEWB and GENEC by their old symbols, and each build's 2015
     table gains `rows`."""
@@ -185,7 +222,7 @@ def _old_names(*rows):
                  id='noncoding-frames'),
     pytest.param(_set('NM_000010.3', exonFrames='0,-1,'), {'stop': r'hg19 NM_000010\.3: exon 2: frame -1 in the'},
                  id='frame'),
-    pytest.param(_set('NM_000010.3', exonFrames='1,1,'),
+    pytest.param(_set('NM_000010.3', txStart='999'),
                  {'stop': r'hg19 NM_000010\.3: differs from the refseq-2015 row with its exons'}, id='vs-2015'),
     pytest.param(_set('NM_000010.3', name='NM_000010.2'), {'mane_version': True}, id='mane-version'),
     pytest.param(lambda d: d['ucsc'].update(hg38=[row for row in UCSC if row[1] != 'NM_000020.1']),
@@ -202,6 +239,15 @@ def _old_names(*rows):
     pytest.param(_gene_id('OLDC', '20'), {'cosmic': 'GENEC', 'other_chromosome': ['OLDC']}, id='cosmic-chromosome'),
     pytest.param(_set('NM_000060.1', builds=('hg38',), name2='GENEF2'),
                  {'stop': r'COSMIC symbol GENEF: GENEF on hg19, GENEF2 on hg38'}, id='cosmic-clash'),
+    pytest.param(None, {'fetch': True}, id='fetch'),
+    pytest.param(_with(dirty=True), {'stop': r'build_reference_set\.py differs from its last commit'},
+                 id='dirty-builder'),
+    # A later option wins, so `extra` replaces one of build's arguments.
+    pytest.param(_with(extra=['--census', '{tmp}/PINS.json']), {'stop': r'PINS\.json: outside the repository'},
+                 id='outside-repo'),
+    pytest.param(_with(mane_twice=True), {'stop': r'PINS\.json has 2 pins named MANE; it needs one'}, id='mane-pins'),
+    pytest.param(_with(extra=['--table-2015', 'hg19={inputs}/old.hg19']),
+                 {'stop': r'build_reference_set: no --table-2015 for hg38'}, id='no-table-2015'),
 ])
 def test_build(edit, expect, tmp_path, monkeypatch, builder):
     """Catches, in the built set: a row of another prefix or off chr1-22, X and Y kept, or not counted (R26); rows out
@@ -216,12 +262,23 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
     absolute path; `read_set` refusing a built set. And a build that goes on past a row failing a structure check or
     differing from its 2015 row in more than name2 (R32), a missing MANE Select on hg38 or a missing kinase
     transcript (R31), a cached file that differs from its pin (R24), or a COSMIC symbol named differently on two
-    builds; or one that stops naming one build's problems only."""
+    builds; or one that stops naming one build's problems only; or one that goes on with a builder that differs from
+    its last commit, an input outside the repository, not one MANE pin or a build without its 2015 table. And a
+    `fetch` that keeps a download that differs from its pin, records a file wrongly in fetch.json, or loses the
+    records of the files before a failing one (R24)."""
     data = copy.deepcopy(BASE)
     if edit:
         edit(data)
     repo, commit = builder
+    if 'dirty' in data:  # a copy, changed after its commit: the other rows share `repo`
+        repo = shutil.copytree(repo, tmp_path / 'clone')
+        with open(repo / brs.SCRIPT, 'a') as script:
+            script.write('# changed\n')
     args, pins, inputs = _write(tmp_path, repo, data)
+    if 'fetch' in expect:
+        _check_fetch(tmp_path, repo, pins)
+        return
+    args += [arg.format(tmp=tmp_path, inputs=inputs) for arg in data.get('extra', [])]
     run = subprocess.run([sys.executable, repo / brs.SCRIPT, *args], env=ENV, capture_output=True, text=True)
     if 'stop' in expect:
         assert run.returncode == 1 and re.search(expect['stop'], run.stderr), run.stderr

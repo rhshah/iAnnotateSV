@@ -4,6 +4,9 @@ Date: 2026-12-23. Status: draft for the owner's review. Nothing in it is built y
 Base: `develop` at 80d786b (after #79: the sv_annotator merge, D15-D19).
 Amended 2026-12-25: step 1 is the interval index in 1.6.1 (its spec was deleted when done), not the polars port in
 1.7.0, and the pandas 3 move takes 1.7.0.
+Amended 2026-12-31 (owner): step 3 is the compact hg19 repeat file (P27; R8, R57, R82), 1.9.0 also fixes D23
+(P28), and the builder's case table takes the test-function cap to 42 (R42, DEC-051). DEC-050 replaces DEC-033, so
+that the decisions this spec holds are P1-P28 (owner, 2026-12-31: "Replace DEC-033").
 Pattern: `2026-12-03-sv-annotation-findings-and-strategy.md` (the "findings spec"). Its D and S IDs keep their meaning here.
 Replaces: the MANE-first auto rule that was planned for 1.7.0 and never written, and the findings spec's row "MANE
 Select as the transcript set when the MSK profile is off (GRCh38)" (section 4, "Borrowed", N1). D16 stays the rule when
@@ -11,10 +14,10 @@ no list applies (P6).
 
 IDs in this spec:
 
-- **P1-P26**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
-  to P25 came on 2026-12-24, and P26 on 2026-12-28. P7-P25 were passed on by the GenomeNexus integration session. They
-  are not reopened here.
-- **R1-R81**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
+- **P1-P28**: the owner's decisions (section 2). P1-P6 came with the brief on 2026-12-23 and P7-P19 later that day; P20
+  to P25 came on 2026-12-24, P26 on 2026-12-28, and P27 and P28 on 2026-12-31. P7-P25 were passed on by the
+  GenomeNexus integration session. They are not reopened here.
+- **R1-R82**: this spec's requirements. Those marked **Proposed** are this spec's own choices, or the integration
   session's; section 16 lists them for the owner to confirm at review.
 - **Q1-Q12**: questions for the owner (section 17). All are answered (P7, P10, P9, P15, P13, P16, P14, P17, P19, P18,
   P21, P22).
@@ -78,6 +81,8 @@ inside cells (P1 as amended by P23; R79, R80).
 | P25 | R78's content and R80's check, 2026-12-24, through the integration session, which put two items to the owner after P24: R78's content as this spec proposed it, and for R80 a one-off check in place of `--map-separators`. The owner answered: "Yes to both". So `overlapping_genes1` and `overlapping_genes2` name every gene with an exon, intron or UTR hit at that breakpoint other than the chosen gene, listed or not, each once, in table order, joined with `\|`, and they fill under `-a` and with breakpoint files too (R78). The integration session's example for the owner: an hg38 SOX2 breakpoint under `default` gives `SOX2-OT`, where the listed genes alone would give an empty cell. And `golden_diff.py` gets no option: the 2.0.0 commit that switches the separators changes only the separators, and its message carries a one-off check that maps them back and shows no changed cell against the 1.x goldens (R80). This widens P22's "other listed genes" and settles P24's open point. |
 | P17 | `default`'s list stays MANE Select alone (R30), and `msk` follows Genome Nexus (P12 to P14) (owner: "Q8 A only but for msk it should do what genome nexus does"). The integration session read A as `default` keeping MANE Select alone, and told the owner so. This answers Q8. |
 | P26 | The `-rr` repeat file gets one format at 2.0.0 (R81). The owner, 2026-12-28: "The format of the file depends on us and we can be consistent going forward"; "So what you get when making the repeat file from the source does not have a header and if that is true then we should add it to the 2.0.0"; and "we should be flexible about chr vs no chr specifically for hg19". Checked the same day: the shipped hg19 file is UCSC's hg19 `rmsk` table cut to six fields, and neither has a header line (R81). |
+| P27 | Room in the wheel (step 3) is the compact hg19 repeat file, in 1.9.0 (R8, R57, R82). The owner, 2026-12-31, answered "Yes" to the main session's proposal: one module reads the repeat and DGV files as text or as `.npz`; only the hg19 repeat file ships as `.npz`; text stays the input format for `-rr`, `-dgv` and a user's own profile; an explicit path to the old `repeat_region/hg19_repeatRegion.tsv` reads the `.npz` beside it with a warning until 2.0.0 removes that bridge; and the per-build packages (DEC-010) come with roadmap L4's hg38 repeat, DGV and UniProt files. The owner had asked in turn for "a standard index for these files like we have for bam and vcf", for "npz all files", and for "the whole resource is turned into a tar.xz or gz"; each was measured and set aside (R57). |
+| P28 | D23 (the findings spec: with `--rna`, the read strand is ignored when transcripts of genes on opposite strands cover a breakpoint, issue #62) is fixed in 1.9.0. The owner, 2026-12-31: "lets add it as part of 1.9.0", then "Yes, strand picks the gene" for the rule in the findings spec's D23 row. Runs without `--rna` do not change, so no golden changes. Only a row whose body (txStart to txEnd) holds the breakpoint takes part; a row that holds it only in its promoter offers no state and is never dropped, as the gene rule counts only body hits and D19 makes a matching promoter row no fusion partner (the owner, 2026-12-31, chose "Body hits only", the main session's reading of "transcripts of different genes cover a breakpoint"). |
 
 The four profiles (P3):
 
@@ -285,9 +290,15 @@ iAnnotateSV/data/
     `msk-profile.md`, `cli.md`, and `reference/reference-sets.md`, new in 1.8.0);
   - a CHANGES line for users who pass the old path to `-rf`.
 
-  Under DEC-033 this decision stays in this spec; its entry in `.agents/decisions.md` comes when the spec is deleted.
+  Under DEC-050 (DEC-033 until 2026-12-31) this decision stays in this spec; its entry in `.agents/decisions.md` comes
+  when the spec is deleted.
 - R8. The per-build shared files (repeat, DGV, UniProt, cytoband) stay where they are and outside sets; their flags
   and default paths do not change.
+  **Amended 2026-12-31 (owner, P27):** one default path changes in 1.9.0. The default `-rr` file becomes
+  `repeat_region/<build>_repeatRegion.npz`, and hg19's is the compact form of today's `hg19_repeatRegion.tsv`, which
+  leaves the package (R57, R82). Until 2.0.0, a `-rr` (or `AddExternalAnnotations.py -r`) path whose file name is
+  `hg19_repeatRegion.tsv`, that does not exist and has `hg19_repeatRegion.npz` beside it, reads that `.npz` and logs
+  one warning naming it; 2.0.0 removes this bridge. Every other path, flag and default stays.
 - R9. `MskReport._shipped_table` reads the table of the profile's set for the build, not the fixed path
   `references/<build>.sv.table.txt`.
 - R10. `references/ensembl_hg38.sv.table.txt.gz` stays an `-rf` file, outside any set. An Ensembl-only set is out of
@@ -536,6 +547,12 @@ Two of the four manifests, as they would read:
   counts, one case table for the builder on a small input. That is about 3 functions, 36 of 40. The fast suite stays
   well under 60 s (14.4 s today; a `bigTestData.txt` golden run on the slices adds a few seconds). The new code adds no
   duplicated lines: the count is at its cap of 32.
+  **Amended 2026-12-31 (owner):** 1.8.0 built the first two (`test_resolve`, `test_fit_check`) and left 41 test
+  functions of 41 (DEC-045). In 1.9.0 the builder's case table is the one new function, and the cap rises to
+  42 for it (DEC-051, which replaces DEC-045; the owner answered "Yes" to raising it for the builder's checks).
+  Everything else 1.9.0 tests is a row of an existing table: R82's formats and bridge, D23's runs, `--profile
+  default`'s resolution and the built-set keys, the new manifest in `check_data`, and the `hg19_default` golden.
+  Duplicated lines were 26 of 32 at f64adc6, after 1.8.0; 1.9.0's code adds none.
 - R43. `scripts/regen_golden.sh` gets one line per golden with its command. `scripts/docs_sync.py` moves the example
   tables of pages that show a bare run (the home page, the first run) to `hg19_default`; the other blocks keep their
   golden.
@@ -641,7 +658,7 @@ Two of the four manifests, as they would read:
 | 1.6.2 | the D13, D20 and D21 fixes | patch: listed defects; golden rows change only by D20 and D21 (D13 changes none, as no golden SV falls in that repeat) |
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
-| 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. |
+| 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier; amended 2026-12-31 (owner): step 3 is the compact hg19 repeat file (P27), and the D23 fix joins (P28) | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. D23 is a listed defect fix, as D22 was in 1.8.0: it changes only `--rna` runs whose breakpoint has transcripts of genes on opposite strands, and no golden runs `--rna`. The `-rr` default path changes (R8), with a bridge for the old path; no output changes. |
 | 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23); one `-rr` repeat file format, with no header guess (R81) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
 
   - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
@@ -670,7 +687,7 @@ Two of the four manifests, as they would read:
     the rule), `data-and-lfs.md`, `validation-gates.md` (the golden list, and at 2.0.0 a line for the separators'
     exception to its rule on external columns, R80), `docs.md` (manifests as the source of the profile facts); then
     the rules check in `.agents/evals/rules-qa.md`.
-  - Entries in `.agents/decisions.md`: P1-P26, and each **Proposed** item the owner accepts.
+  - Entries in `.agents/decisions.md`: P1-P28, and each **Proposed** item the owner accepts.
 
 ## 14. Data rules
 
@@ -688,6 +705,20 @@ Two of the four manifests, as they would read:
   it. If the check still fails after that, the per-build split (`iannotatesv-data-hg19`, `iannotatesv-data-hg38`,
   decided 2026-12-20) comes first. With that saving, the estimate is about 82 to 85 MB. (Amended 2026-12-25: the compact
   file moved from L3 to L4 when the index shipped in 1.6.1; its spec was deleted when done.)
+  **Amended 2026-12-31 (owner, P27): the room route.** Step 3 ships in 1.9.0 as R82's compact hg19 repeat file, in its
+  own pull request before the new set. Measured 2026-12-31 on the shipped file: 177,598,492 bytes of text become a
+  36,012,223-byte `.npz` (35.9 MB in a zip, against 59.1 MB for the text); its arrays load in 0.12 s (an estimated 0.3 s with
+  the index built), where the text reader takes 1.6 s; and the text comes back byte for byte. The wheel then drops from
+  about 86.5 MB to about 63 MB, and to about 74 to 76 MB with the new set's two tables. The per-build packages
+  (DEC-010) wait for roadmap L4, when the hg38 repeat, DGV and UniProt files come and the size check decides. Measured
+  and not taken:
+  - bgzip with a tabix index (58.2 MB): barely smaller than today's 59.1 MB, and it needs htslib or pysam, a new
+    dependency, for a lookup the interval index already does in memory.
+  - `.npz` for every data file: the other files are small beside the repeat file, and text stays the format users
+    give and read.
+  - The whole data folder as one `tar.xz` (63.2 MB) or `tar.gz` (86.2 MB, no gain): the package would unpack its
+    data before a run could read it, and the data paths users pass (`-rf`, `-rr` and the others) would stop pointing
+    at files.
 - R58. The new tables ship gzip-compressed, as `references/ensembl_hg38.sv.table.txt.gz` does. That does not help the
   size check: the wheel is a zip and already compresses each table (hg19: 13.7 MB plain, 3.2 MB in the zip, 3.2 MB as
   `.gz`). It cuts the LFS storage and download, and the installed size, about four times. pandas infers gzip from the
@@ -730,7 +761,28 @@ Two of the four manifests, as they would read:
   - Starts are UCSC's `genoStart`, which is 0-based, and stay so in the file; the reader adds 1 to each (D20, fixed
     in 1.6.2).
   - The builder writes roadmap L4's compact hg19 file and the hg38 file in this format; `docs/guides/external.md` and
-    `iAnnotateSV/data/README.md` describe it.
+    `iAnnotateSV/data/README.md` describe it. **Amended 2026-12-31 (owner, P27):** the compact hg19 file is R82's
+    `.npz`, made from a text file in this format and turned back into one byte for byte; this format stays the text
+    that `-rr` takes.
+- R82. **Added 2026-12-31 (owner, P27).** One module, `iAnnotateSV/ResourceIntervals.py`, serves both interval
+  files, the repeat file (`-rr`) and the DGV file (`-dgv`), as text or as `.npz`:
+  - `AnnotateForRepeatRegion.ReadRepeatFile` and `AnnotateForDGv.ReadDGvFile` stay the readers. A path ending in
+    `.npz` is read as the compact form; any other path as text by that file's own parser (the repeat file's header
+    guess and field checks, D13; the DGV file's header-named columns). A missing file gives an empty index, as today.
+  - The module is the one place that adds 1 to every 0-based start (D20, D21) and builds the index and the labels, so
+    the two forms cannot drift. Both files' labels join their fields with `-`, as today. A start that the +1 would
+    take past int64 stops the run for both files with the DGV reader's message of today; the repeat reader wraps it
+    today (W-017, fixed with the owner's OK).
+  - The `.npz` holds the text's values in file row order, not the index: the chromosome and each label field as codes
+    into a list of names (numpy unicode arrays), starts as the gaps between consecutive starts, and ends as lengths,
+    each in the smallest integer type that holds them. It is read with `allow_pickle=False`.
+  - `python iAnnotateSV/ResourceIntervals.py to-npz KIND IN OUT` and `to-text KIND IN OUT` (`KIND` is `repeat` or
+    `dgv`) convert an interval file both ways, with that file's own parser: the shared module both makes and reads
+    the files (owner, 2026-12-31). A repeat file in R81's format, or a slim DGV file, comes back byte for byte. It runs as a file
+    inside the package, so it edits no import path (DEC-049).
+  - Text stays the input format: `-rr` and `-dgv` take text as they do today, and a user's own file or profile needs
+    no conversion. Only `repeat_region/hg19_repeatRegion.npz` ships as `.npz`; `hg19_repeatRegion.tsv` leaves the
+    package, and `to-text` gives it back. The slices keep the same rows, as `.npz` at the new default path.
 
 ## 15. The new MSK list and the `msk` set
 
@@ -1412,7 +1464,9 @@ are 2.0.0; steps 5 and 6 merge only after 1.9.0's release branch is cut.
    `MskReport._shipped_table` takes its path; the `hg19_legacy` golden. The list loader's fix (R69) comes with it.
    No shipped golden changes.
 3. **Room in the wheel**, if the size check needs it: roadmap L4's compact repeat file, or the per-build split (R57).
-   Its own pull request, before step 4.
+   Its own pull request, before step 4. **Amended 2026-12-31 (owner, P27):** the compact hg19 repeat file and its
+   module (R82), with the new `-rr` default path and the old path's bridge (R8); the per-build split waits for
+   roadmap L4's hg38 data. The D23 fix (P28) is its own pull request between steps 3 and 4.
 4. **The new tables and `default` as an opt-in.** `scripts/build_reference_set.py`; the hg19 and hg38 tables from
    UCSC's `ncbiRefSeqCurated` (P9, P15, R25); the translated COSMIC files; the `default` profile, reached with
    `--profile default`; the `hg19_default` golden; slices, data README, licences and docs.

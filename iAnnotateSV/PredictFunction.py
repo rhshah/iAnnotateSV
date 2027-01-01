@@ -6,13 +6,16 @@ Created on Dec 30, 2014.
 """
 
 
+def strandmatch(txstrand: str, readstrand: int) -> bool:
+    """True when a read strand agrees with its transcript strand: '+' with 0, '-' with 1 (the 5' partner)."""
+    return (txstrand == '+' and readstrand == 0) or (txstrand == '-' and readstrand == 1)
+
+
 def PredictFunctionForSV(ann1S, ann2S, isoformBody1=False, isoformBody2=False):
     # isoformBody: a transcript of that side's gene (same chromosome and strand) holds the breakpoint between its
     # txStart and txEnd. It matters only where the side's own transcript has it in its promoter (D19).
-    strandmatch1 = ((ann1S.txstrand1 == '+' and ann1S.readstrand1 == 0)
-                    or(ann1S.txstrand1 == '-' and ann1S.readstrand1 == 1))
-    strandmatch2 = ((ann2S.txstrand2 == '+' and ann2S.readstrand2 == 0)
-                    or(ann2S.txstrand2 == '-' and ann2S.readstrand2 == 1))
+    strandmatch1 = strandmatch(ann1S.txstrand1, ann1S.readstrand1)
+    strandmatch2 = strandmatch(ann2S.txstrand2, ann2S.readstrand2)
     # A promoter (zone 5) on the strandmatch side keeps only DNA upstream of that transcript's TSS: its TSS and exons
     # go to the other piece, so between two genes that side is no fusion partner (D19), unless another isoform's body
     # holds the breakpoint (isoformBody). Within one gene it still counts.

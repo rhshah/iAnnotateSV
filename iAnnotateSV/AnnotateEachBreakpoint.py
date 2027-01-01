@@ -28,10 +28,9 @@ def _edge_intron(position,k,exonStarts,exonEnds):
         return(k-1,position - int(exonEnds[k-1]),0)
     return None
 
-def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJunction=False):
-    """Annotate one breakpoint on the transcripts of `df`; `txIndex` is
-    `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`."""
-    #print "Annotating a coordinate:",position
+def Candidates(chromosome, position, txIndex) -> tuple[str, list]:
+    """(the chromosome with its 'chr' prefix, the labels of the rows whose span, promoter included, holds the
+    position); raises ChrError for a chromosome outside chr1-22, X and Y."""
     if(chromosome.startswith('chr')):
         chromosome = chromosome
     else:
@@ -39,7 +38,16 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
     if not re.match(r"(chr[1-9]$|chr1[0-9]$|chr2[0-2]$|chr[X|Y]$)", chromosome):
         raise ChrError(":".join([str(chromosome), str(position)]))
     #Find all overlapping transcripts
-    transcriptIndex = txIndex.containing(chromosome, position).tolist()
+    return(chromosome, txIndex.containing(chromosome, position).tolist())
+
+def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJunction=False,keep=None):
+    """Annotate one breakpoint on the transcripts of `df`; `txIndex` is
+    `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`. `keep`, when not None, is the list of row labels
+    to annotate in place of every row that holds the position."""
+    #print "Annotating a coordinate:",position
+    chromosome, transcriptIndex = Candidates(chromosome, position, txIndex)
+    if keep is not None:
+        transcriptIndex = keep
     # row: the chosen transcript's label in df (the nearest one for an intergenic site), returned last
     geneName, transcript, desc, zone, strandDirection, intronnum, intronframe, row = (None,)*8
     if(transcriptIndex):

@@ -7,7 +7,7 @@ import pandas as pd
 
 import helper as hp
 
-PROFILE_NAMES = ("msk", "msk-legacy", "legacy")
+PROFILE_NAMES = ("msk", "msk-legacy", "legacy", "default")
 PROFILE_ALIASES = {"none": "legacy"}  # 1.6.0's --profile none gives what legacy gives (R49)
 CHOICES = PROFILE_NAMES + tuple(PROFILE_ALIASES)
 MANIFEST_KEYS = frozenset({"format", "name", "description", "reference_set", "transcript_list", "wording"})

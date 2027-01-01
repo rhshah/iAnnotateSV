@@ -52,7 +52,9 @@ def check_manifests(names, read):
             named, hashed = [], list(json.loads(read(manifest))["builds"].values())
         elif fnmatch(manifest, "profiles/*/profile.json"):
             profile = json.loads(read(manifest))
-            named = [f"reference_sets/{profile['reference_set']}/set.json", profile["transcript_list"]]
+            listed = profile["transcript_list"]
+            named = [f"reference_sets/{profile['reference_set']}/set.json",
+                     None if listed == "reference-set" else listed]  # the set's own list, which its set.json names
             hashed = [profile["wording"]] if profile["wording"] else []
         else:
             continue

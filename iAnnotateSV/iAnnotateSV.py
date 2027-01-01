@@ -193,8 +193,8 @@ def main(command=None):
         default="msk",
         choices=Profile.CHOICES,
         help="Profile: the reference set, transcript list and wording a run uses [msk]: msk (2015 tables, no list, MSK "
-             "wording), msk-legacy (msk with sv_annotator's list), legacy (2015 tables, no list, no wording); none is "
-             "legacy")
+             "wording), msk-legacy (msk with sv_annotator's list), legacy (2015 tables, no list, no wording), default "
+             "(refseq-2026-12 tables, MANE Select list, no wording); none is legacy")
     parser.add_argument(
         "--oncokb-token",
         action="store",

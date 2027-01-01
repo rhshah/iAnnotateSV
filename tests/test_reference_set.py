@@ -12,6 +12,8 @@ import ReferenceSet
 SET = 'reference_sets/refseq-2015/set.json'
 LEGACY = 'profiles/legacy/profile.json'
 MSK = 'profiles/msk/profile.json'
+DEFAULT = 'profiles/default/profile.json'
+NEW = 'reference_sets/refseq-2026-12/'
 
 
 def _edit(rel, change):
@@ -67,6 +69,14 @@ def _edit(rel, change):
                  {'stop': r'hotspots names .*nothere\.txt, which does not exist'}, id='missing-file'),
     pytest.param('msk', 'hg38', {}, _edit(MSK, lambda m: m['wording']['sha256'].update(hotspots='0' * 64)),
                  {'warn': 'profiles/msk/hotspots.txt differs from its manifest'}, id='sha256'),
+    pytest.param('default', 'hg19', {}, None,
+                 {'table': NEW + 'hg19.sv.table.txt.gz', 'transcript_list': NEW + 'hg19.transcripts.tsv',
+                  'kinase_fallback_list': NEW + 'hg19.transcripts.tsv', 'log': ['reference set refseq-2026-12']},
+                 id='default'),
+    pytest.param('default', 'hg38', {'table': str(MINI_TABLE)}, None,
+                 {'transcript_list': NEW + 'hg38.transcripts.tsv'}, id='default-hg38'),
+    pytest.param('default', 'hg38', {}, _edit(DEFAULT, lambda m: m.update(reference_set='refseq-2015')),
+                 {'stop': r'profile default .*reference-set.* refseq-2015'}, id='no-default-list'),
     pytest.param('nope', 'hg19', {}, None, {'unknown': True}, id='names'),
 ])
 def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog):
@@ -76,7 +86,9 @@ def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog
     `-a` not dropping a list or not logging the drop; `-c` losing to `-a`, with no warning or no log line; `-rf`, `-cc`
     or `-cct` ignored or unlogged, or `-rf` changing the set's other files; provenance lines missing; a set without the
     build, an unknown or missing key, a built set's build without a default list, another format, a `transcript_list`
-    or `wording` of the wrong type, other wording rules, or a missing named file not stopping the run; a changed
+    or `wording` of the wrong type, other wording rules, or a missing named file not stopping the run; `default`
+    reading "reference-set" as a path or taking another build's list, and a set without a default list giving a
+    KeyError for it instead of a message; a changed
     package file without its warning; `--profile` names that differ from the folders holding a `profile.json` (R15),
     and `none` not being `legacy` (R49)."""
     (edit or (lambda t, m: use_test_data(m)))(tmp_path, monkeypatch)
@@ -92,7 +104,8 @@ def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog
             ReferenceSet.resolve(Profile.read_manifest(name), build, **flags)
         return
     r = ReferenceSet.resolve(Profile.read_manifest(name), build, **flags)
-    for field in ('table', 'set_table', 'transcript_list', 'cosmic_census', 'cosmic_fusion_counts'):
+    for field in ('table', 'set_table', 'transcript_list', 'kinase_fallback_list', 'cosmic_census',
+                  'cosmic_fusion_counts'):
         if field in expect:
             got = getattr(r, field)
             assert got is None if expect[field] is None else got.endswith(expect[field])

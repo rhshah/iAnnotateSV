@@ -77,11 +77,11 @@ options:
                         transcripts to the gene that can pair
   --no-external         Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the
                         _functional.txt file
-  --profile {msk,msk-legacy,legacy,none}
+  --profile {msk,msk-legacy,legacy,default,none}
                         Profile: the reference set, transcript list and wording a run uses [msk]:
                         msk (2015 tables, no list, MSK wording), msk-legacy (msk with
-                        sv_annotator's list), legacy (2015 tables, no list, no wording); none is
-                        legacy
+                        sv_annotator's list), legacy (2015 tables, no list, no wording), default
+                        (refseq-2026-12 tables, MANE Select list, no wording); none is legacy
   --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment
                         variable]; never logged
   --oncokb-url URL      OncoKB structural-variant annotation endpoint, https only

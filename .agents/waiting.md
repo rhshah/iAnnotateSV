@@ -662,9 +662,11 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 
 - **Label:** rare
 - **What happens:** `str1` and `str2` are used as given. `strandmatch` is true only for `+` with 0 and `-` with 1,
-  so with `--rna` any other value is a mismatch on every transcript: the junction rule and the D23 step both read it
-  that way, and the D23 step can then narrow the other breakpoint by it. This predates D23.
-- **Where:** `iAnnotateSV/PredictFunction.py` (`strandmatch`), `iAnnotateSV/iAnnotateSV.py` (`pairByStrand`)
+  so any other value is a mismatch on every transcript. The fusion prediction (`PredictFunctionForSV`) reads it that
+  way in every run; with `--rna` the D23 step does too, and can then narrow the other breakpoint by it. The `--rna`
+  junction rule does not read the strand. This predates D23.
+- **Where:** `iAnnotateSV/PredictFunction.py` (`strandmatch`, `PredictFunctionForSV`), `iAnnotateSV/iAnnotateSV.py`
+  (`pairByStrand`)
 - **Found:** 1.9.0 D23 (issue #62), review round 1
 - **Date:** 2027-01-01
 

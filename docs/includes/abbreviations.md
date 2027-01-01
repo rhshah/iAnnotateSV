@@ -26,3 +26,4 @@
 *[D18]: Intron numbers on minus-strand transcripts were one too high; fixed in 1.6.0
 *[D19]: A promoter on the 5′ side counted as a fusion partner; fixed in 1.6.0
 *[D22]: A list kept a repeated gene's last row; a padded cell failed; fixed in 1.8.0
+*[D23]: --rna: read strands did not pick between genes on two strands; fixed in 1.9.0

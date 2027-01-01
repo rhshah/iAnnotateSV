@@ -71,8 +71,8 @@ pick the gene that can pair (D23):
   breakpoint cannot pair with it.
 - A breakpoint transcript file still wins. A breakpoint keeps all its transcripts when the file's transcript for it is
   one of them, and the other breakpoint pairs only with that transcript.
-- The [transcript pick](../reference/glossary.md#transcript-pick), with a gene list or without one, then chooses among
-  the transcripts that stay.
+- The gene list, or else the [transcript pick](../reference/glossary.md#transcript-pick), then chooses among the
+  transcripts that stay.
 
 ## Examples
 

@@ -31,9 +31,7 @@ def _edge_intron(position,k,exonStarts,exonEnds):
 def Candidates(chromosome, position, txIndex) -> tuple[str, list]:
     """(the chromosome with its 'chr' prefix, the labels of the rows whose span, promoter included, holds the
     position); raises ChrError for a chromosome outside chr1-22, X and Y."""
-    if(chromosome.startswith('chr')):
-        chromosome = chromosome
-    else:
+    if(not chromosome.startswith('chr')):
         chromosome = "chr" + chromosome
     if not re.match(r"(chr[1-9]$|chr1[0-9]$|chr2[0-2]$|chr[X|Y]$)", chromosome):
         raise ChrError(":".join([str(chromosome), str(position)]))

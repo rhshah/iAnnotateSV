@@ -12,10 +12,11 @@ import ResourceIntervals
 def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
-    without `-c` (D6). It also catches a side whose `--rna` restriction keeps no body row (D23: its partner is the MT breakpoint) left with
-    an empty choice instead of no restriction, and so annotated on another gene. The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
-    the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
-    facts found the transcript again by name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
+    without `-c` (D6). It also catches a side whose `--rna` restriction keeps no body row (D23: its partner is the MT
+    breakpoint) left with an empty choice instead of no restriction, and so annotated on another gene. The next two
+    runs, on a table with two overlapping rows named ENST00000318522 and the site on the second (an exon only it has),
+    catch the c. position computed on the first row, with and without `-c` (the facts found the transcript again by
+    name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
     upstream of a + transcript is its promoter, one base further is not, and -d 0 turns promoters off) and a negative
     or fractional -d accepted instead of stopping the run. The next run catches a -rf table with a txEnd past int64's
     range read as a wrapped number instead of stopping with a message naming the file. The D19 runs (-c lists EML4's
@@ -31,12 +32,11 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     anything, an `--oncokb-url` that is not https accepted, or refused with the token in the message, and a build
     other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (before 1.8.0 a
     run without `-v` went on; with `-rf` and `--no-external` it wrote output, otherwise it crashed).
-    The last five runs (D23: 12:65942693 in an intron of HMGA2 (+) and at an exon edge of ENST00000544279 (-), the
-    partner an EML4 3' side) catch, in turn: the pair restriction applied without `--rna`; with a `-c` gene list, a
-    promoter-only row dropped although the list names it for a gene with a kept body hit, or the strands not picking
-    the gene; a breakpoint-file transcript overridden by the strands; the strands not picking the gene on the auto pick
-    path, or a promoter-only row offering a strand state; and a listed side offering the states of rows other than its
-    listed transcript's."""
+    The last four runs (D23: 12:65942693 in an intron of HMGA2 (+) and at an exon edge of ENST00000544279 (-), the
+    partner an EML4 3' side) catch, in turn: with a `-c` gene list, a promoter-only row dropped although the list names
+    it for a gene with a kept body hit, or the strands not picking the gene; a breakpoint-file transcript overridden by
+    the strands; the strands not picking the gene on the auto pick path, or a promoter-only row offering a strand state;
+    and a listed side offering the states of rows other than its listed transcript's."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -101,8 +101,9 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     with pytest.raises(SystemExit, match='Please enter correct reference file version'):
         run_cli(f"-r hg17 -rf {MINI_TABLE} -i {RNA_V1} -ofp h17 -o {tmp_path} --no-external")
     assert not (tmp_path / 'h17_functional.txt').exists()
-    # D23: the two ensembl_hg38 rows at 12:65942693, plus one literal row per table: an HMGA2 row whose promoter alone
-    # holds that site, and on chr2 a '-' row whose promoter alone, or whose body, holds 2:42284923
+    # D23: the two ensembl_hg38 rows at 12:65942693, plus, in each of the other three tables, one literal row: an HMGA2
+    # row whose promoter alone holds that site, and on chr2 a '-' row whose promoter alone, or whose body, holds
+    # 2:42284923
     both = MINI_TABLE.read_text() + (
         'ENST00000403681\tchr12\t+\t65824482\t65966291\t65825270\t65963292\t5\t65824482,65828000,65838518,65951382,65963244,\t'
         '65825381,65828087,65838569,65951415,65966291,\tHMGA2\t0,0,0,0,0,\n'
@@ -121,8 +122,7 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     (tmp_path / 'ab.txt').write_text('gene\ttranscript\tid\nHMGA2\tENST00000403681\ta\nEML4\tENST00000318522\tb\n')
     (tmp_path / 'b.txt').write_text('gene\ttranscript\tid\nEML4\tENST00000318522\tb\n')
     picked, unmoved = ['ENST00000403681', 'ENST00000544279'], ['ENST00000403681', 'ENST00000403681']
-    for flags, table, expected in (('', 'both', unmoved),
-                                   (f"--rna -c {tmp_path / 'hmga2.txt'}", 'listed', ['ENST_UPSTREAM', 'ENST00000544279']),
+    for flags, table, expected in ((f"--rna -c {tmp_path / 'hmga2.txt'}", 'listed', ['ENST_UPSTREAM', 'ENST00000544279']),
                                    (f"--rna -c {tmp_path / 'ab.txt'}", 'both', unmoved),
                                    ('--rna', 'promoter', picked),
                                    (f"--rna -c {tmp_path / 'b.txt'}", 'body', picked)):

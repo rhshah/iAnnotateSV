@@ -65,13 +65,16 @@ python scripts/make_benchmark_svs.py --n 100000 --seed 3 --build hg19 -o $S/sv10
 head -2 $S/sv1k.txt > $S/sv1.txt
 ```
 
-Get the 1.6.0 code. Both versions read the data of the current checkout, except the repeat file
-in the 1.6.0 run: the checkout holds it as `.npz`, so 1.6.0 reads the `.tsv` archived with its code, which has the same
-rows.
+Get the 1.6.0 code. Both versions read the data of the current checkout, except the repeat file in the 1.6.0 run:
+the checkout holds it as `.npz`, and 1.6.0 reads a `.tsv` from its own data folder. `to-text` writes that `.tsv` from
+the checkout's `.npz`, the same bytes as the file 1.6.0 shipped. `GIT_LFS_SKIP_SMUDGE=1` keeps `git archive` from
+downloading 1.6.0's copies of the LFS files, which the runs do not read.
 
 ```bash
 mkdir $S/old
-git archive 4ebd26c iAnnotateSV | tar -x -C $S/old
+GIT_LFS_SKIP_SMUDGE=1 git archive 4ebd26c iAnnotateSV | tar -x -C $S/old
+python iAnnotateSV/ResourceIntervals.py to-text repeat iAnnotateSV/data/repeat_region/hg19_repeatRegion.npz \
+    $S/old/iAnnotateSV/data/repeat_region/hg19_repeatRegion.tsv
 ```
 
 Time a run. `--code` is `$S/old` for 1.6.0 and `.` for 1.6.1. `INPUT` is `sv1`, `sv1k`, `sv10k` or `sv100k`. Runs go

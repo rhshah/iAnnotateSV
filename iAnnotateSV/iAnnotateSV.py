@@ -289,18 +289,47 @@ def main(command=None):
         logger.info("iAnnotateSV: Finished Running the Annotation Process!!!")
 
 
+def pairByStrand(refDF, txIndex, site1, site2):
+    """With --rna (D23): for each side (chrom, pos, readStrand, bkpTx), the table labels its pick may use, or None
+    for no restriction, by the rule in the findings spec's D23 row."""
+    sides = []
+    for chrom, pos, readStrand, bkpTx in (site1, site2):
+        try:
+            labels = aeb.Candidates(chrom, pos, txIndex)[1]
+        except ChrError:
+            labels = []
+        rows = refDF.loc[labels]
+        # A body hit has a strand state; a promoter-only row has none
+        body = rows[(rows['txStart'] <= pos) & (rows['txEnd'] >= pos)]
+        states = {label: pf.strandmatch(strand, readStrand) for label, strand in body['strand'].items()}
+        named = [label for label, name in rows['#name'].items()
+                 if bkpTx and fct.ListedIndex([name], bkpTx[1], [0]) is not None]
+        offered = {state for label, state in states.items() if not named or label in named}
+        sides.append((labels, states, named, offered))
+    keeps = []
+    for (labels, states, named, _), (*_, partner) in zip(sides, reversed(sides)):
+        paired = {label for label, state in states.items() if (not state) in partner}
+        if named or not paired or len(paired) == len(states):
+            keeps.append(None)
+        else:
+            keeps.append([label for label in labels if label not in states or label in paired])
+    return(keeps)
+
+
 '''
 Annotate one breakpoint, in both modes: auto picks the transcript; with a transcript list (from -c or the profile),
 FindCT picks it from the candidates.
 Returns (gene, transcript, site, zone, txstrand, intronnum, intronframe, row), `row` being the chosen transcript's
 label in refDF (the nearest transcript's for an intergenic site), or None when the breakpoint cannot be annotated (a
 chromosome outside chr1-22, X, Y, or one with no transcripts); its row then gets '-' fields and fusion '-' (D6).
+`keep`, when not None, holds the only rows the pick may use (pairByStrand).
 '''
 
 
-def annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx):
+def annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx, keep):
     try:
-        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, txIndex, args.autoSelect, rnaJunction=args.rna)
+        found = aeb.AnnotateEachBreakpoint(chrom, pos, readStrand, refDF, txIndex, args.autoSelect, rnaJunction=args.rna,
+                                           keep=keep)
     except (IntergenicError, ChrError) as e:
         logger.info("iAnnotateSV: " + str(e))
         return(None)
@@ -339,9 +368,9 @@ def geneBodyHolds(refDF, label, pos):
 
 '''
 Process Each Structural Variant: read the transcript list and the kinase fallback list, run the fit check
-(ReferenceSet.fit_check), annotate both breakpoints, predict the fusion, add the kinase columns with a list, then
-append the fact and profile columns (AnnotateFactsAndProfile.run) computed on the transcript chosen for each site, with
-`profile` from Profile.load_wording and the SV file's own type column, SV_Type (or else svtype), when it has one.
+(ReferenceSet.fit_check), annotate both breakpoints (with --rna on the rows pairByStrand keeps), predict the fusion,
+add the kinase columns with a list, then append the fact and profile columns (AnnotateFactsAndProfile.run) computed on
+the transcript chosen for each site, with `profile` from Profile.load_wording and the SV file's own type column, SV_Type (or else svtype), when it has one.
 `resolved` is ReferenceSet.resolve's answer, whose paths main has copied into `args`.
 '''
 
@@ -376,8 +405,10 @@ def processSV(svDF, refDF, txIndex, args, profile, resolved):
         str2 = int(row.loc['str2'])
         bkpTx1 = breakpointTranscript(bkpDict, row.get('id1'))
         bkpTx2 = breakpointTranscript(bkpDict, row.get('id2'))
-        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, txIndex, args, ctDict, bkpTx1)
-        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, txIndex, args, ctDict, bkpTx2)
+        keep1, keep2 = pairByStrand(refDF, txIndex, (chr1, pos1, str1, bkpTx1),
+                                    (chr2, pos2, str2, bkpTx2)) if args.rna else (None, None)
+        ann1 = annotateBreakpoint(chr1, pos1, str1, refDF, txIndex, args, ctDict, bkpTx1, keep1)
+        ann2 = annotateBreakpoint(chr2, pos2, str2, refDF, txIndex, args, ctDict, bkpTx2, keep2)
         sites[count] = (ann1, ann2)
         (gene1, transcript1, site1, zone1, strand1, intronnum1, intronframe1) = (ann1 or ("-",)*7)[:7]
         (gene2, transcript2, site2, zone2, strand2, intronnum2, intronframe2) = (ann2 or ("-",)*7)[:7]

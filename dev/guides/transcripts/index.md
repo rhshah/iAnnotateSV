@@ -4,6 +4,8 @@ The run describes each breakpoint on one transcript. It picks that transcript in
 
 ## How the run picks
 
+With `--rna`, where genes on both strands cover a breakpoint in their bodies, the read strands first narrow the transcripts that the pick sees ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
+
 ```
 flowchart TB
   accTitle: How the run picks the transcript of a breakpoint

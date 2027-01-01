@@ -822,6 +822,8 @@ Without `-c` and without a profile's list, the run picks the transcript of each 
 - With the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, given with `-c` or read by `--profile msk-legacy`, a breakpoint in a gene the list names falls back to the transcript with the lowest zone, and the run logs one warning for each such breakpoint (a breakpoint in no listed gene takes that transcript without one). The list names RefSeq transcripts, which the Ensembl table lacks. The fit check counts them too: at INFO level with the list and the table from the package, and as a warning when the list or the table is your own ([The fit check](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-fit-check>)).
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
 
+Where genes on both strands cover a breakpoint in their bodies, `--rna` lets the read strands narrow its transcripts, with `-c` too ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
+
 > [!WARNING]
 >
 > The Ensembl table lists many transcripts per gene. The transcript that auto mode picks can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file for RNA calls when the transcript matters.
@@ -852,6 +854,8 @@ The appended columns do not need those files. hg38 has a cytoband file, so `cyto
 The run describes each breakpoint on one transcript. It picks that transcript in auto mode, or from a transcript list: a file given with `-c`, or the profile's list ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)).
 
 ## How the run picks
+
+With `--rna`, where genes on both strands cover a breakpoint in their bodies, the read strands first narrow the transcripts that the pick sees ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
 
 ```
 flowchart TB
@@ -1297,6 +1301,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 
 1. `AnnotateEachBreakpoint` keeps the transcripts whose span, `geneStart` to `geneEnd`, holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
 
+   - With `--rna`, it takes the rows that `pairByStrand` keeps instead, where the read strands narrow them ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
    - A position that no transcript or promoter holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>)).
    - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The breakpoint gets `-` as its gene, transcript and site (D6).
 2. One transcript is picked:
@@ -1513,6 +1518,13 @@ For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strand
 
 The 5′ partner then matches and the 3′ partner does not. Use `--rna` for these calls ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
+Genes on both strands can cover a breakpoint between their `txStart` and `txEnd`. With `--rna`, the read strands then pick the gene that can pair (D23):
+
+- A transcript can pair if, at the other breakpoint, some transcript differs from it in the match: one matches its read strand and the other does not. The run drops the transcripts that cannot pair. If none can pair, as with an intergenic partner, it keeps them all.
+- A transcript that holds the breakpoint only in its promoter does not count: it is never dropped, and the other breakpoint cannot pair with it.
+- A breakpoint transcript file still wins. A breakpoint keeps all its transcripts when the file's transcript for it is one of them, and the other breakpoint pairs only with that transcript.
+- The gene list, or else the [transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>), then chooses among the transcripts that stay.
+
 ## Examples
 
 Rows 41 and 23 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count from the first row under the header.
@@ -1567,10 +1579,18 @@ The -d value as a whole number of bases, 0 or more (D17); anything else stops th
 main(command=None)
 ```
 
+### pairByStrand
+
+```python
+pairByStrand(refDF, txIndex, site1, site2)
+```
+
+With --rna (D23): for each side (chrom, pos, readStrand, bkpTx), the table labels its pick may use, or None for no restriction, by the rule in the findings spec's D23 row and docs/concepts/strands.md ("RNA fusions").
+
 ### annotateBreakpoint
 
 ```python
-annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx)
+annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx, keep)
 ```
 
 ### breakpointTranscript
@@ -1872,13 +1892,21 @@ Created on Dec 29, 2014
 
 @author: Ronak H Shah
 
+### Candidates
+
+```python
+Candidates(chromosome, position, txIndex) -> tuple[str, list]
+```
+
+(the chromosome with its 'chr' prefix, the labels of the rows whose span, promoter included, holds the position); raises ChrError for a chromosome outside chr1-22, X and Y.
+
 ### AnnotateEachBreakpoint
 
 ```python
-AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False)
+AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False, keep=None)
 ```
 
-Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`.
+Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`. `keep`, when not None, is the list of row labels to annotate in place of every row that holds the position.
 
 ## FindTranscript
 
@@ -1995,6 +2023,14 @@ FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, 
 Created on Dec 30, 2014.
 
 @author: Ronak H Shah
+
+### strandmatch
+
+```python
+strandmatch(txstrand: str, readstrand: int) -> bool
+```
+
+True when a read strand agrees with its transcript strand: '+' with 0, '-' with 1 (the 5' partner).
 
 ### PredictFunctionForSV
 
@@ -2990,7 +3026,9 @@ options:
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
                         Location of the Cosmic Counts TSV file
   --rna                 RNA breakpoints: a breakpoint on an exon boundary is reported as a
-                        junction (use with an Ensembl reference)
+                        junction (use with an Ensembl reference). Where genes on both strands
+                        cover a breakpoint in their bodies, the read strands narrow its
+                        transcripts to the gene that can pair
   --no-external         Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the
                         _functional.txt file
   --profile {msk,msk-legacy,legacy,none}
@@ -3048,7 +3086,7 @@ Notes on the options of `iAnnotateSV.py` whose help text is not enough:
 | `-d` | The promoter length, in bases: the bases upstream of each transcript's transcription start, before `txStart` on a `+` transcript and after `txEnd` on a `-` one. A breakpoint there gets the site text `Promoter of GENE(s):X from tx start`, where `X` is the distance from the transcription start ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)). The downstream flank, past a transcript's 3′ end, is never a promoter. `-d 0` turns promoters off. A negative or fractional value stops the run with a usage error. From 2017 to 1.5.0, `-d` had no effect (D17). |
 | `-a` | Drops the profile's transcript list, so the run is in auto mode: `--profile msk-legacy -a` gives the output of the default run. With `-c`, `-a` is ignored, and the log has one warning. With `msk` or `legacy`, which have no list, it changes nothing ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md#the-a-flag>)). |
 | `-c` | Switches auto mode off: the run uses the transcripts that the file lists. It replaces the profile's list. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4, promoter 5); the run logs a warning for a listed transcript that does not cover it. A listed gene whose only hit is a promoter is taken only when no candidate has an exon, intron or UTR hit ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)). A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, as with a profile's list, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>) shows both kinds of file. |
-| `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) shows a run. |
+| `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. With `--rna`, the read strands also narrow the transcripts where genes on both strands cover a breakpoint in their bodies ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)). Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) shows a run. |
 | `--no-external` | Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `_functional.txt` and its log only. With a transcript list, the two kinase-domain columns are present and empty. [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#add-them-later>) adds them later. |
 | `--profile` | `msk`, the default, `msk-legacy` or `legacy`; `none` is another name for `legacy`. The profile names the reference set, the transcript list and the MSK wording of the run, and a flag wins over it ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
 | `--oncokb-token` | The OncoKB API token. Without it, the run reads the environment variable `ONCOKB_TOKEN`. The run never logs the token. Without a token, the three OncoKB value columns are empty, the log has one warning, and the MSK wording reads the OncoKB list of January 2019 ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
@@ -4293,6 +4331,8 @@ RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as we
 RS:Your own repeat\_region/BUILD\_repeatRegion.tsv in IANNOTATESV\_DATA\_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD\_repeatRegion.npz in the same folder, or pass it with -rr.
 
 RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.
+
+RS:With --rna, where genes on both strands cover a breakpoint between their txStart and txEnd, the read strands now pick the gene that can pair with the other breakpoint (D23, issue \#62); before, the strands played no part in the pick. A transcript the breakpoint file lists still wins, and runs without --rna do not change.
 
 # About
 

@@ -57,6 +57,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 
 1. `AnnotateEachBreakpoint` keeps the transcripts whose span, `geneStart` to `geneEnd`, holds the position, and gives each a zone ([Zones](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>)).
 
+   - With `--rna`, it takes the rows that `pairByStrand` keeps instead, where the read strands narrow them ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
    - A position that no transcript or promoter holds is intergenic. Its site text names the nearest transcript ([Intergenic](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#intergenic>)).
    - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The breakpoint gets `-` as its gene, transcript and site (D6).
 2. One transcript is picked:

@@ -85,6 +85,8 @@ Without `-c` and without a profile's list, the run picks the transcript of each 
 - With the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, given with `-c` or read by `--profile msk-legacy`, a breakpoint in a gene the list names falls back to the transcript with the lowest zone, and the run logs one warning for each such breakpoint (a breakpoint in no listed gene takes that transcript without one). The list names RefSeq transcripts, which the Ensembl table lacks. The fit check counts them too: at INFO level with the list and the table from the package, and as a warning when the list or the table is your own ([The fit check](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-fit-check>)).
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
 
+Where genes on both strands cover a breakpoint in their bodies, `--rna` lets the read strands narrow its transcripts, with `-c` too ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)).
+
 > [!WARNING]
 >
 > The Ensembl table lists many transcripts per gene. The transcript that auto mode picks can differ from the transcript of the call, and the site and fusion texts then describe that other transcript. Give a breakpoint transcript file for RNA calls when the transcript matters.

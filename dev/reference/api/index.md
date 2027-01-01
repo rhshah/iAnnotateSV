@@ -34,10 +34,18 @@ The -d value as a whole number of bases, 0 or more (D17); anything else stops th
 main(command=None)
 ```
 
+### pairByStrand
+
+```python
+pairByStrand(refDF, txIndex, site1, site2)
+```
+
+With --rna (D23): for each side (chrom, pos, readStrand, bkpTx), the table labels its pick may use, or None for no restriction, by the rule in the findings spec's D23 row and docs/concepts/strands.md ("RNA fusions").
+
 ### annotateBreakpoint
 
 ```python
-annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx)
+annotateBreakpoint(chrom, pos, readStrand, refDF, txIndex, args, ctDict, bkpTx, keep)
 ```
 
 ### breakpointTranscript
@@ -339,13 +347,21 @@ Created on Dec 29, 2014
 
 @author: Ronak H Shah
 
+### Candidates
+
+```python
+Candidates(chromosome, position, txIndex) -> tuple[str, list]
+```
+
+(the chromosome with its 'chr' prefix, the labels of the rows whose span, promoter included, holds the position); raises ChrError for a chromosome outside chr1-22, X and Y.
+
 ### AnnotateEachBreakpoint
 
 ```python
-AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False)
+AnnotateEachBreakpoint(chromosome, position, strand, df, txIndex, autoSelect, rnaJunction=False, keep=None)
 ```
 
-Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`.
+Annotate one breakpoint on the transcripts of `df`; `txIndex` is `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`. `keep`, when not None, is the list of row labels to annotate in place of every row that holds the position.
 
 ## FindTranscript
 
@@ -462,6 +478,14 @@ FindCT(geneList, transcriptList, siteList, zoneList, strandList, intronnumList, 
 Created on Dec 30, 2014.
 
 @author: Ronak H Shah
+
+### strandmatch
+
+```python
+strandmatch(txstrand: str, readstrand: int) -> bool
+```
+
+True when a read strand agrees with its transcript strand: '+' with 0, '-' with 1 (the 5' partner).
 
 ### PredictFunctionForSV
 

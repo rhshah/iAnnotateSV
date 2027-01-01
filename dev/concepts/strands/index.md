@@ -46,6 +46,13 @@ For RNA fusion calls, such as those from STAR-Fusion or Arriba, write the strand
 
 The 5′ partner then matches and the 3′ partner does not. Use `--rna` for these calls ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>), [Command line](<https://rhshah.github.io/iAnnotateSV/dev/reference/cli/index.md#notes>)).
 
+Genes on both strands can cover a breakpoint between their `txStart` and `txEnd`. With `--rna`, the read strands then pick the gene that can pair (D23):
+
+- A transcript can pair if, at the other breakpoint, some transcript differs from it in the match: one matches its read strand and the other does not. The run drops the transcripts that cannot pair. If none can pair, as with an intergenic partner, it keeps them all.
+- A transcript that holds the breakpoint only in its promoter does not count: it is never dropped, and the other breakpoint cannot pair with it.
+- A breakpoint transcript file still wins. A breakpoint keeps all its transcripts when the file's transcript for it is one of them, and the other breakpoint pairs only with that transcript.
+- The gene list, or else the [transcript pick](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#transcript-pick>), then chooses among the transcripts that stay.
+
 ## Examples
 
 Rows 41 and 23 of `tests/fixtures/golden/hg19_auto_functional.tsv`. Rows count from the first row under the header.

@@ -3,10 +3,12 @@
 1. **Data stays in the repo, in Git LFS** (decided 2026-12-19). The PyPI wheel and the GHCR image are both built from
    the repo and both carry the data; nothing is downloaded at run time. Release assets and Zenodo were rejected.
 2. **Only data files of 1 MB or more are in LFS**, listed by path in `.gitattributes`. The list is
-   exactly five paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
+   exactly seven paths: `iAnnotateSV/data/references/hg19.sv.table.txt`, `iAnnotateSV/data/repeat_region/**`,
    `iAnnotateSV/data/database_of_genomic_variants/**`, `iAnnotateSV/data/UcscUniprotdomainInfo/**`,
-   `iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz` (added in 1.4.0). A new data file of
-   1 MB or more needs its own path line; the pre-commit hook blocks a large staged file that is not LFS.
+   `iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz` (added in 1.4.0), and
+   `iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz` and its `hg38` twin (added in 1.9.0). A
+   new data file of 1 MB or more needs its own path line; the pre-commit hook blocks a large staged file that is not
+   LFS.
    **Exceptions:** `references/hg18.sv.table.txt` and `references/hg38.sv.table.txt` (13-14 MB) are the only files of
    1 MB or more that stay plain git. They were never LFS objects, git history already holds them, and moving them
    would cost LFS bandwidth and push hg38 tests onto slices. The rule governs files that are added or changed, and

@@ -4,6 +4,8 @@ import gzip
 import hashlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 
@@ -16,6 +18,8 @@ NAME = 'refseq-test'
 BUILDS = ('hg19', 'hg38')
 HEADER_2015 = '#name chrom strand txStart txEnd cdsStart cdsEnd exonCount exonStarts exonEnds name2 exonFrames'.split()
 COLUMN = brs.UCSC_COLUMNS.index
+ENV = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
+ENV.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', PYTHONHASHSEED='1')  # no user hooks or signing
 
 
 def _tx(name, chrom, start, name2, span=300):
@@ -48,9 +52,10 @@ BASE = {
              ['GeneID:10', 'GENEA1', 'NM_000010.3', 'MANE Select'], ['GeneID:20', 'NEWB', 'NM_000020.1', 'MANE Select'],
              ['GeneID:50', 'GENEE', 'NM_000050.4', 'MANE Plus Clinical'],
              ['GeneID:80', 'GENEH', 'NM_000080.1', 'MANE Select']],
-    # Identical, renamed (OLDC), changed (other exons) and gone.
-    'old': [HEADER_2015, _old(UCSC[6]), _old(_tx('NM_000030.2', 'chr2', 1000, 'OLDC')),
-            _old(_tx('NM_000060.1', 'chr10', 1000, 'GENEF', span=500)), _old(_tx('NM_000077.1', 'chr3', 100, 'GONE'))],
+    # Identical, renamed (OLDC), changed (other exons), and on hg19 gone, on hg38 identical.
+    'old': {b: [HEADER_2015, _old(UCSC[6]), _old(_tx('NM_000030.2', 'chr2', 1000, 'OLDC')),
+                _old(_tx('NM_000060.1', 'chr10', 1000, 'GENEF', span=500)), last]
+            for b, last in (('hg19', _old(_tx('NM_000077.1', 'chr3', 100, 'GONE'))), ('hg38', _old(UCSC[5])))},
     'census': [['Symbol', 'Name', 'GeneID', 'Tumour Types', ''], ['NEWB', 'b', '20', '"CML, ALL"', ''],
                ['GENEA', 'a', '10', 'AML', ''], ['LOST1', 'l', '999', '', '']],
     'fusion': [['Gene1', 'Gene2', 'lung', 'Counts'], ['GENEC', 'GENEA', '3', '3'], ['GENEF', 'NEWB', '', '1']],
@@ -59,13 +64,16 @@ BASE = {
     'msk': [['Gene', 'Transcripts'], ['GENEA', 'NM_000010.3'], ['GENEC', 'NM_000030.1'], ['GENEF', 'NM_000060.2']],
 }
 FETCHED = {'downloaded': '2026-12-23', 'last_modified': 'Wed, 18 Sep 2024 10:00:00 GMT'}
-GIVEN = ('old', 'kinase', 'census', 'fusion', 'msk')
-COUNTS = {'rows': {'NM_': 7, 'NR_': 1}, 'dropped_prefix': {'XM_': 1}, 'dropped_chromosome': 1,
-          'mane_select': 2, 'mane_plus_clinical': 1, 'mane_version_differences': 0, 'mane_left_out': ['NM_000080.1'],
-          'vs_2015': {'identical': 1, 'changed': 2, 'new': 5, 'gone': 1}, 'renamed_genes': 1,
-          'required': {'kinase table': {'transcripts': 2, 'version_differences': 0},
-                       'MSK list': {'transcripts': 3, 'version_differences': 2}},
-          'cosmic_untranslated': ['LOST1']}
+GIVEN = ('kinase', 'census', 'fusion', 'msk')
+COUNTS_HG19 = {'rows': {'NM_': 7, 'NR_': 1}, 'dropped_prefix': {'XM_': 1}, 'dropped_chromosome': 1,
+               'mane_select': 2, 'mane_plus_clinical': 1, 'mane_version_differences': 0,
+               'mane_left_out': ['NM_000080.1'],
+               'vs_2015': {'identical': 1, 'changed': 2, 'new': 5, 'gone': 1}, 'renamed_genes': 1,
+               'required': {'kinase table': {'transcripts': 2, 'version_differences': 0},
+                            'MSK list': {'transcripts': 3, 'version_differences': 2}},
+               'cosmic_untranslated': ['LOST1']}
+# hg38's 2015 table has NM_000025, identical, where hg19's has NM_000077, gone.
+COUNTS = {'hg19': COUNTS_HG19, 'hg38': {**COUNTS_HG19, 'vs_2015': {'identical': 2, 'changed': 2, 'new': 4, 'gone': 0}}}
 LIST = 'Gene\tTranscripts\nGENEA\tNM_000010.3\nNEWB\tNM_000020.1\n'
 
 
@@ -77,16 +85,36 @@ def _sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _given(path):
-    return {'name': str(path), 'url': None, 'release': None, 'last_modified': None, 'downloaded': None,
-            'size': path.stat().st_size, 'sha256': _sha(path)}
+def _given(repo, name):
+    return {'name': name, 'url': None, 'release': None, 'last_modified': None, 'downloaded': None,
+            'size': (repo / name).stat().st_size, 'sha256': _sha(repo / name)}
 
 
-def _write(tmp_path, data):
+def _git(repo, *args):
+    return subprocess.run(['git', '-c', 'user.name=A', '-c', 'user.email=a@example.com', *args], cwd=repo, env=ENV,
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture(scope='module')
+def builder(tmp_path_factory):
+    """A git repository that holds this builder, committed before HEAD, as (its folder, the builder's commit)."""
+    repo = tmp_path_factory.mktemp('repo')
+    (repo / 'scripts').mkdir()
+    shutil.copy(brs.__file__, repo / brs.SCRIPT)
+    _git(repo, 'init', '-q')
+    _git(repo, 'add', brs.SCRIPT)
+    _git(repo, 'commit', '-q', '-m', 'builder')
+    _git(repo, 'commit', '-q', '--allow-empty', '-m', 'later')
+    return repo, _git(repo, 'rev-parse', 'HEAD~1')
+
+
+def _write(tmp_path, repo, data):
     """Write the inputs: each build's table and the MANE summary into a cache, with PINS.json and the cache's
-    fetch.json (which knows the two tables), and the other inputs beside it. Return build's arguments and the pins."""
-    cache = tmp_path / 'cache'
+    fetch.json (which knows the two tables), and the other inputs into the builder's repository. Return build's
+    arguments (absolute paths), the pins and the inputs' folder."""
+    cache, inputs = tmp_path / 'cache', repo / tmp_path.name
     cache.mkdir()
+    inputs.mkdir()
     downloads = {f'{b}.ncbiRefSeqCurated.txt.gz': ('ncbiRefSeqCurated', [b], data['ucsc'][b]) for b in BUILDS}
     downloads['MANE.summary.txt.gz'] = ('MANE', list(BUILDS), data['mane'])
     pins = []
@@ -103,12 +131,14 @@ def _write(tmp_path, data):
     (tmp_path / 'PINS.json').write_text(json.dumps({'format': 1, 'sources': pins}))
     (cache / 'fetch.json').write_text(json.dumps({file: FETCHED for file in downloads if 'ncbiRefSeq' in file}))
     for name in GIVEN:
-        (tmp_path / name).write_bytes(_tsv(data[name]))
+        (inputs / name).write_bytes(_tsv(data[name]))
+    for build in BUILDS:
+        (inputs / f'old.{build}').write_bytes(_tsv(data['old'][build]))
     args = ['build', '--name', NAME, '--pins', tmp_path / 'PINS.json', '--cache', cache,
-            '--table-2015', *(f'{b}={tmp_path / "old"}' for b in BUILDS), '--kinase-table', tmp_path / 'kinase',
-            '--census', tmp_path / 'census', '--fusion-counts', tmp_path / 'fusion', '--msk-list', tmp_path / 'msk',
+            '--table-2015', *(f'{b}={inputs / f"old.{b}"}' for b in BUILDS), '--kinase-table', inputs / 'kinase',
+            '--census', inputs / 'census', '--fusion-counts', inputs / 'fusion', '--msk-list', inputs / 'msk',
             '--out', tmp_path / 'data' / 'reference_sets']
-    return [str(arg) for arg in args], pins
+    return [str(arg) for arg in args], pins, inputs
 
 
 def _set(accession, builds=BUILDS, **columns):
@@ -122,9 +152,13 @@ def _set(accession, builds=BUILDS, **columns):
     return edit
 
 
-def _old_names(data):
-    """An edit: the census and the fusion counts name NEWB and GENEC by their old symbols."""
-    data['census'][1][0], data['fusion'][1][0] = 'OLDB', 'OLDC'
+def _old_names(*rows):
+    """An edit: the census and the fusion counts name NEWB and GENEC by their old symbols, and each build's 2015
+    table gains `rows`."""
+    def edit(data):
+        data['census'][1][0], data['fusion'][1][0] = 'OLDB', 'OLDC'
+        data['old'] = {build: data['old'][build] + list(rows) for build in BUILDS}
+    return edit
 
 
 @pytest.mark.parametrize('edit,expect', [
@@ -145,33 +179,39 @@ def _old_names(data):
     pytest.param(lambda d: d['ucsc'].update(hg38=[row for row in UCSC if row[1] != 'NM_000020.1']),
                  {'stop': r'hg38 NM_000020\.1: MANE Select, in neither the table nor its source'}, id='missing-mane'),
     pytest.param(lambda d: d['kinase'].append(['9', '1', '2', 'NM_000099', 'GENEZ']),
-                 {'stop': r'hg19 NM_000099: in the kinase table, not in the table'}, id='missing-kinase'),
+                 {'stop': r'hg19 NM_000099: in the kinase table, not in the table\nhg38 NM_000099: in the kinase'},
+                 id='missing-kinase'),
     pytest.param(lambda d: d.update(flip='hg19.ncbiRefSeqCurated.txt.gz'),
                  {'stop': r'hg19\.ncbiRefSeqCurated\.txt\.gz: sha256 [0-9a-f]{64}, pinned [0-9a-f]{64}'}, id='pin'),
-    pytest.param(_old_names, {'cosmic': True}, id='cosmic'),
+    pytest.param(_old_names(), {'cosmic': 'GENEC'}, id='cosmic'),
+    # OLDC's 2015 accessions, NM_000030 and NM_000025, carry two new names, GENEC and GENEB: it stays OLDC.
+    pytest.param(_old_names(_old(_tx('NM_000025.1', 'chr1', 1000, 'OLDC'))), {'cosmic': 'OLDC'}, id='cosmic-split'),
     pytest.param(_set('NM_000060.1', builds=('hg38',), name2='GENEF2'),
                  {'stop': r'COSMIC symbol GENEF: GENEF on hg19, GENEF2 on hg38'}, id='cosmic-clash'),
 ])
-def test_build(edit, expect, tmp_path, monkeypatch):
+def test_build(edit, expect, tmp_path, monkeypatch, builder):
     """Catches, in the built set: a row of another prefix or off chr1-22, X and Y kept, or not counted (R26); rows out
     of chromosome, txStart, txEnd, #name order (R28); other columns, a versioned #name or an unversioned accession
     (R27); MANE unmarked, or marked only at MANE's version, or its version difference uncounted (R29); a default list
     not of MANE Select, not keyed by the table's name2 or not with the table's accession, and a kinase fallback list
     other than it (R30); a wrong count (R34); a source without R12's fields, or a sha256 that is not its file's;
     bytes that differ between two builds, or a gzip time stamp (R33); a COSMIC name not translated by its Gene ID or
-    its 2015 accessions, or any other text changed (R35); `read_set` refusing a built set. And a build that goes on
-    past a row failing a structure check or differing from its 2015 row in more than name2 (R32), a missing MANE
-    Select on hg38 or a missing kinase transcript (R31), a cached file that differs from its pin (R24), or a COSMIC
-    symbol named differently on two builds."""
+    its 2015 accessions, a name taken from 2015 accessions that carry two, or any other text changed (R35); a build
+    reading another build's 2015 table; `built_by` naming HEAD, not the builder's commit; a source named by its
+    absolute path; `read_set` refusing a built set. And a build that goes on past a row failing a structure check or
+    differing from its 2015 row in more than name2 (R32), a missing MANE Select on hg38 or a missing kinase
+    transcript (R31), a cached file that differs from its pin (R24), or a COSMIC symbol named differently on two
+    builds; or one that stops naming one build's problems only."""
     data = copy.deepcopy(BASE)
     if edit:
         edit(data)
-    args, pins = _write(tmp_path, data)
+    repo, commit = builder
+    args, pins, inputs = _write(tmp_path, repo, data)
+    run = subprocess.run([sys.executable, repo / brs.SCRIPT, *args], env=ENV, capture_output=True, text=True)
     if 'stop' in expect:
-        with pytest.raises(SystemExit, match=expect['stop']):
-            brs.main(args)
+        assert run.returncode == 1 and re.search(expect['stop'], run.stderr), run.stderr
         return
-    brs.main(args)
+    assert run.returncode == 0, run.stderr
     root = tmp_path / 'data'
     manifest = json.loads((root / 'reference_sets' / NAME / 'set.json').read_text())
     files = manifest['builds']['hg19']
@@ -181,27 +221,28 @@ def test_build(edit, expect, tmp_path, monkeypatch):
         assert next(row for row in rows if row[0] == 'NM_000010')[12:] == ['NM_000010.2', 'MANE Select']
         assert manifest['counts']['hg19']['mane_version_differences'] == 1
         assert (root / files['default_list']).read_text() == LIST.replace('NM_000010.3', 'NM_000010.2')
-    if 'cosmic' in expect:
-        assert (census, fusion) == (_tsv(BASE['census']), _tsv(BASE['fusion']))
+    if 'cosmic' in expect:  # the census's OLDB is NEWB by its Gene ID; the fusion counts' OLDC is expect's name
+        expected = [BASE['fusion'][0], [expect['cosmic'], *BASE['fusion'][1][1:]], BASE['fusion'][2]]
+        assert (census, fusion) == (_tsv(BASE['census']), _tsv(expected))
     if 'ok' not in expect:
         return
     assert rows[:2] == [HEADER_2015 + ['accession', 'mane'],
                         ['NM_000010', 'chr1', '+', '1000', '1300', '1050', '1250', '2', '1000,1200,', '1100,1300,',
                          'GENEA', '0,1,', 'NM_000010.3', 'MANE Select']]
     assert [row[0] for row in rows[1:]] == SORTED
-    assert manifest['counts'] == {'hg19': COUNTS, 'hg38': COUNTS}
+    assert manifest['counts'] == COUNTS and manifest['built_by'] == f'{brs.SCRIPT} at {commit[:7]}'
     assert (root / files['default_list']).read_text() == LIST and files['kinase_fallback_list'] == files['default_list']
     assert (census, fusion) == (_tsv(BASE['census']), _tsv(BASE['fusion']))
     pinned = [dict({k: pin[k] for k in ('name', 'url', 'release')}, **fetched, size=pin['size'], sha256=pin['sha256'])
               for pin, fetched in ((pins[0], FETCHED), (pins[2], {'last_modified': None, 'downloaded': None}))]
-    assert files['sources'] == pinned + [_given(tmp_path / name) for name in GIVEN]
+    assert files['sources'] == pinned + [_given(repo, f'{inputs.name}/{name}') for name in ('old.hg19', *GIVEN)]
     assert all(_sha(root / build[field]) == sha for build in manifest['builds'].values()
                for field, sha in build['sha256'].items())
     monkeypatch.setenv('IANNOTATESV_DATA_DIR', str(root))
     assert ReferenceSet.read_set(NAME)[1] == manifest
     assert (root / files['table']).read_bytes()[4:8] == bytes(4)  # gzip's time stamp
-    again = tmp_path / 'again'  # a second build, run as a file with another hash seed
-    subprocess.run([sys.executable, brs.__file__, *args[:-1], str(again / 'reference_sets')], check=True,
-                   capture_output=True, env={**os.environ, 'PYTHONHASHSEED': '0'})
+    again = tmp_path / 'again'  # a second build, with another hash seed
+    subprocess.run([sys.executable, repo / brs.SCRIPT, *args[:-1], str(again / 'reference_sets')], check=True,
+                   capture_output=True, env={**ENV, 'PYTHONHASHSEED': '0'})
     assert ({p.relative_to(again): p.read_bytes() for p in again.rglob('*') if p.is_file()}
             == {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()})

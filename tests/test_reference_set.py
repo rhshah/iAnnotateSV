@@ -76,8 +76,9 @@ def test_resolve(name, build, flags, edit, expect, tmp_path, monkeypatch, caplog
     `-a` not dropping a list or not logging the drop; `-c` losing to `-a`, with no warning or no log line; `-rf`, `-cc`
     or `-cct` ignored or unlogged, or `-rf` changing the set's other files; provenance lines missing; a set without the
     build, an unknown or missing key, a built set's build without a default list, another format, a `transcript_list`
-    or `wording` of the wrong type, other wording rules, or a missing named file not stopping the run; a changed package file without its warning; `--profile`
-    names that differ from the folders holding a `profile.json` (R15), and `none` not being `legacy` (R49)."""
+    or `wording` of the wrong type, other wording rules, or a missing named file not stopping the run; a changed
+    package file without its warning; `--profile` names that differ from the folders holding a `profile.json` (R15),
+    and `none` not being `legacy` (R49)."""
     (edit or (lambda t, m: use_test_data(m)))(tmp_path, monkeypatch)
     caplog.set_level('INFO')
     if 'unknown' in expect:

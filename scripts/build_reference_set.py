@@ -13,14 +13,17 @@ PINS.json is {"format": 1, "sources": [...]}, one entry per download: `name` (`n
 `fetch` downloads each pinned file the cache lacks; run it by hand, and only with the owner's OK for each file not
 downloaded before (R24). It checks every file's sha256 against its pin and writes the cache's `fetch.json`: per file
 its `url`, `downloaded` (the date; for a file already cached, its modification date), the server's `last_modified`,
-its `size` and `sha256`.
+its `size` and `sha256`. It writes `fetch.json` even when a later file fails, so no record is lost.
 
-`build` reads only the cache and the paths given, and stops when a cached file's sha256 differs from its pin. It writes
+`build` reads only the cache and the paths given, and stops when a cached file's sha256 differs from its pin. Each
+path given must be a file in this repository: set.json names it by its path there, so the set's bytes do not depend
+on the working folder. The builder must match its last commit, which set.json's `built_by` names. It writes
 OUT/NAME/: per build the table `BUILD.sv.table.txt.gz` (R26-R29, R33) and the default list `BUILD.transcripts.tsv`
 (R30), which is also the kinase fallback list (R6); the COSMIC files with this set's gene names in `cosmic/` (R35);
 and `set.json` (R12), whose paths are relative to the data folder, so OUT is its `reference_sets` folder. A row that
-fails R32's checks, a transcript that must be there and is not (R31), or a COSMIC symbol that takes different names on
-two builds stops the build with a line for each. The report (R34) is printed and kept in set.json as `counts`.
+fails R32's checks or a transcript that must be there and is not (R31), on either build, or a COSMIC symbol that
+takes different names on two builds stops the build with a line for each. The report (R34) is printed and kept in
+set.json as `counts`.
 """
 import argparse
 import gzip
@@ -39,6 +42,7 @@ SCRIPT = "scripts/build_reference_set.py"
 SETS = "reference_sets"  # the data folder's folder of sets, which set.json's paths start with
 TABLE_SOURCE, MANE_SOURCE = "ncbiRefSeqCurated", "MANE"
 MANE_BUILD = "hg38"  # MANE places its transcripts on GRCh38 only (R31)
+TIMEOUT = 60  # seconds a download may wait for the server
 UCSC_COLUMNS = ("bin", "name", "chrom", "strand", "txStart", "txEnd", "cdsStart", "cdsEnd", "exonCount", "exonStarts",
                 "exonEnds", "score", "name2", "cdsStartStat", "cdsEndStat", "exonFrames")
 # The 2015 tables' 12 columns, then two (R27).
@@ -76,6 +80,8 @@ def _read_tsv(path, opener=open):
 
 def _check_pin(path, pin):
     """Stop unless the file at `path` has its pin's sha256 (R24)."""
+    if not path.is_file():
+        raise SystemExit("build_reference_set: %s: not in the cache; run fetch first" % path)
     actual = _sha256(path)
     if actual != pin["sha256"]:
         raise SystemExit("build_reference_set: %s: sha256 %s, pinned %s" % (path, actual, pin["sha256"]))
@@ -91,22 +97,24 @@ def fetch(args):
     cache.mkdir(parents=True, exist_ok=True)
     record_path = cache / "fetch.json"
     record = json.loads(record_path.read_text()) if record_path.exists() else {}
-    for pin in pins:
-        path = cache / pin["file"]
-        if not path.exists():
-            print("build_reference_set: downloading %s" % pin["url"])
-            part = path.with_name(path.name + ".part")  # a download whose sha256 differs stays here
-            with urllib.request.urlopen(pin["url"]) as response, open(part, "wb") as fout:
-                shutil.copyfileobj(response, fout)
-                last_modified = response.headers.get("Last-Modified")
-            _check_pin(part, pin)
-            part.rename(path)
-            record[pin["file"]] = _fetched(pin, path, date.today(), last_modified)
-            continue
-        _check_pin(path, pin)
-        if record.get(pin["file"], {}).get("sha256") != pin["sha256"]:  # cached before: no server answer to record
-            record[pin["file"]] = _fetched(pin, path, date.fromtimestamp(path.stat().st_mtime), None)
-    record_path.write_text(json.dumps(record, indent=2) + "\n")
+    try:
+        for pin in pins:
+            path = cache / pin["file"]
+            if not path.exists():
+                print("build_reference_set: downloading %s" % pin["url"])
+                part = path.with_name(path.name + ".part")  # a download whose sha256 differs stays here
+                with urllib.request.urlopen(pin["url"], timeout=TIMEOUT) as response, open(part, "wb") as fout:
+                    shutil.copyfileobj(response, fout)
+                    last_modified = response.headers.get("Last-Modified")
+                _check_pin(part, pin)
+                part.rename(path)
+                record[pin["file"]] = _fetched(pin, path, date.today(), last_modified)
+                continue
+            _check_pin(path, pin)
+            if record.get(pin["file"], {}).get("sha256") != pin["sha256"]:  # cached before: no server answer
+                record[pin["file"]] = _fetched(pin, path, date.fromtimestamp(path.stat().st_mtime), None)
+    finally:  # a later file's failure keeps the records of the files before it
+        record_path.write_text(json.dumps(record, indent=2) + "\n")
 
 
 def _structure(row):
@@ -239,8 +247,10 @@ def _cosmic(census, fusion_counts, built, olds, mane_symbols):
                for symbol in sorted(symbols) if len({names[symbol] for names in translated.values()}) > 1]
     if clashes:
         _stop(clashes)
-    untranslated = {build: sorted(symbol for symbol in symbols if translated[build][symbol] not in
-                                  {row["name2"] for row in rows}) for build, (rows, _) in built.items()}
+    untranslated = {}
+    for build, (rows, _) in built.items():
+        names = {row["name2"] for row in rows}
+        untranslated[build] = sorted(symbol for symbol in symbols if translated[build][symbol] not in names)
     return next(iter(translated.values())), untranslated
 
 
@@ -260,6 +270,18 @@ def _renamed(path, columns, mapping):
     return "".join(out)
 
 
+def _in_repo(path):
+    """A path given to `build`, as its path in this repository, which set.json's sources name it by. Stops for a
+    missing file or one outside the repository."""
+    resolved = Path(path).resolve()
+    if not resolved.is_file():
+        raise SystemExit("build_reference_set: %s: no such file" % path)
+    if not resolved.is_relative_to(REPO):
+        raise SystemExit("build_reference_set: %s: outside the repository; set.json names each input by its path "
+                         "in it" % path)
+    return resolved.relative_to(REPO).as_posix()
+
+
 def _source(name, url, release, last_modified, downloaded, path):
     """One entry of a build's `sources` (R12)."""
     return {"name": name, "url": url, "release": release, "last_modified": last_modified, "downloaded": downloaded,
@@ -267,43 +289,57 @@ def _source(name, url, release, last_modified, downloaded, path):
 
 
 def _commit():
-    """The builder's own last commit (R12: the script and its commit), not HEAD, so that a rebuild after another
-    commit writes the same set.json (R33)."""
-    return subprocess.run(["git", "log", "-1", "--format=%h", "--", SCRIPT], cwd=REPO, capture_output=True,
-                          text=True, check=True).stdout.strip()
+    """The first seven hex digits of the builder's own last commit (R12: the script and its commit). Not HEAD, and not
+    `%h`, whose length grows with a clone's object count: either would give a rebuild other bytes (R33). Stops when
+    the builder differs from that commit, as `built_by` would then misname the code that ran."""
+    sha = subprocess.run(["git", "log", "-1", "--format=%H", "--", SCRIPT], cwd=REPO, capture_output=True,
+                         text=True).stdout.strip()
+    if not sha or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", SCRIPT], cwd=REPO).returncode:
+        raise SystemExit("build_reference_set: %s differs from its last commit, or has none; commit it first, as "
+                         "set.json's built_by names that commit" % SCRIPT)
+    return sha[:7]
 
 
 def build(args):
+    commit = _commit()
     pins, cache = json.loads(Path(args.pins).read_text())["sources"], Path(args.cache)
     for pin in pins:
         _check_pin(cache / pin["file"], pin)
     record = json.loads((cache / "fetch.json").read_text()) if (cache / "fetch.json").exists() else {}
     tables = {build: pin for pin in pins if pin["name"] == TABLE_SOURCE for build in pin["builds"]}
-    (mane_pin,) = (pin for pin in pins if pin["name"] == MANE_SOURCE)
-    paths = dict(item.split("=", 1) for item in args.table_2015)
-    olds = {build: _read_tsv(path) for build, path in paths.items()}
-    summary = _read_tsv(cache / mane_pin["file"], gzip.open)
+    mane_pins = [pin for pin in pins if pin["name"] == MANE_SOURCE]
+    if len(mane_pins) != 1:
+        raise SystemExit("build_reference_set: %s has %d pins named %s; it needs one"
+                         % (args.pins, len(mane_pins), MANE_SOURCE))
+    paths = {build: _in_repo(path) for build, path in (item.split("=", 1) for item in args.table_2015)}
+    if set(tables) - set(paths):
+        raise SystemExit("build_reference_set: no --table-2015 for %s" % ", ".join(sorted(set(tables) - set(paths))))
+    kinase, census, fusion_counts = (_in_repo(path) for path in (args.kinase_table, args.census, args.fusion_counts))
+    msk = _in_repo(args.msk_list) if args.msk_list else None
+    olds = {build: _read_tsv(REPO / path) for build, path in paths.items()}
+    summary = _read_tsv(cache / mane_pins[0]["file"], gzip.open)
     mane = {_unversioned(row["RefSeq_nuc"]): (row["RefSeq_nuc"], row["MANE_status"]) for row in summary}
     mane_symbols = {row["#NCBI_GeneID"].removeprefix("GeneID:"): row["symbol"] for row in summary}
-    required = {"kinase table": {row["Refseq_transcriptID"] for row in _read_tsv(args.kinase_table)}}
-    if args.msk_list:
-        required["MSK list"] = {row["Transcripts"] for row in _read_tsv(args.msk_list)}
-    built = {}
+    required = {"kinase table": {row["Refseq_transcriptID"] for row in _read_tsv(REPO / kinase)}}
+    if msk:
+        required["MSK list"] = {row["Transcripts"] for row in _read_tsv(REPO / msk)}
+    built, problems = {}, []
     for build in sorted(tables):
         with gzip.open(cache / tables[build]["file"], "rt") as fin:
             source = [dict(zip(UCSC_COLUMNS, line.rstrip("\n").split("\t"), strict=True)) for line in fin]
-        rows, counts, problems = _table(build, source, mane, olds[build], required)
-        if problems:
-            _stop(problems)
+        rows, counts, found = _table(build, source, mane, olds[build], required)
         built[build] = rows, counts
-    mapping, untranslated = _cosmic(args.census, args.fusion_counts, built, olds, mane_symbols)
+        problems += found
+    if problems:  # every build's, so one run names them all
+        _stop(problems)
+    mapping, untranslated = _cosmic(REPO / census, REPO / fusion_counts, built, olds, mane_symbols)
 
     out = Path(args.out) / args.name
     (out / "cosmic").mkdir(parents=True, exist_ok=True)
-    for field, path in (("cosmic_census", args.census), ("cosmic_fusion_counts", args.fusion_counts)):
+    for field, path in (("cosmic_census", census), ("cosmic_fusion_counts", fusion_counts)):
         file, columns = COSMIC[field]
-        (out / file).write_text(_renamed(path, columns, mapping), newline="")
-    given = [args.kinase_table, args.census, args.fusion_counts] + [args.msk_list] * bool(args.msk_list)
+        (out / file).write_text(_renamed(REPO / path, columns, mapping), newline="")
+    given = [kinase, census, fusion_counts] + [msk] * bool(msk)
     manifest_builds, report = {}, {}
     for build, (rows, counts) in built.items():
         table, listed = "%s.sv.table.txt.gz" % build, "%s.transcripts.tsv" % build
@@ -320,11 +356,11 @@ def build(args):
             "sha256": {field: _sha256(out / file) for field, file in files.items()},
             "sources": [_source(pin["name"], pin["url"], pin["release"], fetched.get("last_modified"),
                                 fetched.get("downloaded"), cache / pin["file"]) for pin, fetched in pinned]
-            + [_source(path, None, None, None, None, path) for path in [paths[build]] + given],
+            + [_source(path, None, None, None, None, REPO / path) for path in [paths[build]] + given],
         }
         report[build] = {**counts, "cosmic_untranslated": untranslated[build]}
     manifest = {"format": 1, "name": args.name, "description": DESCRIPTION, "builds": manifest_builds,
-                "built_by": "%s at %s" % (SCRIPT, _commit()), "counts": report}
+                "built_by": "%s at %s" % (SCRIPT, commit), "counts": report}
     (out / "set.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 
@@ -339,7 +375,8 @@ def main(argv=None):
         command.add_argument("--cache", required=True, help="the folder of downloads, outside the repo")
     builder.add_argument("--name", required=True, help="the set's name, refseq-YYYY-MM (R5)")
     builder.add_argument("--table-2015", nargs="+", required=True, metavar="BUILD=PATH",
-                         help="each build's refseq-2015 table, for R32.2 and the report")
+                         help="each build's refseq-2015 table, for R32.2 and the report; like every path given, a "
+                              "file in this repository")
     builder.add_argument("--kinase-table", required=True, help="the MSK kinase table (Refseq_transcriptID)")
     builder.add_argument("--census", required=True, help="COSMIC's cancer gene census (Symbol, GeneID)")
     builder.add_argument("--fusion-counts", required=True, help="COSMIC's fusion counts (Gene1, Gene2)")

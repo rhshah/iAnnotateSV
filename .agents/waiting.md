@@ -13,15 +13,6 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Found:** 1.6.0 help-text review (roadmap L1)
 - **Date:** 2026-12-29
 
-## W-003 The repeat and DGV file help says "Bed File", but the files are TSV
-
-- **Label:** rare
-- **What happens:** the help of `iAnnotateSV.py -rr` and `-dgv`, and of `AddExternalAnnotations.py -r` and `-d`,
-  calls the repeat and DGV files "Bed File", but both are TSV files.
-- **Where:** `iAnnotateSV/iAnnotateSV.py`, `iAnnotateSV/AddExternalAnnotations.py`
-- **Found:** 1.6.0 help-text review (roadmap L1)
-- **Date:** 2026-12-29
-
 ## W-004 AddExternalAnnotations `-v` is always on
 
 - **Label:** rare

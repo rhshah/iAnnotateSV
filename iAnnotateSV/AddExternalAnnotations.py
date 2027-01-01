@@ -14,6 +14,7 @@ import AnnotateForRepeatRegion as afr
 import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
 import OutputColumns as oc
+import ResourceIntervals
 import coloredlogs
 logger = logging.getLogger(__name__)
 # The ten external columns, in output order
@@ -32,8 +33,9 @@ def main(command=None):
         action="store",
         dest="rrFilename",
         required=True,
-        metavar='RepeatRegionFile.tsv',
-        help="Location of the Repeat Region Bed File")
+        metavar='RepeatRegionFile',
+        help="Repeat file: six tab-separated fields (chrom start end repName score strand), or its .npz "
+             "(iAnnotateSV/ResourceIntervals.py to-npz repeat)")
     parser.add_argument(
         "-d",
         "--dgvFile",
@@ -41,7 +43,7 @@ def main(command=None):
         dest="dgvFilename",
         required=True,
         metavar='DGvFile.tsv',
-        help="Location of the Database of Genomic Variants Bed File")
+        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType")
     parser.add_argument(
         "-c",
         "--cosmicConsensusFile",
@@ -99,6 +101,8 @@ def main(command=None):
     else:
         args = parser.parse_args(command.split())
     coloredlogs.install(level='DEBUG')
+    # 2.0.0 removes this bridge (spec R8)
+    args.rrFilename = ResourceIntervals.BridgeRepeatPath(args.rrFilename)
     # The readers return nothing for a missing file, so a mistyped path must stop the run here
     hp.CheckGivenPaths([("-r", None if args.missingOk else args.rrFilename),
                         ("-d", None if args.missingOk else args.dgvFilename), ("-c", args.ccFilename),

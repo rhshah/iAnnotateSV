@@ -11,6 +11,7 @@ Run as a file, it converts either file, KIND `repeat` or `dgv`, both ways:
 """
 
 import argparse
+import logging
 import os
 
 import numpy as np
@@ -18,6 +19,8 @@ import pandas as pd
 
 import helper as hp
 from IntervalIndex import IntervalIndex, as_int64
+
+logger = logging.getLogger(__name__)
 
 # The arrays of the `.npz` form, besides each label field's `label{i}_codes` and `label{i}_names`.
 NPZ_ARRAYS = ("format", "chrom_codes", "chrom_names", "start_gaps", "lengths")
@@ -74,8 +77,20 @@ def Read(path: str, read_text, name: str) -> tuple[IntervalIndex, Labels]:
         raise SystemExit("iAnnotateSV: %s has %s: %s" % (name, error, path))
 
 
+def BridgeRepeatPath(path: str | None) -> str | None:
+    """Until 2.0.0 (R8): a path named hg19_repeatRegion.tsv that does not exist, with hg19_repeatRegion.npz beside it,
+    becomes that .npz, with one warning naming it; any other path comes back as given."""
+    if not path or os.path.basename(path) != "hg19_repeatRegion.tsv" or os.path.exists(path):
+        return path
+    npz = path.removesuffix(".tsv") + ".npz"
+    if not os.path.isfile(npz):
+        return path
+    logger.warning("iAnnotateSV: repeat file %s does not exist; reading %s in its place (until 2.0.0)", path, npz)
+    return npz
+
+
 def _smallest(values: np.ndarray) -> np.ndarray:
-    """int64 `values` in the smallest integer type that holds them all."""
+    """Integer `values` in the smallest integer type that holds them all."""
     low, high = values.min(initial=0), values.max(initial=0)
     for dtype in (np.uint8, np.int8, np.uint16, np.int16, np.uint32, np.int32):
         if np.iinfo(dtype).min <= low and high <= np.iinfo(dtype).max:
@@ -85,15 +100,16 @@ def _smallest(values: np.ndarray) -> np.ndarray:
 
 def WriteNpz(path, chroms, starts, ends, labels, compress=True) -> None:
     """FromColumns' inputs in file row order: `chrom_codes`/`chrom_names`; `start_gaps` (the first start, then each
-    start minus the one before, signed) and `lengths` (end - start), each in the smallest integer type that holds it;
-    per label field `label{i}_codes`/`label{i}_names`; names as numpy unicode arrays; `format` = 1.
+    start minus the one before, signed) and `lengths` (end - start); per label field `label{i}_codes`/`label{i}_names`;
+    names as numpy unicode arrays; `format` = 1. The gaps, the lengths and every codes array are each stored in the
+    smallest integer type that holds it.
     np.savez_compressed (np.savez when `compress` is False).
     """
     starts = as_int64(starts)
     arrays = dict(format=NPZ_FORMAT, start_gaps=_smallest(np.diff(starts, prepend=0)),
                   lengths=_smallest(as_int64(ends) - starts))
     for column, (codes, names) in [("chrom", chroms), *(("label%d" % i, label) for i, label in enumerate(labels))]:
-        arrays[column + "_codes"] = codes
+        arrays[column + "_codes"] = _smallest(np.asarray(codes))
         arrays[column + "_names"] = np.asarray(names, dtype=str)
     save = np.savez_compressed if compress else np.savez
     with open(path, "wb") as handle:  # given a name, numpy would add '.npz' to one without it

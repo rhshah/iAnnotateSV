@@ -59,10 +59,12 @@ options:
   -u uniprot.txt, --uniprotFile uniprot.txt
                         Location of the UniProt protein-domain table, read for the kinase-domain
                         columns (with a transcript list, from -c or the profile)
-  -rr RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
-                        Location of the Repeat Region Bed File
+  -rr RepeatRegionFile, --repeatFile RepeatRegionFile
+                        Repeat file: six tab-separated fields (chrom start end repName score
+                        strand), or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)
   -dgv DGvFile.tsv, --dgvFile DGvFile.tsv
-                        Location of the Database of Genomic Variants Bed File
+                        DGV file: tab-separated, with a header line naming chrom, chromStart,
+                        chromEnd, name and varType
   -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
@@ -97,10 +99,12 @@ Add External Annotation to the Structural Variants
 
 options:
   -h, --help            show this help message and exit
-  -r RepeatRegionFile.tsv, --repeatFile RepeatRegionFile.tsv
-                        Location of the Repeat Region Bed File
+  -r RepeatRegionFile, --repeatFile RepeatRegionFile
+                        Repeat file: six tab-separated fields (chrom start end repName score
+                        strand), or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)
   -d DGvFile.tsv, --dgvFile DGvFile.tsv
-                        Location of the Database of Genomic Variants Bed File
+                        DGV file: tab-separated, with a header line naming chrom, chromStart,
+                        chromEnd, name and varType
   -c CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv

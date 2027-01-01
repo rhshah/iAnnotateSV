@@ -5,9 +5,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from support import read_tsv
+import AddExternalAnnotations as aea
 import AnnotateForCosmic as afc
 import AnnotateForDGv as afd
 import AnnotateForRepeatRegion as afr
+import ResourceIntervals
 
 
 def _sv(chr1, pos1, chr2, pos2):
@@ -26,10 +29,12 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     start of int64's maximum; its first line checked like the rest) stops the run with a message naming the file, and so does a DGV file with an
     end past int64's range, or a `.npz` of another format; a census gene listed twice, both genes the same, gene names that contain `-`; fusion counts
     from the first row that forms either gene order (1-Y with X forms row 4's 1-Y-X first and row 0's X-1-Y second, and
-    row 0 wins); a fusion counts file without Counts stops the run with a message naming the file."""
+    row 0 wins); a fusion counts file without Counts stops the run with a message naming the file; through
+    AddExternalAnnotations, a missing `-r` hg19_repeatRegion.tsv with a `.npz` beside it reads the `.npz`, with one
+    warning naming it (R8), one that exists is read as text, and one with no `.npz` stops the run naming it."""
     rows = ["chrom\tstart\tend", "chr1\t140\t160\tFirst\t007\t+\tTRUE", "chr1\t100\t200\tAluY\t2626\t-\tfalse",
             "1\t50\t160\tL2a\t1422\t+\tTrue", "chr2\t5\t9\tMIR\t300\t+\tFALSE"]
-    hits = ["First-007-+-TRUE", "AluY-2626---false", "L2a-1422-+-True"]
+    hits = repeat_hits = ["First-007-+-TRUE", "AluY-2626---false", "L2a-1422-+-True"]
     (tmp_path / "rr.tsv").write_bytes("\r\n".join(rows[:3] + ["", "   "] + rows[3:]).encode())
     repeats = afr.ReadRepeatFile(str(tmp_path / "rr.tsv"), True)
     assert afr.AnnotateRepeatRegion(True, 0, _sv("1", 150, "chr2", 9), repeats) == (hits, ["MIR-300-+-FALSE"])
@@ -82,3 +87,24 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     (tmp_path / "nocounts.tsv").write_text("Gene1\tGene2\nA\tB\n")
     with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "nocounts.tsv"))):
         afc.ReadCosmicFusionCountsFile(str(tmp_path / "nocounts.tsv"))
+    for folder in ("new", "old", "none"):
+        (tmp_path / folder).mkdir()
+    for folder, source in (("new", "rr.tsv"), ("old", "one.tsv")):  # old's `.npz` holds other rows than its text
+        ResourceIntervals.WriteNpz(tmp_path / folder / "hg19_repeatRegion.npz",
+                                   *afr.RepeatColumns(str(tmp_path / source)))
+    (tmp_path / "old" / "hg19_repeatRegion.tsv").write_bytes((tmp_path / "rr.tsv").read_bytes())
+    (tmp_path / "sv.txt").write_text("chr1\tpos1\tchr2\tpos2\tgene1\tgene2\n1\t150\t1\t1\tGENEA\tGENEB\n")
+
+    def external(folder):
+        caplog.clear()
+        aea.main(command=f"-r {tmp_path / folder / 'hg19_repeatRegion.tsv'} -d {tmp_path / 'dgv.tsv'} "
+                         f"-c {tmp_path / 'cc.tsv'} -cct {tmp_path / 'cct.tsv'} -s {tmp_path / 'sv.txt'} "
+                         f"-ofp {folder} -o {tmp_path}")
+        hit = read_tsv(tmp_path / f"{folder}.txt").loc[0, "repName-repClass-repFamily:-site1"]
+        return hit, [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+
+    hit, warnings = external("new")
+    assert hit == "<=>".join(repeat_hits) and len(warnings) == 1 and "hg19_repeatRegion.npz" in warnings[0]
+    assert external("old") == ("<=>".join(repeat_hits), [])
+    with pytest.raises(SystemExit, match=re.escape(f"-r file not found: {tmp_path / 'none' / 'hg19_repeatRegion.tsv'}")):
+        external("none")

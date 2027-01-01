@@ -118,8 +118,10 @@ python scripts/build_reference_set.py build --name refseq-2026-12 \
     - A required transcript is not in the table.
     - On hg38, a MANE Select transcript is not in the UCSC source table.
     - A COSMIC symbol takes different names on the two builds.
-- The same inputs give the same tables, lists and COSMIC files, byte for byte. `set.json` also records the download
-  dates and the server's Last-Modified from your `fetch`, and the builder's commit.
+- The same inputs give the same lists and COSMIC files byte for byte, and the same tables once decompressed. The
+  `.gz` tables are the same bytes only with the same zlib: another zlib can compress them differently, which
+  changes their sha256 in `set.json`. `set.json` also records the download dates and the server's Last-Modified
+  from your `fetch`, and the builder's commit.
 - A Python without a certificate store, such as one that uv installed on macOS, fails `fetch` with
   `CERTIFICATE_VERIFY_FAILED`. Set `SSL_CERT_FILE` to a CA bundle. Do not turn certificate verification off.
 

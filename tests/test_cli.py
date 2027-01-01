@@ -12,9 +12,11 @@ import ResourceIntervals
 def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     """Catches `--rna` not reaching the junction rule through the CLI (the exon-edge base reads as an exon, D2),
     `--no-external` still writing the Annotated file, and an unsupported-chromosome (MT) breakpoint crashing a run
-    without `-c` (D6). The next two runs, on a table with two overlapping rows named ENST00000318522 and the site on
-    the second (an exon only it has), catch the c. position computed on the first row, with and without `-c` (the
-    facts found the transcript again by name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
+    without `-c` (D6). It also catches a side whose `--rna` restriction keeps no body row (D23: its partner is the MT
+    breakpoint) left with an empty choice instead of no restriction, and so annotated on another gene. The next two
+    runs, on a table with two overlapping rows named ENST00000318522 and the site on the second (an exon only it has),
+    catch the c. position computed on the first row, with and without `-c` (the facts found the transcript again by
+    name). The -d runs catch -d having no effect (D17: a breakpoint -d bases
     upstream of a + transcript is its promoter, one base further is not, and -d 0 turns promoters off) and a negative
     or fractional -d accepted instead of stopping the run. The next run catches a -rf table with a txEnd past int64's
     range read as a wrapped number instead of stopping with a message naming the file. The D19 runs (-c lists EML4's
@@ -26,14 +28,21 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     crashing the kinase step, which read it as a gene list (D6), and a breakpoint-mode kinase cell not taken from the
     row's own transcript. The next catches a versioned id in a gene-mode `-c` list leaving the kinase cell empty (D7),
     and a user's own `-c` list that misfits the table drawing no fit-check warning (R17).
-    The last runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
+    The next runs catch `-p` (plotting, removed in 1.5.0) being ignored instead of stopping the run before it writes
     anything, an `--oncokb-url` that is not https accepted, or refused with the token in the message, and a build
     other than hg18, hg19 or hg38 not stopping the run with its message before it writes anything (before 1.8.0 a
-    run without `-v` went on; with `-rf` and `--no-external` it wrote output, otherwise it crashed)."""
+    run without `-v` went on; with `-rf` and `--no-external` it wrote output, otherwise it crashed).
+    The last four runs (D23: 12:65942693 in an intron of HMGA2 (+) and at an exon edge of ENST00000544279 (-), the
+    partner an EML4 3' side) catch, in turn: with a `-c` gene list, a promoter-only row dropped although the list names
+    it for a gene with a kept body hit, or the strands not picking the gene; a breakpoint-file transcript overridden by
+    the strands; the strands not picking the gene on the auto pick path, or a promoter-only row offering a strand state;
+    and a listed side offering the states of rows other than its listed transcript's, or a side whose listed transcript
+    is not among its candidates escaping the restriction."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
     assert out.loc[0, 'fusion'] == 'Protein Fusion: in frame  {EML4:ALK}'
+    assert out.loc[1, 'gene2'] == 'ALK'  # the partner of the MT breakpoint, which offers no strand state
     assert not (tmp_path / 't_Annotated.txt').exists()
     (tmp_path / 'dup.txt').write_text(MINI_TABLE.read_text().replace('ENST00000401738', 'ENST00000318522'))
     (tmp_path / 'sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\n2\t42264930\t0\t2\t29223529\t0\n')
@@ -93,6 +102,34 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     with pytest.raises(SystemExit, match='Please enter correct reference file version'):
         run_cli(f"-r hg17 -rf {MINI_TABLE} -i {RNA_V1} -ofp h17 -o {tmp_path} --no-external")
     assert not (tmp_path / 'h17_functional.txt').exists()
+    # D23: the two ensembl_hg38 rows at 12:65942693, plus, in each of the other three tables, one literal row: an HMGA2
+    # row whose promoter alone holds that site, and on chr2 a '-' row whose promoter alone, or whose body, holds
+    # 2:42284923
+    both = MINI_TABLE.read_text() + (
+        'ENST00000403681\tchr12\t+\t65824482\t65966291\t65825270\t65963292\t5\t65824482,65828000,65838518,65951382,65963244,\t'
+        '65825381,65828087,65838569,65951415,65966291,\tHMGA2\t0,0,0,0,0,\n'
+        'ENST00000544279\tchr12\t-\t65934776\t65948479\t65948479\t65948479\t3\t65934776,65942637,65948434,\t'
+        '65935129,65942693,65948479,\t\t-1,-1,-1,\n')
+    for name, extra in (
+            ('both', ''),
+            ('listed', 'ENST_UPSTREAM\tchr12\t+\t65943000\t65966291\t65966291\t65966291\t1\t65943000,\t65966291,\tHMGA2\t-1,\n'),
+            ('promoter', 'ENST_PROMOTER\tchr2\t-\t42280000\t42283000\t42283000\t42283000\t1\t42280000,\t42283000,\t\t-1,\n'),
+            ('body', 'ENST_MINUS\tchr2\t-\t42284000\t42286000\t42286000\t42286000\t1\t42284000,\t42286000,\t\t-1,\n')):
+        (tmp_path / f'{name}.txt').write_text(both + extra)
+    (tmp_path / 'strands.sv.txt').write_text('chr1\tpos1\tstr1\tchr2\tpos2\tstr2\tid1\tid2\n'
+                                             '12\t65942693\t0\t2\t42284923\t1\ta\tb\n'
+                                             '12\t65942693\t1\t2\t42284923\t1\ta\tb\n')
+    (tmp_path / 'hmga2.txt').write_text('Gene\tTranscripts\nHMGA2\tENST_UPSTREAM\n')
+    (tmp_path / 'ab.txt').write_text('gene\ttranscript\tid\nHMGA2\tENST00000403681\ta\nEML4\tENST00000318522\tb\n')
+    (tmp_path / 'b.txt').write_text('gene\ttranscript\tid\nHMGA2\tENST_NOPE\ta\nEML4\tENST00000318522\tb\n')
+    picked, unmoved = ['ENST00000403681', 'ENST00000544279'], ['ENST00000403681', 'ENST00000403681']
+    for flags, table, expected in ((f"--rna -c {tmp_path / 'hmga2.txt'}", 'listed', ['ENST_UPSTREAM', 'ENST00000544279']),
+                                   (f"--rna -c {tmp_path / 'ab.txt'}", 'both', unmoved),
+                                   ('--rna', 'promoter', picked),
+                                   (f"--rna -c {tmp_path / 'b.txt'}", 'body', picked)):
+        run_cli(f"-r hg38 -rf {tmp_path / table}.txt -i {tmp_path / 'strands.sv.txt'} {flags} -ofp s -o {tmp_path} "
+                "--profile none --no-external")
+        assert read_tsv(tmp_path / 's_functional.txt').transcript1.tolist() == expected, (flags, table)
 
 
 def test_data_paths(tmp_path, caplog):

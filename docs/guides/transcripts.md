@@ -5,6 +5,9 @@ list: a file given with `-c`, or the profile's list ([Profiles](profiles.md)).
 
 ## How the run picks
 
+With `--rna`, where genes on both strands cover a breakpoint in their bodies, the read strands first narrow the
+transcripts that the pick sees ([RNA fusions](../concepts/strands.md#rna-fusions)).
+
 <figure markdown>
 ```mermaid
 flowchart TB

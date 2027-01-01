@@ -177,11 +177,12 @@ def _with(**items):
 
 
 def _check_fetch(tmp_path, repo, pins):
-    """Run `fetch` on the cache with file:// pins: the first file stays cached, the second is downloaded, and the
-    third's download differs from its pin."""
+    """Run `fetch` on the cache with file:// pins: the first file stays cached, over a record of another sha256, the
+    second is downloaded, and the third's download differs from its pin. Then run it again, and once more after the
+    cached file changes."""
     cache, server = tmp_path / 'cache', tmp_path / 'server'
     server.mkdir()
-    (cache / 'fetch.json').unlink()
+    (cache / 'fetch.json').write_text(json.dumps({pins[0]['file']: {**FETCHED, 'sha256': '0' * 64}}))
     modified = 1726653600  # 2024-09-18 10:00 UTC
     os.utime(cache / pins[0]['file'], (modified, modified))
     for pin in pins[1:]:
@@ -192,7 +193,8 @@ def _check_fetch(tmp_path, repo, pins):
     pins[2]['sha256'] = wrong
     (tmp_path / 'PINS.json').write_text(json.dumps({'format': 1, 'sources': pins}))
     args = ['fetch', '--pins', str(tmp_path / 'PINS.json'), '--cache', str(cache)]
-    run = subprocess.run([sys.executable, repo / brs.SCRIPT, *args], env=ENV, capture_output=True, text=True)
+    command = [sys.executable, repo / brs.SCRIPT, *args]
+    run = subprocess.run(command, env=ENV, capture_output=True, text=True)
     assert run.returncode == 1 and f'{pins[2]["file"]}.part: sha256 {served}, pinned {wrong}' in run.stderr, run.stderr
     assert (cache / f'{pins[2]["file"]}.part').is_file() and not (cache / pins[2]['file']).exists()
     assert (cache / pins[1]['file']).read_bytes() == (server / pins[1]['file']).read_bytes()
@@ -201,6 +203,14 @@ def _check_fetch(tmp_path, repo, pins):
     assert json.loads((cache / 'fetch.json').read_text()) == {
         pin['file']: {'url': pin['url'], 'downloaded': day, 'last_modified': answer, 'size': pin['size'],
                       'sha256': pin['sha256']} for pin, day, answer in zip(pins[:2], dates, answers)}
+    record = (cache / 'fetch.json').read_bytes()
+    subprocess.run(command, env=ENV, capture_output=True)
+    assert (cache / 'fetch.json').read_bytes() == record  # both files are cached now: their records stay
+    with open(cache / pins[0]['file'], 'ab') as cached:
+        cached.write(b'x')
+    run = subprocess.run(command, env=ENV, capture_output=True, text=True)
+    changed = f'{pins[0]["file"]}: sha256 {_sha(cache / pins[0]["file"])}, pinned {pins[0]["sha256"]}'
+    assert run.returncode == 1 and changed in run.stderr, run.stderr
 
 
 def _old_names(*rows):
@@ -266,8 +276,9 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
     missing MANE Select on hg38 or a missing kinase transcript (R31), a cached file that differs from its pin (R24),
     or a COSMIC symbol named differently on two builds; or one that stops naming one build's problems only; or one
     that goes on with a builder that differs from its last commit, an input outside the repository, not one MANE pin
-    or a build without its 2015 table. And a `fetch` that keeps a download that differs from its pin, records a file
-    wrongly in fetch.json, or loses the records of the files before a failing one (R24)."""
+    or a build without its 2015 table. And a `fetch` that keeps a download or accepts a cached file that differs from
+    its pin, records a file wrongly in fetch.json, keeps a record of another sha256, changes a record on a later run,
+    or loses the records of the files before a failing one (R24)."""
     data = copy.deepcopy(BASE)
     if edit:
         edit(data)

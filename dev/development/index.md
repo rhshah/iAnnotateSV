@@ -29,7 +29,7 @@ python scripts/test_budget.py --junit report.xml
 bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden
 ```
 
-The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
+The last command, the golden step, needs the five hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
 
 The golden step prints nothing, unless the change fixes a listed defect or follows a recorded decision ([Decisions and reviews](<https://rhshah.github.io/iAnnotateSV/dev/development/decisions/index.md>)). If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/dev/development/testing/index.md#the-gates-in-order>) shows every gate.
 

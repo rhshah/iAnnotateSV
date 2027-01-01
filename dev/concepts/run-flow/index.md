@@ -78,7 +78,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 | Step | Writes |
 | --- | --- |
 | `main`, first | `PREFIX_iAnnotateSV.log` |
-| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy`) |
+| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy` or `default`) |
 | `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with a transcript list, then the same appended columns |
 
 `AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns, before the appended ones. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.

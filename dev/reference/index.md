@@ -26,7 +26,7 @@ Exact facts about the command line, the input file, the output files, the data f
 
   ---
 
-  The set `refseq-2015`, the manifests, the run-start log and the fit check.
+  The sets `refseq-2015` and `refseq-2026-12`, the manifests, the run-start log and the fit check.
 - **Python API**
 
   ---

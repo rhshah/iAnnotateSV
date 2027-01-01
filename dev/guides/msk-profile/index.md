@@ -4,13 +4,13 @@ Add sv\_annotator's report wording and OncoKB's answer to each SV, and match sv\
 
 ## The appended columns
 
-A run appends 13 columns after all the other columns, 9 with `--profile legacy` (or `none`), in `PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
+A run appends 13 columns after all the other columns, 9 with `--profile legacy` (or `none`) or `default`, in `PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
 
 | Columns | Written |
 | --- | --- |
 | `svtype`, `cdna1`, `cdna2`, `cytoband1`, `cytoband2` | always |
 | `oncokb_known_fusion`, `oncokb_oncogenic`, `oncokb_highest_level` | always; empty without an OncoKB token |
-| `oncokb_source` | always; empty with `--profile legacy` (or `none`) and no OncoKB answer |
+| `oncokb_source` | always; empty with `--profile legacy` (or `none`) or `default` and no OncoKB answer |
 | `Note`, `Annotation`, `Position`, `oncokb_sv_type` | with `--profile msk`, the default, or `msk-legacy` |
 
 - The run computes all 13 on the transcript that it chose for each site, the one that `site1` and `site2` describe.

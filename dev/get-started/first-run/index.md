@@ -35,7 +35,7 @@ poetry run python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/te
     -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o out
 ```
 
-Fetch the four hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)).
+Fetch the hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)).
 
 The options:
 

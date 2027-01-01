@@ -31,9 +31,9 @@ The options of a DNA run:
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
 | `-c` | the profile's list | A transcript list. It replaces the profile's list. Without a list, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
-| `-rf` | the reference set's table: `data/references/BUILD.sv.table.txt` | Another transcript table ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). |
+| `-rf` | the table of the profile's reference set for the build | Another transcript table ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). |
 | `-d` | `3000` | The promoter length: the bases upstream of each transcript's transcription start that count as its promoter. `0` turns promoters off ([Promoter](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#promoter-region>)). |
-| `--profile` | `msk` | The profile: `msk`, `msk-legacy`, `legacy` or `none` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
+| `--profile` | `msk` | The profile: `msk`, `msk-legacy`, `legacy`, `default` or `none` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
 | `--oncokb-token` | `ONCOKB_TOKEN` | The OncoKB token. Without one, the OncoKB columns are empty ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 

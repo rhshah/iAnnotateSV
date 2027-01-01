@@ -10,12 +10,14 @@ A profile sets what a run uses: the transcript tables, the transcript list and t
 | `msk-legacy` | `profiles/msk/canonical_transcripts.tsv`: sv\_annotator's list, with cv6's transcript where the two differ | yes | `--profile msk -c profiles/msk/canonical_transcripts.tsv` |
 | `legacy` | none: auto mode | no | `--profile none` |
 | `none` | another name for `legacy` |  |  |
+| `default`, opt-in | MANE Select, the [reference set's default list](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#refseq-2026-12>) for the build | no | new in 1.9.0: no 1.7.0 run |
 
 - Use `msk` for sv\_annotator's report wording on the transcripts that the run picks.
 - Use `msk-legacy` to match sv\_annotator: its transcripts and its wording ([Match sv\_annotator](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#match-sv_annotator>)).
 - Use `legacy` for the gene, site and fact columns without the MSK wording.
 - `none` is the name that 1.6.0 and 1.7.0 used to leave out the MSK wording. It gives what `legacy` gives.
-- Every profile uses the reference set `refseq-2015`: the 2015 transcript tables of hg18, hg19 and hg38 ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)).
+- Use `default` for the RefSeq transcripts of the set `refseq-2026-12` and its MANE Select list, without the MSK wording. It is opt-in until 2.0.0: a run without `--profile` uses `msk`.
+- `msk`, `msk-legacy` and `legacy` use the reference set `refseq-2015`: the 2015 transcript tables of hg18, hg19 and hg38. `default` uses `refseq-2026-12`, which has hg19 and hg38 only: on hg18 the run stops ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). Its gene names are the ones of its tables, so they can differ from those of a 2015 run.
 
 Each profile is a small file in the package, `data/profiles/NAME/profile.json` ([The manifests](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-manifests>)).
 
@@ -26,7 +28,7 @@ A flag on the command line wins over the profile; no other option does. A file i
 | What the run reads | From, the first that applies |
 | --- | --- |
 | Transcript table | `-rf`; else the reference set's table for the build that `-r` names |
-| Transcript list | `-c`; else none with `-a`; else the profile's list; else none |
+| Transcript list | `-c`; else none with `-a`; else the profile's list (`default`'s is the set's default list for the build); else none |
 | Kinase fallback list | the reference set's list for the build; no flag changes it, `-rf` included |
 | MSK wording files | the profile's files; no flag changes them |
 | COSMIC files | `-cc` and `-cct`; else the reference set's files |
@@ -37,6 +39,7 @@ A flag on the command line wins over the profile; no other option does. A file i
 
 - `-a` drops the profile's transcript list, and the run is in auto mode. `--profile msk-legacy -a` gives the output of the default run.
 - With `-c`, `-a` is ignored. The log has one warning: `iAnnotateSV: -a is ignored: -c gives the transcript list`.
+- `--profile default -a` runs in auto mode on the tables of `refseq-2026-12`.
 - `msk` and `legacy` have no list, so `-a` changes nothing with them.
 
 ### The warning about auto mode
@@ -48,7 +51,7 @@ A profile with the MSK wording logs one warning at the start of a run without a 
 
 ## The columns
 
-The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list, the profile's or `-c`, adds two: `kinase_domain1` and `kinase_domain2`. `msk` has a list only with `-c`; `msk-legacy` has one unless `-a` drops it.
+The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list, the profile's or `-c`, adds two: `kinase_domain1` and `kinase_domain2`. `msk` and `legacy` have a list only with `-c`; `msk-legacy` and `default` have one unless `-a` drops it.
 
 [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) gives the number of columns in each case, in [`PREFIX_functional.txt`](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#functional-columns>) and in [`PREFIX_Annotated.txt`](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>), and lists every column.
 

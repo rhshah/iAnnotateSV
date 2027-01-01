@@ -800,7 +800,7 @@ Profiles: each is a manifest, `profiles/NAME/profile.json` (R13), naming its ref
 ### PROFILE\_NAMES
 
 ```python
-PROFILE_NAMES = ('msk', 'msk-legacy', 'legacy')
+PROFILE_NAMES = ('msk', 'msk-legacy', 'legacy', 'default')
 ```
 
 ### PROFILE\_ALIASES
@@ -933,7 +933,7 @@ The named profile's wording data, None for a profile without wording; an unknown
 
 ## ReferenceSet
 
-Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for each build a table, a kinase fallback list and the two COSMIC files. `resolve` decides once, at run start, which files a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21). `fit_check` reports the listed transcripts and genes that the run's table lacks (R17).
+Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for each build a table, a kinase fallback list and the two COSMIC files; a set that scripts/build\_reference\_set.py built gives a default list too, and its `built_by` and `counts`. `resolve` decides once, at run start, which files a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21) or without the default list that its profile takes. `fit_check` reports the listed transcripts and genes that the run's table lacks (R17).
 
 ### SET\_KEYS
 
@@ -945,6 +945,18 @@ SET_KEYS = frozenset({'format', 'name', 'description', 'builds'})
 
 ```python
 SET_FILES = ('table', 'kinase_fallback_list', 'cosmic_census', 'cosmic_fusion_counts')
+```
+
+### BUILT\_KEYS
+
+```python
+BUILT_KEYS = SET_KEYS | {'built_by', 'counts'}
+```
+
+### BUILT\_FILES
+
+```python
+BUILT_FILES = SET_FILES + ('default_list',)
 ```
 
 ### Resolved
@@ -1001,7 +1013,7 @@ flags: tuple[str, ...]
 read_set(name)
 ```
 
-The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names is checked.
+The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names is checked. A set with `built_by` is a built set, which has `counts` too and a default list in each build (R12); any other set has neither, as `refseq-2015`.
 
 ### resolve
 

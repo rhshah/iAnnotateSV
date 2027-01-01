@@ -48,7 +48,7 @@ The frame of an intron comes from the `exonFrames` column of the transcript tabl
 
 **Profile (`--profile`)**
 
-What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the MSK wording. `msk-legacy` adds sv\_annotator's list. `legacy` has neither; `none` is another name for it. See the guide [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>).
+What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the MSK wording. `msk-legacy` adds sv\_annotator's list. `legacy` has neither; `none` is another name for it. `default`, opt-in until 2.0.0, has the MANE Select list and no wording. See the guide [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>).
 
 **MSK wording**
 
@@ -56,7 +56,7 @@ sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Po
 
 **Reference set**
 
-The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest, `data/reference_sets/NAME/set.json`. Every profile uses `refseq-2015`, the 2015 tables. See [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>).
+The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest, `data/reference_sets/NAME/set.json`. `msk`, `msk-legacy` and `legacy` use `refseq-2015`, the 2015 tables; `default` uses `refseq-2026-12`, which has a default transcript list too. See [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>).
 
 **OncoKB token**
 

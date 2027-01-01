@@ -128,7 +128,7 @@ poetry run python iAnnotateSV/iAnnotateSV.py -r hg19 -i iAnnotateSV/data/test/te
     -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o out
 ```
 
-Fetch the four hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)).
+Fetch the hg19 LFS files first ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md>)).
 
 The options:
 
@@ -223,7 +223,7 @@ pip install iAnnotateSV
 ```
 
 - The package needs Python 3.11 or newer. `pyproject.toml` sets no upper bound, but the pinned numpy 2.4.6 has wheels for Python 3.14 at most (pandas 3.1.2 has them up to 3.15). CI tests Python 3.11, 3.12, 3.13 and 3.14.
-- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the cytobands, the profiles and the reference set ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)), the transcript lists and the test SVs. A run downloads no data. Its only network call is the OncoKB lookup, and only with a token ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)).
+- The wheel holds the data folder, `iAnnotateSV/data/`: the transcript tables, the repeat, DGV, COSMIC and UniProt files, the cytobands, the profiles and the reference sets ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)), the transcript lists and the test SVs. A run downloads no data. Its only network call is the OncoKB lookup, and only with a token ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)).
 - The wheel holds sv\_annotator's licence as `iAnnotateSV/licenses/sv_annotator-LICENSE.txt`.
 - The release workflow checks that the wheel is at most 90,000,000 bytes.
 
@@ -239,12 +239,12 @@ docker pull ghcr.io/rhshah/iannotatesv:latest
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rhshah/iAnnotateSV.git  # (1)!
 cd iAnnotateSV
 pip install poetry && poetry install  # (2)!
-git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"  # (3)!
+git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*,iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz"  # (3)!
 ```
 
 1. The large data files are in Git LFS. `GIT_LFS_SKIP_SMUDGE=1` keeps the clone from downloading them: each one stays a small pointer file.
 2. Installs the package, its dependencies and the development tools in a Poetry environment.
-3. Downloads the four hg19 files: the transcript table and the repeat, DGV and UniProt files. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: every download of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every build's files.
+3. Downloads the five hg19 files: the transcript table, the repeat, DGV and UniProt files, and the table that `--profile default` reads. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) lists the files of each build. Never run a full `git lfs pull`: every download of the data counts against the repository's free LFS bandwidth, 10 GiB a month, and a full pull fetches every build's files.
 
 > [!WARNING]
 >
@@ -289,11 +289,12 @@ Next: [First run](<https://rhshah.github.io/iAnnotateSV/dev/get-started/first-ru
 
 `-r` names the genome build: `hg19`, `hg38` or `hg18`. Another value stops the run, with exit status 1. The build picks the transcript table and the repeat, DGV, UniProt and cytoband files. Only hg19 has all of them.
 
-Without `-rf`, the transcript table is the one that the profile's reference set names for the build. Every profile uses the set `refseq-2015`, whose tables are the RefSeq tables below ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)).
+Without `-rf`, the transcript table is the one that the profile's reference set names for the build ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). `msk`, `msk-legacy` and `legacy` use the set `refseq-2015`, and `--profile default` uses `refseq-2026-12`, which has hg19 and hg38 only.
 
 | Data | File in `data/` | In a clone |
 | --- | --- | --- |
 | Transcript table | `references/hg19.sv.table.txt` | LFS |
+| Transcript table of `--profile default` | `reference_sets/refseq-2026-12/hg19.sv.table.txt.gz` | LFS |
 | Repeat file | `repeat_region/hg19_repeatRegion.npz` | LFS |
 | DGV file | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | LFS |
 | UniProt file, read with a transcript list | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | LFS |
@@ -302,15 +303,16 @@ Without `-rf`, the transcript table is the one that the profile's reference set 
 - Every external column can be filled.
 - Chromosomes can be written with or without `chr`, as `12` or `chr12`. Before 1.6.0, `chr` left the repeat and DGV columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
-In a clone, fetch the four LFS files:
+In a clone, fetch the five LFS files; only `--profile default` reads the set's table:
 
 ```bash
-git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"
+git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*,iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz"
 ```
 
 | Data | File in `data/` | In a clone |
 | --- | --- | --- |
 | Transcript table | `references/hg38.sv.table.txt` | plain git |
+| Transcript table of `--profile default` | `reference_sets/refseq-2026-12/hg38.sv.table.txt.gz` | LFS |
 | Ensembl transcript table, for `--rna` with `-rf` | `references/ensembl_hg38.sv.table.txt.gz` | LFS |
 | Cytoband file | `cytoband/cytoband_hg38.tsv` | plain git |
 | Repeat, DGV and UniProt files | none |  |
@@ -320,7 +322,13 @@ git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateS
 - `cytoband1` and `cytoband2` are filled. The MSK profile places its kinase domains on hg38, so its `Note` can say whether a fusion keeps a kinase domain ([MSK profile and OncoKB](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#kinase-domains>)).
 - The Ensembl table has Ensembl ids without a version, such as `ENST00000318522`. Use it for RNA fusions ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>)).
 
-In a clone, `-r hg38` needs no LFS file. For the Ensembl table, fetch one file:
+In a clone, `-r hg38` with `msk`, `msk-legacy` or `legacy` needs no LFS file. For `--profile default`, fetch the set's table:
+
+```bash
+git lfs pull --include "iAnnotateSV/data/reference_sets/refseq-2026-12/hg38.sv.table.txt.gz"
+```
+
+For the Ensembl table, fetch one file:
 
 ```bash
 git lfs pull --include "iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz"
@@ -334,15 +342,16 @@ git lfs pull --include "iAnnotateSV/data/references/ensembl_hg38.sv.table.txt.gz
 - The repeat and DGV columns are empty, and with a transcript list the kinase-domain columns are empty, as on hg38.
 - `cytoband1` and `cytoband2` are empty, and the run logs one warning.
 - In a clone, `-r hg18` needs no LFS file.
+- `--profile default` has no hg18 table: the run stops.
 
-## Files that every build uses
+## Files in plain git
 
 These files are in plain git, so a clone has them without an LFS download:
 
 - the COSMIC files, `cosmic/cancer_gene_census.tsv` and `cosmic/cosmic_fusion_counts.tsv`;
 - the transcript lists in `canonicalInfo/`;
 - the profiles in `profiles/`, with the MSK wording's files in `profiles/msk/`;
-- the reference set's manifest, `reference_sets/refseq-2015/set.json`;
+- the reference sets' manifests, `reference_sets/NAME/set.json`, and the lists and COSMIC files of `reference_sets/refseq-2026-12/`;
 - the test SVs in `test/`.
 
 A pip or Docker install holds every file of every build. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
@@ -384,9 +393,9 @@ The options of a DNA run:
 | `-ofp` | required | The prefix of each output file name. |
 | `-o` | required | The output folder. It must exist: the run opens its log file there first. |
 | `-c` | the profile's list | A transcript list. It replaces the profile's list. Without a list, the run picks the transcript of each breakpoint: the lowest zone, then the nearest site ([Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>)). |
-| `-rf` | the reference set's table: `data/references/BUILD.sv.table.txt` | Another transcript table ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). |
+| `-rf` | the table of the profile's reference set for the build | Another transcript table ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). |
 | `-d` | `3000` | The promoter length: the bases upstream of each transcript's transcription start that count as its promoter. `0` turns promoters off ([Promoter](<https://rhshah.github.io/iAnnotateSV/dev/reference/glossary/index.md#promoter-region>)). |
-| `--profile` | `msk` | The profile: `msk`, `msk-legacy`, `legacy` or `none` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
+| `--profile` | `msk` | The profile: `msk`, `msk-legacy`, `legacy`, `default` or `none` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
 | `--oncokb-token` | `ONCOKB_TOKEN` | The OncoKB token. Without one, the OncoKB columns are empty ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
 | `-v` | off | Logs a message for each step. Its help text says `[default]`, but it is off unless given. |
 
@@ -434,10 +443,10 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 | `DGv_Name-DGv_VarType-site1`, `-site2` | `database_of_genomic_variants/BUILD_DGv_Annotation.tsv` | `-dgv` | Chromosome and position: the DGV entries that contain each breakpoint. |
 | `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type`, `CC_Translocation_Partner` | `cosmic/cancer_gene_census.tsv` (COSMIC Cancer Gene Census) | `-cc` | Gene name: `gene1` and `gene2` against the Census symbol. |
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
-| `kinase_domain1`, `kinase_domain2` (with a transcript list) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in that list, else in the kinase fallback list, `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. |
+| `kinase_domain1`, `kinase_domain2` (with a transcript list) | `UcscUniprotdomainInfo/BUILD.uniprot.spAnnot.table.txt` | `-u` | A transcript and its UniProt protein-kinase domain. With a gene list, the transcript is the gene's in that list, else in the reference set's kinase fallback list, so it can differ from `transcript1` or `transcript2`. |
 
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
-- The COSMIC files are the same for every build. The reference set names them ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)).
+- The COSMIC files are the same for every build of a set. The reference set names them ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)): the two paths above are those of `refseq-2015`, and `refseq-2026-12` has its own pair, with the gene names of its tables.
 - Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer; until 2.0.0 the old hg19 repeat path is an exception ([see below](<#repeat-file-formats>)).
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
 - A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,161-16,777,470, was never reported (D13).
@@ -464,7 +473,7 @@ Until 2.0.0, the old path still works: when you give a path to a `hg19_repeatReg
 
 ## Kinase domains
 
-With a transcript list, from the profile or `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads the reference set's kinase fallback list, `canonicalInfo/canonical_transcripts.txt`, for a gene that a gene list does not name. Without a list, the two columns are absent.
+With a transcript list, from the profile or `-c`, the run adds `kinase_domain1` after `site1` and `kinase_domain2` after `site2`. They say whether each partner of a fusion keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. The kinase step also reads the reference set's kinase fallback list, for a gene that a gene list does not name: `canonicalInfo/canonical_transcripts.txt` in `refseq-2015`, and the MANE Select list in `refseq-2026-12`. Without a list, the two columns are absent.
 
 - Only a row whose `fusion` names partners in braces, `{A:B}`, can get a value. Every other row, a row with `fusion` `-` included, gets two empty cells.
 - These columns are not the kinase sentence of the MSK profile's `Note`. The profile places its own kinase domains on the build in use, with or without a list ([Kinase domains](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#kinase-domains>)).
@@ -541,13 +550,13 @@ Add sv\_annotator's report wording and OncoKB's answer to each SV, and match sv\
 
 ## The appended columns
 
-A run appends 13 columns after all the other columns, 9 with `--profile legacy` (or `none`), in `PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
+A run appends 13 columns after all the other columns, 9 with `--profile legacy` (or `none`) or `default`, in `PREFIX_functional.txt` and in `PREFIX_Annotated.txt`. In `PREFIX_Annotated.txt` they come after the 10 external columns.
 
 | Columns | Written |
 | --- | --- |
 | `svtype`, `cdna1`, `cdna2`, `cytoband1`, `cytoband2` | always |
 | `oncokb_known_fusion`, `oncokb_oncogenic`, `oncokb_highest_level` | always; empty without an OncoKB token |
-| `oncokb_source` | always; empty with `--profile legacy` (or `none`) and no OncoKB answer |
+| `oncokb_source` | always; empty with `--profile legacy` (or `none`) or `default` and no OncoKB answer |
 | `Note`, `Annotation`, `Position`, `oncokb_sv_type` | with `--profile msk`, the default, or `msk-legacy` |
 
 - The run computes all 13 on the transcript that it chose for each site, the one that `site1` and `site2` describe.
@@ -676,12 +685,14 @@ A profile sets what a run uses: the transcript tables, the transcript list and t
 | `msk-legacy` | `profiles/msk/canonical_transcripts.tsv`: sv\_annotator's list, with cv6's transcript where the two differ | yes | `--profile msk -c profiles/msk/canonical_transcripts.tsv` |
 | `legacy` | none: auto mode | no | `--profile none` |
 | `none` | another name for `legacy` |  |  |
+| `default`, opt-in | MANE Select, the [reference set's default list](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#refseq-2026-12>) for the build | no | new in 1.9.0: no 1.7.0 run |
 
 - Use `msk` for sv\_annotator's report wording on the transcripts that the run picks.
 - Use `msk-legacy` to match sv\_annotator: its transcripts and its wording ([Match sv\_annotator](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#match-sv_annotator>)).
 - Use `legacy` for the gene, site and fact columns without the MSK wording.
 - `none` is the name that 1.6.0 and 1.7.0 used to leave out the MSK wording. It gives what `legacy` gives.
-- Every profile uses the reference set `refseq-2015`: the 2015 transcript tables of hg18, hg19 and hg38 ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)).
+- Use `default` for the RefSeq transcripts of the set `refseq-2026-12` and its MANE Select list, without the MSK wording. It is opt-in until 2.0.0: a run without `--profile` uses `msk`.
+- `msk`, `msk-legacy` and `legacy` use the reference set `refseq-2015`: the 2015 transcript tables of hg18, hg19 and hg38. `default` uses `refseq-2026-12`, which has hg19 and hg38 only: on hg18 the run stops ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). Its gene names are the ones of its tables, so they can differ from those of a 2015 run.
 
 Each profile is a small file in the package, `data/profiles/NAME/profile.json` ([The manifests](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-manifests>)).
 
@@ -692,7 +703,7 @@ A flag on the command line wins over the profile; no other option does. A file i
 | What the run reads | From, the first that applies |
 | --- | --- |
 | Transcript table | `-rf`; else the reference set's table for the build that `-r` names |
-| Transcript list | `-c`; else none with `-a`; else the profile's list; else none |
+| Transcript list | `-c`; else none with `-a`; else the profile's list (`default`'s is the set's default list for the build); else none |
 | Kinase fallback list | the reference set's list for the build; no flag changes it, `-rf` included |
 | MSK wording files | the profile's files; no flag changes them |
 | COSMIC files | `-cc` and `-cct`; else the reference set's files |
@@ -703,6 +714,7 @@ A flag on the command line wins over the profile; no other option does. A file i
 
 - `-a` drops the profile's transcript list, and the run is in auto mode. `--profile msk-legacy -a` gives the output of the default run.
 - With `-c`, `-a` is ignored. The log has one warning: `iAnnotateSV: -a is ignored: -c gives the transcript list`.
+- `--profile default -a` runs in auto mode on the tables of `refseq-2026-12`.
 - `msk` and `legacy` have no list, so `-a` changes nothing with them.
 
 ### The warning about auto mode
@@ -714,7 +726,7 @@ A profile with the MSK wording logs one warning at the start of a run without a 
 
 ## The columns
 
-The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list, the profile's or `-c`, adds two: `kinase_domain1` and `kinase_domain2`. `msk` has a list only with `-c`; `msk-legacy` has one unless `-a` drops it.
+The MSK wording adds four columns: `Note`, `Annotation`, `Position` and `oncokb_sv_type`. A transcript list, the profile's or `-c`, adds two: `kinase_domain1` and `kinase_domain2`. `msk` and `legacy` have a list only with `-c`; `msk-legacy` and `default` have one unless `-a` drops it.
 
 [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) gives the number of columns in each case, in [`PREFIX_functional.txt`](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#functional-columns>) and in [`PREFIX_Annotated.txt`](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>), and lists every column.
 
@@ -911,13 +923,13 @@ Give `-c` when the transcript matters, as it does for a report.
 
 ## A gene list
 
-A gene list names the transcript of each gene. Give one with `-c`, or run `--profile msk-legacy`, whose list is `data/profiles/msk/canonical_transcripts.tsv`. The other bundled lists are in `data/canonicalInfo/` of the package:
+A gene list names the transcript of each gene. Give one with `-c`, or run `--profile msk-legacy`, whose list is `data/profiles/msk/canonical_transcripts.tsv`, or `--profile default`, whose list is the [MANE Select list of its reference set](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#refseq-2026-12>). The other bundled lists are in `data/canonicalInfo/` of the package:
 
 | File | Lists |
 | --- | --- |
 | `canonical_transcripts_cv6.txt` | The cv6 list, the one the first run and the goldens use. |
 | `canonical_transcripts_cv5.txt` | The cv5 list. |
-| `canonical_transcripts.txt` | A transcript for every gene. The kinase-domain step reads it for a gene that the list does not name ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#refseq-2015>)). |
+| `canonical_transcripts.txt` | A transcript for every gene. With `refseq-2015`, the kinase-domain step reads it for a gene that the list does not name ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#refseq-2015>)). |
 
 The format, as `helper.ReadTranscriptFile` reads it, in the first lines of `canonical_transcripts_cv6.txt`:
 
@@ -1322,7 +1334,7 @@ The steps of a run. The steps in the breakpoint colour run once for each breakpo
 | Step | Writes |
 | --- | --- |
 | `main`, first | `PREFIX_iAnnotateSV.log` |
-| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy`) |
+| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy` or `default`) |
 | `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with a transcript list, then the same appended columns |
 
 `AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns, before the appended ones. `--no-external` skips this step ([External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#skip-them>)). [Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>) lists every column.
@@ -2345,7 +2357,7 @@ Profiles: each is a manifest, `profiles/NAME/profile.json` (R13), naming its ref
 ### PROFILE\_NAMES
 
 ```python
-PROFILE_NAMES = ('msk', 'msk-legacy', 'legacy')
+PROFILE_NAMES = ('msk', 'msk-legacy', 'legacy', 'default')
 ```
 
 ### PROFILE\_ALIASES
@@ -2478,7 +2490,7 @@ The named profile's wording data, None for a profile without wording; an unknown
 
 ## ReferenceSet
 
-Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for each build a table, a kinase fallback list and the two COSMIC files. `resolve` decides once, at run start, which files a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21). `fit_check` reports the listed transcripts and genes that the run's table lacks (R17).
+Reference sets and run-start resolution. A set is a manifest, `reference_sets/NAME/set.json` (R12), that gives for each build a table, a kinase fallback list and the two COSMIC files; a set that scripts/build\_reference\_set.py built gives a default list too, and its `built_by` and `counts`. `resolve` decides once, at run start, which files a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21) or without the default list that its profile takes. `fit_check` reports the listed transcripts and genes that the run's table lacks (R17).
 
 ### SET\_KEYS
 
@@ -2490,6 +2502,18 @@ SET_KEYS = frozenset({'format', 'name', 'description', 'builds'})
 
 ```python
 SET_FILES = ('table', 'kinase_fallback_list', 'cosmic_census', 'cosmic_fusion_counts')
+```
+
+### BUILT\_KEYS
+
+```python
+BUILT_KEYS = SET_KEYS | {'built_by', 'counts'}
+```
+
+### BUILT\_FILES
+
+```python
+BUILT_FILES = SET_FILES + ('default_list',)
 ```
 
 ### Resolved
@@ -2546,7 +2570,7 @@ flags: tuple[str, ...]
 read_set(name)
 ```
 
-The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names is checked.
+The named reference set's manifest as (path, data), with its keys and every build's checked; no file it names is checked. A set with `built_by` is a built set, which has `counts` too and a default list in each build (R12); any other set has neither, as `refseq-2015`.
 
 ### resolve
 
@@ -3031,11 +3055,11 @@ options:
                         transcripts to the gene that can pair
   --no-external         Skip the repeat, DGV, COSMIC and kinase-domain annotations; write only the
                         _functional.txt file
-  --profile {msk,msk-legacy,legacy,none}
+  --profile {msk,msk-legacy,legacy,default,none}
                         Profile: the reference set, transcript list and wording a run uses [msk]:
                         msk (2015 tables, no list, MSK wording), msk-legacy (msk with
-                        sv_annotator's list), legacy (2015 tables, no list, no wording); none is
-                        legacy
+                        sv_annotator's list), legacy (2015 tables, no list, no wording), default
+                        (refseq-2026-12 tables, MANE Select list, no wording); none is legacy
   --oncokb-token TOKEN  OncoKB API token for the OncoKB columns [the ONCOKB_TOKEN environment
                         variable]; never logged
   --oncokb-url URL      OncoKB structural-variant annotation endpoint, https only
@@ -3082,13 +3106,13 @@ Notes on the options of `iAnnotateSV.py` whose help text is not enough:
 
 | Option | Note |
 | --- | --- |
-| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Another value stops the run with `iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38` and exit status 1. Without `-rf`, the run reads the transcript table that the profile's reference set names for the build: `data/references/BUILD.sv.table.txt` of the package for every profile ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV, UniProt and cytoband files still follow `-r`; the COSMIC files are the same for every build. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with a transcript list; no warnings with `--no-external`). hg18 has no cytoband file: `cytoband1` and `cytoband2` are empty, with one warning. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads. |
+| `-r`, `-rf` | `-r` names the build: `hg18`, `hg19` or `hg38`. Another value stops the run with `iAnnotateSV: Please enter correct reference file version. Values can be: hg18 or hg19 or hg38` and exit status 1. Without `-rf`, the run reads the transcript table that the profile's reference set names for the build: `data/references/BUILD.sv.table.txt` of the package for `msk`, `msk-legacy` and `legacy`, and `data/reference_sets/refseq-2026-12/BUILD.sv.table.txt.gz` (hg19 and hg38 only) for `default` ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)). `-rf` names another transcript table, such as `"$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. The repeat, DGV, UniProt and cytoband files still follow `-r`; the COSMIC files are the same for every build of a set. Only hg19 has repeat, DGV and UniProt files: on hg18 and hg38 their columns are empty, and the run logs one warning per missing file (UniProt only with a transcript list; no warnings with `--no-external`). hg18 has no cytoband file: `cytoband1` and `cytoband2` are empty, with one warning. [Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>) says which files each build reads. |
 | `-d` | The promoter length, in bases: the bases upstream of each transcript's transcription start, before `txStart` on a `+` transcript and after `txEnd` on a `-` one. A breakpoint there gets the site text `Promoter of GENE(s):X from tx start`, where `X` is the distance from the transcription start ([Promoters](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#promoters>)). The downstream flank, past a transcript's 3′ end, is never a promoter. `-d 0` turns promoters off. A negative or fractional value stops the run with a usage error. From 2017 to 1.5.0, `-d` had no effect (D17). |
 | `-a` | Drops the profile's transcript list, so the run is in auto mode: `--profile msk-legacy -a` gives the output of the default run. With `-c`, `-a` is ignored, and the log has one warning. With `msk` or `legacy`, which have no list, it changes nothing ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md#the-a-flag>)). |
 | `-c` | Switches auto mode off: the run uses the transcripts that the file lists. It replaces the profile's list. A breakpoint whose gene or id the file does not list, or whose listed transcript does not cover it, gets the overlapping transcript with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>) (exon 1, intron 2, 3′-UTR 3, 5′-UTR 4, promoter 5); the run logs a warning for a listed transcript that does not cover it. A listed gene whose only hit is a promoter is taken only when no candidate has an exon, intron or UTR hit ([A gene list](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#a-gene-list>)). A file with the columns `Gene` and `Transcripts` lists the transcript of each gene, as `data/canonicalInfo/canonical_transcripts_cv6.txt` does. A file with an `id` column (any case), a `gene` column and a `transcript` column lists one transcript per breakpoint; the SV file then needs the columns `id1` and `id2`. A trailing version (`.14`) is ignored on both sides (D7). With `-c`, as with a profile's list, both output files gain `kinase_domain1` and `kinase_domain2` ([Output](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md>)). [Transcripts](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md>) shows both kinds of file. |
 | `--rna` | A breakpoint in the coding region, on the edge of an exon that faces an intron, is a [junction](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#rna-junctions>): `Junction of GENE(s): after exon N` or `before exon N`. It takes the frame of that intron. The edge of a UTR exon keeps its UTR text, and the outer edges of the first and last exon are not junctions. Without `--rna`, such a breakpoint is in the exon. With `--rna`, the read strands also narrow the transcripts where genes on both strands cover a breakpoint in their bodies ([RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/concepts/strands/index.md#rna-fusions>)). Use `--rna` with the Ensembl table: `-r hg38 -rf "$pkg/data/references/ensembl_hg38.sv.table.txt.gz"`. [RNA fusions](<https://rhshah.github.io/iAnnotateSV/dev/guides/rna/index.md>) shows a run. |
 | `--no-external` | Skips the repeat, DGV, COSMIC and kinase-domain annotations. The run writes `_functional.txt` and its log only. With a transcript list, the two kinase-domain columns are present and empty. [External annotations](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#add-them-later>) adds them later. |
-| `--profile` | `msk`, the default, `msk-legacy` or `legacy`; `none` is another name for `legacy`. The profile names the reference set, the transcript list and the MSK wording of the run, and a flag wins over it ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
+| `--profile` | `msk`, the default, `msk-legacy`, `legacy` or `default` (opt-in until 2.0.0); `none` is another name for `legacy`. The profile names the reference set, the transcript list and the MSK wording of the run, and a flag wins over it ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). |
 | `--oncokb-token` | The OncoKB API token. Without it, the run reads the environment variable `ONCOKB_TOKEN`. The run never logs the token. Without a token, the three OncoKB value columns are empty, the log has one warning, and the MSK wording reads the OncoKB list of January 2019 ([Give an OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). |
 | `--oncokb-url` | The OncoKB endpoint. It must start with `https://`: any other URL stops the run before it writes anything, and the message quotes neither the URL nor the token. Each query sends only the two gene names, the SV type, whether the SV is a functional fusion, and the query's index in its request ([What a query sends](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#what-a-query-sends>)). |
 
@@ -3098,9 +3122,16 @@ The reference tables, annotation files, transcript lists and test SVs that the p
 
 One row per file under `iAnnotateSV/data/`. "Unknown" means the repo, the file's header and git history do not record it. Rules for LFS and slices: `.agents/rules/data-and-lfs.md`. Paths below are relative to this folder.
 
-**Manifests.** `reference_sets/refseq-2015/set.json` names the 2015 tables, the kinase fallback list and the COSMIC files of each build, with their sha256. `profiles/<name>/profile.json` names a profile's reference set, its transcript list and its wording files. `scripts/check_data.py` checks both.
+**Manifests.** `reference_sets/refseq-2015/set.json` names the 2015 tables, the kinase fallback list and the COSMIC files of each build, with their sha256. `reference_sets/refseq-2026-12/set.json` names the same for the set `scripts/build_reference_set.py` builds, and also its default lists, each download's url, release, Last-Modified, size and sha256, the builder's commit (`built_by`) and the build report (`counts`). `profiles/<name>/profile.json` names a profile's reference set, its transcript list and its wording files. `scripts/check_data.py` checks them all.
 
 Files marked sv\_annotator come from andurill/sv\_annotator at commit `de479f1`, under its MIT licence (`licenses/sv_annotator-LICENSE.txt` in the repo, `iAnnotateSV/licenses/` in the wheel). `scripts/export_sv_annotator_data.py` writes them from a clone of that commit, reading `main/constants.py` with `ast`; dates are the ones its source comments give.
+
+Files under `reference_sets/refseq-2026-12/` are written by `scripts/build_reference_set.py` from three downloads pinned in `scripts/pins/refseq-2026-12.json` (url, release, Last-Modified, size and sha256) and from files of this folder (the 2015 tables, the MSK kinase table and the COSMIC files); the downloads are not in the repo. Their terms, read on 2027-01-01:
+
+- **NCBI RefSeq**, the content of both tables: NCBI places no restrictions of its own on the use or distribution of its molecular data, and notes that submitters may claim patent, copyright or other rights in some of it, on which it cannot comment (https://www.ncbi.nlm.nih.gov/home/about/policies/, "Molecular Data Usage").
+- **UCSC**, whose `ncbiRefSeqCurated` tables convert a RefSeq release to genePred: its data files and database tables need no licence and are free for public and commercial use, except some data sets restricted by their source (https://genome.ucsc.edu/conditions.html, https://genome.ucsc.edu/license/). RefSeq is not on UCSC's list of restricted tracks (https://genome.ucsc.edu/goldenPath/help/mirrorTracks.html), and UCSC's track pages name the release each table converts: NCBI RefSeq `GCF_000001405.25-RS_2024_09` on hg19, `GCF_000001405.40-RS_2025_08` on hg38.
+- **MANE** (NCBI and EMBL-EBI), read for the `mane` column and the default lists: neither its page (https://www.ncbi.nlm.nih.gov/refseq/MANE/) nor its README (https://ftp.ncbi.nlm.nih.gov/refseq/MANE/README.txt) states terms. The file comes from NCBI's FTP, under NCBI's policy above, and EMBL-EBI places no restrictions of its own on data it makes available either (https://www.ebi.ac.uk/about/terms-of-use/).
+- The two files in `cosmic/` are the COSMIC files of the same names in this folder's `cosmic/`, with gene names translated: COSMIC data, with the same status as those files.
 
 | Path | Source | Version or date | LFS | How it was built |
 | --- | --- | --- | --- | --- |
@@ -3108,6 +3139,12 @@ Files marked sv\_annotator come from andurill/sv\_annotator at commit `de479f1`,
 | `references/ensembl_hg38.sv.table.txt.gz` | Ensembl hg38 transcripts (unversioned `ENST` ids, `ENST00000318522`); exact release not recorded | unknown (copied from the `msk-target` branch, 9,454,044 bytes) | yes | unknown; genePred-style columns as hg19, gzip; for `--rna` runs (`-rf`) |
 | `references/hg18.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
 | `references/hg38.sv.table.txt` | unknown | unknown | no (plain git, 1 MB or more by exception) | unknown; same format as hg19 |
+| `reference_sets/refseq-2026-12/hg19.sv.table.txt.gz` | UCSC hg19 `ncbiRefSeqCurated` (https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqCurated.txt.gz, 4,607,912 bytes, sha256 `daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062`), UCSC's conversion of NCBI RefSeq `GCF_000001405.25-RS_2024_09`; the MANE v1.5 summary for `mane`. Terms: NCBI, UCSC and MANE (above) | Last-Modified 2024-09-18; MANE v1.5 | yes | `scripts/build_reference_set.py build`: `NM_` and `NR_` rows on chr1-22, X and Y only; the 2015 tables' 12 columns, `#name` without its version, then `accession` (versioned) and `mane` (`MANE Select`, `MANE Plus Clinical` or empty, from MANE's `MANE_status`, matched by accession without version on both builds, as MANE has no GRCh37 placement); starts 0-based as UCSC writes them; rows sorted by chromosome, `txStart`, `txEnd`, `#name`; gzip without a time stamp. Counts (`set.json` `counts`): 90,444 rows (67,235 `NM_`, 23,209 `NR_`); dropped 13 `YP_` rows and 9,060 rows off chr1-22, X and Y; 19,276 rows marked MANE Select and 73 MANE Plus Clinical; 9 MANE accessions at another version than MANE's; against `references/hg19.sv.table.txt`, 8,476 rows identical, 39,058 changed and 42,910 new, and 1,457 of its rows have an accession this table lacks; 2,404 gene renames (old and new `name2` pairs); all 77 kinase-table transcripts present (the kinase table gives no versions, so none is compared) |
+| `reference_sets/refseq-2026-12/hg38.sv.table.txt.gz` | UCSC hg38 `ncbiRefSeqCurated` (https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz, 4,801,131 bytes, sha256 `67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca`), UCSC's conversion of NCBI RefSeq `GCF_000001405.40-RS_2025_08`; the MANE v1.5 summary for `mane`. Terms: NCBI, UCSC and MANE (above) | Last-Modified 2025-08-13; MANE v1.5 | yes | as `hg19.sv.table.txt.gz`. Counts: 93,442 rows (69,706 `NM_`, 23,736 `NR_`); dropped 13 `YP_` rows and 11,564 rows off chr1-22, X and Y; 19,334 rows marked MANE Select and 74 MANE Plus Clinical; every MANE accession at MANE's version; against `references/hg38.sv.table.txt`, 8,733 rows identical, 39,132 changed and 45,577 new, and 2,122 of its rows have an accession this table lacks; 2,518 gene renames; all 77 kinase-table transcripts present (the kinase table gives no versions, so none is compared) |
+| `reference_sets/refseq-2026-12/hg19.transcripts.tsv` | NCBI's MANE v1.5 summary (https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE\_human/release\_1.5/MANE.GRCh38.v1.5.summary.txt.gz, 1,115,288 bytes, sha256 `d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c`) and `hg19.sv.table.txt.gz`. Terms: MANE, NCBI and UCSC (above) | MANE v1.5 (Last-Modified 2025-12-04) | no | `scripts/build_reference_set.py build`: columns `Gene Transcripts`, each MANE Select transcript in the hg19 table, as the table's `name2` and `accession` (the table's version, which `set.json` counts where it differs from MANE's), sorted; the set's default list and kinase fallback list. MANE Select transcripts that the table lacks, or places only off chr1-22, X and Y, are left out and named in `set.json` (`mane_left_out`). Counts: 19,259 genes, one transcript each; 104 MANE Select transcripts left out, 60 absent from the source and 44 placed only on hap, alt, fix, random or Un contigs |
+| `reference_sets/refseq-2026-12/hg38.transcripts.tsv` | the MANE v1.5 summary (as above) and `hg38.sv.table.txt.gz`. Terms: MANE, NCBI and UCSC (above) | MANE v1.5 (Last-Modified 2025-12-04) | no | as `hg19.transcripts.tsv`, from the hg38 table. Counts: 19,317 genes, one transcript each; 46 MANE Select transcripts left out, all placed only on alt or fix contigs |
+| `reference_sets/refseq-2026-12/cosmic/cancer_gene_census.tsv` | `cosmic/cancer_gene_census.tsv` (COSMIC); COSMIC data, with that file's status | as `cosmic/cancer_gene_census.tsv` | no | `scripts/build_reference_set.py build`: each `Symbol` takes the MANE v1.5 symbol of its `GeneID` when the set's tables use that name and MANE places that gene on the row's `Chr`, else the one `name2` the new tables give its 2015 accessions, else stays as it is; one name for both builds; every other byte as in the source file. `set.json` lists, per build, the symbols whose name that build's table does not use (`cosmic_untranslated`), those whose `GeneID` MANE places on another chromosome (`cosmic_other_chromosome`) and the names two or more symbols share (`cosmic_shared_names`). Counts: 80 of 522 symbols renamed; of both files' symbols, 16 not used by the hg19 table and 14 not by the hg38 table; one `GeneID` on another chromosome (HIST1H3B carries H3F3A's 3020, so it takes its 2015 name, H3C2); three names shared by two symbols, each pair one gene (CCDC6 and D10S170 as CCDC6, CDKN2A and CDKN2a(p14) as CDKN2A, EVI1 and MDS1 as MECOM) |
+| `reference_sets/refseq-2026-12/cosmic/cosmic_fusion_counts.tsv` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC); COSMIC data, with that file's status | as `cosmic/cosmic_fusion_counts.tsv` | no | as `cosmic/cancer_gene_census.tsv` above, for `Gene1` and `Gene2` (a gene with no census `GeneID` takes the one `name2` the new tables give its 2015 accessions). Counts: 15 of 292 symbols renamed, in 16 of 288 rows |
 | `repeat_region/hg19_repeatRegion.npz` | UCSC hg19 `rmsk` table (`rmsk.txt.gz`; matched row for row 2026-12-28) | unknown (added to git 2016-05-01) | yes | UCSC's `genoName genoStart genoEnd repName swScore strand` with `chr` dropped, rows on the original hg19 sequences only (not the `_fix`, `_alt` and `chrMT` sequences UCSC added later); no header; starts 0-based as UCSC writes them, and the reader adds 1 (D20, fixed in 1.6.2). Stored as `.npz` with `ResourceIntervals.py to-npz repeat`, values unchanged (`to-text repeat` gives the text back byte for byte); sha256 `613b8aa0c8a7cc39d819219d225fa3a344b5d0d6ecf1ff0fb61c7e8cd54f3a9d` |
 | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | UCSC DGV table (22-column UCSC format; origin of the download unknown) | unknown (added to git 2016-05-02) | yes | `scripts/slim_dgv.py` from the UCSC table: header `chrom chromStart chromEnd name varType`, input row order kept; starts 0-based as UCSC writes them (checked against dbVar 2026-12-28), and the reader adds 1 (D21, fixed in 1.6.2) |
 | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | unknown (UCSC UniProt annotation table format) | unknown | yes | unknown |
@@ -3189,7 +3226,7 @@ The frame of an intron comes from the `exonFrames` column of the transcript tabl
 
 **Profile (`--profile`)**
 
-What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the MSK wording. `msk-legacy` adds sv\_annotator's list. `legacy` has neither; `none` is another name for it. See the guide [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>).
+What a run uses: a reference set, a transcript list and the MSK wording. `msk`, the default, has no list and the MSK wording. `msk-legacy` adds sv\_annotator's list. `legacy` has neither; `none` is another name for it. `default`, opt-in until 2.0.0, has the MANE Select list and no wording. See the guide [Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>).
 
 **MSK wording**
 
@@ -3197,7 +3234,7 @@ sv\_annotator's report wording, written as the columns `Note`, `Annotation`, `Po
 
 **Reference set**
 
-The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest, `data/reference_sets/NAME/set.json`. Every profile uses `refseq-2015`, the 2015 tables. See [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>).
+The transcript table of each build, with its kinase fallback list and COSMIC files, named in a manifest, `data/reference_sets/NAME/set.json`. `msk`, `msk-legacy` and `legacy` use `refseq-2015`, the 2015 tables; `default` uses `refseq-2026-12`, which has a default transcript list too. See [Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>).
 
 **OncoKB token**
 
@@ -3263,7 +3300,7 @@ Exact facts about the command line, the input file, the output files, the data f
 
   ---
 
-  The set `refseq-2015`, the manifests, the run-start log and the fit check.
+  The sets `refseq-2015` and `refseq-2026-12`, the manifests, the run-start log and the fit check.
 - **Python API**
 
   ---
@@ -3335,7 +3372,7 @@ With `--no-external`, the run writes `PREFIX_functional.txt` and the log only ([
 
 `PREFIX_functional.txt` has 26 columns without a transcript list and 28 with one, from the profile or `-c`. The last 13 are the appended columns, from `svtype` on. `PREFIX_Annotated.txt` starts with the columns up to `fusion` and ends with the appended ones.
 
-The column "With" says when a column is present: `always`, or `-c only`. `-c only` means with a transcript list, from the profile or `-c` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). `--profile legacy` (or `none`) leaves out the last four columns, the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`: `PREFIX_functional.txt` then has 22 columns, 24 with a list.
+The column "With" says when a column is present: `always`, or `-c only`. `-c only` means with a transcript list, from the profile or `-c` ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). `--profile legacy` (or `none`) and `--profile default` leave out the last four columns, the MSK profile's `Note`, `Annotation`, `Position` and `oncokb_sv_type`: `PREFIX_functional.txt` then has 22 columns, 24 with a list. `default` has a list unless `-a` drops it.
 
 | Column | With | Meaning | Example |
 | --- | --- | --- | --- |
@@ -3348,7 +3385,7 @@ The column "With" says when a column is present: `always`, or `-c only`. `-c onl
 | `gene1` | always | The gene of the transcript chosen for breakpoint 1. An intergenic breakpoint names the gene of the nearest transcript. | `EWSR1` |
 | `transcript1` | always | The transcript chosen for breakpoint 1. Auto mode picks the one with the lowest [zone code](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#zones>), then the nearest site ([Auto mode](<https://rhshah.github.io/iAnnotateSV/dev/guides/transcripts/index.md#auto-mode>)). With a transcript list, it is the listed transcript when that one covers the breakpoint, and otherwise the transcript with the lowest zone code. | `NM_001163285` |
 | `site1` | always | Where breakpoint 1 falls on the transcript: exon, intron, UTR, promoter or intergenic (`IGR`), with the transcript strand, the exon number and the [distance](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#distances>). Every form is in [Site text](<https://rhshah.github.io/iAnnotateSV/dev/concepts/sites-and-zones/index.md#site-text>). | `Intron of EWSR1(+):131bp after exon 10` |
-| `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in that list, else in the kinase fallback list, `canonical_transcripts.txt`, so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
+| `kinase_domain1` | `-c` only | Whether gene 1 keeps its kinase domain: `Kinase Domain Included`, `Partial Kinase Domain Included` or `Kinase Domain Not Included`. Empty unless the SV is a fusion with partners in braces and the transcript has a UniProt protein-kinase domain. With a gene list, this transcript is the gene's in that list, else in the reference set's [kinase fallback list](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>), so it can differ from `transcript1` or `transcript2`. | `Partial Kinase Domain Included` |
 | `gene2` | always | The gene of the transcript chosen for breakpoint 2. | `ERG` |
 | `transcript2` | always | The transcript chosen for breakpoint 2. | `NM_001243429` |
 | `site2` | always | Where breakpoint 2 falls on the transcript. | `Intron of ERG(-):394bp after exon 4` |
@@ -3362,11 +3399,11 @@ The column "With" says when a column is present: `always`, or `-c only`. `-c onl
 | `oncokb_known_fusion` | always | `True` or `False`: whether OncoKB knows the queried SV (its `variantExist`). Empty without an OncoKB answer ([OncoKB token](<https://rhshah.github.io/iAnnotateSV/dev/guides/msk-profile/index.md#give-an-oncokb-token>)). | empty: the goldens are made without a token |
 | `oncokb_oncogenic` | always | OncoKB's oncogenic call, such as `Oncogenic`, `Likely Oncogenic` or `Unknown`. Empty without an answer, and when the text holds a character other than a letter, digit, space, underscore or hyphen: such a text could run as a formula in the XLSX. The run logs one warning for these. | empty |
 | `oncokb_highest_level` | always | OncoKB's highest sensitive level, such as `LEVEL_1`. Empty when OncoKB gives none, without an answer, and under the character rule of `oncokb_oncogenic`. | empty |
-| `oncokb_source` | always | `live` when OncoKB answered the row's query. Otherwise `fallback-2019-01` with the MSK wording (`msk`, `msk-legacy`), which then reads the known fusions from the bundled OncoKB list of January 2019, and empty with `--profile legacy` (or `none`). | `fallback-2019-01` |
-| `Note` | always | The MSK profile's note, in sv\_annotator's wording. It starts with `Note:`. Not written with `--profile legacy` (or `none`). | `Note: The EWSR1 - ERG fusion involves EWSR1 exons 1 - 10 and ERG exons 5 - 9. The fusion is predicted to be in frame.` |
-| `Annotation` | always | The MSK profile's annotation: the genes with their transcripts, then the c. positions, or the karyotype for a translocation. Not written with `--profile legacy` (or `none`). | `EWSR1 (NM_001163285) - ERG (NM_001243429) fusion: t(21;22)(q22.2;q12.2)(chr21:g.39775034::chr22:g.29688289)` |
-| `Position` | always | The MSK profile's position: the exons or introns at the breakpoints. Not written with `--profile legacy` (or `none`). | `EWSR1 exon 10 to ERG exon 5` |
-| `oncokb_sv_type` | always | `FUSION` for a known fusion, `vIII`, `CTD` or `KDD` for those EGFR alterations, else empty. Not written with `--profile legacy` (or `none`). | `FUSION` |
+| `oncokb_source` | always | `live` when OncoKB answered the row's query. Otherwise `fallback-2019-01` with the MSK wording (`msk`, `msk-legacy`), which then reads the known fusions from the bundled OncoKB list of January 2019, and empty without it (`legacy` or `none`, and `default`). | `fallback-2019-01` |
+| `Note` | always | The MSK profile's note, in sv\_annotator's wording. It starts with `Note:`. Not written with `--profile legacy` (or `none`) or `default`. | `Note: The EWSR1 - ERG fusion involves EWSR1 exons 1 - 10 and ERG exons 5 - 9. The fusion is predicted to be in frame.` |
+| `Annotation` | always | The MSK profile's annotation: the genes with their transcripts, then the c. positions, or the karyotype for a translocation. Not written with `--profile legacy` (or `none`) or `default`. | `EWSR1 (NM_001163285) - ERG (NM_001243429) fusion: t(21;22)(q22.2;q12.2)(chr21:g.39775034::chr22:g.29688289)` |
+| `Position` | always | The MSK profile's position: the exons or introns at the breakpoints. Not written with `--profile legacy` (or `none`) or `default`. | `EWSR1 exon 10 to ERG exon 5` |
+| `oncokb_sv_type` | always | `FUSION` for a known fusion, `vIII`, `CTD` or `KDD` for those EGFR alterations, else empty. Not written with `--profile legacy` (or `none`) or `default`. | `FUSION` |
 
 A breakpoint that cannot be annotated, such as one on chromosome `MT`, has `-` as its gene, transcript and site. Its row's `fusion` is then `-` (D6), and its 13 appended cells are empty.
 
@@ -3374,11 +3411,11 @@ The run computes the appended columns on the transcript that it chose for each s
 
 ## External columns
 
-`PREFIX_Annotated.txt` puts these 10 columns after `fusion` and before the appended columns: 36 columns without a transcript list and 38 with one; with `--profile legacy` (or `none`), 32 and 34.
+`PREFIX_Annotated.txt` puts these 10 columns after `fusion` and before the appended columns: 36 columns without a transcript list and 38 with one; with `--profile legacy` (or `none`) or `default`, 32 and 34.
 
 | Column | With | Meaning | Example |
 | --- | --- | --- | --- |
-| `Cosmic_Fusion_Counts` | always | The count of the gene pair, in either order, in `data/cosmic/cosmic_fusion_counts.tsv`. Empty when the pair is not listed. | `6` |
+| `Cosmic_Fusion_Counts` | always | The count of the gene pair, in either order, in the fusion counts file of the reference set, or the `-cct` file. Empty when the pair is not listed. | `6` |
 | `repName-repClass-repFamily:-site1` | always | The repeats that contain breakpoint 1, from the repeat file. | `MIRc-480-+` |
 | `repName-repClass-repFamily:-site2` | always | The repeats that contain breakpoint 2. | `AluSx-2175-+` |
 | `CC_Chr_Band` | always | The chromosome band of each gene in the COSMIC Cancer Gene Census. | `site1:7q34<=>site2:7q34` |
@@ -3421,7 +3458,7 @@ The output rule says where new columns go and which cells may change. It is in [
 
 # Reference sets
 
-A reference set names, for each build, the transcript table and the files that go with it. Each profile names one set ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). The package has one set, `refseq-2015`, and every profile uses it.
+A reference set names, for each build, the transcript table and the files that go with it. Each profile names one set ([Profiles](<https://rhshah.github.io/iAnnotateSV/dev/guides/profiles/index.md>)). The package has two sets: `refseq-2015`, which `msk`, `msk-legacy` and `legacy` use, and `refseq-2026-12`, which `default` uses.
 
 ## Where the files are
 
@@ -3430,17 +3467,25 @@ The paths are relative to `iAnnotateSV/data/`:
 ```text
 reference_sets/
   refseq-2015/set.json       the set: its files for hg18, hg19 and hg38
+  refseq-2026-12/
+    set.json                 the set: its files for hg19 and hg38
+    hg19.sv.table.txt.gz     the transcript tables
+    hg38.sv.table.txt.gz
+    hg19.transcripts.tsv     the default lists, MANE Select; also the kinase fallback lists
+    hg38.transcripts.tsv
+    cosmic/                  the COSMIC files, with the gene names of these tables
 profiles/
   msk/profile.json           the msk profile; the MSK wording files are in this folder
   msk-legacy/profile.json    names the files in profiles/msk/
   legacy/profile.json
+  default/profile.json
 references/                  the 2015 transcript tables that refseq-2015 names
 canonicalInfo/               the gene lists; refseq-2015 names canonical_transcripts.txt
 cosmic/                      the COSMIC files that refseq-2015 names
 ```
 
 - The 2015 tables are where they were in 1.6.0, so a path given to `-rf` still works.
-- The manifests, `set.json` and `profile.json`, are plain git. A clone has them without an LFS download.
+- The manifests, `set.json` and `profile.json`, are plain git. A clone has them without an LFS download. The two tables of `refseq-2026-12` are in Git LFS; its lists and COSMIC files are plain git ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 
 ## refseq-2015
 
@@ -3499,6 +3544,495 @@ The set's manifest, as the package holds it:
 - The kinase step reads the kinase fallback list for a gene that a gene list does not name ([Kinase domains](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#kinase-domains>)).
 - The set lists no sources and no default transcript list.
 
+## refseq-2026-12
+
+`scripts/build_reference_set.py` builds this set from pinned downloads. It covers hg19 and hg38.
+
+- The tables hold the `NM_` and `NR_` transcripts of UCSC's `ncbiRefSeqCurated` on chr1-22, X and Y. `#name` is the accession without its version. Two columns follow the 12 of the 2015 tables: `accession`, with the version, and `mane` (`MANE Select`, `MANE Plus Clinical` or empty).
+- The default list of a build is its MANE Select transcripts, by the table's gene names. It is the kinase fallback list too.
+- The COSMIC files are the 2015 set's, with gene names translated to the ones of these tables. No count or other text changes. A Census `GeneID` counts only when MANE places that gene on the Census row's chromosome.
+- The sources are UCSC's two tables and NCBI's MANE v1.5 summary, pinned in `scripts/pins/refseq-2026-12.json`. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives their releases, their terms, how each file was built and the row counts.
+
+The manifest, as the package holds it:
+
+> [!NOTE]
+>
+> **refseq-2026-12/set.json**
+>
+> ```json
+> {
+>   "format": 1,
+>   "name": "refseq-2026-12",
+>   "description": "RefSeq NM_ and NR_ transcripts of UCSC's ncbiRefSeqCurated on chr1-22, X and Y, with MANE Select as the default list, built from pinned sources.",
+>   "builds": {
+>     "hg19": {
+>       "table": "reference_sets/refseq-2026-12/hg19.sv.table.txt.gz",
+>       "default_list": "reference_sets/refseq-2026-12/hg19.transcripts.tsv",
+>       "kinase_fallback_list": "reference_sets/refseq-2026-12/hg19.transcripts.tsv",
+>       "cosmic_census": "reference_sets/refseq-2026-12/cosmic/cancer_gene_census.tsv",
+>       "cosmic_fusion_counts": "reference_sets/refseq-2026-12/cosmic/cosmic_fusion_counts.tsv",
+>       "sha256": {
+>         "table": "03b853f03b3975a3a9a0650cac96fc74d1b8d3649d7f7bf10945c534ac5981a5",
+>         "default_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
+>         "kinase_fallback_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
+>         "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
+>         "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
+>       },
+>       "sources": [
+>         {
+>           "name": "ncbiRefSeqCurated",
+>           "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqCurated.txt.gz",
+>           "release": "GCF_000001405.25-RS_2024_09",
+>           "last_modified": "Wed, 18 Sep 2024 15:29:04 GMT",
+>           "downloaded": "2027-01-01",
+>           "size": 4607912,
+>           "sha256": "daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062"
+>         },
+>         {
+>           "name": "MANE",
+>           "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+>           "release": "v1.5",
+>           "last_modified": "Thu, 04 Dec 2025 19:53:44 GMT",
+>           "downloaded": "2027-01-01",
+>           "size": 1115288,
+>           "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/references/hg19.sv.table.txt",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 13691278,
+>           "sha256": "e3cb4593f77326b187121a6423f6accce083f2b459713eb878f08f89d6f43b84"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 2859,
+>           "sha256": "70c6f53218ceec7a20b3b6a84a94dbf02de879af36d5abe6baee74bc842bb7b6"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/cosmic/cancer_gene_census.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 66949,
+>           "sha256": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 11925,
+>           "sha256": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+>         }
+>       ]
+>     },
+>     "hg38": {
+>       "table": "reference_sets/refseq-2026-12/hg38.sv.table.txt.gz",
+>       "default_list": "reference_sets/refseq-2026-12/hg38.transcripts.tsv",
+>       "kinase_fallback_list": "reference_sets/refseq-2026-12/hg38.transcripts.tsv",
+>       "cosmic_census": "reference_sets/refseq-2026-12/cosmic/cancer_gene_census.tsv",
+>       "cosmic_fusion_counts": "reference_sets/refseq-2026-12/cosmic/cosmic_fusion_counts.tsv",
+>       "sha256": {
+>         "table": "486b544dcefd59f1d07034e9651d6c1347396ddcbbfe22b62e0eb3ec37e47c96",
+>         "default_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
+>         "kinase_fallback_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
+>         "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
+>         "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
+>       },
+>       "sources": [
+>         {
+>           "name": "ncbiRefSeqCurated",
+>           "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz",
+>           "release": "GCF_000001405.40-RS_2025_08",
+>           "last_modified": "Wed, 13 Aug 2025 15:30:40 GMT",
+>           "downloaded": "2027-01-01",
+>           "size": 4801131,
+>           "sha256": "67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca"
+>         },
+>         {
+>           "name": "MANE",
+>           "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+>           "release": "v1.5",
+>           "last_modified": "Thu, 04 Dec 2025 19:53:44 GMT",
+>           "downloaded": "2027-01-01",
+>           "size": 1115288,
+>           "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/references/hg38.sv.table.txt",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 14481383,
+>           "sha256": "837700fc2f43c0174cd5f0e306f056a2217c72d13996ce205d5a5f35ffe5fc08"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 2859,
+>           "sha256": "70c6f53218ceec7a20b3b6a84a94dbf02de879af36d5abe6baee74bc842bb7b6"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/cosmic/cancer_gene_census.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 66949,
+>           "sha256": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365"
+>         },
+>         {
+>           "name": "iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv",
+>           "url": null,
+>           "release": null,
+>           "last_modified": null,
+>           "downloaded": null,
+>           "size": 11925,
+>           "sha256": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+>         }
+>       ]
+>     }
+>   },
+>   "built_by": "scripts/build_reference_set.py at 4861c8e",
+>   "counts": {
+>     "hg19": {
+>       "rows": {
+>         "NM_": 67235,
+>         "NR_": 23209
+>       },
+>       "dropped_prefix": {
+>         "YP_": 13
+>       },
+>       "dropped_chromosome": 9060,
+>       "mane_select": 19276,
+>       "mane_plus_clinical": 73,
+>       "mane_version_differences": 9,
+>       "mane_left_out": [
+>         "NM_000804.4",
+>         "NM_000854.5",
+>         "NM_001001418.6",
+>         "NM_001002905.2",
+>         "NM_001005513.1",
+>         "NM_001010890.3",
+>         "NM_001012989.3",
+>         "NM_001013356.2",
+>         "NM_001013357.1",
+>         "NM_001013358.2",
+>         "NM_001017438.3",
+>         "NM_001018081.2",
+>         "NM_001083539.3",
+>         "NM_001097610.3",
+>         "NM_001099850.2",
+>         "NM_001100631.2",
+>         "NM_001123391.4",
+>         "NM_001129826.3",
+>         "NM_001145440.3",
+>         "NM_001164522.3",
+>         "NM_001191016.3",
+>         "NM_001193289.2",
+>         "NM_001194958.2",
+>         "NM_001242823.2",
+>         "NM_001276254.2",
+>         "NM_001278141.3",
+>         "NM_001291463.2",
+>         "NM_001291464.2",
+>         "NM_001291466.2",
+>         "NM_001302551.2",
+>         "NM_001306068.3",
+>         "NM_001310134.3",
+>         "NM_001317107.2",
+>         "NM_001330061.2",
+>         "NM_001330066.2",
+>         "NM_001330067.2",
+>         "NM_001348208.2",
+>         "NM_001348221.2",
+>         "NM_001348230.2",
+>         "NM_001348271.2",
+>         "NM_001348273.1",
+>         "NM_001348286.3",
+>         "NM_001351349.3",
+>         "NM_001351365.2",
+>         "NM_001352000.1",
+>         "NM_001354437.3",
+>         "NM_001355407.2",
+>         "NM_001359084.1",
+>         "NM_001360171.2",
+>         "NM_001364008.2",
+>         "NM_001364013.2",
+>         "NM_001365389.2",
+>         "NM_001367790.1",
+>         "NM_001368128.3",
+>         "NM_001370184.1",
+>         "NM_001370475.1",
+>         "NM_001382358.1",
+>         "NM_001382497.1",
+>         "NM_001382554.3",
+>         "NM_001394668.1",
+>         "NM_001395253.1",
+>         "NM_001395296.1",
+>         "NM_001395930.1",
+>         "NM_001396072.1",
+>         "NM_001396855.1",
+>         "NM_001397211.1",
+>         "NM_001405530.2",
+>         "NM_001433705.1",
+>         "NM_001433706.1",
+>         "NM_001436401.1",
+>         "NM_001441683.1",
+>         "NM_001441699.1",
+>         "NM_001441815.1",
+>         "NM_001460.5",
+>         "NM_001586.3",
+>         "NM_002770.4",
+>         "NM_002783.3",
+>         "NM_003386.3",
+>         "NM_005396.5",
+>         "NM_006220.3",
+>         "NM_006865.5",
+>         "NM_012312.5",
+>         "NM_012313.2",
+>         "NM_012314.6",
+>         "NM_014219.3",
+>         "NM_014512.1",
+>         "NM_014513.3",
+>         "NM_020407.5",
+>         "NM_020535.3",
+>         "NM_020973.5",
+>         "NM_021983.5",
+>         "NM_022555.4",
+>         "NM_022661.4",
+>         "NM_024164.6",
+>         "NM_024318.5",
+>         "NM_152582.7",
+>         "NM_173858.1",
+>         "NM_176886.2",
+>         "NM_207007.4",
+>         "NM_207355.5",
+>         "NM_207414.3",
+>         "NR_002716.3",
+>         "NR_199791.1",
+>         "NR_199865.1"
+>       ],
+>       "vs_2015": {
+>         "identical": 8476,
+>         "changed": 39058,
+>         "new": 42910,
+>         "gone": 1457
+>       },
+>       "renamed_genes": 2404,
+>       "required": {
+>         "kinase table": {
+>           "transcripts": 77,
+>           "version_differences": 0
+>         }
+>       },
+>       "cosmic_untranslated": [
+>         "BCL5",
+>         "C12orf9",
+>         "C15orf21",
+>         "CT45A2",
+>         "DUX4",
+>         "IGH@",
+>         "IGK@",
+>         "IGL@",
+>         "KIAA0284",
+>         "RUNDC2A",
+>         "STL",
+>         "TRA@",
+>         "TRB@",
+>         "TRD@",
+>         "oEZR",
+>         "oMAPRE1"
+>       ],
+>       "cosmic_other_chromosome": [
+>         "HIST1H3B"
+>       ],
+>       "cosmic_shared_names": {
+>         "CCDC6": [
+>           "CCDC6",
+>           "D10S170"
+>         ],
+>         "CDKN2A": [
+>           "CDKN2A",
+>           "CDKN2a(p14)"
+>         ],
+>         "MECOM": [
+>           "EVI1",
+>           "MDS1"
+>         ]
+>       }
+>     },
+>     "hg38": {
+>       "rows": {
+>         "NM_": 69706,
+>         "NR_": 23736
+>       },
+>       "dropped_prefix": {
+>         "YP_": 13
+>       },
+>       "dropped_chromosome": 11564,
+>       "mane_select": 19334,
+>       "mane_plus_clinical": 74,
+>       "mane_version_differences": 0,
+>       "mane_left_out": [
+>         "NM_000853.4",
+>         "NM_000854.5",
+>         "NM_001005513.1",
+>         "NM_001012989.3",
+>         "NM_001013356.2",
+>         "NM_001013357.1",
+>         "NM_001013358.2",
+>         "NM_001018081.2",
+>         "NM_001083539.3",
+>         "NM_001100631.2",
+>         "NM_001191016.3",
+>         "NM_001193289.2",
+>         "NM_001242823.2",
+>         "NM_001276254.2",
+>         "NM_001348208.2",
+>         "NM_001348221.2",
+>         "NM_001348230.2",
+>         "NM_001348271.2",
+>         "NM_001348273.1",
+>         "NM_001348286.3",
+>         "NM_001352000.1",
+>         "NM_001354437.3",
+>         "NM_001360171.2",
+>         "NM_001367790.1",
+>         "NM_001396855.1",
+>         "NM_001405530.2",
+>         "NM_005396.5",
+>         "NM_006220.3",
+>         "NM_006865.5",
+>         "NM_012312.5",
+>         "NM_012313.2",
+>         "NM_012314.6",
+>         "NM_014219.3",
+>         "NM_014512.1",
+>         "NM_014513.3",
+>         "NM_020469.4",
+>         "NM_020535.3",
+>         "NM_020973.5",
+>         "NM_021006.6",
+>         "NM_021983.5",
+>         "NM_022555.4",
+>         "NM_032790.4",
+>         "NM_173858.1",
+>         "NM_176886.2",
+>         "NM_207007.4",
+>         "NM_207414.3"
+>       ],
+>       "vs_2015": {
+>         "identical": 8733,
+>         "changed": 39132,
+>         "new": 45577,
+>         "gone": 2122
+>       },
+>       "renamed_genes": 2518,
+>       "required": {
+>         "kinase table": {
+>           "transcripts": 77,
+>           "version_differences": 0
+>         }
+>       },
+>       "cosmic_untranslated": [
+>         "BCL5",
+>         "C12orf9",
+>         "C15orf21",
+>         "IGH@",
+>         "IGK@",
+>         "IGL@",
+>         "KIAA0284",
+>         "RUNDC2A",
+>         "STL",
+>         "TRA@",
+>         "TRB@",
+>         "TRD@",
+>         "oEZR",
+>         "oMAPRE1"
+>       ],
+>       "cosmic_other_chromosome": [
+>         "HIST1H3B"
+>       ],
+>       "cosmic_shared_names": {
+>         "CCDC6": [
+>           "CCDC6",
+>           "D10S170"
+>         ],
+>         "CDKN2A": [
+>           "CDKN2A",
+>           "CDKN2a(p14)"
+>         ],
+>         "MECOM": [
+>           "EVI1",
+>           "MDS1"
+>         ]
+>       }
+>     }
+>   }
+> }
+> ```
+
+- `sources`, per build, names each download (url, release, Last-Modified, download date, size and sha256) and each input file of the repository (its path there, size and sha256).
+- `built_by` is the builder script and its last commit, 7 characters.
+- `counts`, per build, is the build report:
+
+  | Key | Holds |
+  | --- | --- |
+  | `rows` | the table's rows, by accession prefix |
+  | `dropped_prefix`, `dropped_chromosome` | the source rows left out: another prefix, or off chr1-22, X and Y |
+  | `mane_select`, `mane_plus_clinical` | how many rows have each mark |
+  | `mane_version_differences` | how many MANE accessions the table has at another version |
+  | `mane_left_out` | the MANE Select transcripts that the table lacks |
+  | `vs_2015` | how many rows are `identical` to, `changed` from and `new` since the 2015 table, and how many of its rows are `gone` |
+  | `renamed_genes` | how many different pairs of an old and a new gene name there are, over the accessions that both tables hold |
+  | `required` | per list of transcripts that the build requires (here the MSK kinase table): how many it names (`transcripts`), and how many of those it names with a version are at another one in the table (`version_differences`) |
+  | `cosmic_untranslated` | the COSMIC symbols that are not gene names of the table |
+  | `cosmic_other_chromosome` | the Census symbols whose `GeneID` MANE places on another chromosome |
+  | `cosmic_shared_names` | each name that two or more Census symbols share after translation |
+
+### Rebuild the set
+
+Run the two steps from the root of a clone, with the builder committed and unchanged. The 2015 hg19 table is an LFS file, so fetch it first ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)). `CACHE` is a folder outside the repository, for the downloads.
+
+```bash
+python scripts/build_reference_set.py fetch --pins scripts/pins/refseq-2026-12.json --cache CACHE  # (1)!
+python scripts/build_reference_set.py build --name refseq-2026-12 \
+    --pins scripts/pins/refseq-2026-12.json --cache CACHE \
+    --table-2015 hg19=iAnnotateSV/data/references/hg19.sv.table.txt \
+                 hg38=iAnnotateSV/data/references/hg38.sv.table.txt \
+    --kinase-table iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv \
+    --census iAnnotateSV/data/cosmic/cancer_gene_census.tsv \
+    --fusion-counts iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv \
+    --out iAnnotateSV/data/reference_sets  # (2)!
+```
+
+1. Downloads each pinned file that `CACHE` lacks, checks its sha256 and records the download in `CACHE/fetch.json`. Run it by hand: in this project, each file not downloaded before needs the owner's OK.
+2. Reads only `CACHE` and the files given. It writes the folder `refseq-2026-12/` and prints the build report.
+3. The build stops when a cached file's sha256 differs from its pin, when the builder differs from its last commit, and when an input path is not a file of the repository. `set.json` names each input by its path there.
+4. It also stops, with one line per problem, in each of these cases:
+
+   - A row fails the checks of its structure.
+   - A row has the accession, chromosome, strand, exon starts and ends and coding bounds of a 2015 row, but not its `txStart`, `txEnd`, `exonCount` and `exonFrames`. The gene name is not compared.
+   - A required transcript is not in the table.
+   - On hg38, a MANE Select transcript is not in the UCSC source table.
+   - A COSMIC symbol takes different names on the two builds.
+5. The same inputs give the same lists and COSMIC files byte for byte, and the same tables once decompressed. The `.gz` tables are the same bytes only with the same zlib: another zlib can compress them differently, which changes their sha256 in `set.json`. `set.json` also records the download dates and the server's Last-Modified from your `fetch`, and the builder's commit.
+6. A Python without a certificate store, such as one that uv installed on macOS, fails `fetch` with `CERTIFICATE_VERIFY_FAILED`. Set `SSL_CERT_FILE` to a CA bundle. Do not turn certificate verification off.
+
 ## The manifests
 
 A manifest is a JSON file. A run reads the manifest of its profile and of that profile's set at the start.
@@ -3510,7 +4044,11 @@ A manifest is a JSON file. A run reads the manifest of its profile and of that p
 | `format` | `1` |
 | `name` | the folder name |
 | `description` | one sentence |
-| `builds` | one object per build. Each holds the paths `table`, `kinase_fallback_list`, `cosmic_census` and `cosmic_fusion_counts`; `sha256`, the sha256 of each of those four files; and `sources`, empty in `refseq-2015`. |
+| `builds` | one object per build. Each holds the paths `table`, `kinase_fallback_list`, `cosmic_census` and `cosmic_fusion_counts`, and in a built set `default_list`; `sha256`, the sha256 of each of those files; and `sources`, empty in `refseq-2015`. |
+| `built_by` | in a built set only: the builder script and its commit |
+| `counts` | in a built set only: the build report, per build |
+
+A built set is one with `built_by`, such as `refseq-2026-12`. It must have `counts` and a `default_list` for each build; another set has none of the three.
 
 `profile.json` has these fields:
 
@@ -3520,10 +4058,11 @@ A manifest is a JSON file. A run reads the manifest of its profile and of that p
 | `name` | the folder name |
 | `description` | one sentence |
 | `reference_set` | the name of a set |
-| `transcript_list` | a path, or `null` for no list |
+| `transcript_list` | a path; `"reference-set"` for the set's default list of the build; or `null` for no list |
 | `wording` | `null` for no MSK wording, or an object: `rules`, which is `"msk"`; the paths `transcripts`, `hotspots`, `tumour_suppressors`, `kinase_domains_cds` and `oncokb_fallback_fusions`; and `sha256`, the sha256 of each of those five files |
 
 - Each path is relative to `iAnnotateSV/data/`. When the environment variable `IANNOTATESV_DATA_DIR` is set and holds the file, the run reads that copy.
+- A profile with `"reference-set"` on a set without a default list stops the run; the message says to give a list with `-c`.
 - Another key, a missing key, a `format` other than `1`, or a file that is not JSON stops the run. The message names the manifest, as in `iAnnotateSV: manifest PATH: unknown key KEY`.
 - A file that a manifest names and the run reads must exist, or the run stops: `iAnnotateSV: manifest PATH: FIELD names FILE, which does not exist`. A Git LFS pointer file stops it too (D12).
 - The run checks the wording files at the start. It checks the set's files for its own build only, and only those it reads.
@@ -3572,10 +4111,10 @@ At the start of a run, the log names the profile, the set and each file that the
 | `iAnnotateSV: -cc replaces the set's cosmic_census: PATH` | with `-cc` |
 | `iAnnotateSV: -cct replaces the set's cosmic_fusion_counts: PATH` | with `-cct` |
 
-`FIELD` is `table`, `transcript_list`, `kinase_fallback_list`, `cosmic_census`, `cosmic_fusion_counts` or `wording.NAME`. The run reads, and logs:
+`FIELD` is `table`, `transcript_list`, `default_list`, `kinase_fallback_list`, `cosmic_census`, `cosmic_fusion_counts` or `wording.NAME`. With `--profile default`, the list's line is `reads default_list`. The run reads, and logs:
 
 - the set's table, unless `-rf` gives one. With the MSK wording and an `-rf` table that lacks one of the kinase transcripts (an Ensembl table), the kinase-domain step reads the set's table too, with no line in this log;
-- the profile's transcript list, unless `-c` or `-a` is given;
+- the profile's transcript list (for `default`, the set's default list), unless `-c` or `-a` is given;
 - the kinase fallback list, when the run has a transcript list;
 - the COSMIC files, unless `--no-external` is given or `-cc` and `-cct` replace them;
 - the profile's wording files, when it has the MSK wording.
@@ -3949,7 +4488,7 @@ python scripts/test_budget.py --junit report.xml
 bash scripts/regen_golden.sh && git status --porcelain tests/fixtures/golden
 ```
 
-The last command, the golden step, needs the four hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
+The last command, the golden step, needs the five hg19 LFS files: `regen_golden.sh` reads the full data, not the slices, and fails on pointer files. The Source tab of [Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#get-the-package>) has the `git lfs pull --include` command.
 
 The golden step prints nothing, unless the change fixes a listed defect or follows a recorded decision ([Decisions and reviews](<https://rhshah.github.io/iAnnotateSV/dev/development/decisions/index.md>)). If a test or a golden fails, fix the code. [Testing](<https://rhshah.github.io/iAnnotateSV/dev/development/testing/index.md#the-gates-in-order>) shows every gate.
 
@@ -4130,7 +4669,7 @@ A test at a network boundary is allowed in addition, and it is the only place fo
 | --- | --- |
 | Time of the fast suite | at most 60 s |
 | Non-blank lines in `tests/**/*.py` | at most the non-blank lines in `iAnnotateSV/**/*.py` |
-| Test functions | at most 41 |
+| Test functions | at most 42 |
 | Duplicated lines in `iAnnotateSV/**/*.py` | at most 32 |
 | Test file names that match `(?i)(v\d\|task\|round\|review\|plan)` | none |
 
@@ -4330,9 +4869,15 @@ RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as we
 
 RS:Your own repeat\_region/BUILD\_repeatRegion.tsv in IANNOTATESV\_DATA\_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD\_repeatRegion.npz in the same folder, or pass it with -rr.
 
-RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.
+RS:The hg19 repeat file saves about 23 MB in the wheel: its text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB. The new set refseq-2026-12 adds about 9 MB, compressed.
 
 RS:With --rna, where genes on both strands cover a breakpoint between their txStart and txEnd, the read strands now pick the gene that can pair with the other breakpoint (D23, issue \#62); before, the strands played no part in the pick. A transcript the breakpoint file lists still wins, and runs without --rna do not change.
+
+RS:--profile default is new, and opt-in until 2.0.0: the transcript tables of the new set refseq-2026-12, its MANE Select transcripts as the transcript list, and no MSK wording. The set has hg19 and hg38; on hg18 the run stops. A run without --profile, and --profile msk, msk-legacy, legacy and none, do not use the new set. In a clone, --profile default needs the set's table of the build from Git LFS.
+
+RS:The new reference set refseq-2026-12 holds the NM\_ and NR\_ transcripts of UCSC's ncbiRefSeqCurated on chr1-22, X and Y for hg19 and hg38, with each transcript's versioned accession and MANE mark (MANE v1.5), a MANE Select list per build, and the COSMIC files with this set's gene names.
+
+RS:scripts/build\_reference\_set.py builds a reference set: fetch downloads the pinned files and checks their sha256, and build writes the tables, the lists, the COSMIC files and set.json from them and from files of the repository.
 
 # About
 

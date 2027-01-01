@@ -118,8 +118,9 @@ def builder(tmp_path_factory):
 
 def _write(tmp_path, repo, data):
     """Write the inputs: each build's table and the MANE summary into a cache, with PINS.json and the cache's
-    fetch.json (which knows the two tables), and the other inputs into the builder's repository. Return build's
-    arguments (absolute paths), the pins and the inputs' folder."""
+    fetch.json (hg19's table as pinned, the MANE summary under another sha256, no record of hg38's table), and the
+    other inputs into the builder's repository. Return build's arguments (absolute paths), the pins and the inputs'
+    folder."""
     cache, inputs = tmp_path / 'cache', repo / tmp_path.name
     cache.mkdir()
     inputs.mkdir()
@@ -139,7 +140,8 @@ def _write(tmp_path, repo, data):
     if 'mane_twice' in data:
         pins.append(pins[-1])
     (tmp_path / 'PINS.json').write_text(json.dumps({'format': 1, 'sources': pins}))
-    (cache / 'fetch.json').write_text(json.dumps({file: FETCHED for file in downloads if 'ncbiRefSeq' in file}))
+    records = {pins[0]['file']: pins[0]['sha256'], pins[2]['file']: '0' * 64}  # MANE's is of a file since replaced
+    (cache / 'fetch.json').write_text(json.dumps({file: {**FETCHED, 'sha256': sha} for file, sha in records.items()}))
     for name in GIVEN:
         (inputs / name).write_bytes(_tsv(data[name]))
     for build in BUILDS:
@@ -259,13 +261,13 @@ def test_build(edit, expect, tmp_path, monkeypatch, builder):
     its 2015 accessions, a Gene ID trusted where MANE puts its gene on another chromosome than the census row's, or
     not listed, a name taken from 2015 accessions that carry two, or any other text changed (R35); a build
     reading another build's 2015 table; `built_by` naming HEAD, not the builder's commit; a source named by its
-    absolute path; `read_set` refusing a built set. And a build that goes on past a row failing a structure check or
-    differing from its 2015 row in more than name2 (R32), a missing MANE Select on hg38 or a missing kinase
-    transcript (R31), a cached file that differs from its pin (R24), or a COSMIC symbol named differently on two
-    builds; or one that stops naming one build's problems only; or one that goes on with a builder that differs from
-    its last commit, an input outside the repository, not one MANE pin or a build without its 2015 table. And a
-    `fetch` that keeps a download that differs from its pin, records a file wrongly in fetch.json, or loses the
-    records of the files before a failing one (R24)."""
+    absolute path; dates taken from a fetch.json record of another sha256; `read_set` refusing a built set. And a
+    build that goes on past a row failing a structure check or differing from its 2015 row in more than name2 (R32), a
+    missing MANE Select on hg38 or a missing kinase transcript (R31), a cached file that differs from its pin (R24),
+    or a COSMIC symbol named differently on two builds; or one that stops naming one build's problems only; or one
+    that goes on with a builder that differs from its last commit, an input outside the repository, not one MANE pin
+    or a build without its 2015 table. And a `fetch` that keeps a download that differs from its pin, records a file
+    wrongly in fetch.json, or loses the records of the files before a failing one (R24)."""
     data = copy.deepcopy(BASE)
     if edit:
         edit(data)

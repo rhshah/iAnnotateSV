@@ -16,15 +16,16 @@ its `url`, `downloaded` (the date; for a file already cached, its modification d
 its `size` and `sha256`. It writes `fetch.json` even when a later file fails, so no record is lost.
 
 `build` reads only the cache and the paths given, and stops when a cached file's sha256 differs from its pin. Each
-path given must be a file in this repository: set.json names it by its path there, so the set's bytes do not depend
-on the working folder. The builder must match its last commit, which set.json's `built_by` names. It writes
-OUT/NAME/: per build the table `BUILD.sv.table.txt.gz` (R26-R29, R33) and the default list `BUILD.transcripts.tsv`
-(R30), which is also the kinase fallback list (R6); the COSMIC files with this set's gene names in `cosmic/` (R35);
-and `set.json` (R12), whose paths are relative to the data folder, so OUT is its `reference_sets` folder. A row that
-fails R32's checks or a transcript that must be there and is not (R31), on either build, or a COSMIC symbol that
-takes different names on two builds stops the build with a line for each. The report (R34) is printed and kept in
-set.json as `counts`; it names the census symbols whose Gene ID MANE places on another chromosome, and the names
-that two or more census symbols share after translation.
+path given must be a file in this repository: set.json names it by its path there, so the set's bytes do not depend on
+the working folder. A download's `downloaded` and `last_modified` there are those of fetch.json's record, and null
+unless the record's sha256 is the pin's. The builder must match its last commit, which set.json's `built_by` names. It
+writes OUT/NAME/: per build the table `BUILD.sv.table.txt.gz` (R26-R29, R33) and the default list
+`BUILD.transcripts.tsv` (R30), which is also the kinase fallback list (R6); the COSMIC files with this set's gene
+names in `cosmic/` (R35); and `set.json` (R12), whose paths are relative to the data folder, so OUT is its
+`reference_sets` folder. A row that fails R32's checks or a transcript that must be there and is not (R31), on either
+build, or a COSMIC symbol that takes different names on two builds stops the build with a line for each. The report
+(R34) is printed and kept in set.json as `counts`; it names the census symbols whose Gene ID MANE places on another
+chromosome, and the names that two or more census symbols share after translation.
 """
 import argparse
 import gzip
@@ -379,6 +380,8 @@ def build(args):
         files = {"table": table, "default_list": listed, "kinase_fallback_list": listed,
                  **{field: file for field, (file, _) in COSMIC.items()}}
         pinned = [(pin, record.get(pin["file"], {})) for pin in pins if build in pin["builds"]]
+        # A record with another sha256 is of a file that was replaced by hand: its dates are not this file's.
+        pinned = [(pin, fetched if fetched.get("sha256") == pin["sha256"] else {}) for pin, fetched in pinned]
         manifest_builds[build] = {
             **{field: "%s/%s/%s" % (SETS, args.name, file) for field, file in files.items()},
             "sha256": {field: _sha256(out / file) for field, file in files.items()},

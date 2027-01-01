@@ -180,7 +180,7 @@ def main(command=None):
         dest="rna",
         help="RNA breakpoints: a breakpoint on an exon boundary is reported as a junction (use with an Ensembl reference). "
              "Where genes on both strands cover a breakpoint in their bodies, the read strands narrow its transcripts to "
-             "the gene that can pair (D23)")
+             "the gene that can pair")
     parser.add_argument(
         "--no-external",
         action="store_true",
@@ -293,7 +293,7 @@ def main(command=None):
 
 def pairByStrand(refDF, txIndex, site1, site2):
     """With --rna (D23): for each side (chrom, pos, readStrand, bkpTx), the table labels its pick may use, or None
-    for no restriction, by the rule in the findings spec's D23 row."""
+    for no restriction, by the rule in the findings spec's D23 row and docs/concepts/strands.md ("RNA fusions")."""
     sides = []
     for chrom, pos, readStrand, bkpTx in (site1, site2):
         try:

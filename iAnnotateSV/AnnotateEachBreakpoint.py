@@ -35,14 +35,12 @@ def Candidates(chromosome, position, txIndex) -> tuple[str, list]:
         chromosome = "chr" + chromosome
     if not re.match(r"(chr[1-9]$|chr1[0-9]$|chr2[0-2]$|chr[X|Y]$)", chromosome):
         raise ChrError(":".join([str(chromosome), str(position)]))
-    #Find all overlapping transcripts
     return(chromosome, txIndex.containing(chromosome, position).tolist())
 
 def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJunction=False,keep=None):
     """Annotate one breakpoint on the transcripts of `df`; `txIndex` is
     `IntervalIndex.from_table(df, 'chrom', 'geneStart', 'geneEnd')`. `keep`, when not None, is the list of row labels
     to annotate in place of every row that holds the position."""
-    #print "Annotating a coordinate:",position
     chromosome, transcriptIndex = Candidates(chromosome, position, txIndex)
     if keep is not None:
         transcriptIndex = keep
@@ -51,8 +49,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
     if(transcriptIndex):
         coordData = pd.DataFrame(index=np.asarray(transcriptIndex),columns=['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f'])
         coordData['j'] = False # True for an RNA exon-junction (zone 2 at an exon edge)
-        #print coordData.head()
-        #print transcriptIndex,coordData.index
         for tindex in (transcriptIndex):
             #Annotate coords with each transcript
             #For coords within a transcript
@@ -61,7 +57,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
             d1,d2,e1,e2 = (None for i in range(4)) # for introns: between which exons and how far?
             f = None #for introns: how many bases in the partially completed codon?
     
-            #print df.iloc[tindex]['#name']
             #in promoter region ? geneStart-geneEnd adds only the upstream flank (helper.ExtendPromoterRegion, D17), so
             #a position outside txStart-txEnd is before txStart on + or after txEnd on -: d is its distance from the TSS
             txStart = df.iloc[tindex]['txStart']
@@ -80,7 +75,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                     d = df.iloc[tindex]['cdsStart'] - position
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                    #print "In 5'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                     continue
                 else:
                     c = None
@@ -90,7 +84,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                     d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                    #print "In 3'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                     continue
                 else:
                     c = None
@@ -101,7 +94,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                     d = (df.iloc[tindex]['cdsStart'] - position)
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                    #print "In 3'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                     continue
                 else:
                     c = None
@@ -111,7 +103,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                     d = position - df.iloc[tindex]['cdsEnd']
                     apList = [c,d,e,d1,d2,e1,e2,f]
                     coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                    #print "In 5'UTR","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                     continue
                 else:
                     c = None
@@ -126,14 +117,12 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                     in_exon = k+1
                     if(rnaJunction):
                         junction = _edge_intron(position,k,exonStarts,exonEnds)
-                    #print in_exon
                     break
             if(in_exon and junction is None):
                 c = 1
                 e = in_exon 
                 apList = [c,d,e,d1,d2,e1,e2,f]
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f']] = apList
-                #print "In Exon","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
                 continue
             else:
                 c = None
@@ -156,7 +145,6 @@ def AnnotateEachBreakpoint(chromosome,position,strand,df,txIndex,autoSelect,rnaJ
                 d = (min(d1,d2))
                 apList = [c,d,e,d1,d2,e1,e2,f,junction is not None]
                 coordData.loc[tindex,['c', 'd', 'e', 'd1', 'd2', 'e1', 'e2','f','j']] = apList
-            #print "In Intron","c=",c,"d=",d,"e=",e,"e1=",e1,"e2=",e2,"d1=",d1,"d2=",d2,"f=",f
         if(autoSelect):
             (geneName,transcript,desc,zone,strandDirection,intronnum,intronframe,row) = ft.FindATranscript(coordData, df)
         else:

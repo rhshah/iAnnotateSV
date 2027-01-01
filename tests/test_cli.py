@@ -36,7 +36,8 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     partner an EML4 3' side) catch, in turn: with a `-c` gene list, a promoter-only row dropped although the list names
     it for a gene with a kept body hit, or the strands not picking the gene; a breakpoint-file transcript overridden by
     the strands; the strands not picking the gene on the auto pick path, or a promoter-only row offering a strand state;
-    and a listed side offering the states of rows other than its listed transcript's."""
+    and a listed side offering the states of rows other than its listed transcript's, or a side whose listed transcript
+    is not among its candidates escaping the restriction."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -ofp t -o {tmp_path} --rna --no-external")
     out = read_tsv(tmp_path / 't_functional.txt')
     assert out.loc[0, 'site1'] == 'Junction of EML4(+): after exon 13'
@@ -120,7 +121,7 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
                                              '12\t65942693\t1\t2\t42284923\t1\ta\tb\n')
     (tmp_path / 'hmga2.txt').write_text('Gene\tTranscripts\nHMGA2\tENST_UPSTREAM\n')
     (tmp_path / 'ab.txt').write_text('gene\ttranscript\tid\nHMGA2\tENST00000403681\ta\nEML4\tENST00000318522\tb\n')
-    (tmp_path / 'b.txt').write_text('gene\ttranscript\tid\nEML4\tENST00000318522\tb\n')
+    (tmp_path / 'b.txt').write_text('gene\ttranscript\tid\nHMGA2\tENST_NOPE\ta\nEML4\tENST00000318522\tb\n')
     picked, unmoved = ['ENST00000403681', 'ENST00000544279'], ['ENST00000403681', 'ENST00000403681']
     for flags, table, expected in ((f"--rna -c {tmp_path / 'hmga2.txt'}", 'listed', ['ENST_UPSTREAM', 'ENST00000544279']),
                                    (f"--rna -c {tmp_path / 'ab.txt'}", 'both', unmoved),

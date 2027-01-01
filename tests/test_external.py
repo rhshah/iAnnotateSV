@@ -1,6 +1,7 @@
 import logging
 import re
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -23,7 +24,7 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     prefixes ignored; the missing-chromosome log line; a malformed repeat file (lines of different widths, even when
     their tabs add up, a start that is not an integer, bytes that are not text, a NUL byte, an end past int64's range, a
     start of int64's maximum; its first line checked like the rest) stops the run with a message naming the file, and so does a DGV file with an
-    end past int64's range; a census gene listed twice, both genes the same, gene names that contain `-`; fusion counts
+    end past int64's range, or a `.npz` of another format; a census gene listed twice, both genes the same, gene names that contain `-`; fusion counts
     from the first row that forms either gene order (1-Y with X forms row 4's 1-Y-X first and row 0's X-1-Y second, and
     row 0 wins); a fusion counts file without Counts stops the run with a message naming the file."""
     rows = ["chrom\tstart\tend", "chr1\t140\t160\tFirst\t007\t+\tTRUE", "chr1\t100\t200\tAluY\t2626\t-\tfalse",
@@ -56,6 +57,10 @@ def test_external_lookups_keep_file_order(tmp_path, caplog):
     (tmp_path / "dgv_huge.tsv").write_text("\n".join(dgv + ["1\t5\t10000000000000000000\tD\tGain"]) + "\n")
     with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "dgv_huge.tsv"))):
         afd.ReadDGvFile(str(tmp_path / "dgv_huge.tsv"), False)
+    np.savez(tmp_path / "format2.npz", format=2, chrom_codes=[0], chrom_names=["1"], start_gaps=[0], lengths=[9],
+             label0_codes=[0], label0_names=["A"])
+    with pytest.raises(SystemExit, match=re.escape(str(tmp_path / "format2.npz"))):
+        afr.ReadRepeatFile(str(tmp_path / "format2.npz"), False)
     census = ["Gene\tf1\tf2\tf3\tf4\tf5\tf6\tf7\tf8\tf9\tf10\tf11\tf12\tf13",
               "GENEA\t\t\t\t5q\t\t\tAML\t\t\t\t\tT\tGENEB",
               "GENEB\t\t\t\t7p\t\t\tALL\t\tX\t\t\tL\tGENEA",

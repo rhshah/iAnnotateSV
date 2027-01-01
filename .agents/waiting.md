@@ -681,15 +681,6 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Found:** 1.9.0 D23 (issue #62), review round 2
 - **Date:** 2027-01-01
 
-## W-082 A docstring line in `ReferenceSet.py` is 162 characters
-
-- **Label:** rare
-- **What happens:** the module docstring's sixth line, added with `--profile default`, is 162 characters; the
-  docstring's other lines are at most 118. No rule or check limits line length, so nothing fails.
-- **Where:** `iAnnotateSV/ReferenceSet.py` (the module docstring)
-- **Found:** 1.9.0 refseq-2026-12 (PR 3), review round 1
-- **Date:** 2027-01-01
-
 ## W-083 The data README says no kinase transcript is at another version; none is compared
 
 - **Label:** rare

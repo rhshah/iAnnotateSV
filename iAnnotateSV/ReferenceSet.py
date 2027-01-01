@@ -3,7 +3,8 @@ each build a table, a kinase fallback list and the two COSMIC files; a set that 
 gives a default list too, and its `built_by` and `counts`. `resolve` decides once, at run start, which files
 a run reads: a flag wins, else the profile or its set (R16). It logs the profile, the set, each file it gives the run
 with its sha256 and each flag that set a value (R18), warns when a package file differs from its manifest (R19), gives
-the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21) or without the default list that its profile takes.
+the run-start warnings about the transcript list (R16, R20), and stops for a set without the run's build (R21) or
+without the default list that its profile takes.
 `fit_check` reports the listed transcripts and genes that the run's table lacks (R17)."""
 import hashlib
 import logging

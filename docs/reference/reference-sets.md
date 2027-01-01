@@ -81,8 +81,8 @@ The manifest, as the package holds it:
     | `mane_version_differences` | how many MANE accessions the table has at another version |
     | `mane_left_out` | the MANE Select transcripts that the table lacks |
     | `vs_2015` | how many rows are `identical` to, `changed` from and `new` since the 2015 table, and how many of its rows are `gone` |
-    | `renamed_genes` | how many different pairs of an old and a new gene name there are, over the accessions of both tables |
-    | `required` | the transcripts that the build requires, and how many are at another version |
+    | `renamed_genes` | how many different pairs of an old and a new gene name there are, over the accessions that both tables hold |
+    | `required` | per list of transcripts that the build requires (here the MSK kinase table): how many it names (`transcripts`), and how many of those it names with a version are at another one in the table (`version_differences`) |
     | `cosmic_untranslated` | the COSMIC symbols that are not gene names of the table |
     | `cosmic_other_chromosome` | the Census symbols whose `GeneID` MANE places on another chromosome |
     | `cosmic_shared_names` | each name that two or more Census symbols share after translation |

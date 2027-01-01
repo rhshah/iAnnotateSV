@@ -647,3 +647,13 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `iAnnotateSV/ResourceIntervals.py` (`NpzColumns`, `main`)
 - **Found:** 1.9.0 compact repeat file, review round 3
 - **Date:** 2027-01-01
+
+## W-079 A coordinate written with leading zeros does not round-trip through `.npz`
+
+- **Label:** rare
+- **What happens:** the spec (R82) says a repeat file in R81's format, or a slim DGV file, comes back byte for byte
+  from `to-npz` and `to-text`; a start or end written as `001` comes back as `1`, because the parsers read coordinates
+  as integers. No UCSC or slim file writes one.
+- **Where:** `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md` (R82), `iAnnotateSV/ResourceIntervals.py`
+- **Found:** 1.9.0 compact repeat file, review round 4 (CodeRabbit)
+- **Date:** 2027-01-01

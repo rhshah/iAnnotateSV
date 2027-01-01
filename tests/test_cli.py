@@ -1,10 +1,12 @@
-"""Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, an unknown build, and a build
-that lacks the hg19-only data files."""
+"""Command-line behaviour: the RNA flags, the promoter length -d, the removed -p flag, an unknown build, and the data
+paths a run takes: a build that lacks the hg19-only files, and the old repeat file path."""
 import os
 import re
 
 import pytest
 from support import CV6, FIXTURES, GOLDEN, MINI_TABLE, PACKAGE, RNA_IDS, RNA_IDS_TX, RNA_V1, read_tsv, run_cli, use_test_data
+import AnnotateForRepeatRegion as afr
+import ResourceIntervals
 
 
 def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
@@ -93,11 +95,13 @@ def test_rna_cli(tmp_path, monkeypatch, caplog, capsys):
     assert not (tmp_path / 'h17_functional.txt').exists()
 
 
-def test_hg38_without_hg19_only_data(tmp_path, caplog):
+def test_data_paths(tmp_path, caplog):
     """Catches an hg38 run that stops on the missing repeat, DGV or UniProt file (D10), drops or reorders a column
     instead of writing it empty, or warns twice (or not at all) for a missing file; a run that skips the fit check, or
     takes the user's own `-rf` table for a shipped one (R17). The second run, on the package's table and cv6 list
-    (given by a relative path), catches a package file given with `-c` or `-rf` drawing a fit-check warning."""
+    (given by a relative path), catches a package file given with `-c` or `-rf` drawing a fit-check warning. The last run
+    catches an `-rr` path to a missing hg19_repeatRegion.tsv with a `.npz` beside it stopping the run, on any build,
+    instead of reading the `.npz` with one warning naming it (R8)."""
     run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -c {CV6} -ofp t -o {tmp_path}")
     out = read_tsv(tmp_path / 't_Annotated.txt')
     assert list(out.columns) == list(read_tsv(GOLDEN / 'hg19_cv6_annotated.tsv').columns)
@@ -105,7 +109,7 @@ def test_hg38_without_hg19_only_data(tmp_path, caplog):
              'DGv_Name-DGv_VarType-site1', 'DGv_Name-DGv_VarType-site2']
     assert (out[empty] == '').all().all()
     warnings = [r.getMessage() for r in caplog.records if r.levelname == 'WARNING']
-    for f in ['hg38_repeatRegion.tsv', 'hg38_DGv_Annotation.tsv', 'hg38.uniprot.spAnnot.table.txt']:
+    for f in ['hg38_repeatRegion.npz', 'hg38_DGv_Annotation.tsv', 'hg38.uniprot.spAnnot.table.txt']:
         assert sum(f in w for w in warnings) == 1
     assert sum('fit check, transcript list:' in w for w in warnings) == 1
     caplog.clear()
@@ -113,3 +117,11 @@ def test_hg38_without_hg19_only_data(tmp_path, caplog):
     run_cli(f"-r hg38 -rf {shipped} -i {RNA_V1} -c {os.path.relpath(CV6)} -ofp s -o {tmp_path} --no-external")
     assert not [r for r in caplog.records if r.levelname == 'WARNING' and 'fit check' in r.getMessage()]
     assert 'fit check, transcript list:' in caplog.text
+    (tmp_path / 'new').mkdir()
+    (tmp_path / 'rr.tsv').write_text('2\t42295000\t42296000\tAluSp\t2147\t+\n')  # over RNA_V1's first site1
+    ResourceIntervals.WriteNpz(tmp_path / 'new' / 'hg19_repeatRegion.npz', *afr.RepeatColumns(str(tmp_path / 'rr.tsv')))
+    caplog.clear()
+    run_cli(f"-r hg38 -rf {MINI_TABLE} -i {RNA_V1} -rr {tmp_path / 'new' / 'hg19_repeatRegion.tsv'} -ofp b -o {tmp_path}")
+    assert read_tsv(tmp_path / 'b_Annotated.txt').loc[0, 'repName-repClass-repFamily:-site1'] == 'AluSp-2147-+'
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == 'WARNING']
+    assert sum('hg19_repeatRegion.npz' in w for w in warnings) == 1

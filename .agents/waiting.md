@@ -13,15 +13,6 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Found:** 1.6.0 help-text review (roadmap L1)
 - **Date:** 2026-12-29
 
-## W-003 The repeat and DGV file help says "Bed File", but the files are TSV
-
-- **Label:** rare
-- **What happens:** the help of `iAnnotateSV.py -rr` and `-dgv`, and of `AddExternalAnnotations.py -r` and `-d`,
-  calls the repeat and DGV files "Bed File", but both are TSV files.
-- **Where:** `iAnnotateSV/iAnnotateSV.py`, `iAnnotateSV/AddExternalAnnotations.py`
-- **Found:** 1.6.0 help-text review (roadmap L1)
-- **Date:** 2026-12-29
-
 ## W-004 AddExternalAnnotations `-v` is always on
 
 - **Label:** rare
@@ -125,14 +116,6 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
   1.7.0 or later image, and the pin step of `.agents/rules/git-flow.md` should say so.
 - **Where:** `scripts/data_from_image.sh`
 - **Found:** 1.7.0 final review
-- **Date:** 2026-12-29
-
-## W-017 `ReadRepeatFile`'s `bounds[1] + 1` wraps the largest int64 start
-
-- **Label:** rare
-- **What happens:** `ReadRepeatFile`'s `bounds[1] + 1` wraps a start of 2**63-1 to -2**63.
-- **Where:** `iAnnotateSV/AnnotateForRepeatRegion.py`
-- **Found:** 1.7.0 design
 - **Date:** 2026-12-29
 
 ## W-018 The Docker build warns that `FROM --platform` is a constant
@@ -252,7 +235,7 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Label:** rare
 - **What happens:** no test checks the warning when a DGV header does not name its columns (the UCSC positions are
   used then), nor the oid-mismatch and sdist-prefix paths of `check_data.py`.
-- **Where:** `tests/test_dgv.py`, `tests/test_check_data.py`
+- **Where:** `tests/test_intervals.py`, `tests/test_check_data.py`
 - **Found:** phase 0 final review
 - **Date:** 2026-12-29
 
@@ -631,3 +614,46 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Where:** `pyproject.toml`, `.agents/decisions.md` (DEC-049)
 - **Found:** TID251 pull request, review round 1
 - **Date:** 2026-12-31
+
+## W-076 Bad input to the `.npz` reader and the converter gives unclear messages
+
+- **Label:** rare
+- **What happens:** a text file named `.npz` stops the run with numpy's message, which advises loading the file
+  unsafely with `allow_pickle`, an option iAnnotateSV does not have. `ResourceIntervals.py to-npz` with a missing
+  input file, or with a DGV value past int64, ends in a Python traceback instead of a message that names the file;
+  `to-text` exits cleanly.
+- **Where:** `iAnnotateSV/ResourceIntervals.py` (`NpzColumns`, `main`)
+- **Found:** 1.9.0 compact repeat file, review round 1
+- **Date:** 2027-01-01
+
+## W-077 Test and slice-script polish left by the compact repeat file
+
+- **Label:** rare
+- **What happens:** the `format2.npz` row of `tests/test_external.py` passes on any stop that names the file, so it
+  passed before the `.npz` check existed (its break still fails it); no row catches a bridge widened to other file
+  names; two docstring lines of `tests/test_external.py` run to about 150 characters; `scripts/make_test_slices.py`
+  does not say why it keeps the repeat file's first row (the D13 repeat the tests use) and writes its `mkdir` pair
+  twice.
+- **Where:** `tests/test_external.py`, `scripts/make_test_slices.py`
+- **Found:** 1.9.0 compact repeat file, task reviews and review round 1
+- **Date:** 2027-01-01
+
+## W-078 A `.npz` interval file does not record whether it holds repeat or DGV rows
+
+- **Label:** rare
+- **What happens:** `ResourceIntervals.Read` takes any `.npz` with the expected arrays, so a DGV `.npz` passed to
+  `-rr` (or a repeat `.npz` to `-dgv`) gives wrong labels with no message, and `to-text dgv` on a repeat `.npz`
+  writes six columns under a five-name header. It needs a swapped path; R82 fixes the format.
+- **Where:** `iAnnotateSV/ResourceIntervals.py` (`NpzColumns`, `main`)
+- **Found:** 1.9.0 compact repeat file, review round 3
+- **Date:** 2027-01-01
+
+## W-079 A coordinate written with leading zeros does not round-trip through `.npz`
+
+- **Label:** rare
+- **What happens:** the spec (R82) says a repeat file in R81's format, or a slim DGV file, comes back byte for byte
+  from `to-npz` and `to-text`; a start or end written as `001` comes back as `1`, because the parsers read coordinates
+  as integers. No UCSC or slim file writes one.
+- **Where:** `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md` (R82), `iAnnotateSV/ResourceIntervals.py`
+- **Found:** 1.9.0 compact repeat file, review round 4 (CodeRabbit)
+- **Date:** 2027-01-01

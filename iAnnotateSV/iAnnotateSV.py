@@ -19,6 +19,7 @@ import Cytoband
 import OncoKB
 import Profile
 import ReferenceSet
+import ResourceIntervals
 from IntervalIndex import IntervalIndex
 from models import *
 import os
@@ -145,16 +146,18 @@ def main(command=None):
         action="store",
         dest="rrFilename",
         required=False,
-        metavar='RepeatRegionFile.tsv',
-        help="Location of the Repeat Region Bed File")
+        metavar='RepeatRegionFile',
+        help="Repeat file: six tab-separated fields (chrom start end repName score strand), 0-based starts, "
+             "or its .npz (iAnnotateSV/ResourceIntervals.py to-npz repeat)")
     parser.add_argument(
         "-dgv",
         "--dgvFile",
         action="store",
         dest="dgvFilename",
         required=False,
-        metavar='DGvFile.tsv',
-        help="Location of the Database of Genomic Variants Bed File")
+        metavar='DGvFile',
+        help="DGV file: tab-separated, the chromosome in the first field and a header line naming chromStart, "
+             "chromEnd, name and varType, 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
     parser.add_argument(
         "-cc",
         "--cosmicConsensusFile",
@@ -225,6 +228,8 @@ def main(command=None):
         level=logging.DEBUG)
 
     coloredlogs.install(level='DEBUG')
+    # 2.0.0 removes this bridge (spec R8)
+    args.rrFilename = ResourceIntervals.BridgeRepeatPath(args.rrFilename)
     hp.CheckGivenPaths([
         ("-rf", args.refFile), ("-rr", args.rrFilename), ("-dgv", args.dgvFilename), ("-cc", args.ccFilename),
         ("-cct", args.cctFilename), ("-u", args.uniprot), ("-c", args.canonicalTranscripts)])
@@ -245,7 +250,7 @@ def main(command=None):
         args.allCanonicalTranscriptsPath = resolved.kinase_fallback_list
         args.autoSelect = resolved.transcript_list is None
         if not args.rrFilename:
-            args.rrFilename = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.tsv")
+            args.rrFilename = hp.DataPath("repeat_region/" + args.refVersion + "_repeatRegion.npz")
             WarnIfMissing(args.rrFilename, not args.noExternal)
         if not args.dgvFilename:
             args.dgvFilename = hp.DataPath("database_of_genomic_variants/" + args.refVersion + "_DGv_Annotation.tsv")

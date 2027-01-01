@@ -13,16 +13,19 @@ from bisect import bisect_left
 from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
+
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "iAnnotateSV"))
 import helper as hp  # noqa: E402
+from ResourceIntervals import NpzColumns, WriteNpz  # noqa: E402
 
 REACH = 100000  # a transcript within this distance of a breakpoint is kept
 NEAREST = 3  # nearest transcripts kept per breakpoint, by start and by end
 
 REL_PATHS = (
     "references/{build}.sv.table.txt",
-    "repeat_region/{build}_repeatRegion.tsv",
+    "repeat_region/{build}_repeatRegion.npz",
     "database_of_genomic_variants/{build}_DGv_Annotation.tsv",
     "UcscUniprotdomainInfo/{build}.uniprot.spAnnot.table.txt",
 )
@@ -90,13 +93,31 @@ def slice_references(lines, points):
 
 
 def slice_by_points(lines, points):
-    """Keep the header (or the repeat file's first line), then rows with start <= pos <= end for a breakpoint."""
+    """Keep the header, then rows with start <= pos <= end for a breakpoint."""
     out = lines[:1]
     for line in lines[1:]:
         chrom, start, end = line.split(b"\t", 3)[:3]
         if hits_point(points.get(bare(chrom.decode()), []), int(start), int(end)):
             out.append(line)
     return out
+
+
+def slice_npz(path, points):
+    """The `.npz` repeat file's first row, then the rows with start <= pos <= end for a breakpoint (on the values as
+    stored, as `slice_by_points` compares a text file's), in file order, as WriteNpz takes them."""
+    chroms, starts, ends, labels = NpzColumns(path)
+    codes, names = chroms
+    by_code = [points.get(bare(name), []) for name in names]
+    rows = enumerate(zip(codes.tolist(), starts.tolist(), ends.tolist()))
+    kept = [row for row, (code, start, end) in rows if row == 0 or hits_point(by_code[code], start, end)]
+
+    def recode(column):
+        """Only the names the kept rows use: the full file's names alone would make the slice hundreds of KB."""
+        codes, names = column
+        used, new_codes = np.unique(codes[kept], return_inverse=True)
+        return new_codes, [names[code] for code in used.tolist()]
+
+    return recode(chroms), starts[kept], ends[kept], [recode(label) for label in labels]
 
 
 def slice_uniprot(lines, transcripts):
@@ -121,7 +142,6 @@ def build_slices(build, sv_files, out_dir):
     ref_lines, transcripts = slice_references(read_lines(full_path(ref_rel)), points)
     slices = {
         ref_rel: ref_lines,
-        repeat_rel: slice_by_points(read_lines(full_path(repeat_rel)), points),
         dgv_rel: slice_by_points(read_lines(full_path(dgv_rel)), points),
         uniprot_rel: slice_uniprot(read_lines(full_path(uniprot_rel)), transcripts),
     }
@@ -129,7 +149,12 @@ def build_slices(build, sv_files, out_dir):
         target = Path(out_dir) / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b"".join(lines))
-    return list(slices)
+    repeat_target = Path(out_dir) / repeat_rel
+    repeat_target.parent.mkdir(parents=True, exist_ok=True)
+    # Uncompressed: deflate output can differ between zlib builds, which would fail --check's byte comparison on
+    # another machine; stored members are byte-stable.
+    WriteNpz(repeat_target, *slice_npz(full_path(repeat_rel), points), compress=False)
+    return [*slices, repeat_rel]
 
 
 def main():

@@ -4,10 +4,9 @@ Created on 12/23/2015
 
 '''
 
-import os
 import logging
 import helper as hp
-from IntervalIndex import IntervalIndex
+import ResourceIntervals
 logger = logging.getLogger(__name__)
 # Names of the DGV columns that are read; the chromosome is always column 0.
 DGV_COLUMNS = ("chromStart", "chromEnd", "name", "varType")
@@ -22,32 +21,32 @@ def DgvColumnPositions(header):
                    ", ".join(DGV_COLUMNS), ", ".join(str(p) for p in UCSC_POSITIONS))
     return UCSC_POSITIONS
 def ReadDGvFile(filename, verbose):
-    """Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
-
-    Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. Starts are
-    0-based in the file, as in UCSC's DGV tables, so each gets 1 added and every entry is 1-based closed, like the
-    input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before
-    each entry was reported inside it (D21, fixed in 1.6.2). A start (after the 1 is added) or end outside int64's
-    range stops the run, where 1.6.0 compared the number as it was.
+    """Return (IntervalIndex of the DGV rows, their Labels name-varType) through ResourceIntervals.Read, which adds 1 to
+    every start (D21, fixed in 1.6.2); a missing file gives an empty index.
     """
     if(verbose):
-        logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
-    chroms, starts, ends, labels = [], [], [], []
-    if os.path.isfile(filename):
-        with open(filename, 'r') as filecontent:
-            start, end, name, varType = DgvColumnPositions(filecontent.readline())
-            for line in filecontent:
-                if not line.strip():
-                    continue
-                data = line.rstrip('\n').split('\t')
-                chroms.append(hp.StripChr(data[0]))
-                starts.append(int(data[start]) + 1)
-                ends.append(int(data[end]))
-                labels.append(data[name] + '-' + data[varType])
-    try:
-        return IntervalIndex(chroms, starts, ends), labels
-    except ValueError as error:
-        raise SystemExit("iAnnotateSV: DGV file has %s: %s" % (error, filename))
+        logger.info("iAnnotateSV::AnnotateForDGv: Reading the DGV file %s", filename)
+    return ResourceIntervals.Read(filename, DgvColumns, "DGV file")
+
+
+def DgvColumns(filename):
+    """The values of a DGV file as written, as ResourceIntervals.FromColumns takes them: (chroms, starts, ends, labels),
+    rows in file order, blank lines skipped. Columns are found by DgvColumnPositions; the labels are name and varType.
+    """
+    chroms, starts, ends, names, types = [], [], [], [], []
+    with open(filename, 'r') as filecontent:
+        start, end, name, varType = DgvColumnPositions(filecontent.readline())
+        for line in filecontent:
+            if not line.strip():
+                continue
+            data = line.rstrip('\n').split('\t')
+            chroms.append(data[0])
+            starts.append(int(data[start]))
+            ends.append(int(data[end]))
+            names.append(data[name])
+            types.append(data[varType])
+    return ResourceIntervals.Coded(chroms), starts, ends, [ResourceIntervals.Coded(names), ResourceIntervals.Coded(types)]
+
 
 def AnnotateDGv(verbose, count, sv, dgv):
     """Labels of the DGV rows holding each breakpoint, in file order: (site1 labels, site2 labels)."""

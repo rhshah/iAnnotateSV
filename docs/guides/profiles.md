@@ -27,7 +27,8 @@ Each profile is a small file in the package, `data/profiles/NAME/profile.json`
 
 A flag on the command line wins over the profile; no other option does. A file in `IANNOTATESV_DATA_DIR` replaces
 the package's copy at the same path, a manifest included
-([The manifests](../reference/reference-sets.md#the-manifests)).
+([The manifests](../reference/reference-sets.md#the-manifests)). The default repeat file is a `.npz`, so a `.tsv` of
+your own there does not replace it ([Repeat file formats](external.md#repeat-file-formats)).
 
 | What the run reads | From, the first that applies |
 |---|---|

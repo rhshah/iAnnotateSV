@@ -54,6 +54,7 @@ before the appended ones and writes the three `PREFIX_Annotated` files, unless t
 2. It opens the log, `DIR/PREFIX_iAnnotateSV.log`.
 3. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A
    missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
+   Until 2.0.0 the old hg19 repeat path is an exception ([Repeat file formats](../guides/external.md#repeat-file-formats)).
 4. It reads the manifest of the profile that `--profile` names, `msk` by default, and the profile's MSK wording when
    it has one. A broken manifest, or a wording file that does not exist, stops the run
    ([The manifests](../reference/reference-sets.md#the-manifests)). It takes the OncoKB token from `--oncokb-token`,

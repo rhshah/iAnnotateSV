@@ -3,9 +3,10 @@
     python scripts/benchmark.py run --code DIR --input FILE --outdir DIR [--canonical FILE] [--label TEXT]
     python scripts/benchmark.py compare OLD_DIR NEW_DIR --prefix P
 
-`run` runs DIR/iAnnotateSV/iAnnotateSV.py (hg19) with this checkout's data, without an OncoKB token, and prints one
-line (tab-separated): label, SVs, mode (`auto`, or `cv6` with --canonical), seconds, peak MB (MiB). The output prefix
-is the input file's name without its suffix; the run's console output goes to OUTDIR/PREFIX_console.txt.
+`run` runs DIR/iAnnotateSV/iAnnotateSV.py (hg19) with this checkout's data (DIR's own copy of a file this checkout
+lacks), without an OncoKB token, and prints one line (tab-separated): label, SVs, mode (`auto`, or `cv6` with
+--canonical), seconds, peak MB (MiB). The output prefix is the input file's name without its suffix; the run's console
+output goes to OUTDIR/PREFIX_console.txt.
 `compare` prints `same` or `differs` for each output file of prefix P and exits 1 when any differs.
 """
 import argparse

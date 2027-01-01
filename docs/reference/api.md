@@ -13,6 +13,8 @@ The modules of iAnnotateSV in run order, with their functions and classes, read 
 
 ::: IntervalIndex
 
+::: ResourceIntervals
+
 ::: AnnotateEachBreakpoint
 
 ::: FindTranscript

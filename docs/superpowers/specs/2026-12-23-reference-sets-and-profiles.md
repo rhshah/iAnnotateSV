@@ -594,7 +594,7 @@ Two of the four manifests, as they would read:
     external columns to the written functional file (`iAnnotateSV.py:271`, `:279`); the OncoKB query reads `fusion`'s
     `{A:B}`, and `Profile.py` reads no output. `scripts/golden_diff.py` compares cells as text, and
     `scripts/docs_sync.py` copies the example cells of `docs/reference/output.md` from the goldens. What changes with
-    the code: `tests/test_dgv.py:16` (`['nsv467961-Gain']` becomes `['nsv467961:Gain']`), the annotated goldens (R80)
+    the code: `tests/test_intervals.py:37` (`['nsv467961-Gain']` becomes `['nsv467961:Gain']`), the annotated goldens (R80)
     and the docs and rules (R54).
   - The shipped data hold neither character, measured 2026-12-24. The hg19 repeat file (5,298,130 rows) has no `|` or
     `:` in name, score or strand, while 189,233 names (210 distinct, such as `GA-rich` and `ERVL-E-int`) and 2,256,029

@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "iAnnotateSV/data/**"
+      - "iAnnotateSV/ResourceIntervals.py"
       - "tests/fixtures/slices/**"
       - "tests/fixtures/sv_annotator/oracle.tsv"
       - "tests/fixtures/golden/**"

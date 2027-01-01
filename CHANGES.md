@@ -145,3 +145,14 @@ RS:At run start the log names the profile, the reference set and every file read
 RS:A build other than hg18, hg19 or hg38 now stops the run with "Please enter correct reference file version", exit status 1, with or without -v; before 1.8.0 a run without -v went on; with -rf and --no-external it wrote output, otherwise it crashed.
 
 RS:An input with no SV now gets an _Annotated file (TSV, JSON and XLSX) with all its columns and no row; it used to get a copy of the _functional file without the ten external columns, so a later step that reads one of those columns by name failed on that sample. Such a run still ends with exit status 0 and the warning "File ... does not have any structural variants to annotate.", and the external step still reads no data file for it. Called from Python, AddExternalAnnotations.main now returns for such an input instead of exiting the process.
+
+## Unreleased
+
+RS:The hg19 repeat file now ships in a compact form, data/repeat_region/hg19_repeatRegion.npz, and it is the default -rr file; hg19_repeatRegion.tsv is no longer in the package. Output is unchanged. Until 2.0.0, a -rr path (or AddExternalAnnotations.py -r) to a hg19_repeatRegion.tsv that does not exist reads the hg19_repeatRegion.npz beside it, with one warning.
+
+RS:-rr and AddExternalAnnotations.py -r take a .npz file as well as the six-field text. iAnnotateSV/ResourceIntervals.py converts a repeat or DGV file both ways (to-npz and to-text); to-text gives the bundled hg19 repeat file's text back byte for byte.
+
+RS:Your own hg19_repeatRegion.tsv in IANNOTATESV_DATA_DIR is no longer read by default, as the default file name now ends in .npz. Convert it (ResourceIntervals.py to-npz repeat, to hg19_repeatRegion.npz in the same folder), or pass it with -rr.
+
+RS:The wheel is smaller: the hg19 repeat file is 36 MB as .npz, where the text was 178 MB.
+

@@ -178,7 +178,9 @@ def main(command=None):
         "--rna",
         action="store_true",
         dest="rna",
-        help="RNA breakpoints: a breakpoint on an exon boundary is reported as a junction (use with an Ensembl reference)")
+        help="RNA breakpoints: a breakpoint on an exon boundary is reported as a junction (use with an Ensembl reference). "
+             "Where genes on both strands cover a breakpoint in their bodies, the read strands narrow its transcripts to "
+             "the gene that can pair (D23)")
     parser.add_argument(
         "--no-external",
         action="store_true",
@@ -370,7 +372,8 @@ def geneBodyHolds(refDF, label, pos):
 Process Each Structural Variant: read the transcript list and the kinase fallback list, run the fit check
 (ReferenceSet.fit_check), annotate both breakpoints (with --rna on the rows pairByStrand keeps), predict the fusion,
 add the kinase columns with a list, then append the fact and profile columns (AnnotateFactsAndProfile.run) computed on
-the transcript chosen for each site, with `profile` from Profile.load_wording and the SV file's own type column, SV_Type (or else svtype), when it has one.
+the transcript chosen for each site, with `profile` from Profile.load_wording and the SV file's own type column, SV_Type
+(or else svtype), when it has one.
 `resolved` is ReferenceSet.resolve's answer, whose paths main has copied into `args`.
 '''
 

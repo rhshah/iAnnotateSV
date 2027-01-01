@@ -86,6 +86,8 @@ one after the other.
 
 1. `AnnotateEachBreakpoint` keeps the transcripts whose span, `geneStart` to `geneEnd`, holds the position, and gives
    each a zone ([Zones](sites-and-zones.md#zones)).
+    - With `--rna`, it takes the rows that `pairByStrand` keeps instead, where the read strands narrow them
+      ([RNA fusions](strands.md#rna-fusions)).
     - A position that no transcript or promoter holds is intergenic. Its site text names the nearest transcript
       ([Intergenic](sites-and-zones.md#intergenic)).
     - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The

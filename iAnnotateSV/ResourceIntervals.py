@@ -57,7 +57,7 @@ def FromColumns(chroms, starts, ends, labels) -> tuple[IntervalIndex, Labels]:
     """
     codes, names = chroms
     starts = as_int64(starts)
-    as_int64([int(starts.max(initial=0)) + 1])  # as a Python int, so a start the +1 would wrap is refused (W-017)
+    as_int64([int(starts.max(initial=0)) + 1])  # as a Python int, so a start the +1 would wrap is refused
     index = IntervalIndex(pd.Categorical.from_codes(codes, names).map(hp.StripChr), starts + 1, ends)
     return index, Labels(labels)
 

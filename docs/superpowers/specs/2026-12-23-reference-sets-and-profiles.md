@@ -658,7 +658,7 @@ Two of the four manifests, as they would read:
 | 1.6.2 | the D13, D20 and D21 fixes | patch: listed defects; golden rows change only by D20 and D21 (D13 changes none, as no golden SV falls in that repeat) |
 | 1.7.0 | pandas 3, with Python 3.11 or newer (owner, 2026-12-25) | minor: Python 3.10 users can no longer install it; the defaults and every golden unchanged |
 | 1.8.0 | profiles and reference-set plumbing (step 2): `--profile legacy` and `msk-legacy`, the manifests, `-a` dropping a profile's list, the fit check and the provenance log; the list loader's fix (R69) | minor: new opt-in profiles and a flag that now does something; the defaults, `--profile msk` and `none`, and every golden unchanged (`hg19_legacy` is added, not changed) |
-| 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier; amended 2026-12-31 (owner): step 3 is the compact hg19 repeat file (P27), and the D23 fix joins (P28) | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. D23 is a listed defect fix, as D22 was in 1.8.0: it changes only `--rna` runs whose breakpoint has transcripts of genes on opposite strands, and no golden runs `--rna`. The `-rr` default path changes (R8), with a bridge for the old path; no output changes. |
+| 1.9.0 | the builder, the new reference sets and `default` as an opt-in, `--profile default` (step 4), with the room in the wheel (step 3) unless that shipped earlier; amended 2026-12-31 (owner): step 3 is the compact hg19 repeat file (P27), and the D23 fix joins (P28) | minor: a new opt-in profile and its data; the defaults and every golden unchanged (`hg19_default` is added). The profile is named for its 2.0.0 role. D23 is a listed defect fix, as D22 was in 1.8.0: it changes only `--rna` runs whose breakpoint has transcripts of genes on opposite strands, and no golden runs `--rna`. The `-rr` default path changes (R8), with a bridge for the old path; no output change with the package's files; a `.tsv` of your own in `IANNOTATESV_DATA_DIR` is no longer the default. |
 | 2.0.0 | `default` becomes the default, `none` follows it, and `msk` gets the new set and the colleague's list (steps 5 and 6); every profile's new separators (step 5, P23); one `-rr` repeat file format, with no header guess (R81) | major: a run without `--profile`, and runs with `--profile msk` or `none`, give other output and other columns; every profile, `legacy` and `msk-legacy` included, writes other separators inside nine external columns (R79) |
 
   - A minor adds only opt-in features: the defaults and every current golden stay byte-for-byte identical, and new
@@ -707,7 +707,7 @@ Two of the four manifests, as they would read:
   file moved from L3 to L4 when the index shipped in 1.6.1; its spec was deleted when done.)
   **Amended 2026-12-31 (owner, P27): the room route.** Step 3 ships in 1.9.0 as R82's compact hg19 repeat file, in its
   own pull request before the new set. Measured 2026-12-31 on the shipped file: 177,598,492 bytes of text become a
-  36,012,223-byte `.npz` (35.9 MB in a zip, against 59.1 MB for the text); its arrays load in 0.12 s (an estimated 0.3 s with
+  36,012,410-byte `.npz` (35.9 MB in a zip, against 59.1 MB for the text); its arrays load in 0.12 s (an estimated 0.3 s with
   the index built), where the text reader takes 1.6 s; and the text comes back byte for byte. The wheel then drops from
   about 86.5 MB to about 63 MB, and to about 74 to 76 MB with the new set's two tables. The per-build packages
   (DEC-010) wait for roadmap L4, when the hg38 repeat, DGV and UniProt files come and the size check decides. Measured
@@ -780,8 +780,9 @@ Two of the four manifests, as they would read:
     `dgv`) convert an interval file both ways, with that file's own parser: the shared module both makes and reads
     the files (owner, 2026-12-31). A repeat file in R81's format, or a slim DGV file, comes back byte for byte. It runs as a file
     inside the package, so it edits no import path (DEC-049).
-  - Text stays the input format: `-rr` and `-dgv` take text as they do today, and a user's own file or profile needs
-    no conversion. Only `repeat_region/hg19_repeatRegion.npz` ships as `.npz`; `hg19_repeatRegion.tsv` leaves the
+  - Text stays the input format: `-rr` and `-dgv` take text as they do today, and a file passed with them or named by
+    a profile needs no conversion. A `BUILD_repeatRegion.tsv` placed in `IANNOTATESV_DATA_DIR` is no longer picked up
+    by name. Only `repeat_region/hg19_repeatRegion.npz` ships as `.npz`; `hg19_repeatRegion.tsv` leaves the
     package, and `to-text` gives it back. The slices keep the same rows, as `.npz` at the new default path.
 
 ## 15. The new MSK list and the `msk` set

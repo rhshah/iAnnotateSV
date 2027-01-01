@@ -80,7 +80,7 @@ def ReadRepeatFile(filename, verbose):
     field after the end column, joined with '-'.
     """
     if(verbose):
-        logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading & Storing Repeat TSV file as dictionary")
+        logger.info("iAnnotateSV::AnnotateForRepeatRegion: Reading the repeat file %s", filename)
     return ResourceIntervals.Read(filename, RepeatColumns, "repeat file")
 
 

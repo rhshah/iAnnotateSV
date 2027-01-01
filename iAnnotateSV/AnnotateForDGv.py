@@ -25,7 +25,7 @@ def ReadDGvFile(filename, verbose):
     every start (D21, fixed in 1.6.2); a missing file gives an empty index.
     """
     if(verbose):
-        logger.info("iAnnotateSV::AnnotateForDGv: Reading & Storing DGV TSV file as dictionary")
+        logger.info("iAnnotateSV::AnnotateForDGv: Reading the DGV file %s", filename)
     return ResourceIntervals.Read(filename, DgvColumns, "DGV file")
 
 

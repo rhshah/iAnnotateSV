@@ -29,6 +29,8 @@ transcript list, from the profile or `-c`, it also adds two kinase-domain column
   the hg19 file, AluSp at chr1:16,777,161-16,777,470, was never reported (D13).
 - Repeat and DGV files have 0-based starts, as in UCSC's tables, and 1-based ends
   ([Coordinates](../concepts/coordinates.md#repeat-and-dgv-starts)).
+- A DGV file has the chromosome in its first field, whatever its header says, and a header line naming `chromStart`,
+  `chromEnd`, `name` and `varType`. A header without those names gets UCSC's positions for them, with a warning.
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before
   1.6.0, `chr` left these columns empty (D15, [Input](../reference/input.md#columns)).
 

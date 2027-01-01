@@ -64,9 +64,9 @@ options:
                         strand), 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-
                         npz repeat)
   -dgv DGvFile, --dgvFile DGvFile
-                        DGV file: tab-separated, with a header line naming chrom, chromStart,
-                        chromEnd, name and varType, 0-based starts, or its .npz
-                        (iAnnotateSV/ResourceIntervals.py to-npz dgv)
+                        DGV file: tab-separated, the chromosome in the first field and a header
+                        line naming chromStart, chromEnd, name and varType, 0-based starts, or its
+                        .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)
   -cc CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv
@@ -106,9 +106,9 @@ options:
                         strand), 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-
                         npz repeat)
   -d DGvFile, --dgvFile DGvFile
-                        DGV file: tab-separated, with a header line naming chrom, chromStart,
-                        chromEnd, name and varType, 0-based starts, or its .npz
-                        (iAnnotateSV/ResourceIntervals.py to-npz dgv)
+                        DGV file: tab-separated, the chromosome in the first field and a header
+                        line naming chromStart, chromEnd, name and varType, 0-based starts, or its
+                        .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)
   -c CosmicConsensus.tsv, --cosmicConsensusFile CosmicConsensus.tsv
                         Location of the Cosmic Consensus TSV file
   -cct cosmic_fusion_counts.tsv, --cosmicCountsFile cosmic_fusion_counts.tsv

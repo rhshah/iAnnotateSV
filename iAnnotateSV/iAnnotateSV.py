@@ -156,8 +156,8 @@ def main(command=None):
         dest="dgvFilename",
         required=False,
         metavar='DGvFile',
-        help="DGV file: tab-separated, with a header line naming chrom, chromStart, chromEnd, name and varType, 0-based "
-             "starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
+        help="DGV file: tab-separated, the chromosome in the first field and a header line naming chromStart, "
+             "chromEnd, name and varType, 0-based starts, or its .npz (iAnnotateSV/ResourceIntervals.py to-npz dgv)")
     parser.add_argument(
         "-cc",
         "--cosmicConsensusFile",

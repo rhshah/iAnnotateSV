@@ -154,7 +154,7 @@ RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as we
 
 RS:Your own repeat_region/BUILD_repeatRegion.tsv in IANNOTATESV_DATA_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD_repeatRegion.npz in the same folder, or pass it with -rr.
 
-RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.
+RS:The hg19 repeat file saves about 23 MB in the wheel: its text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB. The new set refseq-2026-12 adds about 9 MB, compressed.
 
 RS:With --rna, where genes on both strands cover a breakpoint between their txStart and txEnd, the read strands now pick the gene that can pair with the other breakpoint (D23, issue #62); before, the strands played no part in the pick. A transcript the breakpoint file lists still wins, and runs without --rna do not change.
 

@@ -77,11 +77,11 @@ The manifest, as the package holds it:
     |---|---|
     | `rows` | the table's rows, by accession prefix |
     | `dropped_prefix`, `dropped_chromosome` | the source rows left out: another prefix, or off chr1-22, X and Y |
-    | `mane_select`, `mane_plus_clinical` | the rows with each mark |
-    | `mane_version_differences` | the MANE accessions that the table has at another version |
+    | `mane_select`, `mane_plus_clinical` | how many rows have each mark |
+    | `mane_version_differences` | how many MANE accessions the table has at another version |
     | `mane_left_out` | the MANE Select transcripts that the table lacks |
-    | `vs_2015` | rows `identical` to, `changed` from and `new` since the 2015 table, and its rows `gone` |
-    | `renamed_genes` | the pairs of an old and a new gene name |
+    | `vs_2015` | how many rows are `identical` to, `changed` from and `new` since the 2015 table, and how many of its rows are `gone` |
+    | `renamed_genes` | how many different pairs of an old and a new gene name there are, over the accessions of both tables |
     | `required` | the transcripts that the build requires, and how many are at another version |
     | `cosmic_untranslated` | the COSMIC symbols that are not gene names of the table |
     | `cosmic_other_chromosome` | the Census symbols whose `GeneID` MANE places on another chromosome |
@@ -111,9 +111,13 @@ python scripts/build_reference_set.py build --name refseq-2026-12 \
 
 - The build stops when a cached file's sha256 differs from its pin, when the builder differs from its last commit,
   and when an input path is not a file of the repository. `set.json` names each input by its path there.
-- It also stops, with one line per problem, when a row fails the checks of its structure or differs from a 2015 row
-  with the same accession, exons and coding bounds, when a required transcript is missing, or when a COSMIC symbol takes
-  different names on the two builds.
+- It also stops, with one line per problem, in each of these cases:
+    - A row fails the checks of its structure.
+    - A row has the accession, chromosome, strand, exon starts and ends and coding bounds of a 2015 row, but not its
+      `txStart`, `txEnd`, `exonCount` and `exonFrames`. The gene name is not compared.
+    - A required transcript is not in the table.
+    - On hg38, a MANE Select transcript is not in the UCSC source table.
+    - A COSMIC symbol takes different names on the two builds.
 - The same inputs give the same tables, lists and COSMIC files, byte for byte. `set.json` also records the download
   dates and the server's Last-Modified from your `fetch`, and the builder's commit.
 - A Python without a certificate store, such as one that uv installed on macOS, fails `fetch` with

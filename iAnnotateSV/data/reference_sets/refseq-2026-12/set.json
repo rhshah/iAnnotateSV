@@ -13,7 +13,7 @@
         "table": "03b853f03b3975a3a9a0650cac96fc74d1b8d3649d7f7bf10945c534ac5981a5",
         "default_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
         "kinase_fallback_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
-        "cosmic_census": "ce9a24daee8d562383ff714dcba21019082c0e765efd271a7fee65c5acf6372d",
+        "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
         "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
       },
       "sources": [
@@ -83,7 +83,7 @@
         "table": "486b544dcefd59f1d07034e9651d6c1347396ddcbbfe22b62e0eb3ec37e47c96",
         "default_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
         "kinase_fallback_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
-        "cosmic_census": "ce9a24daee8d562383ff714dcba21019082c0e765efd271a7fee65c5acf6372d",
+        "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
         "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
       },
       "sources": [
@@ -91,8 +91,8 @@
           "name": "ncbiRefSeqCurated",
           "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz",
           "release": "GCF_000001405.40-RS_2025_08",
-          "last_modified": null,
-          "downloaded": "2026-12-23",
+          "last_modified": "Wed, 13 Aug 2025 15:30:40 GMT",
+          "downloaded": "2027-01-01",
           "size": 4801131,
           "sha256": "67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca"
         },
@@ -144,7 +144,7 @@
       ]
     }
   },
-  "built_by": "scripts/build_reference_set.py at 6086615",
+  "built_by": "scripts/build_reference_set.py at 4861c8e",
   "counts": {
     "hg19": {
       "rows": {
@@ -294,7 +294,24 @@
         "TRD@",
         "oEZR",
         "oMAPRE1"
-      ]
+      ],
+      "cosmic_other_chromosome": [
+        "HIST1H3B"
+      ],
+      "cosmic_shared_names": {
+        "CCDC6": [
+          "CCDC6",
+          "D10S170"
+        ],
+        "CDKN2A": [
+          "CDKN2A",
+          "CDKN2a(p14)"
+        ],
+        "MECOM": [
+          "EVI1",
+          "MDS1"
+        ]
+      }
     },
     "hg38": {
       "rows": {
@@ -384,7 +401,24 @@
         "TRD@",
         "oEZR",
         "oMAPRE1"
-      ]
+      ],
+      "cosmic_other_chromosome": [
+        "HIST1H3B"
+      ],
+      "cosmic_shared_names": {
+        "CCDC6": [
+          "CCDC6",
+          "D10S170"
+        ],
+        "CDKN2A": [
+          "CDKN2A",
+          "CDKN2a(p14)"
+        ],
+        "MECOM": [
+          "EVI1",
+          "MDS1"
+        ]
+      }
     }
   }
 }

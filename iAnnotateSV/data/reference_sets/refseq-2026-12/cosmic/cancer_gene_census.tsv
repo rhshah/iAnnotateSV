@@ -209,7 +209,7 @@ CLP1	ATP_GTP binding protein	10978	11	11q12	yes		AML			L	Dom	T	MLL
 HERPUD1	"homocysteine-inducible, endoplasmic reticulum stress-inducible, ubiquitin-like domain member 1"	9709	16	16q12.2-q13	yes		prostate			E	Dom	T	ERG							
 HEY1	hairy/enhancer-of-split related with YRPW motif 1	23462	8	8q21	yes		mesenchymal chondrosarcoma			M	Dom	T 	NCOA2							
 HIP1	huntingtin interacting protein 1	3092	7	7q11.23	yes		CMML			L	Dom	T	PDGFRB							
-H3-3A	"histone cluster 1, H3b"	3020	6	6p22.1	yes		glioma			O	Dom	Mis								
+H3C2	"histone cluster 1, H3b"	3020	6	6p22.1	yes		glioma			O	Dom	Mis								
 H4C9	"histone 1, H4i (H4FM)"	8294	6	6p21.3 	yes		NHL			L	Dom	T	BCL6							
 HLF	hepatic leukemia factor	3131	17	17q22	yes		ALL			L	Dom	T	TCF3							
 MNX1	homeo box HB9	3110	7	7q36	yes		AML			L	Dom	T	ETV6	yes	CURRARINO SYNDROME					

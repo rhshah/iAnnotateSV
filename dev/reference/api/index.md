@@ -240,6 +240,99 @@ Return `values` as an int64 array, with no copy when they are int64 already.
 
 Raises `ValueError` naming the first value that is not a whole number in int64's range, where a plain cast would wrap a uint64 above 2\*\*63 - 1 to a negative number, turn a float outside the range into a wrong one, cut a fraction, or raise OverflowError for a larger Python int. NaN is not a whole number.
 
+## ResourceIntervals
+
+The repeat and DGV files, read into an IntervalIndex and the label of each row (R82), as text or as `.npz`.
+
+A file's parser returns its values as written, as FromColumns takes them; the `.npz` form stores those values (`WriteNpz`, `NpzColumns`). Everything done to them after that (the 'chr' prefix, the +1 on starts, the index and the labels) is done here, once for both files.
+
+Run as a file, it converts either file, KIND `repeat` or `dgv`, both ways:
+
+```text
+python iAnnotateSV/ResourceIntervals.py to-npz KIND IN OUT
+python iAnnotateSV/ResourceIntervals.py to-text KIND IN OUT
+```
+
+### NPZ\_ARRAYS
+
+```python
+NPZ_ARRAYS = ('format', 'chrom_codes', 'chrom_names', 'start_gaps', 'lengths')
+```
+
+### NPZ\_FORMAT
+
+```python
+NPZ_FORMAT = 1
+```
+
+### Labels
+
+Labels by row: label i joins row i's fields with '-'.
+
+Each field is kept as (codes, names), so a label costs a few bytes until a hit asks for its text.
+
+### Coded
+
+```python
+Coded(values)
+```
+
+`values`, one string per row, as (codes, names): row i holds names\[codes\[i\]\].
+
+### FromColumns
+
+```python
+FromColumns(chroms, starts, ends, labels) -> tuple[IntervalIndex, Labels]
+```
+
+The index and labels of an interval file from its values as written.
+
+`chroms` and each of `labels` are (codes, names) pairs; chromosome names lose 'chr'. `starts`, 0-based in the file, as in UCSC's tables, get 1 added, so every interval is 1-based closed, like the input positions (D20, D21); ends are the file's values. A start or end outside int64's range, or a start of int64's maximum, which the +1 would wrap, raises ValueError (`as_int64`'s message).
+
+### Read
+
+```python
+Read(path: str, read_text, name: str) -> tuple[IntervalIndex, Labels]
+```
+
+The index and labels of the interval file at `path`; a missing file gives an empty index.
+
+A path ending in `.npz` is read by NpzColumns; any other path is text, which `read_text(path)` parses into FromColumns' arguments. A number FromColumns refuses stops the run with a message giving `name` and `path`.
+
+### BridgeRepeatPath
+
+```python
+BridgeRepeatPath(path: str | None) -> str | None
+```
+
+Until 2.0.0 (R8): a path named hg19\_repeatRegion.tsv that does not exist, with hg19\_repeatRegion.npz beside it, becomes that .npz, with one warning naming it; any other path comes back as given.
+
+### WriteNpz
+
+```python
+WriteNpz(path, chroms, starts, ends, labels, compress=True) -> None
+```
+
+FromColumns' inputs in file row order: `chrom_codes`/`chrom_names`; `start_gaps` (the first start, then each start minus the one before, signed) and `lengths` (end - start); per label field `label{i}_codes`/`label{i}_names`; names as numpy unicode arrays; `format` = 1. The gaps, the lengths and every codes array are each stored in the smallest integer type that holds it. np.savez\_compressed (np.savez when `compress` is False).
+
+### NpzColumns
+
+```python
+NpzColumns(path) -> tuple
+```
+
+The values WriteNpz stored, as FromColumns takes them. One check: a file that np.load(allow\_pickle=False) cannot read, whose arrays are not exactly WriteNpz's, or whose `format` is not 1 stops the run with a message naming the file.
+
+### main
+
+```python
+main() -> None
+```
+
+The converter: `to-npz KIND IN OUT` and `to-text KIND IN OUT`.
+
+`to-text` writes the values stored, tab-separated, one line per row: with no header line for `repeat` (R81), and for `dgv` under the header of the slim form (`scripts/slim_dgv.py`).
+
 ## AnnotateEachBreakpoint
 
 Created on Dec 29, 2014
@@ -1148,12 +1241,6 @@ Created on 12/23/2015 @Ronak Shah
 READ_OPTIONS = dict(sep='\t', header=None, quoting=csv.QUOTE_NONE, na_filter=False)
 ```
 
-### RepeatLabels
-
-Repeat labels by row: label i joins row i's fields after the end column with '-'.
-
-The fields are kept as category codes, so a label costs a few bytes until a hit asks for its text.
-
 ### DataLineTabs
 
 ```python
@@ -1178,9 +1265,17 @@ True when pandas cannot read the start and end (the second and third fields) of 
 ReadRepeatFile(filename, verbose)
 ```
 
-Return (IntervalIndex of the repeats, their RepeatLabels); a missing file, or one with no data line, gives an empty index.
+Return (IntervalIndex of the repeats, their Labels) through ResourceIntervals.Read, which adds 1 to every start (D20, fixed in 1.6.2); a missing file, or one with no data line, gives an empty index. A repeat's label is every field after the end column, joined with '-'.
 
-Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them. Chromosomes lose 'chr'. Starts are 0-based in the file, as in UCSC's `rmsk` table, so each gets 1 added and every repeat is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each repeat was reported inside it (D20, fixed in 1.6.2).
+### RepeatColumns
+
+```python
+RepeatColumns(filename)
+```
+
+The values of a repeat file as written, as ResourceIntervals.FromColumns takes them: (chroms, starts, ends, labels), the chromosomes and each label column as (codes, names); all empty for a file with no data line.
+
+Rows follow the file's data lines in order. The first line is data unless it is a header (`FirstLineIsHeader`); 1.6.1 and earlier always skipped it, and the bundled hg19 file has no header, so its first repeat was never reported (D13, fixed in 1.6.2). Lines that are empty or hold only spaces are skipped, as pandas skips them.
 
 A file whose data lines have different numbers of fields stops the run, where 1.6.0 read each line as it was. A start or end that is missing or not an integer stops the run when the file is read, where 1.6.0 failed only when a breakpoint fell on that chromosome; pandas decides what is an integer, so 12.0 and 1e3 pass and 1\_000 does not. A start or end outside int64's range, or a NUL byte anywhere in the file, stops the run too, where 1.6.0 compared the number as it was and kept the NUL in the field.
 
@@ -1222,9 +1317,15 @@ Positions of DGV\_COLUMNS in the header line, or the UCSC positions (with a warn
 ReadDGvFile(filename, verbose)
 ```
 
-Return (IntervalIndex of the DGV rows, their labels name-varType), rows in file order, blank lines skipped.
+Return (IntervalIndex of the DGV rows, their Labels name-varType) through ResourceIntervals.Read, which adds 1 to every start (D21, fixed in 1.6.2); a missing file gives an empty index.
 
-Columns are found by DgvColumnPositions; chromosomes lose 'chr'; a missing file gives an empty index. Starts are 0-based in the file, as in UCSC's DGV tables, so each gets 1 added and every entry is 1-based closed, like the input positions; ends are the file's values. 1.6.1 and earlier used the starts as they were, so the base before each entry was reported inside it (D21, fixed in 1.6.2). A start (after the 1 is added) or end outside int64's range stops the run, where 1.6.0 compared the number as it was.
+### DgvColumns
+
+```python
+DgvColumns(filename)
+```
+
+The values of a DGV file as written, as ResourceIntervals.FromColumns takes them: (chroms, starts, ends, labels), rows in file order, blank lines skipped. Columns are found by DgvColumnPositions; the labels are name and varType.
 
 ### AnnotateDGv
 

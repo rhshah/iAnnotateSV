@@ -6,7 +6,7 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 
 | Columns | Source file in `data/` | Option | Matched by |
 | --- | --- | --- | --- |
-| `repName-repClass-repFamily:-site1`, `-site2` | `repeat_region/BUILD_repeatRegion.tsv` | `-rr` | Chromosome and position: the repeats that contain each breakpoint. |
+| `repName-repClass-repFamily:-site1`, `-site2` | `repeat_region/BUILD_repeatRegion.npz` | `-rr` | Chromosome and position: the repeats that contain each breakpoint. |
 | `DGv_Name-DGv_VarType-site1`, `-site2` | `database_of_genomic_variants/BUILD_DGv_Annotation.tsv` | `-dgv` | Chromosome and position: the DGV entries that contain each breakpoint. |
 | `CC_Chr_Band`, `CC_Tumour_Types(Somatic)`, `CC_Cancer_Syndrome`, `CC_Mutation_Type`, `CC_Translocation_Partner` | `cosmic/cancer_gene_census.tsv` (COSMIC Cancer Gene Census) | `-cc` | Gene name: `gene1` and `gene2` against the Census symbol. |
 | `Cosmic_Fusion_Counts` | `cosmic/cosmic_fusion_counts.tsv` (COSMIC fusion counts) | `-cct` | Gene pair: `gene1` and `gene2`, in either order. |
@@ -14,13 +14,29 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 
 - `BUILD` is the value of `-r`. Only hg19 has repeat, DGV and UniProt files, so on hg18 and hg38 those columns are empty ([Builds](<https://rhshah.github.io/iAnnotateSV/dev/guides/builds/index.md>)).
 - The COSMIC files are the same for every build. The reference set names them ([Reference sets](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md>)).
-- Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer.
+- Each option names another file in place of the bundled one. The run stops when the file is missing or is a Git LFS pointer; until 2.0.0 the old hg19 repeat path is an exception ([see below](<#repeat-file-formats>)).
 - A malformed file also stops the run, with a message that names the file. The entry on faster runs in the [Changelog](<https://rhshah.github.io/iAnnotateSV/dev/changelog/index.md>) lists what counts as malformed.
 - A repeat file needs no header line. Its first line is a header, and is skipped, when it has fewer than three fields or its start or end (the second and third fields) is not an integer, as in `chrom  start  end`. Otherwise it is a repeat and is checked like every other line. Before 1.6.2 the first line was always skipped, so the first repeat of the hg19 file, AluSp at chr1:16,777,161-16,777,470, was never reported (D13).
 - Repeat and DGV files have 0-based starts, as in UCSC's tables, and 1-based ends ([Coordinates](<https://rhshah.github.io/iAnnotateSV/dev/concepts/coordinates/index.md#repeat-and-dgv-starts>)).
+- A DGV file has the chromosome in its first field, whatever its header says, and a header line naming `chromStart`, `chromEnd`, `name` and `varType`. A header without those names gets UCSC's positions for them, with a warning.
 - The repeat and DGV lookups drop a `chr` prefix, so input written with `chr7` or `7` gets the same hits. Before 1.6.0, `chr` left these columns empty (D15, [Input](<https://rhshah.github.io/iAnnotateSV/dev/reference/input/index.md#columns>)).
 
 [External columns](<https://rhshah.github.io/iAnnotateSV/dev/reference/output/index.md#external-columns>) gives the meaning of each column, with examples. [Data files](<https://rhshah.github.io/iAnnotateSV/dev/reference/data/index.md>) gives the source and version of each file.
+
+## Repeat file formats
+
+`-rr` takes a text file of six tab-separated fields (`chrom start end repName score strand`) or its compact `.npz` form, which the bundled hg19 file uses. A path that ends in `.npz` is read as that form. `ResourceIntervals.py` converts between the two:
+
+```bash
+python "$pkg/ResourceIntervals.py" to-text repeat "$pkg/data/repeat_region/hg19_repeatRegion.npz" hg19_repeats.tsv
+python "$pkg/ResourceIntervals.py" to-npz repeat my_repeats.tsv my_repeats.npz
+```
+
+`-dgv` (`-d` in `AddExternalAnnotations.py`) takes a `.npz` too, made with `to-npz dgv`.
+
+The default `-rr` file name ends in `.npz`. So a `repeat_region/BUILD_repeatRegion.tsv` of your own in `IANNOTATESV_DATA_DIR` is not read by default: convert it to `BUILD_repeatRegion.npz` in the same folder, or pass it with `-rr`.
+
+Until 2.0.0, the old path still works: when you give a path to a `hg19_repeatRegion.tsv` that does not exist and `hg19_repeatRegion.npz` is beside it, the run reads the `.npz` and logs one warning.
 
 ## Kinase domains
 
@@ -39,7 +55,7 @@ With a transcript list, from the profile or `-c`, the run adds `kinase_domain1` 
 
 ```bash
 python "$pkg/AddExternalAnnotations.py" \
-    -r "$pkg/data/repeat_region/hg19_repeatRegion.tsv" \
+    -r "$pkg/data/repeat_region/hg19_repeatRegion.npz" \
     -d "$pkg/data/database_of_genomic_variants/hg19_DGv_Annotation.tsv" \
     -c "$pkg/data/cosmic/cancer_gene_census.tsv" \
     -cct "$pkg/data/cosmic/cosmic_fusion_counts.tsv" \

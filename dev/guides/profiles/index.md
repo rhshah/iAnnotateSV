@@ -21,7 +21,7 @@ Each profile is a small file in the package, `data/profiles/NAME/profile.json` (
 
 ## Override the profile
 
-A flag on the command line wins over the profile; no other option does. A file in `IANNOTATESV_DATA_DIR` replaces the package's copy at the same path, a manifest included ([The manifests](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-manifests>)).
+A flag on the command line wins over the profile; no other option does. A file in `IANNOTATESV_DATA_DIR` replaces the package's copy at the same path, a manifest included ([The manifests](<https://rhshah.github.io/iAnnotateSV/dev/reference/reference-sets/index.md#the-manifests>)). The default repeat file is a `.npz`, so a `.tsv` of your own there does not replace it ([Repeat file formats](<https://rhshah.github.io/iAnnotateSV/dev/guides/external/index.md#repeat-file-formats>)).
 
 | What the run reads | From, the first that applies |
 | --- | --- |

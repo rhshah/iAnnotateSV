@@ -35,9 +35,9 @@ The table holds one transcript per row ([Glossary](<https://rhshah.github.io/iAn
 
 ## Repeat and DGV starts
 
-The repeat file (`-rr`) follows UCSC's `rmsk` table, which the bundled hg19 file comes from: each start is 0-based and each end is 1-based. `ReadRepeatFile` adds 1 to every start as it reads the file, so a repeat is 1-based and closed, like a transcript. The bundled file's first line, `1 16777160 16777470 AluSp 2147 +`, is the repeat at bases 16,777,161 to 16,777,470: a breakpoint at 16777160 is outside it, one at 16777161 inside.
+The repeat file (`-rr`) follows UCSC's `rmsk` table, which the bundled hg19 file comes from: each start is 0-based and each end is 1-based. `ResourceIntervals.FromColumns` adds 1 to every start as the file is read, text or `.npz`, so a repeat is 1-based and closed, like a transcript. The bundled file's first row, `1 16777160 16777470 AluSp 2147 +`, is the repeat at bases 16,777,161 to 16,777,470: a breakpoint at 16777160 is outside it, one at 16777161 inside.
 
-The DGV file (`-dgv`) follows UCSC's DGV table the same way, and `ReadDGvFile` adds 1 to every start. Its row `1 201285711 201503732 nsv467961 Gain` is the entry that dbVar places at 201,285,712 to 201,503,732 on GRCh37.
+The DGV file (`-dgv`) follows UCSC's DGV table the same way, and the same function adds 1 to every start. Its row `1 201285711 201503732 nsv467961 Gain` is the entry that dbVar places at 201,285,712 to 201,503,732 on GRCh37.
 
 A custom repeat or DGV file needs 0-based starts too. Before 1.6.2 the starts were used as they were, so the base before every repeat and every DGV entry was reported inside it (D20, D21).
 

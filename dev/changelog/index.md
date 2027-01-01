@@ -181,3 +181,13 @@ RS:At run start the log names the profile, the reference set and every file read
 RS:A build other than hg18, hg19 or hg38 now stops the run with "Please enter correct reference file version", exit status 1, with or without -v; before 1.8.0 a run without -v went on; with -rf and --no-external it wrote output, otherwise it crashed.
 
 RS:An input with no SV now gets an \_Annotated file (TSV, JSON and XLSX) with all its columns and no row; it used to get a copy of the \_functional file without the ten external columns, so a later step that reads one of those columns by name failed on that sample. Such a run still ends with exit status 0 and the warning "File ... does not have any structural variants to annotate.", and the external step still reads no data file for it. Called from Python, AddExternalAnnotations.main now returns for such an input instead of exiting the process.
+
+## Unreleased
+
+RS:The hg19 repeat file now ships in a compact form, data/repeat\_region/hg19\_repeatRegion.npz, and it is the default -rr file; hg19\_repeatRegion.tsv is no longer in the package. The bundled files give the same output as before. Until 2.0.0, a -rr path (or AddExternalAnnotations.py -r) to a hg19\_repeatRegion.tsv that does not exist reads the hg19\_repeatRegion.npz beside it, with one warning.
+
+RS:-rr and -dgv, and AddExternalAnnotations.py -r and -d, take a .npz file as well as the text form. iAnnotateSV/ResourceIntervals.py converts a repeat or DGV file both ways (to-npz and to-text); to-text gives the bundled hg19 repeat file's text back byte for byte.
+
+RS:Your own repeat\_region/BUILD\_repeatRegion.tsv in IANNOTATESV\_DATA\_DIR, for any build (hg19, hg38 or hg18), is no longer read by default, as the default -rr file name now ends in .npz: an hg19 run reads the bundled file instead, and on hg38 and hg18 the repeat columns are empty, with the warning that the file does not exist for the build. Convert yours (ResourceIntervals.py to-npz repeat) to BUILD\_repeatRegion.npz in the same folder, or pass it with -rr.
+
+RS:The wheel is about 23 MB smaller: the hg19 repeat text took 59.1 MB of the 1.8.0 wheel, compressed, and its .npz takes about 36 MB.

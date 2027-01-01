@@ -7,7 +7,7 @@ Without `-rf`, the transcript table is the one that the profile's reference set 
 | Data | File in `data/` | In a clone |
 | --- | --- | --- |
 | Transcript table | `references/hg19.sv.table.txt` | LFS |
-| Repeat file | `repeat_region/hg19_repeatRegion.tsv` | LFS |
+| Repeat file | `repeat_region/hg19_repeatRegion.npz` | LFS |
 | DGV file | `database_of_genomic_variants/hg19_DGv_Annotation.tsv` | LFS |
 | UniProt file, read with a transcript list | `UcscUniprotdomainInfo/hg19.uniprot.spAnnot.table.txt` | LFS |
 | Cytoband file | `cytoband/cytoband_hg19.tsv` | plain git |

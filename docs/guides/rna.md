@@ -89,6 +89,9 @@ nearest site ([Transcript pick](../reference/glossary.md#transcript-pick)). So a
 another transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, names `ENST00000318522` and
 `ENST00000389048`. With the MSK wording, it gets its MSK columns.
 
+Where genes on both strands cover a breakpoint, `--rna` lets the read strands pick the gene first, with `-c` too
+([RNA fusions](../concepts/strands.md#rna-fusions)).
+
 - The MSK columns need no `-c` in an RNA run.
 - With the MSK list, `data/profiles/msk/canonical_transcripts.tsv`, given with `-c` or read by
   `--profile msk-legacy`, a breakpoint in a gene the list names falls back to the transcript with the lowest zone, and

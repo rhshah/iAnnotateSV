@@ -109,15 +109,6 @@ history. The entry form: a heading line, `## W-nnn` and one line on what is wron
 - **Found:** 1.7.0 design
 - **Date:** 2026-12-29
 
-## W-016 `scripts/data_from_image.sh` reads `python3.10` site-packages
-
-- **Label:** rare
-- **What happens:** the script reads `python3.10` site-packages; it must move to `python3.12` with the first pin of a
-  1.7.0 or later image, and the pin step of `.agents/rules/git-flow.md` should say so.
-- **Where:** `scripts/data_from_image.sh`
-- **Found:** 1.7.0 final review
-- **Date:** 2026-12-29
-
 ## W-018 The Docker build warns that `FROM --platform` is a constant
 
 - **Label:** rare

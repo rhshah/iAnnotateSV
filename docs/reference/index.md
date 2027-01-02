@@ -41,7 +41,7 @@ terms.
 
     ---
 
-    The set `refseq-2015`, the manifests, the run-start log and the fit check.
+    The sets `refseq-2015` and `refseq-2026-12`, the manifests, the run-start log and the fit check.
 
     [:lucide-arrow-right: Reference sets](reference-sets.md)
 

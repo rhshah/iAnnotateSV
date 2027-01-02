@@ -3,6 +3,7 @@
 *[CDS]: Coding sequence: from the coding start (cdsStart) to the coding stop (cdsEnd)
 *[IGR]: Intergenic region: a breakpoint outside every transcript
 *[HGVS]: Human Genome Variation Society: the standard names for sequence variants
+*[MANE]: Matched Annotation from NCBI and EMBL-EBI: Select is one transcript per gene
 *[DGV]: Database of Genomic Variants, read from a UCSC table
 *[COSMIC]: Catalogue Of Somatic Mutations In Cancer: Cancer Gene Census and fusion counts
 *[LFS]: Git Large File Storage: holds the data files of 1 MB or more
@@ -26,3 +27,4 @@
 *[D18]: Intron numbers on minus-strand transcripts were one too high; fixed in 1.6.0
 *[D19]: A promoter on the 5′ side counted as a fusion partner; fixed in 1.6.0
 *[D22]: A list kept a repeated gene's last row; a padded cell failed; fixed in 1.8.0
+*[D23]: --rna: read strands did not pick between genes on two strands; fixed in 1.9.0

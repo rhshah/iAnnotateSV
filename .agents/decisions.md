@@ -464,7 +464,7 @@ Before a change (the task-start step), before any design, plan or edit:
 
 ## DEC-033 The reference-sets spec holds the 1.8.0 to 2.0.0 decisions until it is deleted
 
-- **Status:** active
+- **Status:** replaced by DEC-050
 - **Date:** 2026-12-23 (owner)
 - **Governs:** `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md`, `iAnnotateSV/data/references/**`,
   `iAnnotateSV/data/canonicalInfo/**`, `iAnnotateSV/data/profiles/**`, `iAnnotateSV/FindTranscript.py`,
@@ -744,7 +744,7 @@ Before a change (the task-start step), before any design, plan or edit:
 
 ## DEC-045 The test-function cap is 41, for the 1.8.0 fit check
 
-- **Status:** active
+- **Status:** replaced by DEC-051
 - **Date:** 2026-12-30 (owner)
 - **Governs:** `scripts/test_budget.py`, `.agents/rules/testing.md`
 - **Decision:** `MAX_TEST_FUNCTIONS` in `scripts/test_budget.py` is 41, up from 40, so the 1.8.0 fit check
@@ -844,3 +844,41 @@ Before a change (the task-start step), before any design, plan or edit:
   silences it, and it misses an edit inside a function, as in `docs_sync.cli_help`).
 - **Source:** the owner's message of 2026-12-31 quoted above, and the owner's approval of the plan, 2026-12-31: "yes,
   as planned".
+
+## DEC-050 The reference-sets spec holds the 1.8.0 to 2.0.0 decisions, P1-P28, until it is deleted
+
+- **Status:** active
+- **Replaces:** DEC-033
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `docs/superpowers/specs/2026-12-23-reference-sets-and-profiles.md`, `iAnnotateSV/data/references/**`,
+  `iAnnotateSV/data/canonicalInfo/**`, `iAnnotateSV/data/profiles/**`, `iAnnotateSV/FindTranscript.py`,
+  `iAnnotateSV/FindCanonicalTranscript.py`
+- **Decision:** The owner's decisions P1-P28 in the reference-sets spec's section 2, the items of its section 16 the
+  owner accepts, and the answers to its section 17 questions bind the 1.8.0 to 2.0.0 work: reference sets, profiles,
+  the table builder, the switch of the default and the separators inside cells, and in 1.9.0 the compact hg19 repeat
+  file (P27) and the D23 fix (P28). They stay in that spec while it is being built, and its P, Q and R numbers keep
+  their meaning there (its R numbers are not the phase 0 rulings'). When the spec is deleted, each of its decisions
+  that still binds becomes its own entry (`.agents/rules/docs.md`).
+- **Why:** The owner's answers of 2026-12-31 added P27 and P28 to the spec's section 2. DEC-033 names P1-P26, and an
+  active entry's Decision is never rewritten (DEC-039). The spec is still being built, so copying its decisions now
+  would hold each fact in two places.
+- **Not taken:** an entry of their own for P27 and P28, which would split one spec's decisions over two entries;
+  copying the spec's decisions into this record now.
+- **Source:** the owner's answers of 2026-12-31: "Yes" (P27), "lets add it as part of 1.9.0" and "Yes, strand picks
+  the gene" (P28), and "Replace DEC-033 (Recommended)" for this entry; DEC-033.
+
+## DEC-051 The test-function cap is 42, for the reference-set builder
+
+- **Status:** active
+- **Replaces:** DEC-045
+- **Date:** 2026-12-31 (owner)
+- **Governs:** `scripts/test_budget.py`, `.agents/rules/testing.md`
+- **Decision:** `MAX_TEST_FUNCTIONS` in `scripts/test_budget.py` is 42, up from 41, so the reference-set builder's
+  checks (`test_build`, one case table on a small input; the reference-sets spec's R42) keep a test function of
+  their own. The other caps do not change.
+- **Why:** `develop` has 41 of 41 test functions after 1.8.0, and the 1.9.0 plan adds one. The builder is a behavior
+  of its own, so DEC-037 gives it its own function. The owner, 2026-12-31, answered "Yes" to raising the cap for the
+  table builder's checks.
+- **Not taken:** the builder's cases as rows of an existing table, which would put a second behavior in that table.
+- **Source:** the owner's answer of 2026-12-31, quoted above, relayed by the main session; the 1.9.0 plan
+  (`docs/superpowers/plans/2026-12-31-iannotatesv-1-9-0.md`, deleted by the pull request that finishes it).

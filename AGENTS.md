@@ -49,7 +49,7 @@ The plan behind these rules is `docs/superpowers/specs/2026-12-03-sv-annotation-
 ```
 git config core.hooksPath .githooks                       # once per clone: pre-commit, commit-msg + git-lfs hook shims
 python3 scripts/decisions.py applies PATH...              # task start: the decisions that govern the paths
-git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*"
+git lfs pull --include "iAnnotateSV/data/references/hg19.sv.table.txt,iAnnotateSV/data/repeat_region/*,iAnnotateSV/data/database_of_genomic_variants/*,iAnnotateSV/data/UcscUniprotdomainInfo/*,iAnnotateSV/data/reference_sets/refseq-2026-12/hg19.sv.table.txt.gz"
 python scripts/golden_diff.py OLD.tsv NEW.tsv             # one line per changed cell
 python3.11 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.txt   # docs env; any Python >= 3.11
 ```

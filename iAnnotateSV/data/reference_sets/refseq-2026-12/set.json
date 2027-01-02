@@ -1,0 +1,424 @@
+{
+  "format": 1,
+  "name": "refseq-2026-12",
+  "description": "RefSeq NM_ and NR_ transcripts of UCSC's ncbiRefSeqCurated on chr1-22, X and Y, with MANE Select as the default list, built from pinned sources.",
+  "builds": {
+    "hg19": {
+      "table": "reference_sets/refseq-2026-12/hg19.sv.table.txt.gz",
+      "default_list": "reference_sets/refseq-2026-12/hg19.transcripts.tsv",
+      "kinase_fallback_list": "reference_sets/refseq-2026-12/hg19.transcripts.tsv",
+      "cosmic_census": "reference_sets/refseq-2026-12/cosmic/cancer_gene_census.tsv",
+      "cosmic_fusion_counts": "reference_sets/refseq-2026-12/cosmic/cosmic_fusion_counts.tsv",
+      "sha256": {
+        "table": "03b853f03b3975a3a9a0650cac96fc74d1b8d3649d7f7bf10945c534ac5981a5",
+        "default_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
+        "kinase_fallback_list": "ee14b9500d331130870f4ac665c7a745c06d12e32c175f74152370aa01e6d5a9",
+        "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
+        "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
+      },
+      "sources": [
+        {
+          "name": "ncbiRefSeqCurated",
+          "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqCurated.txt.gz",
+          "release": "GCF_000001405.25-RS_2024_09",
+          "last_modified": "Wed, 18 Sep 2024 15:29:04 GMT",
+          "downloaded": "2027-01-01",
+          "size": 4607912,
+          "sha256": "daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062"
+        },
+        {
+          "name": "MANE",
+          "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+          "release": "v1.5",
+          "last_modified": "Thu, 04 Dec 2025 19:53:44 GMT",
+          "downloaded": "2027-01-01",
+          "size": 1115288,
+          "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+        },
+        {
+          "name": "iAnnotateSV/data/references/hg19.sv.table.txt",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 13691278,
+          "sha256": "e3cb4593f77326b187121a6423f6accce083f2b459713eb878f08f89d6f43b84"
+        },
+        {
+          "name": "iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 2859,
+          "sha256": "70c6f53218ceec7a20b3b6a84a94dbf02de879af36d5abe6baee74bc842bb7b6"
+        },
+        {
+          "name": "iAnnotateSV/data/cosmic/cancer_gene_census.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 66949,
+          "sha256": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365"
+        },
+        {
+          "name": "iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 11925,
+          "sha256": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+        }
+      ]
+    },
+    "hg38": {
+      "table": "reference_sets/refseq-2026-12/hg38.sv.table.txt.gz",
+      "default_list": "reference_sets/refseq-2026-12/hg38.transcripts.tsv",
+      "kinase_fallback_list": "reference_sets/refseq-2026-12/hg38.transcripts.tsv",
+      "cosmic_census": "reference_sets/refseq-2026-12/cosmic/cancer_gene_census.tsv",
+      "cosmic_fusion_counts": "reference_sets/refseq-2026-12/cosmic/cosmic_fusion_counts.tsv",
+      "sha256": {
+        "table": "486b544dcefd59f1d07034e9651d6c1347396ddcbbfe22b62e0eb3ec37e47c96",
+        "default_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
+        "kinase_fallback_list": "67e70f09dbc7a17fa27637fd9b5ca0f75362c185d2b6b7942e81f58b865550ef",
+        "cosmic_census": "49ea49eff2f6b34db60b476afc1b6153bbacd6504bf357048a3a979419ea5a94",
+        "cosmic_fusion_counts": "98a8c3b2d67097503390c4fe102032c73e3006c28f6f9a24f9d77613eca12b91"
+      },
+      "sources": [
+        {
+          "name": "ncbiRefSeqCurated",
+          "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz",
+          "release": "GCF_000001405.40-RS_2025_08",
+          "last_modified": "Wed, 13 Aug 2025 15:30:40 GMT",
+          "downloaded": "2027-01-01",
+          "size": 4801131,
+          "sha256": "67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca"
+        },
+        {
+          "name": "MANE",
+          "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+          "release": "v1.5",
+          "last_modified": "Thu, 04 Dec 2025 19:53:44 GMT",
+          "downloaded": "2027-01-01",
+          "size": 1115288,
+          "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+        },
+        {
+          "name": "iAnnotateSV/data/references/hg38.sv.table.txt",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 14481383,
+          "sha256": "837700fc2f43c0174cd5f0e306f056a2217c72d13996ce205d5a5f35ffe5fc08"
+        },
+        {
+          "name": "iAnnotateSV/data/profiles/msk/kinase_domains_hg19_genomic.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 2859,
+          "sha256": "70c6f53218ceec7a20b3b6a84a94dbf02de879af36d5abe6baee74bc842bb7b6"
+        },
+        {
+          "name": "iAnnotateSV/data/cosmic/cancer_gene_census.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 66949,
+          "sha256": "9bfcd57090d741e2f0b22a3587d3ffc1c600770afdde9d9b6c0bf6346ce08365"
+        },
+        {
+          "name": "iAnnotateSV/data/cosmic/cosmic_fusion_counts.tsv",
+          "url": null,
+          "release": null,
+          "last_modified": null,
+          "downloaded": null,
+          "size": 11925,
+          "sha256": "b10a0e189b6134e6816f472e1d19ef1426683b9fc6556f8a18aa1267fe8c5869"
+        }
+      ]
+    }
+  },
+  "built_by": "scripts/build_reference_set.py at 4861c8e",
+  "counts": {
+    "hg19": {
+      "rows": {
+        "NM_": 67235,
+        "NR_": 23209
+      },
+      "dropped_prefix": {
+        "YP_": 13
+      },
+      "dropped_chromosome": 9060,
+      "mane_select": 19276,
+      "mane_plus_clinical": 73,
+      "mane_version_differences": 9,
+      "mane_left_out": [
+        "NM_000804.4",
+        "NM_000854.5",
+        "NM_001001418.6",
+        "NM_001002905.2",
+        "NM_001005513.1",
+        "NM_001010890.3",
+        "NM_001012989.3",
+        "NM_001013356.2",
+        "NM_001013357.1",
+        "NM_001013358.2",
+        "NM_001017438.3",
+        "NM_001018081.2",
+        "NM_001083539.3",
+        "NM_001097610.3",
+        "NM_001099850.2",
+        "NM_001100631.2",
+        "NM_001123391.4",
+        "NM_001129826.3",
+        "NM_001145440.3",
+        "NM_001164522.3",
+        "NM_001191016.3",
+        "NM_001193289.2",
+        "NM_001194958.2",
+        "NM_001242823.2",
+        "NM_001276254.2",
+        "NM_001278141.3",
+        "NM_001291463.2",
+        "NM_001291464.2",
+        "NM_001291466.2",
+        "NM_001302551.2",
+        "NM_001306068.3",
+        "NM_001310134.3",
+        "NM_001317107.2",
+        "NM_001330061.2",
+        "NM_001330066.2",
+        "NM_001330067.2",
+        "NM_001348208.2",
+        "NM_001348221.2",
+        "NM_001348230.2",
+        "NM_001348271.2",
+        "NM_001348273.1",
+        "NM_001348286.3",
+        "NM_001351349.3",
+        "NM_001351365.2",
+        "NM_001352000.1",
+        "NM_001354437.3",
+        "NM_001355407.2",
+        "NM_001359084.1",
+        "NM_001360171.2",
+        "NM_001364008.2",
+        "NM_001364013.2",
+        "NM_001365389.2",
+        "NM_001367790.1",
+        "NM_001368128.3",
+        "NM_001370184.1",
+        "NM_001370475.1",
+        "NM_001382358.1",
+        "NM_001382497.1",
+        "NM_001382554.3",
+        "NM_001394668.1",
+        "NM_001395253.1",
+        "NM_001395296.1",
+        "NM_001395930.1",
+        "NM_001396072.1",
+        "NM_001396855.1",
+        "NM_001397211.1",
+        "NM_001405530.2",
+        "NM_001433705.1",
+        "NM_001433706.1",
+        "NM_001436401.1",
+        "NM_001441683.1",
+        "NM_001441699.1",
+        "NM_001441815.1",
+        "NM_001460.5",
+        "NM_001586.3",
+        "NM_002770.4",
+        "NM_002783.3",
+        "NM_003386.3",
+        "NM_005396.5",
+        "NM_006220.3",
+        "NM_006865.5",
+        "NM_012312.5",
+        "NM_012313.2",
+        "NM_012314.6",
+        "NM_014219.3",
+        "NM_014512.1",
+        "NM_014513.3",
+        "NM_020407.5",
+        "NM_020535.3",
+        "NM_020973.5",
+        "NM_021983.5",
+        "NM_022555.4",
+        "NM_022661.4",
+        "NM_024164.6",
+        "NM_024318.5",
+        "NM_152582.7",
+        "NM_173858.1",
+        "NM_176886.2",
+        "NM_207007.4",
+        "NM_207355.5",
+        "NM_207414.3",
+        "NR_002716.3",
+        "NR_199791.1",
+        "NR_199865.1"
+      ],
+      "vs_2015": {
+        "identical": 8476,
+        "changed": 39058,
+        "new": 42910,
+        "gone": 1457
+      },
+      "renamed_genes": 2404,
+      "required": {
+        "kinase table": {
+          "transcripts": 77,
+          "version_differences": 0
+        }
+      },
+      "cosmic_untranslated": [
+        "BCL5",
+        "C12orf9",
+        "C15orf21",
+        "CT45A2",
+        "DUX4",
+        "IGH@",
+        "IGK@",
+        "IGL@",
+        "KIAA0284",
+        "RUNDC2A",
+        "STL",
+        "TRA@",
+        "TRB@",
+        "TRD@",
+        "oEZR",
+        "oMAPRE1"
+      ],
+      "cosmic_other_chromosome": [
+        "HIST1H3B"
+      ],
+      "cosmic_shared_names": {
+        "CCDC6": [
+          "CCDC6",
+          "D10S170"
+        ],
+        "CDKN2A": [
+          "CDKN2A",
+          "CDKN2a(p14)"
+        ],
+        "MECOM": [
+          "EVI1",
+          "MDS1"
+        ]
+      }
+    },
+    "hg38": {
+      "rows": {
+        "NM_": 69706,
+        "NR_": 23736
+      },
+      "dropped_prefix": {
+        "YP_": 13
+      },
+      "dropped_chromosome": 11564,
+      "mane_select": 19334,
+      "mane_plus_clinical": 74,
+      "mane_version_differences": 0,
+      "mane_left_out": [
+        "NM_000853.4",
+        "NM_000854.5",
+        "NM_001005513.1",
+        "NM_001012989.3",
+        "NM_001013356.2",
+        "NM_001013357.1",
+        "NM_001013358.2",
+        "NM_001018081.2",
+        "NM_001083539.3",
+        "NM_001100631.2",
+        "NM_001191016.3",
+        "NM_001193289.2",
+        "NM_001242823.2",
+        "NM_001276254.2",
+        "NM_001348208.2",
+        "NM_001348221.2",
+        "NM_001348230.2",
+        "NM_001348271.2",
+        "NM_001348273.1",
+        "NM_001348286.3",
+        "NM_001352000.1",
+        "NM_001354437.3",
+        "NM_001360171.2",
+        "NM_001367790.1",
+        "NM_001396855.1",
+        "NM_001405530.2",
+        "NM_005396.5",
+        "NM_006220.3",
+        "NM_006865.5",
+        "NM_012312.5",
+        "NM_012313.2",
+        "NM_012314.6",
+        "NM_014219.3",
+        "NM_014512.1",
+        "NM_014513.3",
+        "NM_020469.4",
+        "NM_020535.3",
+        "NM_020973.5",
+        "NM_021006.6",
+        "NM_021983.5",
+        "NM_022555.4",
+        "NM_032790.4",
+        "NM_173858.1",
+        "NM_176886.2",
+        "NM_207007.4",
+        "NM_207414.3"
+      ],
+      "vs_2015": {
+        "identical": 8733,
+        "changed": 39132,
+        "new": 45577,
+        "gone": 2122
+      },
+      "renamed_genes": 2518,
+      "required": {
+        "kinase table": {
+          "transcripts": 77,
+          "version_differences": 0
+        }
+      },
+      "cosmic_untranslated": [
+        "BCL5",
+        "C12orf9",
+        "C15orf21",
+        "IGH@",
+        "IGK@",
+        "IGL@",
+        "KIAA0284",
+        "RUNDC2A",
+        "STL",
+        "TRA@",
+        "TRB@",
+        "TRD@",
+        "oEZR",
+        "oMAPRE1"
+      ],
+      "cosmic_other_chromosome": [
+        "HIST1H3B"
+      ],
+      "cosmic_shared_names": {
+        "CCDC6": [
+          "CCDC6",
+          "D10S170"
+        ],
+        "CDKN2A": [
+          "CDKN2A",
+          "CDKN2a(p14)"
+        ],
+        "MECOM": [
+          "EVI1",
+          "MDS1"
+        ]
+      }
+    }
+  }
+}

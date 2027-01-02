@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "sources": [
+    {
+      "name": "ncbiRefSeqCurated",
+      "file": "hg19.ncbiRefSeqCurated.txt.gz",
+      "builds": [
+        "hg19"
+      ],
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeqCurated.txt.gz",
+      "release": "GCF_000001405.25-RS_2024_09",
+      "last_modified": "2024-09-18",
+      "size": 4607912,
+      "sha256": "daf41b6c1a7465f71e0de1e680b973249b9345bab6adad15b48acd620ea30062"
+    },
+    {
+      "name": "ncbiRefSeqCurated",
+      "file": "hg38.ncbiRefSeqCurated.txt.gz",
+      "builds": [
+        "hg38"
+      ],
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeqCurated.txt.gz",
+      "release": "GCF_000001405.40-RS_2025_08",
+      "last_modified": "2025-08-13",
+      "size": 4801131,
+      "sha256": "67090326b606658bdabdfe5f8dcb97b7943ac802c7945399522be7174ec021ca"
+    },
+    {
+      "name": "MANE",
+      "file": "MANE.GRCh38.v1.5.summary.txt.gz",
+      "builds": [
+        "hg19",
+        "hg38"
+      ],
+      "url": "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.5/MANE.GRCh38.v1.5.summary.txt.gz",
+      "release": "v1.5",
+      "last_modified": "2025-12-04",
+      "size": 1115288,
+      "sha256": "d10ace2720681a3b2e0eefd9da4f551274a6b4141ac9bfd6a2565dfb6e9ad55c"
+    }
+  ]
+}

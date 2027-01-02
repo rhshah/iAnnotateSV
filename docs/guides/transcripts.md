@@ -5,6 +5,9 @@ list: a file given with `-c`, or the profile's list ([Profiles](profiles.md)).
 
 ## How the run picks
 
+With `--rna`, where genes on both strands cover a breakpoint in their bodies, the read strands first narrow the
+transcripts that the pick sees ([RNA fusions](../concepts/strands.md#rna-fusions)).
+
 <figure markdown>
 ```mermaid
 flowchart TB
@@ -79,13 +82,15 @@ Give `-c` when the transcript matters, as it does for a report.
 ## A gene list
 
 A gene list names the transcript of each gene. Give one with `-c`, or run `--profile msk-legacy`, whose list is
-`data/profiles/msk/canonical_transcripts.tsv`. The other bundled lists are in `data/canonicalInfo/` of the package:
+`data/profiles/msk/canonical_transcripts.tsv`, or `--profile default`, whose list is the
+[MANE Select list of its reference set](../reference/reference-sets.md#refseq-2026-12). The other bundled lists are in
+`data/canonicalInfo/` of the package:
 
 | File | Lists |
 |---|---|
 | `canonical_transcripts_cv6.txt` | The cv6 list, the one the first run and the goldens use. |
 | `canonical_transcripts_cv5.txt` | The cv5 list. |
-| `canonical_transcripts.txt` | A transcript for every gene. The kinase-domain step reads it for a gene that the list does not name ([Reference sets](../reference/reference-sets.md#refseq-2015)). |
+| `canonical_transcripts.txt` | A transcript for every gene. With `refseq-2015`, the kinase-domain step reads it for a gene that the list does not name ([Reference sets](../reference/reference-sets.md#refseq-2015)). |
 
 The format, as `helper.ReadTranscriptFile` reads it, in the first lines of `canonical_transcripts_cv6.txt`:
 

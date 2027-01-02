@@ -99,6 +99,9 @@ another transcript. An EML4 to ALK call on the Ensembl table, run without `-c`, 
 - An SV whose two coding breakpoints fall on two transcripts of one gene gets empty MSK columns, and the run logs one
   warning. To choose its transcripts, give `-c` Ensembl ids, as a gene list or a breakpoint transcript file.
 
+Where genes on both strands cover a breakpoint in their bodies, `--rna` lets the read strands narrow its transcripts,
+with `-c` too ([RNA fusions](../concepts/strands.md#rna-fusions)).
+
 !!! warning
 
     The Ensembl table lists many transcripts per gene. The transcript that auto mode picks can differ from the

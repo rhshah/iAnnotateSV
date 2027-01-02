@@ -54,6 +54,7 @@ before the appended ones and writes the three `PREFIX_Annotated` files, unless t
 2. It opens the log, `DIR/PREFIX_iAnnotateSV.log`.
 3. It checks every data path given on the command line: `-rf`, `-rr`, `-dgv`, `-cc`, `-cct`, `-u` and `-c`. A
    missing file stops the run with `iAnnotateSV: <option> file not found: <path>`. A Git LFS pointer file is refused.
+   Until 2.0.0 the old hg19 repeat path is an exception ([Repeat file formats](../guides/external.md#repeat-file-formats)).
 4. It reads the manifest of the profile that `--profile` names, `msk` by default, and the profile's MSK wording when
    it has one. A broken manifest, or a wording file that does not exist, stops the run
    ([The manifests](../reference/reference-sets.md#the-manifests)). It takes the OncoKB token from `--oncokb-token`,
@@ -85,6 +86,8 @@ one after the other.
 
 1. `AnnotateEachBreakpoint` keeps the transcripts whose span, `geneStart` to `geneEnd`, holds the position, and gives
    each a zone ([Zones](sites-and-zones.md#zones)).
+    - With `--rna`, it takes the rows that `pairByStrand` keeps instead, where the read strands narrow them
+      ([RNA fusions](strands.md#rna-fusions)).
     - A position that no transcript or promoter holds is intergenic. Its site text names the nearest transcript
       ([Intergenic](sites-and-zones.md#intergenic)).
     - A chromosome outside `1` to `22`, `X` and `Y`, or a chromosome with no transcript, cannot be annotated. The
@@ -121,7 +124,7 @@ one after the other.
 | Step | Writes |
 |---|---|
 | `main`, first | `PREFIX_iAnnotateSV.log` |
-| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy`) |
+| `main`, after the last SV | `PREFIX_functional.txt`: 13 columns, 15 with a transcript list, then the 13 appended columns (9 with `--profile legacy` or `default`) |
 | `AddExternalAnnotations.main` | `PREFIX_Annotated.txt`, `PREFIX_Annotated.xlsx` and `PREFIX_Annotated.json`: 23 columns, 25 with a transcript list, then the same appended columns |
 
 `AddExternalAnnotations.main` reads `PREFIX_functional.txt` back and adds the repeat, COSMIC and DGV columns, before

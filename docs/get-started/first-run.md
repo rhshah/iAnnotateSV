@@ -41,7 +41,7 @@ The release workflow runs this command in the Docker image as its smoke test:
         -c iAnnotateSV/data/canonicalInfo/canonical_transcripts_cv6.txt -ofp cv6 -o out
     ```
 
-    Fetch the four hg19 LFS files first ([Install](install.md)).
+    Fetch the hg19 LFS files first ([Install](install.md)).
 
 The options:
 

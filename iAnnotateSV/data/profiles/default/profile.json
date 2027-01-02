@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "name": "default",
+  "description": "Current RefSeq tables (refseq-2026-12) and MANE Select transcripts; no MSK wording.",
+  "reference_set": "refseq-2026-12",
+  "transcript_list": "reference-set",
+  "wording": null
+}

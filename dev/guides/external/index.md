@@ -28,9 +28,11 @@ A run adds 10 columns from repeat, DGV and COSMIC files after `fusion`, before t
 `-rr` takes a text file of six tab-separated fields (`chrom start end repName score strand`) or its compact `.npz` form, which the bundled hg19 file uses. A path that ends in `.npz` is read as that form. `ResourceIntervals.py` converts between the two:
 
 ```bash
-python "$pkg/ResourceIntervals.py" to-text repeat "$pkg/data/repeat_region/hg19_repeatRegion.npz" hg19_repeats.tsv
+python "$pkg/ResourceIntervals.py" to-text repeat "$pkg/data/repeat_region/hg19_repeatRegion.npz" hg19_repeats.tsv  # (1)!
 python "$pkg/ResourceIntervals.py" to-npz repeat my_repeats.tsv my_repeats.npz
 ```
+
+1. `$pkg` is the package folder ([Install](<https://rhshah.github.io/iAnnotateSV/dev/get-started/install/index.md#call-the-command-line>)).
 
 `-dgv` (`-d` in `AddExternalAnnotations.py`) takes a `.npz` too, made with `to-npz dgv`.
 

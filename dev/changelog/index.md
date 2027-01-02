@@ -182,7 +182,7 @@ RS:A build other than hg18, hg19 or hg38 now stops the run with "Please enter co
 
 RS:An input with no SV now gets an \_Annotated file (TSV, JSON and XLSX) with all its columns and no row; it used to get a copy of the \_functional file without the ten external columns, so a later step that reads one of those columns by name failed on that sample. Such a run still ends with exit status 0 and the warning "File ... does not have any structural variants to annotate.", and the external step still reads no data file for it. Called from Python, AddExternalAnnotations.main now returns for such an input instead of exiting the process.
 
-## Unreleased
+## v1.9.0
 
 RS:The hg19 repeat file now ships in a compact form, data/repeat\_region/hg19\_repeatRegion.npz, and it is the default -rr file; hg19\_repeatRegion.tsv is no longer in the package. The bundled files give the same output as before. Until 2.0.0, a -rr path (or AddExternalAnnotations.py -r) to a hg19\_repeatRegion.tsv that does not exist reads the hg19\_repeatRegion.npz beside it, with one warning.
 

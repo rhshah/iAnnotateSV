@@ -17,5 +17,5 @@
 #   curl -sI -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.oci.image.manifest.v1+json" \
 #     https://ghcr.io/v2/rhshah/iannotatesv/manifests/<version> | grep -i docker-content-digest
 #
-# 1.6.0
-sha256:2c58d1b7bf36cb0f3a0ef4cf9399712a366ab063ce9718b1688281dab395fef1
+# 1.9.0
+sha256:ad228d61429719c1a1a2f25d53d1e61d36d001f1982281f5091af656407cfa5e
